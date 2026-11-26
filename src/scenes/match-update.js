@@ -19,6 +19,11 @@ export function updateMatch(scene, dt) {
     scene.slowMotion = !scene.slowMotion;
     scene.flash(scene.slowMotion ? "SLOW MOTION" : "FULL SPEED");
   }
+  // The sandbox: the striker drawn from a sprite sheet (render/batter/batter-sheet.js) or the rig.
+  if (keys.pressed("KeyK")) {
+    scene.batterSheet = !scene.batterSheet;
+    scene.flash(scene.batterSheet ? "BATTER: SPRITE SHEET" : "BATTER: RIG");
+  }
   if (scene.slowMotion && scene.phase !== "pause") dt *= SLOW_MOTION;
   scene.now += dt;
   const striker = scene.inn.bat[scene.inn.striker];

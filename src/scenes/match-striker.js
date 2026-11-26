@@ -11,6 +11,8 @@ import {
 } from "../render/camera.js";
 import { BATTER_POSES, solveBatterRig, lerpPose, drawBatter, playerKit } from "../render/sprites.js";
 import { STRIKER_X, STRIKER_SCREEN_X, readyPose, strikerStroke, footworkOf, chargeOf } from "./batter-pose.js";
+import { sheetFrame, drawSheetBatter } from "../render/batter/batter-sheet.js";
+import { ctx } from "../engine/screen.js";
 
 /**
  * The striker in the close view: where and how big he's drawn (from either end), and bringing the
@@ -145,6 +147,10 @@ export function powerGlow(cur, t) {
   return Math.min(1, (GLOW_TIME - since) / GLOW_FADE);
 }
 
+/** The sprite-sheet sandbox: on with K in a match, or ?sheet in the address. */
+const SHEET_FLAG = typeof location !== "undefined" && new URLSearchParams(location.search).has("sheet");
+const sheetOn = (scene) => scene.batterSheet ?? SHEET_FLAG;
+
 export function drawStriker(scene) {
   const cur = scene.cur;
   const inn = scene.inn;
@@ -156,8 +162,10 @@ export function drawStriker(scene) {
   const kit = glow > 0 ? { ...own, batGlow: glow } : own;
   const place = strikerPlace(scene, kit, fromBowler, footworkOf(scene, cur, t));
   let pose = readyPose(scene, cur, t);
+  let clip = null;
   if (cur) {
     const stroke = strikerStroke(scene, cur, t, fromBowler);
+    clip = stroke.clip;
     pose = alignToBall(scene, cur, stroke.pose, t, place);
 
     const play = cur.play;
@@ -181,8 +189,13 @@ export function drawStriker(scene) {
   drawBatter(place.x, place.y, place.scale, pose, kit, number, place.front, "shadow");
   // The body as a pixel-art sprite: a dark 1px outline round his shape, the bat included.
   const h = BATTER_HEIGHT_PX * place.scale;
+  // The sandbox (K, or ?sheet in the address): from the sprite sheet where it has the frame, from behind him.
+  const frame = sheetOn(scene) && !place.front ? sheetFrame(clip?.name, clip?.time) : null;
   drawOutlined(
-    () => drawBatter(place.x, place.y, place.scale, pose, kit, number, place.front, "body"),
+    () =>
+      frame
+        ? drawSheetBatter(ctx, scene.game.images, frame, place.x, place.y, place.scale, kit)
+        : drawBatter(place.x, place.y, place.scale, pose, kit, number, place.front, "body"),
     {
       x: place.x - h * 0.8,
       y: place.y - h * 1.15,

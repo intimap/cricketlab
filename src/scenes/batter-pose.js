@@ -5,7 +5,7 @@ import { SWING_TIME, NORMAL_CHARGE, CONTACT_Z_BACK, backFootShot, driveBearing }
 import { feetOf, strideTime, STRIDES, PLAYER_ACROSS } from "../sim/feet.js";
 import { projectFromStriker } from "../render/camera.js";
 import { BATTER_POSES, lerpPose, reachPose } from "../render/batter/batter-rig.js";
-import { BATTER_CLIPS, sampleGameBatterMotion } from "../render/batter/batter-motion-all.js";
+import { BATTER_CLIPS, sampleGameBatterMotion, gameMotionTime } from "../render/batter/batter-motion-all.js";
 import { rigStroke } from "./batter-stroke.js";
 import { strokeTimeline } from "./batter-blend.js";
 export { rigStroke } from "./batter-stroke.js";
@@ -229,5 +229,7 @@ export function strikerStroke(scene, cur, t, fromBowler) {
   const stroke = rigStroke(scene, cur);
   const rig = !!stroke && t >= stroke.contactAt - stroke.window;
   if (rig) pose = rigPose(scene, cur, stroke, t, reach, fromBowler);
-  return { pose, rig, shotDoneAt };
+  // Which clip, and where in it, for a sprite sheet drawn instead of the rig (render/batter/batter-sheet.js).
+  const clip = rig ? { name: stroke.name, time: gameMotionTime(stroke.name, t - stroke.contactAt, stroke.window) } : null;
+  return { pose, rig, shotDoneAt, clip };
 }

@@ -1,0 +1,150 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Batter sprite sheet</title>
+    <style>
+      body {
+        margin: 0;
+        background: #0d2318;
+        color: #f4ecd0;
+        font:
+          12px ui-monospace,
+          Menlo,
+          monospace;
+      }
+      canvas {
+        image-rendering: pixelated;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="sheet"></canvas>
+    <script type="module">
+      // The batter's sprite sheet (render/batter/batter-sheet.js).
+      //   ?mode=template  the sheet drawn from the rig in the key colours, transparent, to paint over (and a guide)
+      //   (default)       a preview: each animation playing, the rig on the left and the sheet on the right, in a kit
+      //   &sheet=<url>    preview a painted sheet instead of the one drawn from the rig
+      import { drawInto } from "../../src/engine/screen.js";
+      import { drawText } from "../../src/engine/text.js";
+      import { drawBatter } from "../../src/render/batter/batter-rig.js";
+      import { sampleBatterMotion, BATTER_CLIPS } from "../../src/render/batter/batter-motion-all.js";
+      import {
+        CELL,
+        ANCHOR,
+        SHEET_ANIMS,
+        SHEET_SIZE,
+        KEY_KIT,
+        frameTimes,
+        drawSheetFromRig,
+        drawSheetBatter,
+        sheetFrame,
+      } from "../../src/render/batter/batter-sheet.js";
+      import { BATTER_POSES } from "../../src/render/batter/batter-rig.js";
+
+      const params = new URLSearchParams(location.search);
+      const canvas = document.getElementById("sheet");
+      const g = canvas.getContext("2d");
+      g.imageSmoothingEnabled = false;
+
+      if (params.get("mode") === "template") {
+        canvas.width = SHEET_SIZE.w;
+        canvas.height = SHEET_SIZE.h;
+        drawSheetFromRig(g);
+        const template = canvas.toDataURL();
+        // The guide: the same, on a grid with each cell's feet marked and its animation and clip time written in.
+        const guide = document.createElement("canvas");
+        guide.width = SHEET_SIZE.w;
+        guide.height = SHEET_SIZE.h;
+        const gg = guide.getContext("2d");
+        gg.fillStyle = "#1c3d2a";
+        gg.fillRect(0, 0, guide.width, guide.height);
+        SHEET_ANIMS.forEach((anim, row) =>
+          frameTimes(anim).forEach((t, col) => {
+            const x = col * CELL.w;
+            const y = row * CELL.h;
+            gg.fillStyle = (row + col) % 2 ? "#24503a" : "#1f4632";
+            gg.fillRect(x, y, CELL.w, CELL.h);
+            gg.fillStyle = "#e8b931";
+            gg.fillRect(x + ANCHOR.x - 4, y + ANCHOR.y, 9, 1);
+            gg.fillRect(x + ANCHOR.x, y + ANCHOR.y - 4, 1, 9);
+          }),
+        );
+        gg.drawImage(canvas, 0, 0);
+        drawInto(gg, () =>
+          SHEET_ANIMS.forEach((anim, row) =>
+            frameTimes(anim).forEach((t, col) =>
+              drawText(
+                col ? `${t.toFixed(2)}` : `${anim.name.toUpperCase()} ${anim.clip ? t.toFixed(2) : ""}`,
+                col * CELL.w + 2,
+                row * CELL.h + 2,
+                {
+                  color: "#f4ecd0",
+                },
+              ),
+            ),
+          ),
+        );
+        window.templates = {
+          template,
+          guide: guide.toDataURL(),
+          cell: CELL,
+          anchor: ANCHOR,
+          anims: SHEET_ANIMS.map((a) => ({ ...a, times: frameTimes(a) })),
+          keyKit: KEY_KIT,
+        };
+        document.title = "ready";
+      } else {
+        // The preview: a row per animation, rig left and sheet right, in a sample kit, looping.
+        const kit = {
+          ...KEY_KIT,
+          shirt: "#f7f2e2",
+          shade: "#cdc4a5",
+          pants: "#eee6cf",
+          pantsShade: "#d4ccb2",
+          skin: "#c58c62",
+          cap: "#1c2a5a",
+          cap2: "#c8102e",
+          hair: "#3b2a1e",
+        };
+        const painted = params.get("sheet");
+        const images = {};
+        if (painted) {
+          const img = new Image();
+          img.src = painted;
+          await img.decode();
+          images["batter/sheet"] = img;
+        }
+        const W = CELL.w * 2 + 120;
+        canvas.width = W;
+        canvas.height = CELL.h * SHEET_ANIMS.length;
+        const t0 = performance.now();
+        const frame = () => {
+          const now = (performance.now() - t0) / 1000;
+          g.fillStyle = "#2f6b3e";
+          g.fillRect(0, 0, canvas.width, canvas.height);
+          drawInto(g, () => {
+            SHEET_ANIMS.forEach((anim, row) => {
+              const y = row * CELL.h + ANCHOR.y;
+              let t = 0;
+              if (anim.clip) {
+                const c = BATTER_CLIPS[anim.clip];
+                const len = c.end - c.start + 0.4;
+                t = c.start + Math.min(c.end - c.start, now % len);
+              }
+              const pose = anim.clip ? sampleBatterMotion(anim.clip, t, { view: "batter" }) : BATTER_POSES[anim.pose];
+              drawBatter(120 + ANCHOR.x, y, 1, pose, kit, 0, false, "body");
+              drawSheetBatter(g, images, sheetFrame(anim.clip, t), 120 + CELL.w + ANCHOR.x, y, 1, kit);
+              drawText(anim.name.toUpperCase(), 6, row * CELL.h + 8, { color: "#e8b931" });
+              drawText("RIG   SHEET", 6, row * CELL.h + 20, { color: "#9fb39b" });
+            });
+          });
+          requestAnimationFrame(frame);
+        };
+        frame();
+        document.title = "ready";
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "frame": {
+    "w": 128,
+    "h": 128
+  },
+  "shots": {
+    "drive": {
+      "file": "sprites/batter-drive.png",
+      "frames": 9
+    },
+    "loft": {
+      "file": "sprites/batter-loft.png",
+      "frames": 9
+    },
+    "block": {
+      "file": "sprites/batter-block.png",
+      "frames": 9
+    }
+  }
+}

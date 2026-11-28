@@ -1,0 +1,242 @@
+<title>Batter Sprite Sandbox</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+  /* Layout: one centred net-practice stage, shot buttons under it, frame strip and timing at the foot.
+     Single dark look on purpose: an evening nets session under lights. */
+  :root {
+    --night: #12201a;
+    --turf: #1f3b2a;
+    --strip: #c9b98a;
+    --chalk: #f3efe2;
+    --muted: #9fb3a5;
+    --cherry: #c8323c;
+    --display: "Pixelify Sans", "Courier New", monospace;
+    --body: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: dark;
+  }
+  html, body { background: var(--night); color: var(--chalk); }
+  body {
+    font-family: var(--body);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 20px 32px;
+  }
+  main { max-width: 640px; margin: 0 auto; display: grid; gap: 16px; }
+  h1 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; margin: 0; letter-spacing: 0.02em; text-wrap: balance; }
+  .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+  .stage {
+    position: relative; width: 100%; max-width: 100%; aspect-ratio: 4 / 3;
+    background: linear-gradient(var(--night) 0 38%, var(--turf) 38% 100%);
+    border: 2px solid var(--turf); border-radius: 4px; overflow: hidden;
+  }
+  canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+  .readout {
+    position: absolute; left: 10px; top: 8px; font-family: var(--display); font-size: 0.85rem; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .shots button {
+    font-family: var(--display); font-weight: 700; font-size: 1.15rem; letter-spacing: 0.08em;
+    padding: 14px 8px; border: 2px solid var(--strip); border-radius: 3px;
+    background: var(--turf); color: var(--chalk); cursor: pointer;
+    box-shadow: 0 4px 0 #0a140f;
+  }
+  .shots button:active, .shots button.on { transform: translateY(3px); box-shadow: 0 1px 0 #0a140f; background: var(--cherry); }
+  .shots button:focus-visible { outline: 3px solid var(--chalk); outline-offset: 2px; }
+  .shots kbd { display: block; font-family: var(--body); font-weight: 400; font-size: 0.7rem; color: var(--muted); letter-spacing: 0; }
+  .shots button.on kbd { color: var(--chalk); }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; font-size: 0.85rem; color: var(--muted); }
+  .controls label { display: flex; gap: 8px; align-items: center; }
+  .controls input[type="range"] { width: 120px; accent-color: var(--cherry); }
+  .controls output { font-variant-numeric: tabular-nums; color: var(--chalk); min-width: 3ch; }
+  .strip-wrap { overflow-x: auto; }
+  .strip { display: flex; gap: 4px; }
+  .strip canvas {
+    width: 56px; height: 56px; flex: none; background: var(--turf); border: 2px solid transparent; border-radius: 2px; cursor: pointer;
+  }
+  .strip canvas.cur { border-color: var(--cherry); }
+  .note { font-size: 0.8rem; color: var(--muted); margin: 0; }
+  @media (prefers-reduced-motion: reduce) { .shots button { transition: none; } }
+</style>
+
+<main>
+  <header>
+    <h1>Batter sprite sandbox</h1>
+    <p class="sub">Side-on batter, 128 px frames, 9 per shot. Pick a shot and watch it play from the sheet.</p>
+  </header>
+
+  <div class="stage">
+    <canvas id="stage" width="320" height="240"></canvas>
+    <div class="readout" id="readout">stance</div>
+  </div>
+
+  <div class="shots">
+    <button id="btn-drive" data-shot="drive">DRIVE<kbd>D or 1</kbd></button>
+    <button id="btn-loft" data-shot="loft">LOFT<kbd>L or 2</kbd></button>
+    <button id="btn-block" data-shot="block">BLOCK<kbd>B or 3</kbd></button>
+  </div>
+
+  <div class="controls">
+    <label for="fps">Speed <input id="fps" type="range" min="4" max="24" value="12"> <output id="fps-out">12</output> fps</label>
+    <label for="hold">Hold finish <input id="hold" type="range" min="0" max="1500" step="100" value="500"> <output id="hold-out">500</output> ms</label>
+    <label for="loop"><input id="loop" type="checkbox"> Loop</label>
+  </div>
+
+  <div class="strip-wrap"><div class="strip" id="strip"></div></div>
+  <p class="note">Tap a frame in the strip to freeze on it. Frame 0 is the stance every shot starts from and returns to.</p>
+</main>
+
+<script>
+  const SHEETS = {
+    drive: "sprites/batter-drive.png",
+    loft: "sprites/batter-loft.png",
+    block: "sprites/batter-block.png",
+  };
+  const FRAME = 128;
+  const FRAMES = 9;
+
+  const stage = document.getElementById("stage");
+  const ctx = stage.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  const readout = document.getElementById("readout");
+  const fpsIn = document.getElementById("fps");
+  const holdIn = document.getElementById("hold");
+  const loopIn = document.getElementById("loop");
+  const stripEl = document.getElementById("strip");
+
+  const images = {};
+  let shot = "drive"; // which sheet the strip and stance come from
+  let playing = false;
+  let frame = 0;
+  let clock = 0;
+  let holdUntil = 0;
+  let last = 0;
+
+  function load(src) {
+    return new Promise((ok, fail) => {
+      const img = new Image();
+      img.onload = () => ok(img);
+      img.onerror = () => fail(new Error("Could not load " + src));
+      img.src = src;
+    });
+  }
+
+  // Pitch: crease, stumps behind the batter, a strip of mown turf.
+  function drawPitch() {
+    const w = stage.width, h = stage.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#c9b98a";
+    ctx.fillRect(0, 196, w, 22);
+    ctx.fillStyle = "#b5a676";
+    for (let x = 0; x < w; x += 16) ctx.fillRect(x, 196, 8, 22);
+    ctx.fillStyle = "#f3efe2";
+    ctx.fillRect(150, 196, 2, 22); // popping crease
+    // Stumps and bails behind the batter
+    ctx.fillStyle = "#e8dcb8";
+    for (const x of [104, 108, 112]) ctx.fillRect(x, 162, 2, 40);
+    ctx.fillRect(103, 160, 11, 2);
+  }
+
+  function drawFrame(img, f) {
+    drawPitch();
+    // Feet of the sprite sit roughly 8 px from the bottom of each 128 cell; plant them on the crease line.
+    ctx.drawImage(img, f * FRAME, 0, FRAME, FRAME, 96, 210 - FRAME + 8, FRAME, FRAME);
+  }
+
+  function setReadout() {
+    readout.textContent = playing ? `${shot}  ${frame + 1}/${FRAMES}` : frame === 0 ? "stance" : `${shot}  ${frame + 1}/${FRAMES} (frozen)`;
+    [...stripEl.children].forEach((c, i) => c.classList.toggle("cur", i === frame));
+    document.querySelectorAll(".shots button").forEach((b) => b.classList.toggle("on", playing && b.dataset.shot === shot));
+  }
+
+  function buildStrip() {
+    stripEl.textContent = "";
+    for (let i = 0; i < FRAMES; i++) {
+      const c = document.createElement("canvas");
+      c.width = FRAME;
+      c.height = FRAME;
+      c.title = `Frame ${i + 1}`;
+      const cx = c.getContext("2d");
+      cx.imageSmoothingEnabled = false;
+      cx.drawImage(images[shot], i * FRAME, 0, FRAME, FRAME, 0, 0, FRAME, FRAME);
+      c.addEventListener("click", () => {
+        playing = false;
+        frame = i;
+        drawFrame(images[shot], frame);
+        setReadout();
+      });
+      stripEl.appendChild(c);
+    }
+  }
+
+  function play(name) {
+    if (!images[name]) return;
+    if (name !== shot) {
+      shot = name;
+      buildStrip();
+    }
+    playing = true;
+    frame = 0;
+    clock = 0;
+    holdUntil = 0;
+    drawFrame(images[shot], 0);
+    setReadout();
+  }
+
+  function tick(now) {
+    const dt = last ? now - last : 0;
+    last = now;
+    if (playing) {
+      if (holdUntil) {
+        if (now >= holdUntil) {
+          holdUntil = 0;
+          if (loopIn.checked) {
+            frame = 0;
+            clock = 0;
+          } else {
+            playing = false;
+            frame = 0;
+          }
+          drawFrame(images[shot], frame);
+          setReadout();
+        }
+      } else {
+        clock += dt;
+        const step = 1000 / Number(fpsIn.value);
+        while (clock >= step && !holdUntil) {
+          clock -= step;
+          if (frame < FRAMES - 1) {
+            frame++;
+          } else {
+            holdUntil = now + Number(holdIn.value);
+          }
+        }
+        drawFrame(images[shot], frame);
+        setReadout();
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  document.querySelectorAll(".shots button").forEach((b) => b.addEventListener("click", () => play(b.dataset.shot)));
+  const KEYS = { d: "drive", 1: "drive", l: "loft", 2: "loft", b: "block", 3: "block" };
+  addEventListener("keydown", (e) => {
+    const name = KEYS[e.key.toLowerCase()];
+    if (name) play(name);
+  });
+  fpsIn.addEventListener("input", () => (document.getElementById("fps-out").textContent = fpsIn.value));
+  holdIn.addEventListener("input", () => (document.getElementById("hold-out").textContent = holdIn.value));
+
+  Promise.all(Object.entries(SHEETS).map(([k, src]) => load(src).then((img) => (images[k] = img))))
+    .then(() => {
+      buildStrip();
+      drawFrame(images[shot], 0);
+      setReadout();
+      requestAnimationFrame(tick);
+    })
+    .catch((err) => {
+      readout.textContent = err.message + ". Serve the folder over http (python3 -m http.server).";
+    });
+</script>

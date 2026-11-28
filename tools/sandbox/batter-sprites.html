@@ -28,7 +28,7 @@
   .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
   .stage {
     position: relative; width: 100%; max-width: 100%; aspect-ratio: 4 / 3;
-    background: linear-gradient(var(--night) 0 38%, var(--turf) 38% 100%);
+    background: var(--turf);
     border: 2px solid var(--turf); border-radius: 4px; overflow: hidden;
   }
   canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
@@ -64,7 +64,7 @@
 <main>
   <header>
     <h1>Batter sprite sandbox</h1>
-    <p class="sub">Side-on batter, 128 px frames, 9 per shot. Pick a shot and watch it play from the sheet.</p>
+    <p class="sub">The batter seen from behind the stumps, as in the game. 128 px frames. Pick a shot and watch it play from the sheet.</p>
   </header>
 
   <div class="stage">
@@ -90,12 +90,13 @@
 
 <script>
   const SHEETS = {
-    drive: "sprites/batter-drive.png",
-    loft: "sprites/batter-loft.png",
-    block: "sprites/batter-block.png",
+    drive: { src: "sprites/batter-drive.png", frames: 7 },
+    loft: { src: "sprites/batter-loft.png", frames: 9 },
+    block: { src: "sprites/batter-block.png", frames: 9 },
   };
   const FRAME = 128;
-  const FRAMES = 9;
+  const FEET = { x: 64, y: 108 }; // where his feet sit in each 128 px cell
+  const framesOf = (name) => SHEETS[name].frames;
 
   const stage = document.getElementById("stage");
   const ctx = stage.getContext("2d");
@@ -123,37 +124,64 @@
     });
   }
 
-  // Pitch: crease, stumps behind the batter, a strip of mown turf.
+  // The view from behind the striker's stumps: the pitch runs away up the screen to the bowler's end.
+  const HORIZON = 34;
+  const CREASE_Y = 196; // popping crease, where his feet go
+  const pitchX = (y) => {
+    // half-width of the strip at screen row y, narrowing towards the far end
+    const t = (y - HORIZON) / (stage.height - HORIZON);
+    return 14 + t * 96;
+  };
+  function strip(y0, y1, colour) {
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.moveTo(160 - pitchX(y0), y0);
+    ctx.lineTo(160 + pitchX(y0), y0);
+    ctx.lineTo(160 + pitchX(y1), y1);
+    ctx.lineTo(160 - pitchX(y1), y1);
+    ctx.fill();
+  }
+  function stumps(x, base, height, width, gap) {
+    ctx.fillStyle = "#e8dcb8";
+    for (let i = -1; i <= 1; i++) ctx.fillRect(x + i * gap - width / 2, base - height, width, height);
+    ctx.fillStyle = "#c8a86a";
+    ctx.fillRect(x - gap - width / 2, base - height - 2, gap * 2 + width, 2);
+  }
   function drawPitch() {
     const w = stage.width, h = stage.height;
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#c9b98a";
-    ctx.fillRect(0, 196, w, 22);
-    ctx.fillStyle = "#b5a676";
-    for (let x = 0; x < w; x += 16) ctx.fillRect(x, 196, 8, 22);
+    ctx.fillStyle = "#12201a";
+    ctx.fillRect(0, 0, w, HORIZON);
+    ctx.fillStyle = "#1f3b2a";
+    ctx.fillRect(0, HORIZON, w, h - HORIZON);
+    // Mowing bands across the outfield
+    ctx.fillStyle = "#244330";
+    for (let y = HORIZON; y < h; y += 24) ctx.fillRect(0, y, w, 12);
+    strip(HORIZON + 4, h, "#c9b98a");
+    for (let y = HORIZON + 4; y < h; y += 18) strip(y, Math.min(h, y + 9), "#bfae7e");
+    // Creases at both ends
     ctx.fillStyle = "#f3efe2";
-    ctx.fillRect(150, 196, 2, 22); // popping crease
-    // Stumps and bails behind the batter
-    ctx.fillStyle = "#e8dcb8";
-    for (const x of [104, 108, 112]) ctx.fillRect(x, 162, 2, 40);
-    ctx.fillRect(103, 160, 11, 2);
+    ctx.fillRect(160 - pitchX(CREASE_Y) - 30, CREASE_Y, pitchX(CREASE_Y) * 2 + 60, 2);
+    ctx.fillRect(160 - pitchX(54) - 6, 54, pitchX(54) * 2 + 12, 1);
+    stumps(160, 52, 9, 1, 2); // bowler's end
   }
 
   function drawFrame(img, f) {
     drawPitch();
-    // Feet of the sprite sit roughly 8 px from the bottom of each 128 cell; plant them on the crease line.
-    ctx.drawImage(img, f * FRAME, 0, FRAME, FRAME, 96, 210 - FRAME + 8, FRAME, FRAME);
+    // He takes guard just leg side of the stumps, feet on the popping crease.
+    ctx.drawImage(img, f * FRAME, 0, FRAME, FRAME, 146 - FEET.x, CREASE_Y + 2 - FEET.y, FRAME, FRAME);
+    stumps(170, 232, 46, 4, 7); // his own stumps, nearest the camera
   }
 
   function setReadout() {
-    readout.textContent = playing ? `${shot}  ${frame + 1}/${FRAMES}` : frame === 0 ? "stance" : `${shot}  ${frame + 1}/${FRAMES} (frozen)`;
+    const n = framesOf(shot);
+    readout.textContent = playing ? `${shot}  ${frame + 1}/${n}` : frame === 0 ? "stance" : `${shot}  ${frame + 1}/${n} (frozen)`;
     [...stripEl.children].forEach((c, i) => c.classList.toggle("cur", i === frame));
     document.querySelectorAll(".shots button").forEach((b) => b.classList.toggle("on", playing && b.dataset.shot === shot));
   }
 
   function buildStrip() {
     stripEl.textContent = "";
-    for (let i = 0; i < FRAMES; i++) {
+    for (let i = 0; i < framesOf(shot); i++) {
       const c = document.createElement("canvas");
       c.width = FRAME;
       c.height = FRAME;
@@ -207,7 +235,7 @@
         const step = 1000 / Number(fpsIn.value);
         while (clock >= step && !holdUntil) {
           clock -= step;
-          if (frame < FRAMES - 1) {
+          if (frame < framesOf(shot) - 1) {
             frame++;
           } else {
             holdUntil = now + Number(holdIn.value);
@@ -229,7 +257,7 @@
   fpsIn.addEventListener("input", () => (document.getElementById("fps-out").textContent = fpsIn.value));
   holdIn.addEventListener("input", () => (document.getElementById("hold-out").textContent = holdIn.value));
 
-  Promise.all(Object.entries(SHEETS).map(([k, src]) => load(src).then((img) => (images[k] = img))))
+  Promise.all(Object.entries(SHEETS).map(([k, s]) => load(s.src).then((img) => (images[k] = img))))
     .then(() => {
       buildStrip();
       drawFrame(images[shot], 0);

@@ -64,7 +64,7 @@
 <main>
   <header>
     <h1>Batter sprite sandbox</h1>
-    <p class="sub">The batter seen from behind the stumps, as in the game. 128 px frames. Pick a shot and watch it play from the sheet.</p>
+    <p class="sub">The batter seen from behind the stumps, as in the game. 128 px frames, each shot animated between key poses (stance, backlift, contact, finish). Pick a shot and watch it play from the sheet.</p>
   </header>
 
   <div class="stage">
@@ -79,7 +79,7 @@
   </div>
 
   <div class="controls">
-    <label for="fps">Speed <input id="fps" type="range" min="4" max="24" value="12"> <output id="fps-out">12</output> fps</label>
+    <label for="fps">Speed <input id="fps" type="range" min="4" max="30" value="16"> <output id="fps-out">16</output> fps</label>
     <label for="hold">Hold finish <input id="hold" type="range" min="0" max="1500" step="100" value="500"> <output id="hold-out">500</output> ms</label>
     <label for="loop"><input id="loop" type="checkbox"> Loop</label>
   </div>
@@ -90,12 +90,12 @@
 
 <script>
   const SHEETS = {
-    drive: { src: "sprites/batter-drive.png", frames: 7 },
-    loft: { src: "sprites/batter-loft.png", frames: 9 },
+    drive: { src: "sprites/batter-drive.png", frames: 13 },
+    loft: { src: "sprites/batter-loft.png", frames: 13 },
     block: { src: "sprites/batter-block.png", frames: 9 },
   };
   const FRAME = 128;
-  const FEET = { x: 64, y: 108 }; // where his feet sit in each 128 px cell
+  const FEET = { x: 65, y: 107 }; // where his feet sit in each 128 px cell
   const framesOf = (name) => SHEETS[name].frames;
 
   const stage = document.getElementById("stage");

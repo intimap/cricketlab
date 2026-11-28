@@ -142,6 +142,7 @@ Each computer batter has a hidden weakness (loose outside off, a compulsive hook
 
 ```
 index.html            page shell
+.mcp.json             the PixelLab pixel-art server for Claude Code sessions (its key is a saved secret on the cloud environment, never in the repo)
 assets/               venue art: each ground's layers for the close and wide views, wide perimeters, the MCG stadium
 src/
   main.js             boot, asset loading, game loop, scene switching

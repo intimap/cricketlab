@@ -17,6 +17,7 @@ import {
   closeFromBowlerEnd,
   setFacing,
   viewFacing,
+  borrowWideCamera,
 } from "../render/camera.js";
 import { drawFigure, drawBall, drawShadow, setShadowStretch, setShadowCast, playerKit } from "../render/sprites.js";
 import { drawBooth, boothShowing } from "../render/booth.js";
@@ -54,6 +55,7 @@ import { runBarOf } from "./run-bar.js";
 import { drawRunBar } from "../render/run-bar.js";
 import { drawNearStumps, drawBrokenStumps, nearStumpsCast } from "../render/near-stumps.js";
 import { replayScene, replayAngle } from "./replay.js";
+import { SIDE_CAMERA } from "./replay-side.js";
 import { drawReplayOverlay } from "../render/replay-overlay.js";
 
 /** The score box's left edge (render/hud.js drawScoreBox: 132 wide, 4 from the right). */
@@ -145,7 +147,10 @@ export function drawMatch(scene) {
 
 /** A replay (scenes/replay.js): the taped ball from another angle, with the box still talking over it. */
 function drawReplay(scene) {
-  drawPicture(replayScene(scene));
+  const shown = replayScene(scene);
+  const restore = shown.side ? borrowWideCamera(SIDE_CAMERA, shown.side.window) : null;
+  drawPicture(shown);
+  restore?.();
   gradeFrame(ctx, scene.light);
   if (raining(scene)) drawRain(scene.now);
   const booth = boothShowing(scene.booth, scene.now);

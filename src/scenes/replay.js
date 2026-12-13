@@ -1,11 +1,14 @@
 import { keys, mouse } from "../engine/input.js";
 import { setWideView, viewFacing, wideViewNow } from "../render/camera.js";
+import { bowlingEnd } from "./venue-view.js";
+import { sidePart, sideWindow, sideBroken } from "./replay-side.js";
 
 /**
  * Replays. Every frame of a ball (the run-up's end, the flight, the moment after) is taped as what's drawn:
  * the time, phase, view and wide camera, and copies of the ball's state, the fielders and the runners. A wicket,
  * a six, a drop or a near run-out is then shown again from another angle: the close view from the other end in
- * slow motion, and the wide view pulled in on the ball. Looking only: the match isn't touched, and nothing
+ * slow motion, and the wide view pulled in on the ball; then, for a run-out, a stumping, an lbw or a bowled,
+ * side on at half speed (scenes/replay-side.js). Looking only: the match isn't touched, and nothing
  * here uses the match's dice. Space, Enter or a tap skips it.
  */
 
@@ -19,7 +22,7 @@ const RUN_OUT = 0.7;
 const LONGEST = 6.5;
 const AFTER_CONTACT = 1.2;
 const LAST = 3.2;
-/** Close-view frames play at half speed. */
+/** Close-view and side-on frames play at half speed. */
 const SLOW = 0.5;
 /** How long it must have been up before a press skips it (s). */
 const SKIP_AFTER = 0.3;
@@ -103,10 +106,18 @@ function stretches(frames) {
 /** After the ball (its celebration over or skipped): the replay if it's worth one, else on as before. */
 export function replayOrReturn(scene) {
   const frames = scene.tape?.cur === scene.cur ? scene.tape.frames : null;
-  const parts = frames && replayWorthy(scene.cur?.done?.rec) ? stretches(frames) : null;
+  const rec = scene.cur?.done?.rec;
+  const parts = frames && replayWorthy(rec) ? stretches(frames) : null;
   if (!parts) {
     scene.setPhase("return");
     return;
+  }
+  // The side-on look after the rest, once that picture's been drawn for this end.
+  const side = scene.groundArt?.sideFor?.(bowlingEnd(scene)) ? sidePart(frames, rec) : null;
+  if (side) {
+    const from = Math.max(side.from, frames[0].now);
+    const to = Math.min(side.to, frames.at(-1).now);
+    if (to - from > 0.4) parts.push([from, to, side]);
   }
   scene.replay = { frames, parts, part: 0, at: parts[0][0], view: scene.view };
   scene.setPhase("replay");
@@ -116,7 +127,7 @@ export function replayOrReturn(scene) {
 export function updateReplay(scene, dt) {
   const r = scene.replay;
   const frame = frameAt(r);
-  r.at += dt * (frame?.view === "close" ? SLOW : 1);
+  r.at += dt * (frame?.view === "close" || r.parts[r.part][2] ? SLOW : 1);
   const skip = scene.phaseT > SKIP_AFTER && (keys.pressed("Space") || keys.pressed("Enter") || mouse.pressed);
   if (r.at > r.parts[r.part][1]) {
     r.part++;
@@ -165,13 +176,20 @@ export function replayScene(scene) {
     walkOff: null,
   });
   Object.defineProperty(shown, "closeEnd", { value: scene.closeEnd === "bat" ? "bowl" : "bat" });
-  if (f.view === "wide") setWideView(onTheBall(scene, f));
+  const side = r.parts[r.part]?.[2];
+  if (side) {
+    // Side on: drawn through the borrowed camera (scenes/match-view.js), with the stumps as they are then.
+    shown.view = "wide";
+    shown.side = { window: sideWindow(side, f, viewFacing()), broken: sideBroken(side, f.now) };
+  } else if (f.view === "wide") setWideView(onTheBall(scene, f));
   return shown;
 }
 
 /** The angle's name for the corner. */
 export function replayAngle(scene) {
-  const f = frameAt(scene.replay);
+  const r = scene.replay;
+  if (r.parts[r.part]?.[2]) return "SIDE ON";
+  const f = frameAt(r);
   if (f.view === "wide") return "ON THE BALL";
   return scene.closeEnd === "bat" ? "FROM BEHIND THE BOWLER" : "FROM BEHIND THE BATTER";
 }

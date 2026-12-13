@@ -112,6 +112,17 @@ export function setWideView(view = WHOLE) {
 
 export const wideViewNow = () => wideView;
 
+/** Draw through another wide camera and window for a while (a replay's side-on angle): returns the undo. */
+export function borrowWideCamera(camera, view) {
+  const was = { wideCamera, wideView };
+  wideCamera = camera;
+  wideView = view;
+  return () => {
+    wideCamera = was.wideCamera;
+    wideView = was.wideView;
+  };
+}
+
 /** The whole-ground frame's point (x, y) on screen through the window, and back. */
 const toWindow = (p) => ({
   x: (p.x - wideView.cx) * wideView.zoom + 320,

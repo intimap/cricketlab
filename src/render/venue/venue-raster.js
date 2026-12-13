@@ -186,8 +186,8 @@ export function drawSprite(pic, at, make, layer, flags = 0, size = 3) {
 export function drawGround(pic, shade, fromRow = 0, rect = null) {
   const cam = pic.cam;
   const { eye, right: R, up: U, forward: F, fx, fy, cx } = cam;
-  // The cameras here keep their right level (R.y = R.z = 0), so each row meets the ground at one depth.
-  if (R.y !== 0 || R.z !== 0) throw new Error("drawGround needs a level camera");
+  // The cameras here keep their right level (R.y = 0), so each row meets the ground at one depth.
+  if (R.y !== 0) throw new Error("drawGround needs a level camera");
   const out = [0, 0, 0, 0, 0];
   const normal = { x: 0, y: 1, z: 0 };
   const x0 = rect ? Math.max(0, rect.x0) : 0;
@@ -200,19 +200,24 @@ export function drawGround(pic, shade, fromRow = 0, rect = null) {
     const dy = U.y * b + F.y;
     if (dy >= -1e-9) continue;
     const t = -eye.y / dy;
-    const gz = eye.z + (U.z * b + F.z) * t;
     const dx0 = U.x * b + F.x;
+    const dz0 = U.z * b + F.z;
+    const gx0 = eye.x + dx0 * t;
+    const gz0 = eye.z + dz0 * t;
     // The ground the next row down covers, for how far one row reaches along the ground.
     const b2 = b - 1 / fy;
     const dy2 = U.y * b2 + F.y;
-    const footZ = dy2 < -1e-9 ? Math.abs(eye.z + (U.z * b2 + F.z) * (-eye.y / dy2) - gz) : t;
-    const footX = t / fx;
+    const t2 = dy2 < -1e-9 ? -eye.y / dy2 : 0;
+    const downX = dy2 < -1e-9 ? Math.abs(eye.x + (U.x * b2 + F.x) * t2 - gx0) : 0;
+    const downZ = dy2 < -1e-9 ? Math.abs(eye.z + (U.z * b2 + F.z) * t2 - gz0) : t;
+    // A pixel across covers t / fx along the right vector; a pixel down, what the next row reaches.
+    const footX = (Math.abs(R.x) * t) / fx + downX;
+    const footZ = (Math.abs(R.z) * t) / fx + downZ;
     const row = y * pic.w;
     for (let x = x0; x <= x1; x++) {
       if (t >= depth[row + x]) continue;
-      const a = (x + 0.5 - cx) / fx;
-      const gx = eye.x + (R.x * a + dx0) * t;
-      if (!shade(gx, gz, footX, footZ, x, y, out)) continue;
+      const a = ((x + 0.5 - cx) / fx) * t;
+      if (!shade(gx0 + R.x * a, gz0 + R.z * a, footX, footZ, x, y, out)) continue;
       putPixel(pic, x, y, t, out, normal, out[4], out[3]);
     }
   }

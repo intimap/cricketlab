@@ -11,6 +11,8 @@ import { MID_PITCH } from "../../sim/geometry.js";
  * - The wide view is a TV camera far off and high behind the striker (about 1.1 km, 20 degrees down, a long
  *   lens), so the scale is nearly even across the ground. Its whole-ground frame is 640x360; pictures for
  *   zooming in are drawn at 2x or 3x the detail, over the whole frame or part of it.
+ * - The side-on camera stands square of the pitch, 50 m out and 5 m up, looking across it (the replays'
+ *   run-outs and lbws): the striker's end on the left, the bowler's on the right. 640x360, drawn at 2x.
  */
 
 const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
@@ -78,6 +80,13 @@ export const HI_REGION = Object.freeze({ x: 130, y: 104, w: 380, h: 192 });
 /** The TV camera: distance (m) from the middle of the ground, how far it looks down, and its focal length (px). */
 export const TV = Object.freeze({ distance: 1100, down: 20, focal: 3750, cx: 320, cy: 194 });
 
+/** The world turned round for end 1 (venue-map.js mapToWorld): x and z both flip, about the middle. */
+function turned(end, { eye, forward, right }) {
+  const turn = (p, point) =>
+    end === 0 ? v3(p.x, p.y, point ? p.z - MID_PITCH : p.z) : v3(-p.x, p.y, point ? MID_PITCH - p.z : -p.z);
+  return { eye: turn(eye, true), forward: turn(forward, false), right: turn(right, false) };
+}
+
 /** The TV camera's eye and axes in the world (behind the striker, looking towards the bowler's end). */
 function tvAxes() {
   const a = (TV.down * Math.PI) / 180;
@@ -93,14 +102,8 @@ function tvAxes() {
  * ({ x, y, w, h } in its px) at `scale` times the detail.
  */
 export function tvCamera(end, scale = 1, region = { x: 0, y: 0, w: 640, h: 360 }) {
-  const { eye, forward, right } = tvAxes();
-  // The world turned round for end 1 (venue-map.js mapToWorld): x and z both flip, about the middle.
-  const turn = (p, point) =>
-    end === 0 ? v3(p.x, p.y, point ? p.z - MID_PITCH : p.z) : v3(-p.x, p.y, point ? MID_PITCH - p.z : -p.z);
   return pinhole({
-    eye: turn(eye, true),
-    forward: turn(forward, false),
-    right: turn(right, false),
+    ...turned(end, tvAxes()),
     fx: TV.focal * scale,
     fy: TV.focal * scale,
     cx: (TV.cx - region.x) * scale,
@@ -126,6 +129,53 @@ export function tvWideCamera() {
       // A 1.8 m figure is 8 px x 1.45 x s tall (render/tiny-figures.js), so s from his true height on screen.
       const ppm = (TV.focal / p.depth) * Math.cos((TV.down * Math.PI) / 180);
       return { x: p.x, y: p.y, s: (1.8 * ppm) / 11.6 };
+    },
+    unproject(sx, sy) {
+      const d = cam.ray(sx, sy);
+      const t = d.y < -1e-9 ? -eye.y / d.y : 1e6;
+      return { x: eye.x + d.x * t, z: eye.z + d.z * t };
+    },
+  };
+}
+
+/** The side-on camera: how far out square (m), how high, its focal length (px) and where the pitch sits. */
+export const SIDE = Object.freeze({ distance: 50, height: 5, focal: 800, cx: 320, cy: 200 });
+
+/** Its eye and axes in the world: out on the off side (+x), tipped down so the middle of the pitch is at cy. */
+function sideAxes() {
+  const a = Math.atan2(SIDE.height, SIDE.distance);
+  return {
+    eye: v3(SIDE.distance, SIDE.height, MID_PITCH),
+    forward: v3(-Math.cos(a), -Math.sin(a), 0),
+    right: v3(0, 0, 1),
+  };
+}
+
+/** The side-on camera in the map for the bowler bowling from `end`, at `scale` times the detail. */
+export function sideCamera(end, scale = 1) {
+  return pinhole({
+    ...turned(end, sideAxes()),
+    fx: SIDE.focal * scale,
+    fy: SIDE.focal * scale,
+    cx: SIDE.cx * scale,
+    cy: SIDE.cy * scale,
+    w: 640 * scale,
+    h: 360 * scale,
+  });
+}
+
+/** The side-on camera for the wide view's drawing (render/camera.js), like tvWideCamera. */
+export function sideWideCamera() {
+  const { eye, forward, right } = sideAxes();
+  const f = SIDE.focal;
+  const cam = pinhole({ eye, forward, right, fx: f, fy: f, cx: SIDE.cx, cy: SIDE.cy, w: 640, h: 360 });
+  return {
+    tv: true,
+    side: true,
+    project(x, y, z) {
+      const p = cam.project(v3(x, y, z));
+      if (!p) return { x: SIDE.cx, y: -999, s: 0 };
+      return { x: p.x, y: p.y, s: (1.8 * (f / p.depth)) / 11.6 };
     },
     unproject(sx, sy) {
       const d = cam.ray(sx, sy);

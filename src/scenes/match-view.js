@@ -51,6 +51,7 @@ import { drawBowlerRig } from "../render/bowler/bowler-draw.js";
 import { closeArt, drawCloseBoard } from "./venue-view.js";
 import { runBarOf } from "./run-bar.js";
 import { drawRunBar } from "../render/run-bar.js";
+import { drawNearStumps, drawBrokenStumps, nearStumpsCast } from "../render/near-stumps.js";
 
 /** The score box's left edge (render/hud.js drawScoreBox: 132 wide, 4 from the right). */
 const SCORE_BOX_LEFT = WIDTH - 4 - 132;
@@ -202,18 +203,15 @@ function drawClose(scene) {
   // The near stumps: the striker's, or the bowler's end when the camera is there.
   const nearEnd = fromBowler ? 1 : 0;
   const nearZ = fromBowler ? PITCH_LENGTH - 0.02 : 0.02;
-  const stumpsArt = scene.game.images.stumps;
+  // Drawn through the close camera (render/near-stumps.js), in the ground's own colours.
+  const stumpsZ = fromBowler ? PITCH_LENGTH : 0;
+  const stumpColours = scene.ground?.stumps;
   sprites.push({
     z: nearZ,
-    cast: {
-      x: 0,
-      z: nearZ,
-      height: 0.71,
-      screen: { x: 296 + stumpsArt.width / 2, y: 270 + CLOSE_Y_OFFSET + stumpsArt.height, heightPx: stumpsArt.height },
-    },
+    cast: nearStumpsCast(nearZ),
     draw: () => {
-      if (!stumpsBroken(scene, nearEnd)) ctx.drawImage(scene.game.images.stumps, 296, 270 + CLOSE_Y_OFFSET);
-      else drawBrokenStumps(fromBowler ? PITCH_LENGTH : 0);
+      if (!stumpsBroken(scene, nearEnd)) drawNearStumps(stumpsZ, stumpColours);
+      else drawBrokenStumps(stumpsZ, stumpColours);
     },
   });
 
@@ -388,16 +386,6 @@ function stumpsBroken(scene, end) {
   if (end === 1) return !!runOutHere;
   if (cur?.play?.res?.bowled && cur.contactDone && !cur.delivery.noBall) return true;
   return !!(rec?.wicket && (rec.wicket.how === "bowled" || rec.wicket.how === "stumped" || runOutHere));
-}
-
-function drawBrokenStumps(z) {
-  const base = projectClose(0, 0, z);
-  const h = 58;
-  drawLine(base.x - 16, base.y, base.x - 16, base.y - h, 6, "#8a4a1a");
-  drawLine(base.x - 15, base.y, base.x - 15, base.y - h, 2, "#e9d2a8");
-  drawLine(base.x + 15, base.y, base.x + 15, base.y - h, 6, "#8a4a1a");
-  drawLine(base.x + 16, base.y, base.x + 16, base.y - h, 2, "#e9d2a8");
-  drawLine(base.x, base.y, base.x + 9, base.y - h + 6, 6, "#7a4015");
 }
 
 /** Blinking crosshair where the player is aiming to pitch the ball. */

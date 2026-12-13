@@ -1,13 +1,16 @@
 import { mouse } from "../engine/input.js";
-import { MID_PITCH, PITCH_LENGTH } from "../sim/geometry.js";
+import { MID_PITCH } from "../sim/geometry.js";
 import { setWideView, viewFacing } from "../render/camera.js";
+import { wideShot } from "./wide-shots.js";
 
 /**
  * The wide view's TV camera, directing itself (TODO.md, Grounds): it turns and zooms from one spot, a
  * window on the whole-ground picture (render/camera.js setWideView).
- *   - Cutting to it after a shot, it opens on the wicket and the ball, and keeps both in shot all the way:
- *     the whole pitch (so you can judge the running) with the ball, or the fielder going for it, holding it
- *     or throwing it, easing out as they go.
+ *   - Cutting to it after a shot, it frames the moment (scenes/wide-shots.js): the whole pitch while
+ *     they're running, a step ahead of the ball; in on the ball and the catcher when a catch is on; the
+ *     throw, the stumps and the batter racing it; the chase to the rope; pulled back under a six.
+ *   - It moves like a camera operator: on a spring that settles with a touch of overshoot, quicker for the
+ *     sharp moments, and it cuts straight to a catch.
  *   - Once the ball's dead it holds a moment, then pulls back to the whole ground (as it is between overs).
  *   - Placing the field, it eases in on the square while you move a fielder inside the circle, keeping the
  *     spot under the pointer still, and back out when you put him down.
@@ -18,9 +21,13 @@ import { setWideView, viewFacing } from "../render/camera.js";
 /** The closest it zooms (the square at 3x, the ground's 3x picture: render/venue/venue-build.js). */
 export const MAX_ZOOM = 3;
 const WHOLE = { zoom: 1, cx: 320, cy: 180 };
-/** How quickly it eases to where it's going (s), and how long it holds once the ball's dead. */
-const EASE = 0.38;
+/** How long it holds once the ball's dead (s); longer on a wicket or a boundary. */
 const HOLD = 1.4;
+const HOLD_BIG = 2.2;
+/** The spring's damping: under 1, so it settles with a little overshoot. Its stiffness is the shot's. */
+const DAMPING = 0.72;
+/** Stiffness between balls, and placing the field. */
+const CALM = 6;
 /** Room round what's framed (px of the whole-ground frame), and the circle where a fielder is close in (m). */
 const PAD = { x: 46, y: 30 };
 const CLOSE_IN = 30;
@@ -29,6 +36,7 @@ const DELIVERY = new Set(["ready", "setup", "runup", "flight"]);
 
 /** The window framing these whole-frame points with room round them, the square's middle if none. */
 function frameAround(points, most = MAX_ZOOM) {
+  points = points.filter(Boolean);
   const x0 = Math.min(...points.map((p) => p.x)) - PAD.x;
   const x1 = Math.max(...points.map((p) => p.x)) + PAD.x;
   const y0 = Math.min(...points.map((p) => p.y)) - PAD.y * 1.6;
@@ -65,28 +73,54 @@ function target(scene, cam, state) {
     state.held = null;
   }
   if (live && cur.contactDone) {
+    const big = !!(live.wicket || live.boundary);
     if (live.dead) state.deadAt ??= scene.now;
-    if (state.deadAt !== undefined && scene.now - state.deadAt > HOLD) return WHOLE;
-    if (state.deadAt !== undefined && state.held) return state.held;
-    // The whole wicket (both sets of stumps, so the running can be judged) and the ball, and the fielder
-    // who matters: throwing it, holding it, or going for it.
-    const points = [
-      at({ x: -2, z: -1 }),
-      at({ x: 2, z: -1 }),
-      at({ x: -2, z: PITCH_LENGTH + 1 }),
-      at({ x: 2, z: PITCH_LENGTH + 1 }),
-    ];
-    const ball = live.ball;
-    if (!(ball.held >= 0)) points.push(at(ball.pos, ball.pos.y));
-    const who = ball.throwing ? ball.throwing.fielder : ball.held >= 0 ? ball.held : live.plan?.fielder;
-    if (who !== undefined && live.fielders[who]) points.push(at(live.fielders[who].pos));
-    state.held = frameAround(points);
+    if (state.deadAt !== undefined && scene.now - state.deadAt > (big ? HOLD_BIG : HOLD)) return WHOLE;
+    // Dead and nothing more to follow: hold where it was (a catch held on the catcher, though).
+    if (state.deadAt !== undefined && state.held && !(live.wicket?.how === "caught" && live.ball.held >= 0)) return state.held;
+    const shot = wideShot(live);
+    state.shot = shot;
+    state.held = {
+      ...frameAround(
+        shot.points.map((p) => p && at(p, p.y ?? 0)),
+        shot.most,
+      ),
+      stiff: shot.stiff,
+    };
     return state.held;
   }
   state.deadAt = undefined;
   state.held = null;
+  state.shot = null;
   if (scene.cam === "wide" && DELIVERY.has(scene.phase)) return square(MAX_ZOOM);
   return WHOLE;
+}
+
+/**
+ * Each of the window's numbers on a spring towards where it's wanted (the zoom in log steps, so zooming in
+ * and out feel alike): stiffness `k` (1/s), damped a little short of settling dead, so it just overshoots.
+ */
+function springTowards(state, want, k, dt) {
+  const v = (state.v ??= { zoom: 0, cx: 0, cy: 0 });
+  // Small steps, so a slow frame doesn't fling it.
+  const steps = Math.max(1, Math.ceil(dt / (1 / 120)));
+  const h = dt / steps;
+  for (let i = 0; i < steps; i++) {
+    for (const [key, now, goal] of [
+      ["zoom", Math.log(state.zoom), Math.log(want.zoom)],
+      ["cx", state.cx, want.cx],
+      ["cy", state.cy, want.cy],
+    ]) {
+      v[key] += (k * k * (goal - now) - 2 * DAMPING * k * v[key]) * h;
+      const next = now + v[key] * h;
+      state[key] = key === "zoom" ? Math.exp(next) : next;
+    }
+    // Never past the picture: the whole ground at the widest, the square's detail at the closest.
+    if (state.zoom < 1 || state.zoom > MAX_ZOOM) {
+      state.zoom = Math.min(MAX_ZOOM, Math.max(1, state.zoom));
+      v.zoom = 0;
+    }
+  }
 }
 
 /** Move the wide camera for this frame (`dt` s): call before anything reads the wide view's projection. */
@@ -100,18 +134,19 @@ export function directWide(scene, dt) {
     state.shown = false;
     return;
   }
-  const want = inside(target(scene, cam, state));
+  const aim = target(scene, cam, state);
+  const want = { ...inside(aim), stiff: aim.stiff };
   // Holding a fielder: zoom about the pointer, so the spot under it stays put.
   const anchor = scene.phase === "fieldEdit" && scene.dragIdx >= 0 ? { x: mouse.x, y: mouse.y } : null;
   const under = anchor && { x: (anchor.x - 320) / state.zoom + state.cx, y: (anchor.y - 180) / state.zoom + state.cy };
-  if (!state.shown) {
-    // A cut: straight to the framing.
-    Object.assign(state, want, { shown: true });
+  // A cut straight to a new shot that asks for one (a catch), or to the first framing.
+  const kind = state.shot?.kind;
+  const cutTo = state.shot?.cut && kind !== state.lastKind && state.shown;
+  state.lastKind = kind;
+  if (!state.shown || cutTo) {
+    Object.assign(state, want, { shown: true, v: { zoom: 0, cx: 0, cy: 0 } });
   } else {
-    const k = 1 - Math.exp(-dt / EASE);
-    state.zoom = Math.exp(Math.log(state.zoom) + (Math.log(want.zoom) - Math.log(state.zoom)) * k);
-    state.cx += (want.cx - state.cx) * k;
-    state.cy += (want.cy - state.cy) * k;
+    springTowards(state, want, want.stiff ?? CALM, dt);
     if (under) {
       state.cx = under.x - (anchor.x - 320) / state.zoom;
       state.cy = under.y - (anchor.y - 180) / state.zoom;

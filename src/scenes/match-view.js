@@ -21,7 +21,7 @@ import {
 import { drawFigure, drawBall, drawShadow, setShadowStretch, setShadowCast, playerKit } from "../render/sprites.js";
 import { drawBooth, boothShowing } from "../render/booth.js";
 import { drawBallTrail, drawPitchReticle } from "../render/ball-trail.js";
-import { shakeOffset } from "./match-feedback.js";
+import { shakeOffset, pulseScale } from "./match-feedback.js";
 import { STRIKER_X } from "./batter-pose.js";
 import { HUD_Y, drawScoreBar, drawScoreBox, drawMiniMap, drawBanners } from "../render/hud.js";
 import { drawCallLine } from "../render/call-line.js";
@@ -49,6 +49,7 @@ import { assistOf } from "./assists.js";
 import { bowlerSkeleton } from "../render/bowler/bowler-skeleton.js";
 import { drawBowlerRig } from "../render/bowler/bowler-draw.js";
 import { closeArt, drawCloseBoard } from "./venue-view.js";
+import { tiltPx, fillTiltSky } from "./close-tilt.js";
 import { runBarOf } from "./run-bar.js";
 import { drawRunBar } from "../render/run-bar.js";
 import { drawNearStumps, drawBrokenStumps, nearStumpsCast } from "../render/near-stumps.js";
@@ -71,7 +72,15 @@ export function drawPicture(scene) {
   else {
     // Without cast silhouettes (SIMPLE effects) the close figures' shadows streak away from the sun too.
     setShadowCast(closeStreak(scene));
+    // Tilted up after a skied ball (scenes/close-tilt.js): the picture moved down, more sky over it.
+    const tilt = tiltPx(scene);
+    if (tilt) {
+      fillTiltSky(closeArt(scene), tilt);
+      ctx.save();
+      ctx.translate(0, tilt);
+    }
     drawClose(scene);
+    if (tilt) ctx.restore();
     setShadowCast(null);
   }
 }
@@ -81,14 +90,24 @@ export function drawMatch(scene) {
     drawReplay(scene);
     return;
   }
-  // A sweet strike or broken stumps shakes the picture (not the scoreboard) by a pixel.
+  // A big moment shakes the picture (not the scoreboard) and punches it in a touch.
   const shake = shakeOffset(scene.juice, scene.now);
-  if (shake) {
+  const zoom = pulseScale(scene.juice, scene.now);
+  const moved = shake || zoom !== 1;
+  if (moved) {
     ctx.save();
-    ctx.translate(shake.x, shake.y);
+    if (shake) ctx.translate(shake.x, shake.y);
+    if (zoom !== 1) {
+      // About the batter in the close view, the middle of the frame in the wide.
+      const fx = WIDTH / 2;
+      const fy = showingWide(scene) ? HUD_Y / 2 : HUD_Y * 0.62;
+      ctx.translate(fx, fy);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-fx, -fy);
+    }
   }
   drawPicture(scene);
-  if (shake) ctx.restore();
+  if (moved) ctx.restore();
   // The time of day's grade, over everything on the field (not the scoreboard and panels drawn after).
   gradeFrame(ctx, scene.light);
   if (raining(scene)) drawRain(scene.now);

@@ -7,7 +7,7 @@ import * as beats from "./booth-beats.js";
 import { keys } from "../engine/input.js";
 import { sfx } from "../engine/audio.js";
 import { PITCH_LENGTH } from "../sim/geometry.js";
-import { timeFactor, onContact, hitStop } from "./match-feedback.js";
+import { timeFactor, onContact, hitStop, kick, pulse, slowMo } from "./match-feedback.js";
 
 /**
  * The ball in flight in the match scene: ball time, the bat or pad meeting it, the ball in play
@@ -65,6 +65,7 @@ export function updateFlight(scene, dt) {
     const live = play.live;
     for (let i = 0; live.t < cur.t && i++ < 50; ) live.step(Math.min(1 / 120, cur.t - live.t + 1e-6));
     scene.handleEvents(live.events);
+    catchMoment(scene, live);
     if (scene.cam === "auto" && scene.view === "close" && !res.touchedBat && cur.t > res.start.t + 0.9 && !live.dead)
       scene.view = "wide";
     if (
@@ -123,6 +124,25 @@ export function runCommand(scene, live, end) {
   }
 }
 
+/** How long before a catch arrives (ball time, s) the slow motion starts. */
+const CATCH_SLOW_LEAD = 0.3;
+
+/**
+ * A catch about to arrive: the ball slows for a beat (match-feedback.js slowMo). Not while the player is
+ * fielding, where the press is timed to it and slowing it would make it easier.
+ */
+function catchMoment(scene, live) {
+  const cur = scene.cur;
+  const plan = live.plan;
+  if (cur.catchSlowed || scene.human === "bowl" || live.dead || plan?.kind !== "catch") return;
+  if (live.ball.bounced || live.ball.held >= 0 || live.ball.throwing) return;
+  const due = plan.t - live.t;
+  if (due > 0 && due < CATCH_SLOW_LEAD) {
+    cur.catchSlowed = true;
+    slowMo(scene.juice, scene.now);
+  }
+}
+
 /** Turn new live-ball events into sounds and banners. */
 export function handleEvents(scene, events) {
   const cur = scene.cur;
@@ -138,14 +158,19 @@ export function handleEvents(scene, events) {
         // One crowd cue per live event; drawing never schedules audio.
         playBroadcast("six");
         sfx.cheer(1);
+        kick(scene.juice, scene.now, 2);
+        pulse(scene.juice, scene.now, 0.04);
         break;
       case "catch":
         sfx.gloves();
         sfx.cheer(0.9);
+        kick(scene.juice, scene.now, 2);
+        pulse(scene.juice, scene.now, 0.05);
         break;
       case "drop":
         scene.banner("DROPPED!", COLORS.red, 1.2, 3, 60);
         sfx.groan();
+        kick(scene.juice, scene.now, 1);
         break;
       case "runout":
       case "stumped": {
@@ -186,6 +211,8 @@ export function handleEvents(scene, events) {
 /** Send bails and splinters flying from the stumps at depth z. */
 export function knockStumps(scene, z, wide = false) {
   hitStop(scene.juice, scene.now);
+  kick(scene.juice, scene.now, 3);
+  pulse(scene.juice, scene.now, 0.05);
   for (let i = 0; i < 6; i++) {
     scene.particles.push({
       x: (Math.random() - 0.5) * 0.2,

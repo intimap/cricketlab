@@ -167,7 +167,10 @@
       "lines": {
         "bunnings": ["{need} OFF THE LAST BALL. A SHADE AMBITIOUS.", "{need} OFF THE LAST. EVEN A NO-BALL WON'T SAVE THEM."],
         "lorry": ["{need} OFF THE LAST BALL! IT'S ALL OVER, SURELY!", "{need} OFF ONE! THAT'S A MOUNTAIN!"],
-        "grog": ["{need} OFF ONE BALL. SHORT OF A NO-BALL, THE BOWLERS HAVE DONE IT.", "{need} OFF ONE BALL. BOWL IT LEGAL AND IT'S YOURS."]
+        "grog": [
+          "{need} OFF ONE BALL. SHORT OF A NO-BALL, THE BOWLERS HAVE DONE IT.",
+          "{need} OFF ONE BALL. BOWL IT LEGAL AND IT'S YOURS."
+        ]
       }
     },
     {

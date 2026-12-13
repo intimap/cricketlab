@@ -1,0 +1,88 @@
+{
+  "about": "A short answer from the other voice in the box to a remark just made (sim/booth-editor.js): dry Bunnings or tactical Grog after Lorry's shouting (shout), Lorry or Bunnings after Grog's theory (theory), Lorry or Grog after Bunnings' understatement (dry). Never on a wicket, a finish or the over's end.",
+  "groups": [
+    {
+      "situation": "reply",
+      "case": "shout",
+      "kind": "banter",
+      "lines": {
+        "bunnings": [
+          "QUITE.",
+          "INDEED.",
+          "HE'LL BE PLEASED WITH THAT.",
+          "STEADY ON, BILL.",
+          "A DECENT SHOT, I'LL GRANT.",
+          "WE HEARD YOU, BILL. SO DID THE CAR PARK.",
+          "MARVELLOUS. NOW BREATHE.",
+          "THERE GOES BILL'S VOICE.",
+          "BILL, THE MICROPHONE IS QUITE SENSITIVE.",
+          "IT WAS RATHER GOOD."
+        ],
+        "grog": [
+          "IT WAS A GOOD SHOT, BILL. LET'S NOT BUILD HIM A STATUE.",
+          "THE BOWLER GAVE HIM THAT ONE.",
+          "THAT WAS THE LENGTH. NOT THE GENIUS.",
+          "FAIR ENOUGH. BUT LOOK WHERE THE FIELD WAS.",
+          "THE CAPTAIN WILL MOVE SOMEONE NOW.",
+          "HE'S PLAYED THAT SHOT A HUNDRED TIMES, BILL.",
+          "GOOD. BUT IT WAS THERE TO BE HIT.",
+          "CALM DOWN. IT'S ONE BALL."
+        ]
+      }
+    },
+    {
+      "situation": "reply",
+      "case": "theory",
+      "kind": "banter",
+      "lines": {
+        "lorry": [
+          "YOU AND YOUR PLANS, TONY!",
+          "TONY'S DRAWING DIAGRAMS AGAIN!",
+          "SPEAK ENGLISH, TONY!",
+          "I'LL TAKE YOUR WORD FOR IT!",
+          "I'VE NO IDEA WHAT THAT MEANS, BUT I LOVE IT!",
+          "THERE GOES THE WHITEBOARD!",
+          "TONY, YOU'VE BEEN READING AGAIN!",
+          "HE'S GOT A FLIP CHART UNDER THE DESK!"
+        ],
+        "bunnings": [
+          "TONY HAS BEEN UP ALL NIGHT WITH THAT ONE.",
+          "A THEORY. WE SHALL SEE.",
+          "THE BOWLER MAY NOT HAVE READ YOUR NOTES, TONY.",
+          "VERY GOOD, TONY. NOW TELL THE BOWLER.",
+          "I SUSPECT HE'S RIGHT. I USUALLY DO.",
+          "THAT'S THE SORT OF THING THAT SOUNDS RIGHT.",
+          "WELL PUT.",
+          "NOTED, TONY."
+        ]
+      }
+    },
+    {
+      "situation": "reply",
+      "case": "dry",
+      "kind": "banter",
+      "lines": {
+        "lorry": [
+          "RICHIE, SAY IT WITH FEELING!",
+          "YOU'VE GOT TO GET MORE INTO IT, RICHIE!",
+          "THAT'S RICHIE FOR 'GOODNESS ME'!",
+          "HA! LOVE IT!",
+          "RICHIE, YOU SLAY ME!",
+          "PUT THAT ON A T-SHIRT!",
+          "THAT'S GOING IN THE HIGHLIGHTS!",
+          "RICHIE'S EYEBROW MOVED! THAT'S HUGE!"
+        ],
+        "grog": [
+          "HE'S NOT WRONG.",
+          "SPOT ON, RICHIE.",
+          "SAID IT BETTER THAN I COULD.",
+          "THAT'S ABOUT THE SIZE OF IT.",
+          "A WISE MAN, RICHIE.",
+          "EXACTLY RIGHT.",
+          "HARD TO ARGUE WITH THAT.",
+          "YOU'VE BEEN WATCHING TOO LONG, RICHIE."
+        ]
+      }
+    }
+  ]
+}

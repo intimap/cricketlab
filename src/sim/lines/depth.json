@@ -107,22 +107,22 @@
       "kind": "shot",
       "lines": {
         "bunnings": [
-          "NOBODY OUT AT {where}. THERE STILL ISN'T.",
-          "THE FIELD LEFT {where} EMPTY. {b} NOTICED.",
-          "{where} UNGUARDED. SOMEONE MAY BE MOVED THERE SHORTLY.",
-          "A GAP AT {where}, AND {b} WENT THROUGH IT."
+          "{where}, AND NOBODY OUT THERE. THERE STILL ISN'T.",
+          "THE FIELD LEFT THAT SPACE EMPTY. {b} NOTICED.",
+          "{where}, WHERE NOBODY WAS. SOMEONE MAY BE MOVED THERE SHORTLY.",
+          "A GAP IN THE FIELD, AND {b} WENT THROUGH IT."
         ],
         "lorry": [
-          "NOBODY AT {where}! THAT'S AN OPEN DOOR!",
-          "{b} FOUND THE HOLE! {where} WAS WIDE OPEN!",
-          "WHERE WAS THE FIELDER?! NOBODY AT {where}!",
-          "ACRES OF SPACE AT {where}! {b} SAW IT A MILE OFF!"
+          "{where}! NOBODY THERE! THAT'S AN OPEN DOOR!",
+          "{b} FOUND THE HOLE! NOBODY OUT THERE!",
+          "WHERE WAS THE FIELDER?! NOBODY IN THE DEEP!",
+          "ACRES OF SPACE! {b} SAW IT A MILE OFF!"
         ],
         "grog": [
-          "THERE'S NO-ONE DEEP AT {where}. YOU CAN'T BOWL THERE WITH THAT FIELD.",
-          "{b} HAS READ THE FIELD. {where} IS THE GAP, AND HE'LL KEEP AIMING FOR IT.",
-          "BOWL TO YOUR FIELD OR MOVE IT. {where} IS OPEN.",
-          "THE CAPTAIN WILL PUT SOMEONE AT {where} AFTER THAT. HE HAS TO."
+          "NO-ONE IN THE DEEP THERE. YOU CAN'T BOWL THAT LINE WITH THAT FIELD.",
+          "{b} HAS READ THE FIELD. HE'LL KEEP AIMING {where}.",
+          "BOWL TO YOUR FIELD OR MOVE IT. NOBODY OUT THERE.",
+          "THE CAPTAIN WILL PUT SOMEONE OUT THERE AFTER THAT. HE HAS TO."
         ]
       }
     },
@@ -133,18 +133,18 @@
       "lines": {
         "bunnings": [
           "THEY HAD A MAN THERE. HE WAS A SPECTATOR.",
-          "PAST THE FIELDER AT {where}. HE'LL PRETEND HE WASN'T THERE.",
+          "PAST THE MAN IN THE DEEP. HE'LL PRETEND HE WASN'T THERE.",
           "STRAIGHT AT THE MAN IN THE DEEP, AND STILL FOUR.",
           "THE FIELD WAS RIGHT. THE SHOT WAS BETTER."
         ],
         "lorry": [
           "THE FIELDER WAS RIGHT THERE AND IT STILL BEAT HIM!",
-          "HE HIT IT PAST THE MAN AT {where}! SHEER POWER!",
+          "{where}, PAST THE MAN IN THE DEEP! SHEER POWER!",
           "TOO HARD FOR THE MAN IN THE DEEP! FOUR!",
           "THEY PUT A MAN THERE FOR THAT EXACT SHOT AND IT DIDN'T MATTER!"
         ],
         "grog": [
-          "THEY'VE GOT A MAN AT {where} AND IT STILL GOES. NOTHING WRONG WITH THE PLAN.",
+          "THEY'VE GOT A MAN OUT THERE AND IT STILL GOES. NOTHING WRONG WITH THE PLAN.",
           "THE FIELD WAS SET FOR THAT. {b} JUST HIT IT TOO WELL.",
           "SWEEPER WAS THERE. WHEN IT'S HIT THAT HARD, YOU NEED TWO.",
           "NO COMPLAINTS FOR THE BOWLER. RIGHT FIELD, RIGHT LENGTH, BETTER SHOT."

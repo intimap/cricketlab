@@ -235,7 +235,8 @@ src/
     commentators.js   commentary voices and compatible booth entry points
     lines.js          the commentary's words, loaded from lines/*.json: per voice, per case, by format
     lines/            the line files (JSON): calls, results, overs, stories, moments, colour, scene, reads,
-                      finishes, banter, memory (the match memory's moments), depth (the deeper reads)
+                      finishes, banter, memory (the match memory's moments), depth (the deeper reads), jokes
+                      (running jokes, a stage at a time), replies (one voice answering another)
     situations.js     every situation the lines are for: its rest, its {facts} and its cases
     booth-editor.js   every ball: the caller's call, then a remark (or an exchange) from the other two voices;
                       the run-up remark and the start-of-over remark; the voice lean and no-repeat memory
@@ -246,6 +247,7 @@ src/
     booth-context.js  read-only match situations and story priorities
     booth-depth.js    the deeper reads over several balls: a set-up paying off, a boundary against the field, a
                       batter's favourite side, the quickest ball, a first innings against par, amends, a let-off out
+    booth-asides.js   the running jokes that build through a match, and the other voice's quick answer to a remark
     booth-stories.js  personality-specific analysis, reactions and banter
     booth-chat.js     between-balls chat topics for the box
     booth-policy.js   final HPD duplication and booth line validation
@@ -532,7 +534,10 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   resting is said, by the voice its kind leans to (Grog the bowling, Lorry the shots, Bunnings the match, the
   players and the quips), never by the caller. Everyday reads are said on most balls, not all; no kind gets
   more than two in a row unless it's notable; a written line isn't said twice in a match until its pool runs
-  dry. Quiet passages and quiet overs' ends can bring an exchange between two voices. As the bowler runs in,
+  dry. Quiet passages and quiet overs' ends can bring an exchange between two voices, or
+  the next stage of the match's running joke (`sim/booth-asides.js`); now and then the other voice answers a
+  remark (a dry word after Lorry's shouting over a boundary). The ball after a wicket breathes: only what's
+  notable is said. As the bowler runs in,
   a pattern in the over so far (`sim/runup-reads.js`) gets a short word, once an over; at the start of an
   over, what's new (the powerplay, a Test's new day, the follow-on).
   The rest: `sim/call.js` owns the factual play description (HPD), which every line is checked against

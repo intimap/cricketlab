@@ -3,6 +3,7 @@
  * many balls the box rests after saying it (`rest`), the facts its lines may use as {placeholders} beyond
  * the batter {b} and bowler {w}, and, for a situation split by case, the cases there are.
  *
+ * `answer`: a reply to the voice who just spoke, written only for the other two.
  * `short`: lines said in the run-up, kept to RUNUP_CHARS so they're done before he lets go. `exchanges`: the
  * situation's words are exchanges between the voices rather than single lines.
  *
@@ -250,4 +251,19 @@ export const SITUATIONS = {
   firstInningsPar: { rest: 0, facts: ["score", "par", "proj"], cases: ["ahead", "behind", "par"] },
   redemption: { rest: 0, facts: ["n"] },
   letoffEnds: { rest: 0, facts: ["gained"] },
+
+  // --- Running jokes through a match (jokes.json) and a quick answer from the other voice (replies.json). ---
+  runningJoke: {
+    rest: 0,
+    exchanges: true,
+    cases: ["pigeon1", "pigeon2", "pigeon3", "tea1", "tea2", "tea3", "notebook1", "notebook2", "notebook3"].concat([
+      "banner1",
+      "banner2",
+      "banner3",
+      "stat1",
+      "stat2",
+      "stat3",
+    ]),
+  },
+  reply: { rest: 0, answer: true, cases: ["shout", "theory", "dry"] },
 };

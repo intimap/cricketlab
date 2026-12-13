@@ -155,12 +155,17 @@ test("no line is written twice for the same situation", () => {
 });
 
 test("every situation and case has something for every voice to say", () => {
-  for (const [situation, { cases, exchanges }] of Object.entries(SITUATIONS)) {
+  for (const [situation, { cases, exchanges, answer }] of Object.entries(SITUATIONS)) {
     for (const c of cases ?? [undefined]) {
       const at = `${situation}${c !== undefined ? `:${c}` : ""}`;
       if (exchanges) assert.ok(exchangesFor(situation, c).length, `${at} has no exchanges`);
       if (exchanges && !anyLines(situation, c).length) continue;
       assert.ok(anyLines(situation, c).length, `${at} has no lines`);
+      // An answer is written only for the two voices who'd give it, never the one being answered.
+      if (answer) {
+        assert.ok(voiceLines(situation, c).filter((l) => l.length).length >= 2, `${at} needs two voices answering`);
+        continue;
+      }
       voiceLines(situation, c).forEach((lines, i) => assert.ok(lines.length, `${at} has nothing for ${VOICES[i]}`));
     }
   }

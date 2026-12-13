@@ -181,8 +181,8 @@ export const SITUATIONS = {
   thirdRun: { rest: 18 },
 
   // --- The match's state (sim/match-situations.js; finishes.json): the end of a chase, the tail, a Test. ---
-  chaseLastTwo: { rest: 3, facts: ["need", "left"], cases: ["easy", "even", "steep"] },
-  chaseLastOver: { rest: 0, facts: ["need", "left"], cases: ["easy", "even", "steep"] },
+  chaseLastTwo: { rest: 5, facts: ["need", "left"], cases: ["easy", "even", "steep"] },
+  chaseLastOver: { rest: 2, facts: ["need", "left"], cases: ["easy", "even", "steep"] },
   chaseLastBall: { rest: 0, facts: ["need", "left"], cases: ["1", "2", "3", "4", "5", "6", "more"] },
   scoresLevel: { rest: 6, facts: ["need", "left"] },
   closingOut: { rest: 12, facts: ["need", "left"] },

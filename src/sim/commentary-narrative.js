@@ -89,7 +89,7 @@ export function trackBall(narrative, rec, inn) {
 }
 
 /** `over` is a tracked snapshot or the zero-based completed over number. */
-export function getOverSummary(inn, over = (inn?.overNo ?? 0) - 1) {
+export function getOverSummary(inn, over = (inn?.overNo ?? 0) - 1, { lead = true } = {}) {
   const snapshot = typeof over === "object" ? over : summaries.get(inn)?.get(over);
   if (!snapshot) return "";
   const f = snapshot.figures;
@@ -98,8 +98,9 @@ export function getOverSummary(inn, over = (inn?.overNo ?? 0) - 1) {
     : snapshot.runs === 0
       ? "A scoreless over."
       : `${snapshot.runs} from the over.`;
+  // `lead: false` when the box has just said the over's runs (a maiden, a big over), so it isn't said twice.
   return (
-    `${recap} ${snapshot.name}: ${f.overs} over${f.overs === "1" ? "" : "s"}, ` +
+    `${lead ? `${recap} ` : ""}${snapshot.name}: ${f.overs} over${f.overs === "1" ? "" : "s"}, ` +
     `${f.maidens} maiden${f.maidens === 1 ? "" : "s"}, ${f.wickets} for ${f.runs}. ` +
     `${snapshot.score} after ${snapshot.overs} over${snapshot.overs === "1" ? "" : "s"}.`
   );

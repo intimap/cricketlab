@@ -846,13 +846,17 @@
       "lines": {
         "bunnings": [
           "{b} HAS {r} FROM {n} BALLS. IN SOMETHING OF A HURRY.",
-          "{r} FROM {n}. THE BOWLERS WOULD LIKE A WORD.",
-          "{b} IS IN SOMETHING OF A RUSH. {r} FROM {n}."
+          "{b}: {r} OFF {n} BALLS. THE BOWLERS WOULD LIKE A WORD.",
+          "{b} IS IN SOMETHING OF A RUSH. {r} FROM {n} BALLS."
         ],
-        "lorry": ["{r} OFF {n}! {b} IS ON FIRE!", "{b} IS SMASHING IT! {r} OFF {n}!", "{r} FROM {n} BALLS! THIS IS CARNAGE!"],
+        "lorry": [
+          "{r} OFF {n} BALLS FOR {b}! HE'S ON FIRE!",
+          "{b} IS SMASHING IT! {r} OFF {n} BALLS!",
+          "{r} FROM {n} BALLS! {b} IS CAUSING CARNAGE!"
+        ],
         "grog": [
           "{r} FROM {n} BALLS. THE CAPTAIN HAS TO FIND SOMETHING DIFFERENT FOR {b}.",
-          "{r} OFF {n}. THEY NEED A WICKET OR THIS GETS AWAY FROM THEM.",
+          "{b}: {r} OFF {n} BALLS. THEY NEED A WICKET OR THIS GETS AWAY.",
           "AT THIS RATE {b} WINS IT ON HIS OWN. CHANGE THE PLAN."
         ]
       }

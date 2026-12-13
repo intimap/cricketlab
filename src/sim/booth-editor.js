@@ -9,6 +9,10 @@ import { loggedBall, runupRead } from "./runup-reads.js";
 
 /** Moments of the over itself: said as the over ends, before the recap (which otherwise keeps the second voice quiet). */
 const OVER_MOMENTS = new Set(["maiden", "maidenAgain", "bigOver", "tightSpell", "equation"]);
+/** Everything that states the chase's equation shares one rest, so it isn't said ball after ball. */
+const CHASE = new Set(["equation", "closingOut"]);
+/** Over moments that already say the over's runs, so the recap after them leaves its "N from the over" out. */
+const SAYS_RUNS = new Set(["maiden", "maidenAgain", "bigOver"]);
 
 /** Quiet outcomes, said calmly once a passage has gone quiet (no shouting over a run of dots). */
 const CALM = new Set(["defend", "leave", "beaten", "miss", "pad", "stopped", "miscue", "edgeDot", "offCentreDot", "single"]);
@@ -87,8 +91,11 @@ export class BoothEditor {
     // Match the energy to the passage: a quiet spell gets quiet calls.
     if (primary && this.quiet >= QUIET_PASSAGE && CALM.has(primary.category)) primary = calmly(primary);
     this.remember(rec, context.inn);
+    const lead = !SAYS_RUNS.has(rec.moment?.kind);
     const recap =
-      context.applied?.overEnded && context.commentary ? boothChat(context.commentary, context.inn, rng, { rec, fits, hpd }) : [];
+      context.applied?.overEnded && context.commentary
+        ? boothChat(context.commentary, context.inn, rng, { rec, fits, hpd, lead })
+        : [];
     const overMoment = recap.length > 0 && OVER_MOMENTS.has(rec.moment?.kind) ? rec.moment.kind : null;
     const analysis = this.context(rec, hpd, names, rng, fits, {
       ...context,
@@ -176,7 +183,7 @@ export class BoothEditor {
       const key = kase !== undefined ? `${situation}:${kase}` : situation;
       if (this.ball - (this.topics.get(key) ?? -Infinity) < rest) continue;
       // Closely related story names cannot evade a topic cooldown.
-      const group = situation.startsWith("chase") ? "chase" : (SHARED[situation] ?? situation);
+      const group = CHASE.has(situation) || situation.startsWith("chase") ? "chase" : (SHARED[situation] ?? situation);
       if (this.ball - (this.topics.get(group) ?? -Infinity) < rest) continue;
       if (!option.key && option.topic === this.lastTopic && rest > 0) continue;
       const kind = kindOf(situation);

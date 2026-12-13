@@ -310,7 +310,21 @@
       "case": "1",
       "kind": "call",
       "lines": {
-        "any": ["ONE.", "THEY TAKE A SINGLE.", "A QUICK SINGLE."]
+        "any": [
+          "ONE.",
+          "THEY TAKE A SINGLE.",
+          "A QUICK SINGLE.",
+          "JUST THE ONE.",
+          "AND THEY SCAMPER ONE.",
+          "ONE, AND THE STRIKE CHANGES.",
+          "A SINGLE.",
+          "THEY JOG THROUGH FOR ONE.",
+          "CUT OFF. ONE.",
+          "ONE TO THE SWEEPER.",
+          "TAKEN ON THE RING. SINGLE.",
+          "AND THEY'RE OFF FOR ONE.",
+          "PUSHED INTO THE GAP. ONE."
+        ]
       }
     },
     {
@@ -318,7 +332,18 @@
       "case": "2",
       "kind": "call",
       "lines": {
-        "any": ["THEY COME BACK FOR TWO.", "TWO RUNS.", "THEY RUN TWO."]
+        "any": [
+          "THEY COME BACK FOR TWO.",
+          "TWO RUNS.",
+          "THEY RUN TWO.",
+          "TWO, HARD RUN.",
+          "BACK FOR THE SECOND. TWO.",
+          "INTO THE GAP FOR TWO.",
+          "GOOD RUNNING. TWO.",
+          "TWO, AND THE THROW'S TOO LATE.",
+          "THEY TURN IT INTO TWO.",
+          "SPACE OUT THERE. TWO."
+        ]
       }
     },
     {
@@ -326,7 +351,16 @@
       "case": "3",
       "kind": "call",
       "lines": {
-        "any": ["THREE RUNS.", "THEY RUN THREE.", "ALL THE WAY BACK FOR THREE."]
+        "any": [
+          "THREE RUNS.",
+          "THEY RUN THREE.",
+          "ALL THE WAY BACK FOR THREE.",
+          "THREE! SUPERB RUNNING.",
+          "CHASED DOWN. THREE.",
+          "THREE, AND THEY'RE PUFFING.",
+          "A LONG CHASE. THREE TO THEM.",
+          "SAVED ON THE ROPE. THREE."
+        ]
       }
     },
     {
@@ -334,7 +368,20 @@
       "case": "six",
       "kind": "call",
       "lines": {
-        "any": ["SIX!", "THAT'S GONE ALL THE WAY. SIX!", "OUT OF HERE! SIX!"]
+        "any": [
+          "SIX!",
+          "THAT'S GONE ALL THE WAY. SIX!",
+          "OUT OF HERE! SIX!",
+          "INTO THE CROWD! SIX!",
+          "MAXIMUM!",
+          "HUGE! SIX!",
+          "UP AND OVER! SIX!",
+          "THAT'S MILES! SIX!",
+          "GONE! ALL THE WAY!",
+          "CLEARED IT WITH EASE. SIX.",
+          "DEEP INTO THE STANDS!",
+          "OVER THE ROPE! SIX!"
+        ]
       }
     },
     {
@@ -342,7 +389,20 @@
       "case": "four",
       "kind": "call",
       "lines": {
-        "any": ["FOUR!", "RACES AWAY. FOUR!", "ALL THE WAY FOR FOUR!"]
+        "any": [
+          "FOUR!",
+          "RACES AWAY. FOUR!",
+          "ALL THE WAY FOR FOUR!",
+          "FOUR. NEVER A CHANCE.",
+          "BEATS THE DIVE. FOUR!",
+          "PIERCES THE FIELD. FOUR!",
+          "TO THE ROPE!",
+          "THAT'S FOUR.",
+          "SPLITS THE FIELD! FOUR!",
+          "ONE BOUNCE AND OVER. FOUR.",
+          "NOBODY'S STOPPING THAT. FOUR.",
+          "TOO QUICK FOR THE FIELDER. FOUR!"
+        ]
       }
     },
     {
@@ -350,7 +410,20 @@
       "case": "fielded",
       "kind": "call",
       "lines": {
-        "any": ["STRAIGHT TO THE FIELDER. NO RUN.", "FIELDED. NO RUN.", "WELL STOPPED. NO RUN."]
+        "any": [
+          "STRAIGHT TO THE FIELDER. NO RUN.",
+          "FIELDED. NO RUN.",
+          "WELL STOPPED. NO RUN.",
+          "STOPPED IN THE RING.",
+          "FINDS THE FIELDER.",
+          "GOOD STOP. NO RUN.",
+          "CUT OFF. THEY STAY HOME.",
+          "RIGHT AT HIM. NOTHING.",
+          "SHARP IN THE FIELD. DOT.",
+          "DIVING STOP! NO RUN.",
+          "PICKED UP CLEANLY. NO RUN.",
+          "FIELDED, AND THEY THINK BETTER OF IT."
+        ]
       }
     },
     {

@@ -4,26 +4,13 @@
 // Each ball: the caller's call (on the HUD line in the game), then the box's remarks from the other two, with
 // the run-up remark and the start-of-over remark where there is one. Presentation dice are seeded so a run
 // can be repeated. A whole match is played (both innings; a Test to its end), as the computer against itself.
-import { Match } from "../src/sim/match.js";
-import { Rng } from "../src/sim/rng.js";
-import { australia, england } from "../src/sim/teams.js";
-import { boothCall } from "../src/sim/commentators.js";
 import { kindOf } from "../src/sim/lines.js";
 import { COMMENTATORS } from "../src/sim/commentators.js";
-import { declareAdvised } from "../src/sim/test-match.js";
-import { fitsBox } from "../src/render/booth.js";
-import { fitsHud } from "../src/render/call-line.js";
+import { playMatch } from "./commentary-play.mjs";
 
 const [format = "t20", seedArg = "1", mode = ""] = process.argv.slice(2);
 const seed = Number(seedArg);
 const quiet = mode === "quiet";
-const overs = { t20: 20, odi: 50, test: 0 }[format];
-const m = new Match(australia(), england(), ["green", "dust", "cracked"][seed % 3], overs, new Rng(seed), "bat", {
-  ...(format === "test" ? { test: true } : { innings: 2 }),
-});
-// Presentation dice, seeded.
-const dice = new Rng(seed * 7919 + 1);
-const rng = { random: () => dice.next(), chance: (p) => dice.next() < p, pick: (xs) => xs[Math.floor(dice.next() * xs.length)] };
 const name = (who) => COMMENTATORS[who].name.split(" ").pop().padEnd(8);
 const say = (line) => quiet || console.log(line);
 
@@ -34,40 +21,20 @@ const count = (topic) => {
   tally.kinds[kind] = (tally.kinds[kind] ?? 0) + 1;
 };
 
-for (;;) {
-  const inn = m.inn;
-  say(`\n=== ${inn.batTeam.name} BATTING (${format.toUpperCase()}) ===`);
-  while (!inn.isOver) {
-    if (m.needOver) m.startOver();
-    const caller = inn.overNo % 3;
-    const editor = m.comm.booth;
-    if (inn.ballInOver === 0) {
-      const remark = editor.overStart(inn, m, { caller, rng, fits: fitsBox });
-      if (remark) {
-        tally.overStart++;
-        count(remark.topic);
-        say(`        [over] ${name(remark.who)} ${remark.text}`);
-      }
+const m = playMatch(format, seed, {
+  onInnings: (inn) => say(`\n=== ${inn.batTeam.name} BATTING (${format.toUpperCase()}) ===`),
+  onBall: ({ rec, primary, box, runup, overStart }) => {
+    if (overStart) {
+      tally.overStart++;
+      count(overStart.topic);
+      say(`        [over] ${name(overStart.who)} ${overStart.text}`);
     }
-    const runup = editor.runup(inn, { caller, rng, fits: fitsBox });
     if (runup) {
       tally.runup++;
       count(runup.topic);
       say(`        [run-up] ${name(runup.who)} ${runup.text}`);
     }
-    const { rec, applied } = m.simBall();
-    const names = { batter: inn.bat[rec.wicket ? rec.wicket.batter : rec.striker].p.short, bowler: inn.bowl[rec.bowler].p.short };
-    const { calls } = boothCall(rec, rec.call, names, rng, m.comm, fitsBox, {
-      inn,
-      match: m,
-      applied,
-      fitsCall: fitsHud,
-      commentary: m.comm,
-      narrative: m.comm.narrative,
-    });
     tally.balls++;
-    const primary = calls.find((c) => c.topic === "ballCall");
-    const box = calls.filter((c) => c !== primary);
     if (box.some((c) => c.topic !== "overSummary")) tally.spoken++;
     if (box.some((c, i) => i > 0 && c.topic === box[i - 1].topic && c.topic !== "overSummary")) tally.exchanges++;
     say(`${rec.over}.${rec.ball}  ${name(rec.over % 3)} ${primary?.text ?? "-"}`);
@@ -75,12 +42,8 @@ for (;;) {
       count(c.topic);
       say(`        ${name(c.who)} ${c.text}`);
     }
-    if (applied.overEnded && m.clock && m.human === "bat" && declareAdvised(m)) m.declare();
-  }
-  if (!m.hasNextInnings) break;
-  m.nextInnings();
-  m.human = "bat";
-}
+  },
+});
 
 const pct = (n) => `${((100 * n) / tally.balls).toFixed(0)}%`;
 console.log(`\n${format.toUpperCase()}, seed ${seed}: ${m.result?.text ?? ""}`);

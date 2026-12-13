@@ -166,8 +166,8 @@
       "kind": "match",
       "lines": {
         "bunnings": ["{need} OFF THE LAST BALL. A SHADE AMBITIOUS.", "{need} OFF THE LAST. EVEN A NO-BALL WON'T SAVE THEM."],
-        "lorry": ["{need} OFF THE LAST BALL! IT'S ALL OVER, SURELY!", "{need} OFF ONE! IT'S ALL OVER!"],
-        "grog": ["{need} OFF ONE BALL. THE BOWLING SIDE HAVE DONE IT.", "{need} OFF ONE BALL. THE BOWLERS HAVE WON THIS WELL."]
+        "lorry": ["{need} OFF THE LAST BALL! IT'S ALL OVER, SURELY!", "{need} OFF ONE! THAT'S A MOUNTAIN!"],
+        "grog": ["{need} OFF ONE BALL. SHORT OF A NO-BALL, THE BOWLERS HAVE DONE IT.", "{need} OFF ONE BALL. BOWL IT LEGAL AND IT'S YOURS."]
       }
     },
     {
@@ -190,7 +190,7 @@
           "{need} FROM {left}. THE BOWLING SIDE MAY START TO RELAX.",
           "{need} FROM {left}. THE BATTING SIDE IS RUNNING OUT OF ROAD."
         ],
-        "lorry": ["{need} OFF {left}! THAT'S SURELY BEYOND THEM NOW!", "{need} OFF {left}! THE BOWLERS HAVE DONE IT!"],
+        "lorry": ["{need} OFF {left}! THAT'S SURELY BEYOND THEM NOW!", "{need} OFF {left}! THE BOWLERS CAN SMELL IT!"],
         "grog": [
           "{need} FROM {left}. JUST DON'T BOWL NO-BALLS AND WIDES.",
           "{need} FROM {left}. BOWL STRAIGHT AND LET THEM TAKE THE RISKS."

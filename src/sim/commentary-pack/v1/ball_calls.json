@@ -17,7 +17,7 @@
         "rec.shot": "leave",
         "rec.contact": "none"
       },
-      "text": "{b} watches it go. No run.",
+      "text": "{b} lets it go.",
       "repeat_group": "ball_calls.leave_watch",
       "weight": 1,
       "priority": 25,
@@ -36,7 +36,7 @@
         "rec.shot": "leave",
         "rec.contact": "none"
       },
-      "text": "No stroke from {b}. Nothing added.",
+      "text": "Shoulders arms, {b}.",
       "repeat_group": "ball_calls.leave_restraint",
       "weight": 1,
       "priority": 25,
@@ -55,7 +55,7 @@
         "rec.shot": "leave",
         "rec.contact": "none"
       },
-      "text": "Allowed to pass. The score stays as it was.",
+      "text": "Left alone. {b} wasn't interested.",
       "repeat_group": "ball_calls.leave_pass",
       "weight": 1,
       "priority": 25,
@@ -74,7 +74,7 @@
         "rec.shot": "leave",
         "rec.contact": "none"
       },
-      "text": "{b} follows that one with the eyes, not the bat. No run.",
+      "text": "Eyes on it, bat out of the way. Well left.",
       "repeat_group": "ball_calls.leave_watch",
       "weight": 1,
       "priority": 25,
@@ -93,7 +93,7 @@
         "rec.shot": "leave",
         "rec.contact": "none"
       },
-      "text": "No temptation for {b}. Left alone.",
+      "text": "{b} watches it into the gloves.",
       "repeat_group": "ball_calls.leave_restraint",
       "weight": 1,
       "priority": 25,
@@ -112,7 +112,7 @@
         "rec.shot": "leave",
         "rec.contact": "none"
       },
-      "text": "Through without a stroke. No run.",
+      "text": "No stroke offered. Through to the keeper.",
       "repeat_group": "ball_calls.leave_pass",
       "weight": 1,
       "priority": 25,
@@ -131,7 +131,7 @@
         "rec.shot": "leave",
         "rec.contact": "none"
       },
-      "text": "{b} is happy to wait. Lets that one go.",
+      "text": "{b} is happy to wait for the next one.",
       "repeat_group": "ball_calls.leave_patience",
       "weight": 1,
       "priority": 25,
@@ -150,7 +150,7 @@
         "rec.shot": "leave",
         "rec.contact": "none"
       },
-      "text": "The ball is watched through by {b}. Nothing doing.",
+      "text": "Let go. Nothing there for {b}.",
       "repeat_group": "ball_calls.leave_patience",
       "weight": 1,
       "priority": 25,
@@ -170,7 +170,7 @@
         "rec.contact": "none",
         "rec.seenBall.line": "off"
       },
-      "text": "Outside off, and {b} watches it pass. No run.",
+      "text": "Outside off, and {b} lets it pass.",
       "repeat_group": "ball_calls.leave_off_watch",
       "weight": 1,
       "priority": 35,
@@ -190,7 +190,7 @@
         "rec.contact": "none",
         "rec.seenBall.line": "off"
       },
-      "text": "{b} leaves the one outside off. Nothing added.",
+      "text": "{b} leaves well alone outside off.",
       "repeat_group": "ball_calls.leave_off_restraint",
       "weight": 1,
       "priority": 35,
@@ -210,7 +210,7 @@
         "rec.contact": "none",
         "rec.seenBall.line": "off"
       },
-      "text": "No stroke offered outside off stump. No run.",
+      "text": "Bat up high. That's outside off and ignored.",
       "repeat_group": "ball_calls.leave_off_watch",
       "weight": 1,
       "priority": 35,
@@ -230,7 +230,7 @@
         "rec.contact": "none",
         "rec.seenBall.line": "off"
       },
-      "text": "{b} keeps the bat out of that one. Left outside off.",
+      "text": "{b} judges the line and lets it go.",
       "repeat_group": "ball_calls.leave_off_restraint",
       "weight": 1,
       "priority": 35,
@@ -250,7 +250,7 @@
         "rec.contact": "none",
         "rec.seenBall.line": "off"
       },
-      "text": "The ball is outside off; {b} lets it continue on its way.",
+      "text": "Fishing outside off? Not {b}. Left.",
       "repeat_group": "ball_calls.leave_off_pass",
       "weight": 1,
       "priority": 35,
@@ -270,7 +270,7 @@
         "rec.contact": "none",
         "rec.seenBall.line": "off"
       },
-      "text": "{b} declines the invitation outside off. No run.",
+      "text": "{b} declines the invitation outside off.",
       "repeat_group": "ball_calls.leave_off_patience",
       "weight": 1,
       "priority": 35,
@@ -290,7 +290,7 @@
         "rec.contact": "none",
         "rec.seenBall.line": "off"
       },
-      "text": "Outside the off stump. Left alone.",
+      "text": "A probing line, left with care.",
       "repeat_group": "ball_calls.leave_off_pass",
       "weight": 1,
       "priority": 35,
@@ -310,7 +310,7 @@
         "rec.contact": "none",
         "rec.seenBall.line": "off"
       },
-      "text": "{b} waits for something else. No shot outside off.",
+      "text": "{b} knows where off stump is. Left.",
       "repeat_group": "ball_calls.leave_off_patience",
       "weight": 1,
       "priority": 35,
@@ -330,7 +330,7 @@
         "rec.contact": "none",
         "rec.seenBall.line": "wide"
       },
-      "text": "Width outside off, and {b} leaves it. No run.",
+      "text": "Too wide to bother with. {b} leaves.",
       "repeat_group": "ball_calls.leave_width_watch",
       "weight": 1,
       "priority": 35,
@@ -350,7 +350,7 @@
         "rec.contact": "none",
         "rec.seenBall.line": "wide"
       },
-      "text": "{b} has no interest in following that wide one.",
+      "text": "{b} won't chase that.",
       "repeat_group": "ball_calls.leave_width_restraint",
       "weight": 1,
       "priority": 35,
@@ -370,7 +370,7 @@
         "rec.contact": "none",
         "rec.seenBall.line": "wide"
       },
-      "text": "A wide line outside off. No stroke, no run.",
+      "text": "Well wide of off. Not worth a stroke.",
       "repeat_group": "ball_calls.leave_width_pass",
       "weight": 1,
       "priority": 35,
@@ -390,7 +390,7 @@
         "rec.contact": "none",
         "rec.seenBall.line": "wide"
       },
-      "text": "{b} can afford to leave that line. Nothing added.",
+      "text": "{b} can afford to leave that line.",
       "repeat_group": "ball_calls.leave_width_patience",
       "weight": 1,
       "priority": 35,
@@ -410,7 +410,7 @@
         "rec.contact": "none",
         "rec.seenBall.line": "wide"
       },
-      "text": "Out there outside off. {b} doesn't go after it.",
+      "text": "Wasted width. {w} will want that back.",
       "repeat_group": "ball_calls.leave_width_restraint",
       "weight": 1,
       "priority": 35,
@@ -430,7 +430,7 @@
         "rec.contact": "none",
         "rec.seenBall.line": "wide"
       },
-      "text": "Allowed to pass well outside off. No run.",
+      "text": "Miles outside off. Let go.",
       "repeat_group": "ball_calls.leave_width_pass",
       "weight": 1,
       "priority": 35,
@@ -450,7 +450,7 @@
         "rec.contact": "none",
         "rec.seenBall.line": "wide"
       },
-      "text": "{b} watches the ball outside off and keeps the bat away.",
+      "text": "{b} lets the wide one sail through.",
       "repeat_group": "ball_calls.leave_width_watch",
       "weight": 1,
       "priority": 35,
@@ -470,7 +470,7 @@
         "rec.contact": "none",
         "rec.seenBall.line": "wide"
       },
-      "text": "That line gets no response from {b}. Left alone.",
+      "text": "Nothing to play at. {b} stands tall and leaves.",
       "repeat_group": "ball_calls.leave_width_patience",
       "weight": 1,
       "priority": 35,
@@ -490,7 +490,7 @@
         "rec.contact": "middle",
         "rec.shotName": "forward defence"
       },
-      "text": "Forward defence from {b}. No run.",
+      "text": "Forward defence from {b}.",
       "repeat_group": "ball_calls.defence_forward_block",
       "weight": 1,
       "priority": 40,
@@ -510,7 +510,7 @@
         "rec.contact": "middle",
         "rec.shotName": "forward defence"
       },
-      "text": "{b} meets it with the middle in defence. Nothing added.",
+      "text": "Smothered on the front foot.",
       "repeat_group": "ball_calls.defence_forward_middle",
       "weight": 1,
       "priority": 40,
@@ -530,7 +530,7 @@
         "rec.contact": "middle",
         "rec.shotName": "forward defence"
       },
-      "text": "Blocked on the front foot. The score doesn't move.",
+      "text": "{b} leans into it. Dead bat.",
       "repeat_group": "ball_calls.defence_forward_block",
       "weight": 1,
       "priority": 40,
@@ -550,7 +550,7 @@
         "rec.contact": "middle",
         "rec.shotName": "forward defence"
       },
-      "text": "{b} is content to defend that one. No run.",
+      "text": "Long stride, soft hands. Blocked.",
       "repeat_group": "ball_calls.defence_forward_patience",
       "weight": 1,
       "priority": 40,
@@ -570,7 +570,7 @@
         "rec.contact": "middle",
         "rec.shotName": "forward defence"
       },
-      "text": "A clean defensive contact from {b}. No run.",
+      "text": "{b} gets well forward and kills it.",
       "repeat_group": "ball_calls.defence_forward_middle",
       "weight": 1,
       "priority": 40,
@@ -590,7 +590,7 @@
         "rec.contact": "middle",
         "rec.shotName": "forward defence"
       },
-      "text": "The front-foot block is all {b} wants there.",
+      "text": "Pushed back down the pitch.",
       "repeat_group": "ball_calls.defence_forward_patience",
       "weight": 1,
       "priority": 40,
@@ -610,7 +610,7 @@
         "rec.contact": "middle",
         "rec.shotName": "forward defence"
       },
-      "text": "Played defensively on the front foot. Nothing doing.",
+      "text": "Head over it. Textbook from {b}.",
       "repeat_group": "ball_calls.defence_forward_block",
       "weight": 1,
       "priority": 40,
@@ -630,7 +630,7 @@
         "rec.contact": "middle",
         "rec.shotName": "forward defence"
       },
-      "text": "{b} finds the middle with the forward defence. No run.",
+      "text": "{b} meets it with the full face. Back to {w}.",
       "repeat_group": "ball_calls.defence_forward_middle",
       "weight": 1,
       "priority": 40,
@@ -650,7 +650,7 @@
         "rec.contact": "middle",
         "rec.shotName": "back-foot defence"
       },
-      "text": "Back-foot defence. No run for {b}.",
+      "text": "Back and across, {b} blocks it.",
       "repeat_group": "ball_calls.defence_back_block",
       "weight": 1,
       "priority": 40,
@@ -670,7 +670,7 @@
         "rec.contact": "middle",
         "rec.shotName": "back-foot defence"
       },
-      "text": "{b} meets it cleanly on the back foot. Nothing added.",
+      "text": "{b} rides the bounce and defends.",
       "repeat_group": "ball_calls.defence_back_middle",
       "weight": 1,
       "priority": 40,
@@ -690,7 +690,7 @@
         "rec.contact": "middle",
         "rec.shotName": "back-foot defence"
       },
-      "text": "Blocked from the back foot. The score stays put.",
+      "text": "Back-foot defence, dropped at the feet.",
       "repeat_group": "ball_calls.defence_back_block",
       "weight": 1,
       "priority": 40,
@@ -710,7 +710,7 @@
         "rec.contact": "middle",
         "rec.shotName": "back-foot defence"
       },
-      "text": "{b} goes back to defend. No run.",
+      "text": "{b} gets in line on the back foot.",
       "repeat_group": "ball_calls.defence_back_patience",
       "weight": 1,
       "priority": 40,
@@ -730,7 +730,7 @@
         "rec.contact": "middle",
         "rec.shotName": "back-foot defence"
       },
-      "text": "Middle of the bat in defence. {b} adds nothing.",
+      "text": "Back in the crease, nice and still. Blocked.",
       "repeat_group": "ball_calls.defence_back_middle",
       "weight": 1,
       "priority": 40,
@@ -750,7 +750,7 @@
         "rec.contact": "middle",
         "rec.shotName": "back-foot defence"
       },
-      "text": "A defensive response on the back foot. No run there.",
+      "text": "{b} stands tall and keeps it out.",
       "repeat_group": "ball_calls.defence_back_patience",
       "weight": 1,
       "priority": 40,
@@ -770,7 +770,7 @@
         "rec.contact": "middle",
         "rec.shotName": "back-foot defence"
       },
-      "text": "{b} plays the back-foot block. Nothing doing.",
+      "text": "Played late off the back foot. No run.",
       "repeat_group": "ball_calls.defence_back_block",
       "weight": 1,
       "priority": 40,
@@ -790,7 +790,7 @@
         "rec.contact": "middle",
         "rec.shotName": "back-foot defence"
       },
-      "text": "Clean contact with that back-foot defence. No run.",
+      "text": "Back-foot block. {w} tries again.",
       "repeat_group": "ball_calls.defence_back_middle",
       "weight": 1,
       "priority": 40,
@@ -810,7 +810,7 @@
         "rec.contact": "middle",
         "rec.bounceNote": "low"
       },
-      "text": "Keeps low, but {b} gets bat to it. No run.",
+      "text": "Keeps low! {b} jams the bat down in time.",
       "repeat_group": "ball_calls.defence_low_response",
       "weight": 1,
       "priority": 50,
@@ -830,7 +830,7 @@
         "rec.contact": "middle",
         "rec.bounceNote": "low"
       },
-      "text": "Low bounce there. {b} defends it.",
+      "text": "That one scuttled. {b} digs it out.",
       "repeat_group": "ball_calls.defence_low_warning",
       "weight": 1,
       "priority": 50,
@@ -850,7 +850,7 @@
         "rec.contact": "middle",
         "rec.bounceNote": "low"
       },
-      "text": "{b} deals with one that stays down. Nothing added.",
+      "text": "Kept low! Kept out, just.",
       "repeat_group": "ball_calls.defence_low_response",
       "weight": 1,
       "priority": 50,
@@ -870,7 +870,7 @@
         "rec.contact": "middle",
         "rec.bounceNote": "low"
       },
-      "text": "A reminder about the bounce. Blocked by {b}.",
+      "text": "{b} has to get right down on that one.",
       "repeat_group": "ball_calls.defence_low_warning",
       "weight": 1,
       "priority": 50,
@@ -890,7 +890,7 @@
         "rec.contact": "middle",
         "rec.bounceNote": "low"
       },
-      "text": "Less bounce than expected. {b} makes the defensive contact.",
+      "text": "Stayed low. Good reactions from {b}.",
       "repeat_group": "ball_calls.defence_low_response",
       "weight": 1,
       "priority": 50,
@@ -910,7 +910,7 @@
         "rec.contact": "middle",
         "rec.bounceNote": "low"
       },
-      "text": "That one stays low. No run from the defence.",
+      "text": "Barely got above the ankle. Blocked.",
       "repeat_group": "ball_calls.defence_low_warning",
       "weight": 1,
       "priority": 50,
@@ -930,7 +930,7 @@
         "rec.contact": "middle",
         "rec.bounceNote": "low"
       },
-      "text": "{b} manages the low one with the bat. No run.",
+      "text": "Low bounce. {b} keeps it out.",
       "repeat_group": "ball_calls.defence_low_response",
       "weight": 1,
       "priority": 50,
@@ -950,7 +950,7 @@
         "rec.contact": "middle",
         "rec.bounceNote": "low"
       },
-      "text": "Not much lift off the surface. {b} keeps it out.",
+      "text": "{b} gets the bat down on one that skidded through.",
       "repeat_group": "ball_calls.defence_low_warning",
       "weight": 1,
       "priority": 50,
@@ -970,7 +970,7 @@
         "rec.contact": "middle",
         "rec.bounceNote": "high"
       },
-      "text": "Extra bounce, but {b} gets bat on it. No run.",
+      "text": "That one climbed. {b} gets on top of it.",
       "repeat_group": "ball_calls.defence_high_response",
       "weight": 1,
       "priority": 50,
@@ -990,7 +990,7 @@
         "rec.contact": "middle",
         "rec.bounceNote": "high"
       },
-      "text": "That one lifts. {b} makes the defensive contact.",
+      "text": "Extra bounce, but {b} rides it.",
       "repeat_group": "ball_calls.defence_high_warning",
       "weight": 1,
       "priority": 50,
@@ -1010,7 +1010,7 @@
         "rec.contact": "middle",
         "rec.bounceNote": "high"
       },
-      "text": "{b} deals with the bounce and defends. Nothing added.",
+      "text": "Spitting off a length. Fended down.",
       "repeat_group": "ball_calls.defence_high_response",
       "weight": 1,
       "priority": 50,
@@ -1030,7 +1030,7 @@
         "rec.contact": "middle",
         "rec.bounceNote": "high"
       },
-      "text": "More bounce there. No run from the block.",
+      "text": "{b} up on the toes to keep that out.",
       "repeat_group": "ball_calls.defence_high_warning",
       "weight": 1,
       "priority": 50,
@@ -1050,7 +1050,7 @@
         "rec.contact": "middle",
         "rec.bounceNote": "high"
       },
-      "text": "The ball gets up, and {b} meets it in defence.",
+      "text": "Lifted sharply. Defended at chest height.",
       "repeat_group": "ball_calls.defence_high_response",
       "weight": 1,
       "priority": 50,
@@ -1070,7 +1070,7 @@
         "rec.contact": "middle",
         "rec.bounceNote": "high"
       },
-      "text": "A lively bounce. {b} keeps the ball out.",
+      "text": "Steep bounce from {w}. Dealt with.",
       "repeat_group": "ball_calls.defence_high_warning",
       "weight": 1,
       "priority": 50,
@@ -1090,7 +1090,7 @@
         "rec.contact": "middle",
         "rec.bounceNote": "high"
       },
-      "text": "{b} gets the bat to the one that climbs. No run.",
+      "text": "{b} gets high on the toes and drops it down.",
       "repeat_group": "ball_calls.defence_high_response",
       "weight": 1,
       "priority": 50,
@@ -1110,7 +1110,7 @@
         "rec.contact": "middle",
         "rec.bounceNote": "high"
       },
-      "text": "Some lift off the surface. Defended for no run.",
+      "text": "Leapt off the surface. {b} handles it.",
       "repeat_group": "ball_calls.defence_high_warning",
       "weight": 1,
       "priority": 50,
@@ -1128,16 +1128,13 @@
         "rec.padVerdict": "",
         "rec.contact": "middle",
         "rec.shot": {
-          "not_in": [
-            "defend",
-            "leave"
-          ]
+          "not_in": ["defend", "leave"]
         },
         "rec.quality": {
           "gte": 0.55
         }
       },
-      "text": "Finds the middle, but no run for {b}.",
+      "text": "Middled, but straight to the fielder.",
       "repeat_group": "ball_calls.dot_middle_result",
       "weight": 1,
       "priority": 35,
@@ -1155,16 +1152,13 @@
         "rec.padVerdict": "",
         "rec.contact": "middle",
         "rec.shot": {
-          "not_in": [
-            "defend",
-            "leave"
-          ]
+          "not_in": ["defend", "leave"]
         },
         "rec.quality": {
           "gte": 0.55
         }
       },
-      "text": "Clean contact. The score stays where it is.",
+      "text": "{b} hits it well. Nobody home for the run.",
       "repeat_group": "ball_calls.dot_middle_score",
       "weight": 1,
       "priority": 35,
@@ -1182,16 +1176,13 @@
         "rec.padVerdict": "",
         "rec.contact": "middle",
         "rec.shot": {
-          "not_in": [
-            "defend",
-            "leave"
-          ]
+          "not_in": ["defend", "leave"]
         },
         "rec.quality": {
           "gte": 0.55
         }
       },
-      "text": "{b} gets bat on ball nicely. Nothing added.",
+      "text": "Sweetly struck, and stopped.",
       "repeat_group": "ball_calls.dot_middle_result",
       "weight": 1,
       "priority": 35,
@@ -1209,16 +1200,13 @@
         "rec.padVerdict": "",
         "rec.contact": "middle",
         "rec.shot": {
-          "not_in": [
-            "defend",
-            "leave"
-          ]
+          "not_in": ["defend", "leave"]
         },
         "rec.quality": {
           "gte": 0.55
         }
       },
-      "text": "A middled shot, and still a dot in the book.",
+      "text": "Good shot, no reward for {b}.",
       "repeat_group": "ball_calls.dot_middle_score",
       "weight": 1,
       "priority": 35,
@@ -1236,16 +1224,13 @@
         "rec.padVerdict": "",
         "rec.contact": "middle",
         "rec.shot": {
-          "not_in": [
-            "defend",
-            "leave"
-          ]
+          "not_in": ["defend", "leave"]
         },
         "rec.quality": {
           "gte": 0.55
         }
       },
-      "text": "No run, despite the clean contact from {b}.",
+      "text": "Found the middle, found a fielder too.",
       "repeat_group": "ball_calls.dot_middle_result",
       "weight": 1,
       "priority": 35,
@@ -1263,16 +1248,13 @@
         "rec.padVerdict": "",
         "rec.contact": "middle",
         "rec.shot": {
-          "not_in": [
-            "defend",
-            "leave"
-          ]
+          "not_in": ["defend", "leave"]
         },
         "rec.quality": {
           "gte": 0.55
         }
       },
-      "text": "The middle of the bat does the work. No change to the score.",
+      "text": "{b} times it beautifully. Straight at someone.",
       "repeat_group": "ball_calls.dot_middle_score",
       "weight": 1,
       "priority": 35,
@@ -1290,16 +1272,13 @@
         "rec.padVerdict": "",
         "rec.contact": "middle",
         "rec.shot": {
-          "not_in": [
-            "defend",
-            "leave"
-          ]
+          "not_in": ["defend", "leave"]
         },
         "rec.quality": {
           "gte": 0.55
         }
       },
-      "text": "{b} connects cleanly. They take nothing from it.",
+      "text": "That deserved runs. Fielded.",
       "repeat_group": "ball_calls.dot_middle_result",
       "weight": 1,
       "priority": 35,
@@ -1317,16 +1296,13 @@
         "rec.padVerdict": "",
         "rec.contact": "middle",
         "rec.shot": {
-          "not_in": [
-            "defend",
-            "leave"
-          ]
+          "not_in": ["defend", "leave"]
         },
         "rec.quality": {
           "gte": 0.55
         }
       },
-      "text": "A clean strike without a run to show for it.",
+      "text": "Crisp from {b}, but the field is well set.",
       "repeat_group": "ball_calls.dot_middle_score",
       "weight": 1,
       "priority": 35,
@@ -1344,16 +1320,13 @@
         "rec.padVerdict": "",
         "rec.contact": "middle",
         "rec.shot": {
-          "not_in": [
-            "defend",
-            "leave"
-          ]
+          "not_in": ["defend", "leave"]
         },
         "rec.quality": {
           "lt": 0.55
         }
       },
-      "text": "Not quite timed by {b}. No run.",
+      "text": "Not timed. No run.",
       "repeat_group": "ball_calls.dot_timing_result",
       "weight": 1,
       "priority": 35,
@@ -1371,16 +1344,13 @@
         "rec.padVerdict": "",
         "rec.contact": "middle",
         "rec.shot": {
-          "not_in": [
-            "defend",
-            "leave"
-          ]
+          "not_in": ["defend", "leave"]
         },
         "rec.quality": {
           "lt": 0.55
         }
       },
-      "text": "{b} makes contact without finding the timing. Nothing added.",
+      "text": "{b} doesn't get hold of it.",
       "repeat_group": "ball_calls.dot_timing_score",
       "weight": 1,
       "priority": 35,
@@ -1398,16 +1368,13 @@
         "rec.padVerdict": "",
         "rec.contact": "middle",
         "rec.shot": {
-          "not_in": [
-            "defend",
-            "leave"
-          ]
+          "not_in": ["defend", "leave"]
         },
         "rec.quality": {
           "lt": 0.55
         }
       },
-      "text": "A mistimed stroke, and a dot ball.",
+      "text": "Checked, and it dribbles to a fielder.",
       "repeat_group": "ball_calls.dot_timing_result",
       "weight": 1,
       "priority": 35,
@@ -1425,16 +1392,13 @@
         "rec.padVerdict": "",
         "rec.contact": "middle",
         "rec.shot": {
-          "not_in": [
-            "defend",
-            "leave"
-          ]
+          "not_in": ["defend", "leave"]
         },
         "rec.quality": {
           "lt": 0.55
         }
       },
-      "text": "No run. {b} hasn't got hold of that one.",
+      "text": "That came off the bat slowly. Dot.",
       "repeat_group": "ball_calls.dot_timing_score",
       "weight": 1,
       "priority": 35,
@@ -1452,16 +1416,13 @@
         "rec.padVerdict": "",
         "rec.contact": "middle",
         "rec.shot": {
-          "not_in": [
-            "defend",
-            "leave"
-          ]
+          "not_in": ["defend", "leave"]
         },
         "rec.quality": {
           "lt": 0.55
         }
       },
-      "text": "The timing is missing from that shot. No run.",
+      "text": "{b} pushes, but there's no timing there.",
       "repeat_group": "ball_calls.dot_timing_result",
       "weight": 1,
       "priority": 35,
@@ -1479,16 +1440,13 @@
         "rec.padVerdict": "",
         "rec.contact": "middle",
         "rec.shot": {
-          "not_in": [
-            "defend",
-            "leave"
-          ]
+          "not_in": ["defend", "leave"]
         },
         "rec.quality": {
           "lt": 0.55
         }
       },
-      "text": "{b} connects, but it brings nothing to the total.",
+      "text": "Squirted away. They stay put.",
       "repeat_group": "ball_calls.dot_timing_score",
       "weight": 1,
       "priority": 35,
@@ -1506,16 +1464,13 @@
         "rec.padVerdict": "",
         "rec.contact": "middle",
         "rec.shot": {
-          "not_in": [
-            "defend",
-            "leave"
-          ]
+          "not_in": ["defend", "leave"]
         },
         "rec.quality": {
           "lt": 0.55
         }
       },
-      "text": "Not the contact {b} wanted. Nothing doing.",
+      "text": "{b} frowns at that. Mistimed.",
       "repeat_group": "ball_calls.dot_timing_result",
       "weight": 1,
       "priority": 35,
@@ -1533,16 +1488,13 @@
         "rec.padVerdict": "",
         "rec.contact": "middle",
         "rec.shot": {
-          "not_in": [
-            "defend",
-            "leave"
-          ]
+          "not_in": ["defend", "leave"]
         },
         "rec.quality": {
           "lt": 0.55
         }
       },
-      "text": "A shot played without much timing. The score stays put.",
+      "text": "Off the face, nothing on it.",
       "repeat_group": "ball_calls.dot_timing_score",
       "weight": 1,
       "priority": 35,
@@ -1561,7 +1513,7 @@
         "rec.total": 1,
         "rec.boundary": 0
       },
-      "text": "One more for {b}.",
+      "text": "{b} takes one.",
       "repeat_group": "ball_calls.single_score",
       "weight": 1,
       "priority": 25,
@@ -1580,7 +1532,7 @@
         "rec.total": 1,
         "rec.boundary": 0
       },
-      "text": "They take the single. The total moves on.",
+      "text": "Pushed away for a single.",
       "repeat_group": "ball_calls.single_running",
       "weight": 1,
       "priority": 25,
@@ -1599,7 +1551,7 @@
         "rec.total": 1,
         "rec.boundary": 0
       },
-      "text": "{b} adds one more to the tally.",
+      "text": "Easy single for {b}.",
       "repeat_group": "ball_calls.single_strike",
       "weight": 1,
       "priority": 25,
@@ -1618,7 +1570,7 @@
         "rec.total": 1,
         "rec.boundary": 0
       },
-      "text": "A single from that stroke.",
+      "text": "Into the gap, and they jog one.",
       "repeat_group": "ball_calls.single_score",
       "weight": 1,
       "priority": 25,
@@ -1637,7 +1589,7 @@
         "rec.total": 1,
         "rec.boundary": 0
       },
-      "text": "Through for one. Nothing more taken.",
+      "text": "{b} rotates the strike.",
       "repeat_group": "ball_calls.single_running",
       "weight": 1,
       "priority": 25,
@@ -1656,7 +1608,7 @@
         "rec.total": 1,
         "rec.boundary": 0
       },
-      "text": "One to {b}; another small addition.",
+      "text": "Worked away. Single.",
       "repeat_group": "ball_calls.single_strike",
       "weight": 1,
       "priority": 25,
@@ -1675,7 +1627,7 @@
         "rec.total": 1,
         "rec.boundary": 0
       },
-      "text": "The score goes up by one.",
+      "text": "One, and the strike changes.",
       "repeat_group": "ball_calls.single_score",
       "weight": 1,
       "priority": 25,
@@ -1694,7 +1646,7 @@
         "rec.total": 1,
         "rec.boundary": 0
       },
-      "text": "They get a run from it. Just the single.",
+      "text": "Nudged, and away for one.",
       "repeat_group": "ball_calls.single_running",
       "weight": 1,
       "priority": 25,
@@ -1713,7 +1665,7 @@
         "rec.total": 2,
         "rec.boundary": 0
       },
-      "text": "Two added by {b}.",
+      "text": "{b} comes back for two.",
       "repeat_group": "ball_calls.two_result",
       "weight": 1,
       "priority": 25,
@@ -1732,7 +1684,7 @@
         "rec.total": 2,
         "rec.boundary": 0
       },
-      "text": "They come back for a second. Two runs.",
+      "text": "Good running. Two.",
       "repeat_group": "ball_calls.two_running",
       "weight": 1,
       "priority": 25,
@@ -1751,7 +1703,7 @@
         "rec.total": 2,
         "rec.boundary": 0
       },
-      "text": "A couple more to the total.",
+      "text": "Into the gap, two to {b}.",
       "repeat_group": "ball_calls.two_score",
       "weight": 1,
       "priority": 25,
@@ -1770,7 +1722,7 @@
         "rec.total": 2,
         "rec.boundary": 0
       },
-      "text": "{b} gets two from that shot.",
+      "text": "They push hard and get the second.",
       "repeat_group": "ball_calls.two_result",
       "weight": 1,
       "priority": 25,
@@ -1789,7 +1741,7 @@
         "rec.total": 2,
         "rec.boundary": 0
       },
-      "text": "One wasn't enough. They complete the second.",
+      "text": "Placed well. Two runs.",
       "repeat_group": "ball_calls.two_running",
       "weight": 1,
       "priority": 25,
@@ -1808,7 +1760,7 @@
         "rec.total": 2,
         "rec.boundary": 0
       },
-      "text": "Two in the book for {b}.",
+      "text": "{b} turns one into two.",
       "repeat_group": "ball_calls.two_score",
       "weight": 1,
       "priority": 25,
@@ -1827,7 +1779,7 @@
         "rec.total": 2,
         "rec.boundary": 0
       },
-      "text": "A pair of runs from that stroke.",
+      "text": "Hard-run two.",
       "repeat_group": "ball_calls.two_result",
       "weight": 1,
       "priority": 25,
@@ -1846,7 +1798,7 @@
         "rec.total": 2,
         "rec.boundary": 0
       },
-      "text": "They turn it into two. The score moves on.",
+      "text": "Two more, and the fielder was never close.",
       "repeat_group": "ball_calls.two_running",
       "weight": 1,
       "priority": 25,
@@ -1865,7 +1817,7 @@
         "rec.total": 3,
         "rec.boundary": 0
       },
-      "text": "Three runs for {b}.",
+      "text": "Three to {b}!",
       "repeat_group": "ball_calls.three_result",
       "weight": 1,
       "priority": 25,
@@ -1884,7 +1836,7 @@
         "rec.total": 3,
         "rec.boundary": 0
       },
-      "text": "They complete the third. Three added.",
+      "text": "They run three. Superb between the wickets.",
       "repeat_group": "ball_calls.three_running",
       "weight": 1,
       "priority": 25,
@@ -1903,7 +1855,7 @@
         "rec.total": 3,
         "rec.boundary": 0
       },
-      "text": "Three more in the book.",
+      "text": "Into the deep, and back for the third.",
       "repeat_group": "ball_calls.three_score",
       "weight": 1,
       "priority": 25,
@@ -1922,7 +1874,7 @@
         "rec.total": 3,
         "rec.boundary": 0
       },
-      "text": "{b} gets three from that stroke.",
+      "text": "{b} picks out the gap. Three.",
       "repeat_group": "ball_calls.three_result",
       "weight": 1,
       "priority": 25,
@@ -1941,7 +1893,7 @@
         "rec.total": 3,
         "rec.boundary": 0
       },
-      "text": "Back they come once more. Three runs.",
+      "text": "Chased down short of the rope. Three.",
       "repeat_group": "ball_calls.three_running",
       "weight": 1,
       "priority": 25,
@@ -1960,7 +1912,7 @@
         "rec.total": 3,
         "rec.boundary": 0
       },
-      "text": "The total moves up by three.",
+      "text": "Three, and they'll need a breather.",
       "repeat_group": "ball_calls.three_score",
       "weight": 1,
       "priority": 25,
@@ -1979,7 +1931,7 @@
         "rec.total": 3,
         "rec.boundary": 0
       },
-      "text": "A three to {b}. The tally keeps moving.",
+      "text": "{b} times it into space. They run three.",
       "repeat_group": "ball_calls.three_result",
       "weight": 1,
       "priority": 25,
@@ -1998,7 +1950,7 @@
         "rec.total": 3,
         "rec.boundary": 0
       },
-      "text": "They make it through for three.",
+      "text": "Long chase for the fielder. Three runs.",
       "repeat_group": "ball_calls.three_running",
       "weight": 1,
       "priority": 25,
@@ -2017,17 +1969,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "cover drive",
-            "off drive",
-            "straight drive",
-            "on drive",
-            "square drive",
-            "back-foot drive"
-          ]
+          "in": ["cover drive", "off drive", "straight drive", "on drive", "square drive", "back-foot drive"]
         }
       },
-      "text": "{b} plays the {s} for one.",
+      "text": "{b} drives. One.",
       "repeat_group": "ball_calls.drive_single_name",
       "weight": 1,
       "priority": 40,
@@ -2046,17 +1991,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "cover drive",
-            "off drive",
-            "straight drive",
-            "on drive",
-            "square drive",
-            "back-foot drive"
-          ]
+          "in": ["cover drive", "off drive", "straight drive", "on drive", "square drive", "back-foot drive"]
         }
       },
-      "text": "A single from the {s}.",
+      "text": "{s}, single.",
       "repeat_group": "ball_calls.drive_single_result",
       "weight": 1,
       "priority": 40,
@@ -2075,17 +2013,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "cover drive",
-            "off drive",
-            "straight drive",
-            "on drive",
-            "square drive",
-            "back-foot drive"
-          ]
+          "in": ["cover drive", "off drive", "straight drive", "on drive", "square drive", "back-foot drive"]
         }
       },
-      "text": "The {s} brings {b} a run.",
+      "text": "Driven, and they scamper one.",
       "repeat_group": "ball_calls.drive_single_name",
       "weight": 1,
       "priority": 40,
@@ -2104,17 +2035,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "cover drive",
-            "off drive",
-            "straight drive",
-            "on drive",
-            "square drive",
-            "back-foot drive"
-          ]
+          "in": ["cover drive", "off drive", "straight drive", "on drive", "square drive", "back-foot drive"]
         }
       },
-      "text": "Driven, and they take one.",
+      "text": "Nice {s} from {b}, cut off. One.",
       "repeat_group": "ball_calls.drive_single_result",
       "weight": 1,
       "priority": 40,
@@ -2133,17 +2057,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "cover drive",
-            "off drive",
-            "straight drive",
-            "on drive",
-            "square drive",
-            "back-foot drive"
-          ]
+          "in": ["cover drive", "off drive", "straight drive", "on drive", "square drive", "back-foot drive"]
         }
       },
-      "text": "{b} gets one with that {s}.",
+      "text": "{b} leans into the {s}. A single.",
       "repeat_group": "ball_calls.drive_single_name",
       "weight": 1,
       "priority": 40,
@@ -2162,17 +2079,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "cover drive",
-            "off drive",
-            "straight drive",
-            "on drive",
-            "square drive",
-            "back-foot drive"
-          ]
+          "in": ["cover drive", "off drive", "straight drive", "on drive", "square drive", "back-foot drive"]
         }
       },
-      "text": "A drive and a single. The innings moves along.",
+      "text": "The {s} finds the fielder's hand. Just one.",
       "repeat_group": "ball_calls.drive_single_result",
       "weight": 1,
       "priority": 40,
@@ -2191,17 +2101,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "cover drive",
-            "off drive",
-            "straight drive",
-            "on drive",
-            "square drive",
-            "back-foot drive"
-          ]
+          "in": ["cover drive", "off drive", "straight drive", "on drive", "square drive", "back-foot drive"]
         }
       },
-      "text": "One added from the {s}.",
+      "text": "Driven firmly. Single.",
       "repeat_group": "ball_calls.drive_single_name",
       "weight": 1,
       "priority": 40,
@@ -2220,17 +2123,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "cover drive",
-            "off drive",
-            "straight drive",
-            "on drive",
-            "square drive",
-            "back-foot drive"
-          ]
+          "in": ["cover drive", "off drive", "straight drive", "on drive", "square drive", "back-foot drive"]
         }
       },
-      "text": "{b} drives and completes the single.",
+      "text": "{b} pushes the {s}. They take one.",
       "repeat_group": "ball_calls.drive_single_result",
       "weight": 1,
       "priority": 40,
@@ -2249,13 +2145,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "cut",
-            "late cut"
-          ]
+          "in": ["cut", "late cut"]
         }
       },
-      "text": "A {s} from {b}. One run.",
+      "text": "{b} cuts. Single.",
       "repeat_group": "ball_calls.cut_single_name",
       "weight": 1,
       "priority": 40,
@@ -2274,13 +2167,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "cut",
-            "late cut"
-          ]
+          "in": ["cut", "late cut"]
         }
       },
-      "text": "{b} cuts and takes the single.",
+      "text": "Cut away for one.",
       "repeat_group": "ball_calls.cut_single_result",
       "weight": 1,
       "priority": 40,
@@ -2299,13 +2189,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "cut",
-            "late cut"
-          ]
+          "in": ["cut", "late cut"]
         }
       },
-      "text": "One added with the {s}.",
+      "text": "The {s}, fielded on the ring. One.",
       "repeat_group": "ball_calls.cut_single_name",
       "weight": 1,
       "priority": 40,
@@ -2324,13 +2211,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "cut",
-            "late cut"
-          ]
+          "in": ["cut", "late cut"]
         }
       },
-      "text": "Cut away, and they get a run.",
+      "text": "{b} rocks back and cuts. A single.",
       "repeat_group": "ball_calls.cut_single_result",
       "weight": 1,
       "priority": 40,
@@ -2349,13 +2233,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "cut",
-            "late cut"
-          ]
+          "in": ["cut", "late cut"]
         }
       },
-      "text": "The {s} earns {b} one.",
+      "text": "Late on it, cut fine for one.",
       "repeat_group": "ball_calls.cut_single_name",
       "weight": 1,
       "priority": 40,
@@ -2374,13 +2255,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "cut",
-            "late cut"
-          ]
+          "in": ["cut", "late cut"]
         }
       },
-      "text": "{b} finds a single from the cut.",
+      "text": "{s} from {b}. They get one.",
       "repeat_group": "ball_calls.cut_single_result",
       "weight": 1,
       "priority": 40,
@@ -2399,13 +2277,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "cut",
-            "late cut"
-          ]
+          "in": ["cut", "late cut"]
         }
       },
-      "text": "A single to show for that {s}.",
+      "text": "Width, cut, one run.",
       "repeat_group": "ball_calls.cut_single_name",
       "weight": 1,
       "priority": 40,
@@ -2424,13 +2299,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "cut",
-            "late cut"
-          ]
+          "in": ["cut", "late cut"]
         }
       },
-      "text": "Cuts it, and the pair complete one.",
+      "text": "{b} slaps the {s}. Point cuts it off. Single.",
       "repeat_group": "ball_calls.cut_single_result",
       "weight": 1,
       "priority": 40,
@@ -2449,13 +2321,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "leg glance",
-            "clip off the pads"
-          ]
+          "in": ["leg glance", "clip off the pads"]
         }
       },
-      "text": "{b} plays the {s} and takes one.",
+      "text": "Clipped off the pads. One.",
       "repeat_group": "ball_calls.leg_single_name",
       "weight": 1,
       "priority": 40,
@@ -2474,13 +2343,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "leg glance",
-            "clip off the pads"
-          ]
+          "in": ["leg glance", "clip off the pads"]
         }
       },
-      "text": "Worked to the leg side for a single.",
+      "text": "{b} works it to leg for a single.",
       "repeat_group": "ball_calls.leg_single_result",
       "weight": 1,
       "priority": 40,
@@ -2499,13 +2365,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "leg glance",
-            "clip off the pads"
-          ]
+          "in": ["leg glance", "clip off the pads"]
         }
       },
-      "text": "A run from that {s}.",
+      "text": "{s}, and they take one.",
       "repeat_group": "ball_calls.leg_single_name",
       "weight": 1,
       "priority": 40,
@@ -2524,13 +2387,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "leg glance",
-            "clip off the pads"
-          ]
+          "in": ["leg glance", "clip off the pads"]
         }
       },
-      "text": "{b} adds one on the leg side.",
+      "text": "Off the hip, single.",
       "repeat_group": "ball_calls.leg_single_result",
       "weight": 1,
       "priority": 40,
@@ -2549,13 +2409,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "leg glance",
-            "clip off the pads"
-          ]
+          "in": ["leg glance", "clip off the pads"]
         }
       },
-      "text": "The {s} brings a single.",
+      "text": "Tucked away to leg. One to {b}.",
       "repeat_group": "ball_calls.leg_single_name",
       "weight": 1,
       "priority": 40,
@@ -2574,13 +2431,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "leg glance",
-            "clip off the pads"
-          ]
+          "in": ["leg glance", "clip off the pads"]
         }
       },
-      "text": "A leg-side stroke and one more.",
+      "text": "{b} turns it round the corner. Single.",
       "repeat_group": "ball_calls.leg_single_result",
       "weight": 1,
       "priority": 40,
@@ -2599,13 +2453,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "leg glance",
-            "clip off the pads"
-          ]
+          "in": ["leg glance", "clip off the pads"]
         }
       },
-      "text": "One to {b} from the {s}.",
+      "text": "The {s} brings one.",
       "repeat_group": "ball_calls.leg_single_name",
       "weight": 1,
       "priority": 40,
@@ -2624,13 +2475,10 @@
         "rec.total": 1,
         "rec.boundary": 0,
         "rec.shotName": {
-          "in": [
-            "leg glance",
-            "clip off the pads"
-          ]
+          "in": ["leg glance", "clip off the pads"]
         }
       },
-      "text": "They take a single from that leg-side shot.",
+      "text": "Glanced fine. They jog one.",
       "repeat_group": "ball_calls.leg_single_result",
       "weight": 1,
       "priority": 40,
@@ -2645,15 +2493,12 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.total": 0,
         "rec.boundary": 0
       },
-      "text": "Outside edge. No run, and {b} survives.",
+      "text": "Edged! Falls short.",
       "repeat_group": "ball_calls.edge_dot_contact",
       "weight": 1,
       "priority": 45,
@@ -2668,15 +2513,12 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.total": 0,
         "rec.boundary": 0
       },
-      "text": "A nick without a run or a wicket.",
+      "text": "Thick edge, and it dies before the slips.",
       "repeat_group": "ball_calls.edge_dot_result",
       "weight": 1,
       "priority": 45,
@@ -2691,15 +2533,12 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.total": 0,
         "rec.boundary": 0
       },
-      "text": "{b} finds the outside edge of the bat. Nothing added.",
+      "text": "{b} nicks it, but nobody's there.",
       "repeat_group": "ball_calls.edge_dot_contact",
       "weight": 1,
       "priority": 45,
@@ -2714,15 +2553,12 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.total": 0,
         "rec.boundary": 0
       },
-      "text": "An edge, but no dismissal. The score stays put.",
+      "text": "Edge! Bounces in front of the cordon.",
       "repeat_group": "ball_calls.edge_dot_relief",
       "weight": 1,
       "priority": 45,
@@ -2737,15 +2573,12 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.total": 0,
         "rec.boundary": 0
       },
-      "text": "No run from that outside edge.",
+      "text": "That's found the edge. No harm done.",
       "repeat_group": "ball_calls.edge_dot_result",
       "weight": 1,
       "priority": 45,
@@ -2760,15 +2593,12 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.total": 0,
         "rec.boundary": 0
       },
-      "text": "The edge is found; {b} is still there.",
+      "text": "{w} draws the edge. Not quite carrying.",
       "repeat_group": "ball_calls.edge_dot_relief",
       "weight": 1,
       "priority": 45,
@@ -2783,15 +2613,12 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.total": 0,
         "rec.boundary": 0
       },
-      "text": "Off the outside edge. A dot in the book.",
+      "text": "Outside edge, along the ground. Survived.",
       "repeat_group": "ball_calls.edge_dot_contact",
       "weight": 1,
       "priority": 45,
@@ -2806,15 +2633,12 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.total": 0,
         "rec.boundary": 0
       },
-      "text": "{w} gets an edge, but not a wicket. No run.",
+      "text": "Fended at, edged, safe. {b} lives on.",
       "repeat_group": "ball_calls.edge_dot_result",
       "weight": 1,
       "priority": 45,
@@ -2829,16 +2653,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 1,
         "rec.total": 1,
         "rec.boundary": 0
       },
-      "text": "Outside edge, and a single for {b}.",
+      "text": "Edged, and they run one.",
       "repeat_group": "ball_calls.edge_one_result",
       "weight": 1,
       "priority": 45,
@@ -2853,16 +2674,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 1,
         "rec.total": 1,
         "rec.boundary": 0
       },
-      "text": "{w} finds the edge. The batter gets a run.",
+      "text": "Thick edge, single.",
       "repeat_group": "ball_calls.edge_one_bowler",
       "weight": 1,
       "priority": 45,
@@ -2877,16 +2695,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 1,
         "rec.total": 1,
         "rec.boundary": 0
       },
-      "text": "One in the book from an outside edge.",
+      "text": "{b} nicks it into the gap. One.",
       "repeat_group": "ball_calls.edge_one_book",
       "weight": 1,
       "priority": 45,
@@ -2901,16 +2716,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 1,
         "rec.total": 1,
         "rec.boundary": 0
       },
-      "text": "Nicked, and they take one.",
+      "text": "Off the edge, past the slips. One.",
       "repeat_group": "ball_calls.edge_one_result",
       "weight": 1,
       "priority": 45,
@@ -2925,16 +2737,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 1,
         "rec.total": 1,
         "rec.boundary": 0
       },
-      "text": "An edge for the bowler, a single for {b}.",
+      "text": "Not convincing, but it's a run.",
       "repeat_group": "ball_calls.edge_one_bowler",
       "weight": 1,
       "priority": 45,
@@ -2949,16 +2758,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 1,
         "rec.total": 1,
         "rec.boundary": 0
       },
-      "text": "Not the middle, but it still adds one.",
+      "text": "{w} finds the edge. {b} gets one.",
       "repeat_group": "ball_calls.edge_one_book",
       "weight": 1,
       "priority": 45,
@@ -2973,16 +2779,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 1,
         "rec.total": 1,
         "rec.boundary": 0
       },
-      "text": "Off the outside edge for a run.",
+      "text": "Edged down. They sneak a single.",
       "repeat_group": "ball_calls.edge_one_result",
       "weight": 1,
       "priority": 45,
@@ -2997,16 +2800,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 1,
         "rec.total": 1,
         "rec.boundary": 0
       },
-      "text": "A single from that nick. {b} stays in.",
+      "text": "Outside edge, through gully. One.",
       "repeat_group": "ball_calls.edge_one_book",
       "weight": 1,
       "priority": 45,
@@ -3021,16 +2821,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 2,
         "rec.total": 2,
         "rec.boundary": 0
       },
-      "text": "Outside edge. They come back for two.",
+      "text": "Edged through the gap. Two.",
       "repeat_group": "ball_calls.edge_two_result",
       "weight": 1,
       "priority": 45,
@@ -3045,16 +2842,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 2,
         "rec.total": 2,
         "rec.boundary": 0
       },
-      "text": "{w} finds the edge, but {b} gets a couple.",
+      "text": "Thick edge, past gully. Two.",
       "repeat_group": "ball_calls.edge_two_bowler",
       "weight": 1,
       "priority": 45,
@@ -3069,16 +2863,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 2,
         "rec.total": 2,
         "rec.boundary": 0
       },
-      "text": "Two more, off the outside edge.",
+      "text": "{b} gets away with that. Two runs.",
       "repeat_group": "ball_calls.edge_two_book",
       "weight": 1,
       "priority": 45,
@@ -3093,16 +2884,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 2,
         "rec.total": 2,
         "rec.boundary": 0
       },
-      "text": "A nick, and they complete the second run.",
+      "text": "Off the edge, and they come back for two.",
       "repeat_group": "ball_calls.edge_two_result",
       "weight": 1,
       "priority": 45,
@@ -3117,16 +2905,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 2,
         "rec.total": 2,
         "rec.boundary": 0
       },
-      "text": "The edge is there; the wicket isn't. Two added.",
+      "text": "{w} finds the edge, {b} finds two.",
       "repeat_group": "ball_calls.edge_two_bowler",
       "weight": 1,
       "priority": 45,
@@ -3141,16 +2926,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 2,
         "rec.total": 2,
         "rec.boundary": 0
       },
-      "text": "Not the middle of the bat. Still two in the book.",
+      "text": "Nicked wide of the cordon. Two.",
       "repeat_group": "ball_calls.edge_two_book",
       "weight": 1,
       "priority": 45,
@@ -3165,16 +2947,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 2,
         "rec.total": 2,
         "rec.boundary": 0
       },
-      "text": "Edged, and the pair make it two.",
+      "text": "Streaky! Two to {b}.",
       "repeat_group": "ball_calls.edge_two_result",
       "weight": 1,
       "priority": 45,
@@ -3189,16 +2968,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 2,
         "rec.total": 2,
         "rec.boundary": 0
       },
-      "text": "{b} adds a couple from an outside edge.",
+      "text": "Edged into space. Two more.",
       "repeat_group": "ball_calls.edge_two_book",
       "weight": 1,
       "priority": 45,
@@ -3213,16 +2989,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 4,
         "rec.total": 4,
         "rec.boundary": 4
       },
-      "text": "Outside edge, and it's four.",
+      "text": "Edged, and four!",
       "repeat_group": "ball_calls.edge_four_result",
       "weight": 1,
       "priority": 50,
@@ -3237,16 +3010,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 4,
         "rec.total": 4,
         "rec.boundary": 4
       },
-      "text": "{w} gets the edge. {b} gets the boundary.",
+      "text": "Thick edge, through the slips. Four.",
       "repeat_group": "ball_calls.edge_four_bowler",
       "weight": 1,
       "priority": 50,
@@ -3261,16 +3031,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 4,
         "rec.total": 4,
         "rec.boundary": 4
       },
-      "text": "Four in the book, however it came off the bat.",
+      "text": "Off the edge to the rope. {w} can't believe it.",
       "repeat_group": "ball_calls.edge_four_book",
       "weight": 1,
       "priority": 50,
@@ -3285,16 +3052,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 4,
         "rec.total": 4,
         "rec.boundary": 4
       },
-      "text": "A nick, and away for four runs.",
+      "text": "Streaky four for {b}.",
       "repeat_group": "ball_calls.edge_four_result",
       "weight": 1,
       "priority": 50,
@@ -3309,16 +3073,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 4,
         "rec.total": 4,
         "rec.boundary": 4
       },
-      "text": "An edge to encourage the bowler, but four to the batter.",
+      "text": "Nicked, and away. Four.",
       "repeat_group": "ball_calls.edge_four_bowler",
       "weight": 1,
       "priority": 50,
@@ -3333,16 +3094,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 4,
         "rec.total": 4,
         "rec.boundary": 4
       },
-      "text": "{b} adds four from the outside edge.",
+      "text": "Edge, gap, boundary. Four.",
       "repeat_group": "ball_calls.edge_four_book",
       "weight": 1,
       "priority": 50,
@@ -3357,16 +3115,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 4,
         "rec.total": 4,
         "rec.boundary": 4
       },
-      "text": "Off the edge and to the boundary. Four.",
+      "text": "{b} won't care how. Four.",
       "repeat_group": "ball_calls.edge_four_result",
       "weight": 1,
       "priority": 50,
@@ -3381,16 +3136,13 @@
         "rec.extra.type": null,
         "rec.dropped": null,
         "rec.contact": {
-          "in": [
-            "thinEdge",
-            "thickEdge"
-          ]
+          "in": ["thinEdge", "thickEdge"]
         },
         "rec.runsBat": 4,
         "rec.total": 4,
         "rec.boundary": 4
       },
-      "text": "A boundary without finding the middle. {b} will take it.",
+      "text": "Through the vacant slip. Four runs.",
       "repeat_group": "ball_calls.edge_four_book",
       "weight": 1,
       "priority": 50,
@@ -3408,7 +3160,7 @@
         "rec.padVerdict": "",
         "rec.contact": "insideEdge"
       },
-      "text": "Inside edge from {b}. No run.",
+      "text": "Inside edge! Just missed the stumps.",
       "repeat_group": "ball_calls.inside_dot_contact",
       "weight": 1,
       "priority": 45,
@@ -3426,7 +3178,7 @@
         "rec.padVerdict": "",
         "rec.contact": "insideEdge"
       },
-      "text": "Off the inside edge. Nothing added.",
+      "text": "Off the inside edge onto the pad.",
       "repeat_group": "ball_calls.inside_dot_result",
       "weight": 1,
       "priority": 45,
@@ -3444,7 +3196,7 @@
         "rec.padVerdict": "",
         "rec.contact": "insideEdge"
       },
-      "text": "{b} catches the inner edge of the bat. No run.",
+      "text": "{b} gets an inside edge. Close.",
       "repeat_group": "ball_calls.inside_dot_contact",
       "weight": 1,
       "priority": 45,
@@ -3462,7 +3214,7 @@
         "rec.padVerdict": "",
         "rec.contact": "insideEdge"
       },
-      "text": "An inside edge, but no dismissal or run.",
+      "text": "Inside edge. That was nearly on.",
       "repeat_group": "ball_calls.inside_dot_result",
       "weight": 1,
       "priority": 45,
@@ -3480,7 +3232,7 @@
         "rec.padVerdict": "",
         "rec.contact": "insideEdge"
       },
-      "text": "Not the intended contact. Inside edge from {b}.",
+      "text": "Squeezed off the inner half.",
       "repeat_group": "ball_calls.inside_dot_contact",
       "weight": 1,
       "priority": 45,
@@ -3498,7 +3250,7 @@
         "rec.padVerdict": "",
         "rec.contact": "insideEdge"
       },
-      "text": "No run from that inside edge.",
+      "text": "Inside edge, back onto the boot.",
       "repeat_group": "ball_calls.inside_dot_result",
       "weight": 1,
       "priority": 45,
@@ -3516,7 +3268,7 @@
         "rec.padVerdict": "",
         "rec.contact": "insideEdge"
       },
-      "text": "The inside of the bat does the work. Nothing added.",
+      "text": "{b} survives an inside edge.",
       "repeat_group": "ball_calls.inside_dot_contact",
       "weight": 1,
       "priority": 45,
@@ -3534,7 +3286,7 @@
         "rec.padVerdict": "",
         "rec.contact": "insideEdge"
       },
-      "text": "{b} stays in after an inside edge. A dot ball.",
+      "text": "Jammed off the inside edge. No run.",
       "repeat_group": "ball_calls.inside_dot_result",
       "weight": 1,
       "priority": 45,
@@ -3550,15 +3302,11 @@
         "rec.dropped": null,
         "rec.contact": "insideEdge",
         "rec.runsBat": {
-          "in": [
-            1,
-            2,
-            3
-          ]
+          "in": [1, 2, 3]
         },
         "rec.boundary": 0
       },
-      "text": "Inside edge, and {r} added.",
+      "text": "Inside edge, {r} to fine leg.",
       "repeat_group": "ball_calls.inside_runs_result",
       "weight": 1,
       "priority": 45,
@@ -3574,15 +3322,11 @@
         "rec.dropped": null,
         "rec.contact": "insideEdge",
         "rec.runsBat": {
-          "in": [
-            1,
-            2,
-            3
-          ]
+          "in": [1, 2, 3]
         },
         "rec.boundary": 0
       },
-      "text": "The inside edge contributes {r} to the total.",
+      "text": "Off the inside edge, past the stumps. {r}.",
       "repeat_group": "ball_calls.inside_runs_book",
       "weight": 1,
       "priority": 45,
@@ -3598,15 +3342,11 @@
         "rec.dropped": null,
         "rec.contact": "insideEdge",
         "rec.runsBat": {
-          "in": [
-            1,
-            2,
-            3
-          ]
+          "in": [1, 2, 3]
         },
         "rec.boundary": 0
       },
-      "text": "{b} gets {r} from the inner edge of the bat.",
+      "text": "{b} gets {r} off the inside edge.",
       "repeat_group": "ball_calls.inside_runs_contact",
       "weight": 1,
       "priority": 45,
@@ -3622,15 +3362,11 @@
         "rec.dropped": null,
         "rec.contact": "insideEdge",
         "rec.runsBat": {
-          "in": [
-            1,
-            2,
-            3
-          ]
+          "in": [1, 2, 3]
         },
         "rec.boundary": 0
       },
-      "text": "Off the inside edge. They add {r}.",
+      "text": "Inside edge, missed leg stump. They run {r}.",
       "repeat_group": "ball_calls.inside_runs_result",
       "weight": 1,
       "priority": 45,
@@ -3646,15 +3382,11 @@
         "rec.dropped": null,
         "rec.contact": "insideEdge",
         "rec.runsBat": {
-          "in": [
-            1,
-            2,
-            3
-          ]
+          "in": [1, 2, 3]
         },
         "rec.boundary": 0
       },
-      "text": "{r} in the book from an inside edge.",
+      "text": "Lucky! Inside edge for {r}.",
       "repeat_group": "ball_calls.inside_runs_book",
       "weight": 1,
       "priority": 45,
@@ -3670,15 +3402,11 @@
         "rec.dropped": null,
         "rec.contact": "insideEdge",
         "rec.runsBat": {
-          "in": [
-            1,
-            2,
-            3
-          ]
+          "in": [1, 2, 3]
         },
         "rec.boundary": 0
       },
-      "text": "Inside edge from {b}; the score moves up by {r}.",
+      "text": "Off the inner half. {r} to {b}.",
       "repeat_group": "ball_calls.inside_runs_contact",
       "weight": 1,
       "priority": 45,
@@ -3694,15 +3422,11 @@
         "rec.dropped": null,
         "rec.contact": "insideEdge",
         "rec.runsBat": {
-          "in": [
-            1,
-            2,
-            3
-          ]
+          "in": [1, 2, 3]
         },
         "rec.boundary": 0
       },
-      "text": "They take {r} from that inside edge.",
+      "text": "Inside edge, and away for {r}.",
       "repeat_group": "ball_calls.inside_runs_result",
       "weight": 1,
       "priority": 45,
@@ -3718,15 +3442,11 @@
         "rec.dropped": null,
         "rec.contact": "insideEdge",
         "rec.runsBat": {
-          "in": [
-            1,
-            2,
-            3
-          ]
+          "in": [1, 2, 3]
         },
         "rec.boundary": 0
       },
-      "text": "The scorebook gives {b} another {r}. Inside edge.",
+      "text": "{b} chops it past the stumps. {r} runs.",
       "repeat_group": "ball_calls.inside_runs_book",
       "weight": 1,
       "priority": 45,
@@ -3744,7 +3464,7 @@
         "rec.padVerdict": "",
         "rec.contact": "topEdge"
       },
-      "text": "Top edge from {b}. No run and no wicket.",
+      "text": "Top edge! Lands safe.",
       "repeat_group": "ball_calls.top_dot_contact",
       "weight": 1,
       "priority": 45,
@@ -3762,7 +3482,7 @@
         "rec.padVerdict": "",
         "rec.contact": "topEdge"
       },
-      "text": "Off the top edge. {b} survives without adding a run.",
+      "text": "Off the top edge, and it drops in no man's land.",
       "repeat_group": "ball_calls.top_dot_result",
       "weight": 1,
       "priority": 45,
@@ -3780,7 +3500,7 @@
         "rec.padVerdict": "",
         "rec.contact": "topEdge"
       },
-      "text": "The top of the bat, rather than the middle. No run.",
+      "text": "{b} gets a top edge. Nobody under it.",
       "repeat_group": "ball_calls.top_dot_contact",
       "weight": 1,
       "priority": 45,
@@ -3798,7 +3518,7 @@
         "rec.padVerdict": "",
         "rec.contact": "topEdge"
       },
-      "text": "A top edge, but {b} is still in. Nothing added.",
+      "text": "Skied off the top edge. Falls short.",
       "repeat_group": "ball_calls.top_dot_result",
       "weight": 1,
       "priority": 45,
@@ -3816,7 +3536,7 @@
         "rec.padVerdict": "",
         "rec.contact": "topEdge"
       },
-      "text": "{b} gets a top edge. The score stays put.",
+      "text": "Top edge, and {b} breathes again.",
       "repeat_group": "ball_calls.top_dot_contact",
       "weight": 1,
       "priority": 45,
@@ -3834,7 +3554,7 @@
         "rec.padVerdict": "",
         "rec.contact": "topEdge"
       },
-      "text": "No run from the top edge, and no dismissal.",
+      "text": "That went straight up. Safe.",
       "repeat_group": "ball_calls.top_dot_result",
       "weight": 1,
       "priority": 45,
@@ -3852,7 +3572,7 @@
         "rec.padVerdict": "",
         "rec.contact": "topEdge"
       },
-      "text": "That comes off the top edge. A dot ball.",
+      "text": "Top-edged, and the fielder can't get there.",
       "repeat_group": "ball_calls.top_dot_contact",
       "weight": 1,
       "priority": 45,
@@ -3870,7 +3590,7 @@
         "rec.padVerdict": "",
         "rec.contact": "topEdge"
       },
-      "text": "{b} stays at the crease after a top edge. No run.",
+      "text": "Top edge, hangs... and drops safe.",
       "repeat_group": "ball_calls.top_dot_result",
       "weight": 1,
       "priority": 45,
@@ -3888,7 +3608,7 @@
         "rec.padVerdict": "",
         "rec.contact": "gloved"
       },
-      "text": "Off the glove. No run for {b}.",
+      "text": "Off the glove! Drops safe.",
       "repeat_group": "ball_calls.glove_dot_contact",
       "weight": 1,
       "priority": 45,
@@ -3906,7 +3626,7 @@
         "rec.padVerdict": "",
         "rec.contact": "gloved"
       },
-      "text": "A gloved contact, without a run or a wicket.",
+      "text": "Gloved, and it falls dead.",
       "repeat_group": "ball_calls.glove_dot_result",
       "weight": 1,
       "priority": 45,
@@ -3924,7 +3644,7 @@
         "rec.padVerdict": "",
         "rec.contact": "gloved"
       },
-      "text": "Glove rather than bat. Nothing added.",
+      "text": "{b} takes it on the glove. Ouch.",
       "repeat_group": "ball_calls.glove_dot_contact",
       "weight": 1,
       "priority": 45,
@@ -3942,7 +3662,7 @@
         "rec.padVerdict": "",
         "rec.contact": "gloved"
       },
-      "text": "{b} survives the gloved ball. No run.",
+      "text": "That's hit the glove. No run.",
       "repeat_group": "ball_calls.glove_dot_result",
       "weight": 1,
       "priority": 45,
@@ -3960,7 +3680,7 @@
         "rec.padVerdict": "",
         "rec.contact": "gloved"
       },
-      "text": "That brushes the glove. A dot in the book.",
+      "text": "Off the gloves, down in front.",
       "repeat_group": "ball_calls.glove_dot_contact",
       "weight": 1,
       "priority": 45,
@@ -3978,7 +3698,7 @@
         "rec.padVerdict": "",
         "rec.contact": "gloved"
       },
-      "text": "No run from the glove. {b} remains in.",
+      "text": "Gloved down. {b} shakes the hand.",
       "repeat_group": "ball_calls.glove_dot_result",
       "weight": 1,
       "priority": 45,
@@ -3996,7 +3716,7 @@
         "rec.padVerdict": "",
         "rec.contact": "gloved"
       },
-      "text": "The glove makes contact. The score stays put.",
+      "text": "Glove, not bat. {b} gets away with it.",
       "repeat_group": "ball_calls.glove_dot_contact",
       "weight": 1,
       "priority": 45,
@@ -4014,7 +3734,7 @@
         "rec.padVerdict": "",
         "rec.contact": "gloved"
       },
-      "text": "Gloved by {b}, but no dismissal. Nothing added.",
+      "text": "Rapped on the glove. {w} senses something.",
       "repeat_group": "ball_calls.glove_dot_result",
       "weight": 1,
       "priority": 45,
@@ -4033,12 +3753,10 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         }
       },
-      "text": "Played and missed. No run.",
+      "text": "Beaten!",
       "repeat_group": "ball_calls.miss_contact",
       "weight": 1,
       "priority": 30,
@@ -4057,12 +3775,10 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         }
       },
-      "text": "{w} gets the ball past the bat.",
+      "text": "Played and missed.",
       "repeat_group": "ball_calls.miss_bowler",
       "weight": 1,
       "priority": 30,
@@ -4081,12 +3797,10 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         }
       },
-      "text": "{b} plays at it without making contact.",
+      "text": "{w} beats the bat.",
       "repeat_group": "ball_calls.miss_contact",
       "weight": 1,
       "priority": 30,
@@ -4105,12 +3819,10 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         }
       },
-      "text": "A shot attempted, but no touch and no run.",
+      "text": "Past the outside edge. Lovely ball.",
       "repeat_group": "ball_calls.miss_result",
       "weight": 1,
       "priority": 30,
@@ -4129,12 +3841,10 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         }
       },
-      "text": "{w} beats {b}. The score stays put.",
+      "text": "{b} swishes, and misses.",
       "repeat_group": "ball_calls.miss_bowler",
       "weight": 1,
       "priority": 30,
@@ -4153,12 +3863,10 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         }
       },
-      "text": "The bat is offered; the ball misses it.",
+      "text": "Through the gap between bat and pad.",
       "repeat_group": "ball_calls.miss_contact",
       "weight": 1,
       "priority": 30,
@@ -4177,12 +3885,10 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         }
       },
-      "text": "Nothing on that from {b}. A dot ball.",
+      "text": "Beaten. {w} looks to the heavens.",
       "repeat_group": "ball_calls.miss_result",
       "weight": 1,
       "priority": 30,
@@ -4201,12 +3907,10 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         }
       },
-      "text": "No contact. That ball belongs to {w}.",
+      "text": "Not even close, {b}.",
       "repeat_group": "ball_calls.miss_bowler",
       "weight": 1,
       "priority": 30,
@@ -4225,13 +3929,11 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "early"
       },
-      "text": "{b} is through the shot too soon. Missed.",
+      "text": "{b} is through the shot too early.",
       "repeat_group": "ball_calls.miss_early_timing",
       "weight": 1,
       "priority": 50,
@@ -4250,13 +3952,11 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "early"
       },
-      "text": "Early on it, and no contact. No run.",
+      "text": "Early! Missed.",
       "repeat_group": "ball_calls.miss_early_result",
       "weight": 1,
       "priority": 50,
@@ -4275,13 +3975,11 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "early"
       },
-      "text": "The bat has gone through before the ball gets there.",
+      "text": "Too soon. The ball sneaks under.",
       "repeat_group": "ball_calls.miss_early_timing",
       "weight": 1,
       "priority": 50,
@@ -4300,13 +3998,11 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "early"
       },
-      "text": "{b} goes early. The ball passes untouched.",
+      "text": "{b} reaches for it early and misses.",
       "repeat_group": "ball_calls.miss_early_result",
       "weight": 1,
       "priority": 50,
@@ -4325,13 +4021,11 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "early"
       },
-      "text": "Too soon from {b}. The timing is out.",
+      "text": "Through the shot before it arrives.",
       "repeat_group": "ball_calls.miss_early_timing",
       "weight": 1,
       "priority": 50,
@@ -4350,13 +4044,11 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "early"
       },
-      "text": "An early swing, a miss, and a dot ball.",
+      "text": "Early on the stroke, beaten.",
       "repeat_group": "ball_calls.miss_early_result",
       "weight": 1,
       "priority": 50,
@@ -4375,13 +4067,11 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "early"
       },
-      "text": "{b} has played the stroke ahead of the ball.",
+      "text": "{b} commits early and finds fresh air.",
       "repeat_group": "ball_calls.miss_early_timing",
       "weight": 1,
       "priority": 50,
@@ -4400,13 +4090,11 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "early"
       },
-      "text": "The shot comes too early. Nothing added.",
+      "text": "Bat through, ball still coming. Missed.",
       "repeat_group": "ball_calls.miss_early_result",
       "weight": 1,
       "priority": 50,
@@ -4425,13 +4113,11 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "late"
       },
-      "text": "{b} is late on that one. No contact.",
+      "text": "{b} is late on it. Beaten.",
       "repeat_group": "ball_calls.miss_late_timing",
       "weight": 1,
       "priority": 50,
@@ -4450,13 +4136,11 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "late"
       },
-      "text": "The ball wins the race to the bat. Missed.",
+      "text": "Too quick for {b}.",
       "repeat_group": "ball_calls.miss_late_result",
       "weight": 1,
       "priority": 50,
@@ -4475,13 +4159,11 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "late"
       },
-      "text": "Too late from {b}. Nothing added.",
+      "text": "Late on the shot. Past the bat.",
       "repeat_group": "ball_calls.miss_late_timing",
       "weight": 1,
       "priority": 50,
@@ -4500,13 +4182,11 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "late"
       },
-      "text": "Late on the stroke, and beaten.",
+      "text": "That hurried {b}.",
       "repeat_group": "ball_calls.miss_late_result",
       "weight": 1,
       "priority": 50,
@@ -4525,13 +4205,11 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "late"
       },
-      "text": "{b} can't get the shot there in time.",
+      "text": "Pace beats {b}.",
       "repeat_group": "ball_calls.miss_late_timing",
       "weight": 1,
       "priority": 50,
@@ -4550,13 +4228,11 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "late"
       },
-      "text": "The shot arrives after the ball. No run.",
+      "text": "Beaten for speed.",
       "repeat_group": "ball_calls.miss_late_result",
       "weight": 1,
       "priority": 50,
@@ -4575,13 +4251,11 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "late"
       },
-      "text": "A late response from {b}; the ball is already past.",
+      "text": "{b} is still bringing the bat down. Gone past.",
       "repeat_group": "ball_calls.miss_late_timing",
       "weight": 1,
       "priority": 50,
@@ -4600,13 +4274,11 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "late"
       },
-      "text": "Behind the ball with the timing. Played and missed.",
+      "text": "Late, and beaten. {w} gets one through.",
       "repeat_group": "ball_calls.miss_late_result",
       "weight": 1,
       "priority": 50,
@@ -4625,14 +4297,12 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.movement.spin": true,
         "rec.missReason": "beaten"
       },
-      "text": "The spinner beats {b}. No run.",
+      "text": "Turns past the edge!",
       "repeat_group": "ball_calls.miss_spin_bowler",
       "weight": 1,
       "priority": 40,
@@ -4651,14 +4321,12 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.movement.spin": true,
         "rec.missReason": "beaten"
       },
-      "text": "{b} plays at the spin without finding the ball.",
+      "text": "Beaten by the spin.",
       "repeat_group": "ball_calls.miss_spin_contact",
       "weight": 1,
       "priority": 40,
@@ -4677,14 +4345,12 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.movement.spin": true,
         "rec.missReason": "beaten"
       },
-      "text": "A win for the spinner there. Past the bat.",
+      "text": "{w} rips one past {b}.",
       "repeat_group": "ball_calls.miss_spin_bowler",
       "weight": 1,
       "priority": 40,
@@ -4703,14 +4369,12 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.movement.spin": true,
         "rec.missReason": "beaten"
       },
-      "text": "No contact against the spin. A dot ball.",
+      "text": "Spun past the outside edge.",
       "repeat_group": "ball_calls.miss_spin_result",
       "weight": 1,
       "priority": 40,
@@ -4729,14 +4393,12 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.movement.spin": true,
         "rec.missReason": "beaten"
       },
-      "text": "{b} offers a stroke, and the spinner gets it past.",
+      "text": "{b} plays for turn that isn't there. Beaten.",
       "repeat_group": "ball_calls.miss_spin_contact",
       "weight": 1,
       "priority": 40,
@@ -4755,14 +4417,12 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.movement.spin": true,
         "rec.missReason": "beaten"
       },
-      "text": "{w} has beaten the bat with that one.",
+      "text": "Drift, dip, turn. Beaten.",
       "repeat_group": "ball_calls.miss_spin_bowler",
       "weight": 1,
       "priority": 40,
@@ -4781,14 +4441,12 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.movement.spin": true,
         "rec.missReason": "beaten"
       },
-      "text": "Spin to {b}, a shot attempted, and no touch.",
+      "text": "{b} gropes, and misses.",
       "repeat_group": "ball_calls.miss_spin_result",
       "weight": 1,
       "priority": 40,
@@ -4807,14 +4465,12 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.movement.spin": true,
         "rec.missReason": "beaten"
       },
-      "text": "{b} can't find the ball against the spinner. No run.",
+      "text": "Lovely from {w}. {b} had no idea.",
       "repeat_group": "ball_calls.miss_spin_contact",
       "weight": 1,
       "priority": 40,
@@ -4833,9 +4489,7 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "beaten",
         "rec.movement.spin": false,
@@ -4843,7 +4497,7 @@
           "gte": 0.15
         }
       },
-      "text": "Some swing, and {w} beats the bat.",
+      "text": "Swings late, beats the bat.",
       "repeat_group": "ball_calls.miss_swing_bowler",
       "weight": 1,
       "priority": 40,
@@ -4862,9 +4516,7 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "beaten",
         "rec.movement.spin": false,
@@ -4872,7 +4524,7 @@
           "gte": 0.15
         }
       },
-      "text": "The ball moves in the air. {b} can't make contact.",
+      "text": "{w} gets it to move away. Beaten.",
       "repeat_group": "ball_calls.miss_swing_contact",
       "weight": 1,
       "priority": 40,
@@ -4891,9 +4543,7 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "beaten",
         "rec.movement.spin": false,
@@ -4901,7 +4551,7 @@
           "gte": 0.15
         }
       },
-      "text": "Swing for {w}, a miss from {b}.",
+      "text": "Shaped away from {b}. Missed.",
       "repeat_group": "ball_calls.miss_swing_bowler",
       "weight": 1,
       "priority": 40,
@@ -4920,9 +4570,7 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "beaten",
         "rec.movement.spin": false,
@@ -4930,7 +4578,7 @@
           "gte": 0.15
         }
       },
-      "text": "Movement in flight, and no touch. No run.",
+      "text": "Late swing, and {b} is done.",
       "repeat_group": "ball_calls.miss_swing_result",
       "weight": 1,
       "priority": 40,
@@ -4949,9 +4597,7 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "beaten",
         "rec.movement.spin": false,
@@ -4959,7 +4605,7 @@
           "gte": 0.15
         }
       },
-      "text": "{b} is beaten by a ball that swings.",
+      "text": "Swung past the outside edge.",
       "repeat_group": "ball_calls.miss_swing_contact",
       "weight": 1,
       "priority": 40,
@@ -4978,9 +4624,7 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "beaten",
         "rec.movement.spin": false,
@@ -4988,7 +4632,7 @@
           "gte": 0.15
         }
       },
-      "text": "{w} gets movement in the air and finds a way past the bat.",
+      "text": "{b} plays down the wrong line. Swing.",
       "repeat_group": "ball_calls.miss_swing_bowler",
       "weight": 1,
       "priority": 40,
@@ -5007,9 +4651,7 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "beaten",
         "rec.movement.spin": false,
@@ -5017,7 +4659,7 @@
           "gte": 0.15
         }
       },
-      "text": "A swinging delivery, played at and missed.",
+      "text": "Moving in the air. Too good for {b}.",
       "repeat_group": "ball_calls.miss_swing_result",
       "weight": 1,
       "priority": 40,
@@ -5036,9 +4678,7 @@
         "rec.beatBat": true,
         "rec.contact": "none",
         "rec.shot": {
-          "not_in": [
-            "leave"
-          ]
+          "not_in": ["leave"]
         },
         "rec.missReason": "beaten",
         "rec.movement.spin": false,
@@ -5046,7 +4686,7 @@
           "gte": 0.15
         }
       },
-      "text": "The swing is there. The contact from {b} isn't.",
+      "text": "That hooped. {b} beaten.",
       "repeat_group": "ball_calls.miss_swing_contact",
       "weight": 1,
       "priority": 40,
@@ -5065,7 +4705,7 @@
         "rec.total": 4,
         "rec.boundary": 4
       },
-      "text": "Middle of the bat, and four runs.",
+      "text": "Four!",
       "repeat_group": "ball_calls.four_contact",
       "weight": 1,
       "priority": 35,
@@ -5084,7 +4724,7 @@
         "rec.total": 4,
         "rec.boundary": 4
       },
-      "text": "{b} finds the boundary. Four more.",
+      "text": "{b} times it to the rope. Four.",
       "repeat_group": "ball_calls.four_result",
       "weight": 1,
       "priority": 35,
@@ -5103,7 +4743,7 @@
         "rec.total": 4,
         "rec.boundary": 4
       },
-      "text": "Four to the total from that stroke.",
+      "text": "Glorious! Four.",
       "repeat_group": "ball_calls.four_score",
       "weight": 1,
       "priority": 35,
@@ -5122,7 +4762,7 @@
         "rec.total": 4,
         "rec.boundary": 4
       },
-      "text": "Clean contact from {b}, and it reaches the rope.",
+      "text": "That's four. Never a chance.",
       "repeat_group": "ball_calls.four_contact",
       "weight": 1,
       "priority": 35,
@@ -5141,7 +4781,7 @@
         "rec.total": 4,
         "rec.boundary": 4
       },
-      "text": "A boundary for {b}. Four runs.",
+      "text": "Pierced the field. Four to {b}.",
       "repeat_group": "ball_calls.four_result",
       "weight": 1,
       "priority": 35,
@@ -5160,7 +4800,7 @@
         "rec.total": 4,
         "rec.boundary": 4
       },
-      "text": "The book goes up by four.",
+      "text": "Cracked away. Four.",
       "repeat_group": "ball_calls.four_score",
       "weight": 1,
       "priority": 35,
@@ -5179,7 +4819,7 @@
         "rec.total": 4,
         "rec.boundary": 4
       },
-      "text": "{b} connects with the middle. Away for four.",
+      "text": "Too good for the field. Four.",
       "repeat_group": "ball_calls.four_contact",
       "weight": 1,
       "priority": 35,
@@ -5198,7 +4838,7 @@
         "rec.total": 4,
         "rec.boundary": 4
       },
-      "text": "To the boundary it goes. Four to {b}.",
+      "text": "{b} finds the gap. Boundary.",
       "repeat_group": "ball_calls.four_result",
       "weight": 1,
       "priority": 35,
@@ -5217,7 +4857,7 @@
         "rec.total": 6,
         "rec.boundary": 6
       },
-      "text": "Over the boundary on the full. Six runs.",
+      "text": "SIX!",
       "repeat_group": "ball_calls.six_result",
       "weight": 1,
       "priority": 35,
@@ -5236,7 +4876,7 @@
         "rec.total": 6,
         "rec.boundary": 6
       },
-      "text": "{b} finds the middle and clears the rope.",
+      "text": "{b} sends it into the crowd! Six.",
       "repeat_group": "ball_calls.six_contact",
       "weight": 1,
       "priority": 35,
@@ -5255,7 +4895,7 @@
         "rec.total": 6,
         "rec.boundary": 6
       },
-      "text": "Six more to {b}.",
+      "text": "That's huge. Six.",
       "repeat_group": "ball_calls.six_score",
       "weight": 1,
       "priority": 35,
@@ -5274,7 +4914,7 @@
         "rec.total": 6,
         "rec.boundary": 6
       },
-      "text": "All the way for six.",
+      "text": "Up, up, and gone. Six.",
       "repeat_group": "ball_calls.six_result",
       "weight": 1,
       "priority": 35,
@@ -5293,7 +4933,7 @@
         "rec.total": 6,
         "rec.boundary": 6
       },
-      "text": "A clean strike, and it carries beyond the boundary.",
+      "text": "Out of the ground! Six to {b}.",
       "repeat_group": "ball_calls.six_contact",
       "weight": 1,
       "priority": 35,
@@ -5312,7 +4952,7 @@
         "rec.total": 6,
         "rec.boundary": 6
       },
-      "text": "Six added from that one shot. A big return for {b}.",
+      "text": "Clean as you like. Six.",
       "repeat_group": "ball_calls.six_score",
       "weight": 1,
       "priority": 35,
@@ -5331,7 +4971,7 @@
         "rec.total": 6,
         "rec.boundary": 6
       },
-      "text": "That clears the rope without bouncing. Six.",
+      "text": "Into the stands. {w} watches it go.",
       "repeat_group": "ball_calls.six_result",
       "weight": 1,
       "priority": 35,
@@ -5350,7 +4990,7 @@
         "rec.total": 6,
         "rec.boundary": 6
       },
-      "text": "Middled by {b}, and away for six runs.",
+      "text": "{b} clears the rope with ease. Six.",
       "repeat_group": "ball_calls.six_contact",
       "weight": 1,
       "priority": 35,
@@ -5363,7 +5003,7 @@
       "requires": {
         "rec.wicket.how": "caught"
       },
-      "text": "Caught. {b} has to go.",
+      "text": "Caught! {b} has to go.",
       "repeat_group": "ball_calls.catch_result",
       "weight": 1,
       "priority": 70,
@@ -5376,7 +5016,7 @@
       "requires": {
         "rec.wicket.how": "caught"
       },
-      "text": "A catch taken, and a wicket for {w}.",
+      "text": "In the air... taken!",
       "repeat_group": "ball_calls.catch_bowler",
       "weight": 1,
       "priority": 70,
@@ -5389,7 +5029,7 @@
       "requires": {
         "rec.wicket.how": "caught"
       },
-      "text": "Held, and that's the end of {b}.",
+      "text": "Caught. {w} gets the wicket.",
       "repeat_group": "ball_calls.catch_result",
       "weight": 1,
       "priority": 70,
@@ -5402,7 +5042,7 @@
       "requires": {
         "rec.wicket.how": "caught"
       },
-      "text": "{w} gets the wicket. The catch is held.",
+      "text": "Straight down the fielder's throat. Out.",
       "repeat_group": "ball_calls.catch_bowler",
       "weight": 1,
       "priority": 70,
@@ -5415,7 +5055,7 @@
       "requires": {
         "rec.wicket.how": "caught"
       },
-      "text": "Taken. {b}'s innings is over.",
+      "text": "Held! {b} departs.",
       "repeat_group": "ball_calls.catch_result",
       "weight": 1,
       "priority": 70,
@@ -5428,7 +5068,7 @@
       "requires": {
         "rec.wicket.how": "caught"
       },
-      "text": "The fielding side holds the chance. {b} is out.",
+      "text": "Taken cleanly. {b} is gone.",
       "repeat_group": "ball_calls.catch_bowler",
       "weight": 1,
       "priority": 70,
@@ -5441,7 +5081,7 @@
       "requires": {
         "rec.wicket.how": "caught"
       },
-      "text": "Caught, and {b}'s stay at the crease is over.",
+      "text": "Up it goes... and it's caught!",
       "repeat_group": "ball_calls.catch_result",
       "weight": 1,
       "priority": 70,
@@ -5454,7 +5094,7 @@
       "requires": {
         "rec.wicket.how": "caught"
       },
-      "text": "A wicket through a catch. {w} gets the breakthrough.",
+      "text": "Picked out the fielder. {b} walks.",
       "repeat_group": "ball_calls.catch_bowler",
       "weight": 1,
       "priority": 70,
@@ -5468,7 +5108,7 @@
         "rec.wicket.how": "caught",
         "rec.wicket.caughtBehind": true
       },
-      "text": "Caught behind. The keeper takes it, and {b} is out.",
+      "text": "Edged and taken! Caught behind.",
       "repeat_group": "ball_calls.behind_result",
       "weight": 1,
       "priority": 80,
@@ -5482,7 +5122,7 @@
         "rec.wicket.how": "caught",
         "rec.wicket.caughtBehind": true
       },
-      "text": "Taken by the keeper. A wicket for {w}.",
+      "text": "Nicked off! {b} is gone.",
       "repeat_group": "ball_calls.behind_bowler",
       "weight": 1,
       "priority": 80,
@@ -5496,7 +5136,7 @@
         "rec.wicket.how": "caught",
         "rec.wicket.caughtBehind": true
       },
-      "text": "The keeper holds on. Caught behind.",
+      "text": "The keeper takes it. {w} strikes.",
       "repeat_group": "ball_calls.behind_result",
       "weight": 1,
       "priority": 80,
@@ -5510,7 +5150,7 @@
         "rec.wicket.how": "caught",
         "rec.wicket.caughtBehind": true
       },
-      "text": "{w} gets {b}, caught at the wicket.",
+      "text": "Feather edge, and the gloves close. Out.",
       "repeat_group": "ball_calls.behind_bowler",
       "weight": 1,
       "priority": 80,
@@ -5524,7 +5164,7 @@
         "rec.wicket.how": "caught",
         "rec.wicket.caughtBehind": true
       },
-      "text": "A catch behind the stumps ends {b}'s innings.",
+      "text": "Caught behind! {b} didn't wait.",
       "repeat_group": "ball_calls.behind_result",
       "weight": 1,
       "priority": 80,
@@ -5538,7 +5178,7 @@
         "rec.wicket.how": "caught",
         "rec.wicket.caughtBehind": true
       },
-      "text": "The keeper completes the catch for {w}.",
+      "text": "Edged, taken. {w} gets {b}.",
       "repeat_group": "ball_calls.behind_bowler",
       "weight": 1,
       "priority": 80,
@@ -5552,7 +5192,7 @@
         "rec.wicket.how": "caught",
         "rec.wicket.caughtBehind": true
       },
-      "text": "Caught by the wicketkeeper. {b} has to go.",
+      "text": "Snaffled by the keeper. Out.",
       "repeat_group": "ball_calls.behind_result",
       "weight": 1,
       "priority": 80,
@@ -5566,7 +5206,7 @@
         "rec.wicket.how": "caught",
         "rec.wicket.caughtBehind": true
       },
-      "text": "Held behind the bat, and {w} has a wicket.",
+      "text": "{b} feels for it, and nicks off.",
       "repeat_group": "ball_calls.behind_bowler",
       "weight": 1,
       "priority": 80,
@@ -5579,7 +5219,7 @@
       "requires": {
         "rec.wicket.how": "bowled"
       },
-      "text": "Bowled. {w} has hit the stumps.",
+      "text": "Bowled him!",
       "repeat_group": "ball_calls.bowled_result",
       "weight": 1,
       "priority": 70,
@@ -5592,7 +5232,7 @@
       "requires": {
         "rec.wicket.how": "bowled"
       },
-      "text": "{b} is bowled. That ends the batter's innings.",
+      "text": "Timber! {b} is bowled.",
       "repeat_group": "ball_calls.bowled_batter",
       "weight": 1,
       "priority": 70,
@@ -5605,7 +5245,7 @@
       "requires": {
         "rec.wicket.how": "bowled"
       },
-      "text": "The stumps are hit, and {b} is out.",
+      "text": "Bowled! The bails are off.",
       "repeat_group": "ball_calls.bowled_result",
       "weight": 1,
       "priority": 70,
@@ -5618,7 +5258,7 @@
       "requires": {
         "rec.wicket.how": "bowled"
       },
-      "text": "Bowled by {w}. A wicket without help from the field.",
+      "text": "Bowled! {w} knocks it over.",
       "repeat_group": "ball_calls.bowled_bowler",
       "weight": 1,
       "priority": 70,
@@ -5631,7 +5271,7 @@
       "requires": {
         "rec.wicket.how": "bowled"
       },
-      "text": "That's bowled. {b} has to go.",
+      "text": "Stumps everywhere. {b} is gone.",
       "repeat_group": "ball_calls.bowled_result",
       "weight": 1,
       "priority": 70,
@@ -5644,7 +5284,7 @@
       "requires": {
         "rec.wicket.how": "bowled"
       },
-      "text": "The ball reaches the stumps. {b}'s innings ends there.",
+      "text": "Clean bowled. {b} missed it.",
       "repeat_group": "ball_calls.bowled_batter",
       "weight": 1,
       "priority": 70,
@@ -5657,7 +5297,7 @@
       "requires": {
         "rec.wicket.how": "bowled"
       },
-      "text": "{w} gets through to the wicket. Bowled.",
+      "text": "Rattled the stumps. Bowled.",
       "repeat_group": "ball_calls.bowled_bowler",
       "weight": 1,
       "priority": 70,
@@ -5670,7 +5310,7 @@
       "requires": {
         "rec.wicket.how": "bowled"
       },
-      "text": "Stumps hit. A wicket for {w}.",
+      "text": "Through {b}'s defences. Bowled.",
       "repeat_group": "ball_calls.bowled_result",
       "weight": 1,
       "priority": 70,
@@ -5683,13 +5323,10 @@
       "requires": {
         "rec.wicket.how": "bowled",
         "rec.contact": {
-          "in": [
-            "insideEdge",
-            "bottomEdge"
-          ]
+          "in": ["insideEdge", "bottomEdge"]
         }
       },
-      "text": "Off the bat and onto the stumps. {b} is bowled.",
+      "text": "Played on! {b} drags it onto the stumps.",
       "repeat_group": "ball_calls.played_on_route",
       "weight": 1,
       "priority": 80,
@@ -5702,13 +5339,10 @@
       "requires": {
         "rec.wicket.how": "bowled",
         "rec.contact": {
-          "in": [
-            "insideEdge",
-            "bottomEdge"
-          ]
+          "in": ["insideEdge", "bottomEdge"]
         }
       },
-      "text": "Played on. {w} gets the wicket.",
+      "text": "Off the edge and into the stumps. Out.",
       "repeat_group": "ball_calls.played_on_result",
       "weight": 1,
       "priority": 80,
@@ -5721,13 +5355,10 @@
       "requires": {
         "rec.wicket.how": "bowled",
         "rec.contact": {
-          "in": [
-            "insideEdge",
-            "bottomEdge"
-          ]
+          "in": ["insideEdge", "bottomEdge"]
         }
       },
-      "text": "The edge takes it back into the wicket. Bowled.",
+      "text": "Chopped on. {w} gets lucky.",
       "repeat_group": "ball_calls.played_on_route",
       "weight": 1,
       "priority": 80,
@@ -5740,13 +5371,10 @@
       "requires": {
         "rec.wicket.how": "bowled",
         "rec.contact": {
-          "in": [
-            "insideEdge",
-            "bottomEdge"
-          ]
+          "in": ["insideEdge", "bottomEdge"]
         }
       },
-      "text": "{b} has dragged it on. The innings ends there.",
+      "text": "Dragged on! {b} can't believe it.",
       "repeat_group": "ball_calls.played_on_result",
       "weight": 1,
       "priority": 80,
@@ -5759,13 +5387,10 @@
       "requires": {
         "rec.wicket.how": "bowled",
         "rec.contact": {
-          "in": [
-            "insideEdge",
-            "bottomEdge"
-          ]
+          "in": ["insideEdge", "bottomEdge"]
         }
       },
-      "text": "Bat first, then stumps. {b} has to go.",
+      "text": "Inside edge, onto the stumps. Gone.",
       "repeat_group": "ball_calls.played_on_route",
       "weight": 1,
       "priority": 80,
@@ -5778,13 +5403,10 @@
       "requires": {
         "rec.wicket.how": "bowled",
         "rec.contact": {
-          "in": [
-            "insideEdge",
-            "bottomEdge"
-          ]
+          "in": ["insideEdge", "bottomEdge"]
         }
       },
-      "text": "An edge onto the wicket. Played on.",
+      "text": "{b} plays it back onto the stumps.",
       "repeat_group": "ball_calls.played_on_result",
       "weight": 1,
       "priority": 80,
@@ -5797,13 +5419,10 @@
       "requires": {
         "rec.wicket.how": "bowled",
         "rec.contact": {
-          "in": [
-            "insideEdge",
-            "bottomEdge"
-          ]
+          "in": ["insideEdge", "bottomEdge"]
         }
       },
-      "text": "It reaches the stumps via {b}'s bat. Bowled.",
+      "text": "Bat, then stumps. Played on.",
       "repeat_group": "ball_calls.played_on_route",
       "weight": 1,
       "priority": 80,
@@ -5816,13 +5435,10 @@
       "requires": {
         "rec.wicket.how": "bowled",
         "rec.contact": {
-          "in": [
-            "insideEdge",
-            "bottomEdge"
-          ]
+          "in": ["insideEdge", "bottomEdge"]
         }
       },
-      "text": "Played on by {b}. A wicket for {w}.",
+      "text": "Chopped on, and {b} stares at the bails.",
       "repeat_group": "ball_calls.played_on_result",
       "weight": 1,
       "priority": 80,
@@ -5840,7 +5456,7 @@
         "rec.extra.type": null,
         "rec.freeHit": false
       },
-      "text": "Dropped. {b} gets another chance.",
+      "text": "Dropped! {f} puts it down.",
       "repeat_group": "ball_calls.drop_result",
       "weight": 1,
       "priority": 65,
@@ -5858,7 +5474,7 @@
         "rec.extra.type": null,
         "rec.freeHit": false
       },
-      "text": "A chance put down by {f}.",
+      "text": "Put down! {b} survives.",
       "repeat_group": "ball_calls.drop_fielder",
       "weight": 1,
       "priority": 65,
@@ -5876,7 +5492,7 @@
         "rec.extra.type": null,
         "rec.freeHit": false
       },
-      "text": "{w} creates the chance, but the catch goes down.",
+      "text": "{f} spills it. {w} is livid.",
       "repeat_group": "ball_calls.drop_bowler",
       "weight": 1,
       "priority": 65,
@@ -5894,7 +5510,7 @@
         "rec.extra.type": null,
         "rec.freeHit": false
       },
-      "text": "The catch isn't held. {b} survives.",
+      "text": "That should have been out. Dropped.",
       "repeat_group": "ball_calls.drop_result",
       "weight": 1,
       "priority": 65,
@@ -5912,7 +5528,7 @@
         "rec.extra.type": null,
         "rec.freeHit": false
       },
-      "text": "{f} can't complete the catch.",
+      "text": "The chance goes begging. {f} drops it.",
       "repeat_group": "ball_calls.drop_fielder",
       "weight": 1,
       "priority": 65,
@@ -5930,7 +5546,7 @@
         "rec.extra.type": null,
         "rec.freeHit": false
       },
-      "text": "A wicket was there for {w}. The chance is missed.",
+      "text": "Grassed. {b} has another life.",
       "repeat_group": "ball_calls.drop_bowler",
       "weight": 1,
       "priority": 65,
@@ -5948,7 +5564,7 @@
         "rec.extra.type": null,
         "rec.freeHit": false
       },
-      "text": "Put down. {b}'s innings continues.",
+      "text": "In and out of {f}'s hands.",
       "repeat_group": "ball_calls.drop_result",
       "weight": 1,
       "priority": 65,
@@ -5966,7 +5582,7 @@
         "rec.extra.type": null,
         "rec.freeHit": false
       },
-      "text": "A dropped catch from {f}. An opportunity lost.",
+      "text": "{w} creates it, {f} drops it.",
       "repeat_group": "ball_calls.drop_fielder",
       "weight": 1,
       "priority": 65,
@@ -5981,7 +5597,7 @@
         "rec.extra.type": "wd",
         "rec.dropped": null
       },
-      "text": "Called wide. It doesn't count as a legal ball.",
+      "text": "Wide.",
       "repeat_group": "ball_calls.wide_signal",
       "weight": 1,
       "priority": 60,
@@ -5996,7 +5612,7 @@
         "rec.extra.type": "wd",
         "rec.dropped": null
       },
-      "text": "A wide adds to the total without using a legal ball.",
+      "text": "Wide. The umpire stretches the arms.",
       "repeat_group": "ball_calls.wide_score",
       "weight": 1,
       "priority": 60,
@@ -6011,7 +5627,7 @@
         "rec.extra.type": "wd",
         "rec.dropped": null
       },
-      "text": "Wide from {w}. That isn't a legal delivery.",
+      "text": "Too wide. The umpire signals.",
       "repeat_group": "ball_calls.wide_signal",
       "weight": 1,
       "priority": 60,
@@ -6026,7 +5642,7 @@
         "rec.extra.type": "wd",
         "rec.dropped": null
       },
-      "text": "Extras from that one. It's called wide.",
+      "text": "{w} loses the line. Wide.",
       "repeat_group": "ball_calls.wide_score",
       "weight": 1,
       "priority": 60,
@@ -6041,7 +5657,7 @@
         "rec.extra.type": "wd",
         "rec.dropped": null
       },
-      "text": "The wide is given against {w}.",
+      "text": "Called wide. One more ball in the over.",
       "repeat_group": "ball_calls.wide_signal",
       "weight": 1,
       "priority": 60,
@@ -6056,7 +5672,7 @@
         "rec.extra.type": "wd",
         "rec.dropped": null
       },
-      "text": "The total gets help from a wide.",
+      "text": "That's a wide. {w} shakes the head.",
       "repeat_group": "ball_calls.wide_score",
       "weight": 1,
       "priority": 60,
@@ -6071,7 +5687,7 @@
         "rec.extra.type": "wd",
         "rec.dropped": null
       },
-      "text": "Wide ball. No legal delivery used.",
+      "text": "Strays. Wide called.",
       "repeat_group": "ball_calls.wide_signal",
       "weight": 1,
       "priority": 60,
@@ -6086,7 +5702,7 @@
         "rec.extra.type": "wd",
         "rec.dropped": null
       },
-      "text": "{w} concedes a wide. The extras column moves on.",
+      "text": "Wide from {w}. Extra ball.",
       "repeat_group": "ball_calls.wide_score",
       "weight": 1,
       "priority": 60,
@@ -6101,7 +5717,7 @@
         "rec.extra.type": "nb",
         "rec.dropped": null
       },
-      "text": "No-ball called against {w}.",
+      "text": "No-ball!",
       "repeat_group": "ball_calls.noball_signal",
       "weight": 1,
       "priority": 60,
@@ -6116,7 +5732,7 @@
         "rec.extra.type": "nb",
         "rec.dropped": null
       },
-      "text": "A no-ball. It won't count as a legal delivery.",
+      "text": "{w} oversteps. No-ball.",
       "repeat_group": "ball_calls.noball_score",
       "weight": 1,
       "priority": 60,
@@ -6131,7 +5747,7 @@
         "rec.extra.type": "nb",
         "rec.dropped": null
       },
-      "text": "That's a no-ball from {w}.",
+      "text": "Front foot over the line. No-ball.",
       "repeat_group": "ball_calls.noball_signal",
       "weight": 1,
       "priority": 60,
@@ -6146,7 +5762,7 @@
         "rec.extra.type": "nb",
         "rec.dropped": null
       },
-      "text": "The no-ball adds an extra. It doesn't count in the over.",
+      "text": "No-ball called. {w} has to bowl it again.",
       "repeat_group": "ball_calls.noball_score",
       "weight": 1,
       "priority": 60,
@@ -6161,7 +5777,7 @@
         "rec.extra.type": "nb",
         "rec.dropped": null
       },
-      "text": "No-ball. That's a penalty against {w}.",
+      "text": "That's a no-ball. Costly.",
       "repeat_group": "ball_calls.noball_signal",
       "weight": 1,
       "priority": 60,
@@ -6176,7 +5792,7 @@
         "rec.extra.type": "nb",
         "rec.dropped": null
       },
-      "text": "The call is no-ball. The total gets the penalty run.",
+      "text": "The umpire's arm goes out. No-ball.",
       "repeat_group": "ball_calls.noball_score",
       "weight": 1,
       "priority": 60,
@@ -6191,7 +5807,7 @@
         "rec.extra.type": "nb",
         "rec.dropped": null
       },
-      "text": "{w} has delivered a no-ball.",
+      "text": "{w} has overstepped.",
       "repeat_group": "ball_calls.noball_signal",
       "weight": 1,
       "priority": 60,
@@ -6206,7 +5822,7 @@
         "rec.extra.type": "nb",
         "rec.dropped": null
       },
-      "text": "No-ball given. An addition in the extras column.",
+      "text": "No-ball. Another ball to come.",
       "repeat_group": "ball_calls.noball_score",
       "weight": 1,
       "priority": 60,
@@ -6221,7 +5837,7 @@
         "rec.extra.type": "b",
         "rec.dropped": null
       },
-      "text": "Byes added to the total.",
+      "text": "Past everyone. Byes.",
       "repeat_group": "ball_calls.byes_score",
       "weight": 1,
       "priority": 60,
@@ -6236,7 +5852,7 @@
         "rec.extra.type": "b",
         "rec.dropped": null
       },
-      "text": "Those go down as byes, not runs to {b}.",
+      "text": "Beats the keeper. They run byes.",
       "repeat_group": "ball_calls.byes_credit",
       "weight": 1,
       "priority": 60,
@@ -6251,7 +5867,7 @@
         "rec.extra.type": "b",
         "rec.dropped": null
       },
-      "text": "The score moves on through byes.",
+      "text": "Byes. The keeper won't enjoy that.",
       "repeat_group": "ball_calls.byes_score",
       "weight": 1,
       "priority": 60,
@@ -6266,7 +5882,7 @@
         "rec.extra.type": "b",
         "rec.dropped": null
       },
-      "text": "Extras do the scoring. Byes.",
+      "text": "Nobody laid a glove on it. Byes.",
       "repeat_group": "ball_calls.byes_credit",
       "weight": 1,
       "priority": 60,
@@ -6281,7 +5897,7 @@
         "rec.extra.type": "b",
         "rec.dropped": null
       },
-      "text": "Byes from that delivery.",
+      "text": "Byes, and {b} doesn't get them.",
       "repeat_group": "ball_calls.byes_score",
       "weight": 1,
       "priority": 60,
@@ -6296,7 +5912,7 @@
         "rec.extra.type": "b",
         "rec.dropped": null
       },
-      "text": "An addition in the byes column.",
+      "text": "Through the keeper. Byes.",
       "repeat_group": "ball_calls.byes_credit",
       "weight": 1,
       "priority": 60,
@@ -6311,7 +5927,7 @@
         "rec.extra.type": "b",
         "rec.dropped": null
       },
-      "text": "The batting side gets byes there.",
+      "text": "They steal byes.",
       "repeat_group": "ball_calls.byes_score",
       "weight": 1,
       "priority": 60,
@@ -6326,7 +5942,7 @@
         "rec.extra.type": "b",
         "rec.dropped": null
       },
-      "text": "Byes to the team total. Nothing to {b}'s score.",
+      "text": "Missed by bat and gloves. Byes.",
       "repeat_group": "ball_calls.byes_credit",
       "weight": 1,
       "priority": 60,
@@ -6341,7 +5957,7 @@
         "rec.extra.type": "lb",
         "rec.dropped": null
       },
-      "text": "Leg byes added.",
+      "text": "Off the pad. Leg byes.",
       "repeat_group": "ball_calls.legbyes_score",
       "weight": 1,
       "priority": 60,
@@ -6356,7 +5972,7 @@
         "rec.extra.type": "lb",
         "rec.dropped": null
       },
-      "text": "Those are leg byes. Nothing to {b}'s score.",
+      "text": "Leg byes.",
       "repeat_group": "ball_calls.legbyes_credit",
       "weight": 1,
       "priority": 60,
@@ -6371,7 +5987,7 @@
         "rec.extra.type": "lb",
         "rec.dropped": null
       },
-      "text": "The total moves on through leg byes.",
+      "text": "Off the thigh, and they run.",
       "repeat_group": "ball_calls.legbyes_score",
       "weight": 1,
       "priority": 60,
@@ -6386,7 +6002,7 @@
         "rec.extra.type": "lb",
         "rec.dropped": null
       },
-      "text": "Off the body, and into the extras column.",
+      "text": "Leg byes, off the body.",
       "repeat_group": "ball_calls.legbyes_credit",
       "weight": 1,
       "priority": 60,
@@ -6401,7 +6017,7 @@
         "rec.extra.type": "lb",
         "rec.dropped": null
       },
-      "text": "Leg byes from that ball.",
+      "text": "Deflected off the pad. They scamper through.",
       "repeat_group": "ball_calls.legbyes_score",
       "weight": 1,
       "priority": 60,
@@ -6416,7 +6032,7 @@
         "rec.extra.type": "lb",
         "rec.dropped": null
       },
-      "text": "An addition for the team, recorded as leg byes.",
+      "text": "{b} wears it and they run leg byes.",
       "repeat_group": "ball_calls.legbyes_credit",
       "weight": 1,
       "priority": 60,
@@ -6431,7 +6047,7 @@
         "rec.extra.type": "lb",
         "rec.dropped": null
       },
-      "text": "The batting side gets leg byes there.",
+      "text": "Off the hip, leg byes.",
       "repeat_group": "ball_calls.legbyes_score",
       "weight": 1,
       "priority": 60,
@@ -6446,7 +6062,7 @@
         "rec.extra.type": "lb",
         "rec.dropped": null
       },
-      "text": "Leg byes to the total. The batter's score is unchanged.",
+      "text": "Pad, not bat. Leg byes.",
       "repeat_group": "ball_calls.legbyes_credit",
       "weight": 1,
       "priority": 60,
@@ -6466,7 +6082,7 @@
           "truthy": true
         }
       },
-      "text": "Struck on the pad. No run and no dismissal.",
+      "text": "Hit on the pad.",
       "repeat_group": "ball_calls.pad_result",
       "weight": 1,
       "priority": 45,
@@ -6486,7 +6102,7 @@
           "truthy": true
         }
       },
-      "text": "Pad rather than bat. Nothing added.",
+      "text": "Into the pads. No appeal.",
       "repeat_group": "ball_calls.pad_contact",
       "weight": 1,
       "priority": 45,
@@ -6506,7 +6122,7 @@
           "truthy": true
         }
       },
-      "text": "The pad is hit. {b} remains in.",
+      "text": "Struck on the pad. Nothing doing.",
       "repeat_group": "ball_calls.pad_result",
       "weight": 1,
       "priority": 45,
@@ -6526,7 +6142,7 @@
           "truthy": true
         }
       },
-      "text": "Off the pad, with no run from it.",
+      "text": "{b} takes it on the pad.",
       "repeat_group": "ball_calls.pad_contact",
       "weight": 1,
       "priority": 45,
@@ -6546,7 +6162,7 @@
           "truthy": true
         }
       },
-      "text": "{b} survives the ball on the pad. The score stays put.",
+      "text": "Off the pad. Not out.",
       "repeat_group": "ball_calls.pad_result",
       "weight": 1,
       "priority": 45,
@@ -6566,7 +6182,7 @@
           "truthy": true
         }
       },
-      "text": "A pad contact, not a scoring stroke.",
+      "text": "Pad first. {w} has a little look.",
       "repeat_group": "ball_calls.pad_contact",
       "weight": 1,
       "priority": 45,
@@ -6586,7 +6202,7 @@
           "truthy": true
         }
       },
-      "text": "No wicket after the pad is struck. No run.",
+      "text": "Rapped on the pads. No interest from the umpire.",
       "repeat_group": "ball_calls.pad_result",
       "weight": 1,
       "priority": 45,
@@ -6606,7 +6222,7 @@
           "truthy": true
         }
       },
-      "text": "That meets the pad. Nothing added to the total.",
+      "text": "Thud into the pad. Nothing given.",
       "repeat_group": "ball_calls.pad_contact",
       "weight": 1,
       "priority": 45,
@@ -6624,7 +6240,7 @@
         "rec.padVerdict": "",
         "rec.contact": "bottomEdge"
       },
-      "text": "Bottom edge from {b}. No run.",
+      "text": "Bottom edge, into the ground.",
       "repeat_group": "ball_calls.bottom_dot_contact",
       "weight": 1,
       "priority": 45,
@@ -6642,7 +6258,7 @@
         "rec.padVerdict": "",
         "rec.contact": "bottomEdge"
       },
-      "text": "Off the bottom of the bat. Nothing added.",
+      "text": "Off the bottom edge. Close to the stumps.",
       "repeat_group": "ball_calls.bottom_dot_result",
       "weight": 1,
       "priority": 45,
@@ -6660,7 +6276,7 @@
         "rec.padVerdict": "",
         "rec.contact": "bottomEdge"
       },
-      "text": "The lower edge makes contact. A dot ball.",
+      "text": "{b} chops down on it. Bottom edge.",
       "repeat_group": "ball_calls.bottom_dot_contact",
       "weight": 1,
       "priority": 45,
@@ -6678,7 +6294,7 @@
         "rec.padVerdict": "",
         "rec.contact": "bottomEdge"
       },
-      "text": "{b} survives a bottom edge without adding a run.",
+      "text": "Bottom edge! Skips past the stumps.",
       "repeat_group": "ball_calls.bottom_dot_result",
       "weight": 1,
       "priority": 45,
@@ -6696,7 +6312,7 @@
         "rec.padVerdict": "",
         "rec.contact": "bottomEdge"
       },
-      "text": "Not the face of the bat. Bottom edge there.",
+      "text": "Squeezed off the bottom of the bat.",
       "repeat_group": "ball_calls.bottom_dot_contact",
       "weight": 1,
       "priority": 45,
@@ -6714,7 +6330,7 @@
         "rec.padVerdict": "",
         "rec.contact": "bottomEdge"
       },
-      "text": "No run from the bottom edge.",
+      "text": "Bottom edge, and the keeper gathers.",
       "repeat_group": "ball_calls.bottom_dot_result",
       "weight": 1,
       "priority": 45,
@@ -6732,7 +6348,7 @@
         "rec.padVerdict": "",
         "rec.contact": "bottomEdge"
       },
-      "text": "{b} catches the bottom edge of the bat. Nothing doing.",
+      "text": "{b} jams the bottom edge into the turf.",
       "repeat_group": "ball_calls.bottom_dot_contact",
       "weight": 1,
       "priority": 45,
@@ -6750,7 +6366,7 @@
         "rec.padVerdict": "",
         "rec.contact": "bottomEdge"
       },
-      "text": "A bottom edge, but no wicket. The score stays put.",
+      "text": "Off the toe of the bat. Dot.",
       "repeat_group": "ball_calls.bottom_dot_result",
       "weight": 1,
       "priority": 45,

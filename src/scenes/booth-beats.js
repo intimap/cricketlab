@@ -30,6 +30,9 @@ function pick(list) {
   return list[i];
 }
 
+/** Seconds of quiet in the box after a wicket's call, before anyone reflects on it. */
+const WICKET_BEAT = 1.6;
+
 /** The scene's presentation dice for the booth editor (sim/booth-editor.js). */
 const presentation = { random: Math.random };
 const editorOf = (scene) => scene.match.comm?.booth ?? null;
@@ -290,7 +293,8 @@ export function onResult(scene, calls, rec) {
   if (outcome) sayOnHud(scene, who, outcome, true);
   else if (outcome === null && primary) sayOnHud(scene, primary.who, primary.text, true);
   else closeHud(scene);
-  queue(scene, rest);
+  // A wicket breathes: the call, a beat of quiet while the batter walks, then the box's reflection.
+  queue(scene, rest, scene.now + (rec.wicket ? WICKET_BEAT : 0.2));
 }
 
 const names = (scene) => ({ b: scene.inn.bat[scene.cur.play.striker ?? scene.inn.striker]?.p.short ?? "" });

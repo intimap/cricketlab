@@ -11,7 +11,7 @@
           "{dots} WITHOUT A RUN FOR {b}. HE'LL BE COUNTING.",
           "{b} HAS GONE {dots} WITHOUT SCORING. THE BOWLER IS ON TOP.",
           {
-            "text": "{dots} DOTS IN A ROW. IN THIS FORMAT THAT'S A SMALL CRISIS.",
+            "text": "{dots} DOTS IN A ROW TO {b}. IN THIS FORMAT, A SMALL CRISIS.",
             "formats": ["t20"]
           }
         ],
@@ -20,13 +20,13 @@
           "{dots} DOTS! {b} NEEDS TO GET OFF STRIKE!",
           "{b} CAN'T GET IT AWAY! {dots} IN A ROW!",
           {
-            "text": "{dots} DOTS IN A T20! THE CROWD'S GETTING RESTLESS!",
+            "text": "{dots} DOTS TO {b} IN A T20! THE CROWD'S RESTLESS!",
             "formats": ["t20"]
           }
         ],
         "grog": [
           "{dots} scoreless deliveries faced by {b}. The bowler is closing the options.",
-          "{dots} DOTS. HE HAS TO FIND A SINGLE, ANY SINGLE.",
+          "{dots} DOTS TO {b}. ANY SINGLE WILL DO.",
           "THE BOWLER HAS FOUND {b}'S OFF STUMP. {dots} DOTS."
         ]
       }
@@ -41,25 +41,25 @@
           "{dots} DOTS NOW. THE SCOREBOARD HAS FORGOTTEN {b}.",
           "{b} IS STUCK. {dots} BALLS WITHOUT A RUN.",
           {
-            "text": "{dots} DOTS. A T20 BATTER CAN'T AFFORD MANY OF THOSE.",
+            "text": "{b}: {dots} DOTS. A T20 BATTER CAN'T AFFORD MANY.",
             "formats": ["t20"]
           }
         ],
         "lorry": [
           "{dots} dots to {b}! The pressure is building with every ball!",
           "{dots} DOTS! THIS IS AGONY FOR {b}!",
-          "STILL NOTHING! {dots} BALLS! SOMEBODY HELP HIM!",
+          "STILL NOTHING FOR {b}! {dots} BALLS!",
           {
-            "text": "{dots} DOTS IN A ROW IN A TEST! WHAT A DUEL!",
+            "text": "{dots} DOTS TO {b}! WHAT A DUEL!",
             "formats": ["test"]
           }
         ],
         "grog": [
           "{b}: {dots} consecutive dots faced. He needs a single to break the hold.",
-          "{dots} DOTS. HE'S LOOKING FOR A BAD BALL AND THERE ISN'T ONE.",
+          "{dots} DOTS. {b} IS WAITING FOR A BAD BALL. THERE ISN'T ONE.",
           "{b} NEEDS TO ROTATE THE STRIKE. A PUSH AND RUN, ANYTHING.",
           {
-            "text": "{dots} DOTS. IN THIS FORMAT, THAT'S WORSE THAN A WICKET.",
+            "text": "{dots} DOTS TO {b}. IN THIS FORMAT, WORSE THAN A WICKET.",
             "formats": ["t20", "odi"]
           }
         ]
@@ -72,18 +72,18 @@
       "lines": {
         "bunnings": [
           "{b} has faced {dots} dots now. The bowler is making him work for every inch.",
-          "{dots} DOTS. HE MAY HAVE TAKEN ROOT.",
+          "{dots} DOTS. {b} MAY HAVE TAKEN ROOT.",
           "{b} HAS NOW FACED {dots} WITHOUT A RUN. REMARKABLE, IN ITS WAY."
         ],
         "lorry": [
           "{dots} scoreless balls faced by {b}! Something has to give!",
-          "{dots} DOTS! I'VE NEVER SEEN ANYTHING LIKE IT!",
+          "{dots} DOTS TO {b}! I'VE NEVER SEEN ANYTHING LIKE IT!",
           "{b} IS TRAPPED! {dots} BALLS! THE BOWLER'S GOT HIM IN A CAGE!"
         ],
         "grog": [
           "{dots} dots faced by {b}. The bowler is narrowing his scoring options.",
-          "{dots} DOTS. EITHER HE BREAKS THE SHACKLES OR THE SHACKLES BREAK HIM.",
-          "THIS IS THE MOMENT A BATTER GETS OUT. {dots} DOTS DOES THAT TO YOU."
+          "{dots} DOTS. {b} BREAKS THE SHACKLES, OR THEY BREAK HIM.",
+          "THIS IS WHEN BATTERS GET OUT. {dots} DOTS TO {b}."
         ]
       }
     },
@@ -115,7 +115,7 @@
         "bunnings": [
           "{b} on {runs}. A fifty within reach, with patience.",
           "{b} ON {runs}. THE FIFTY BECKONS.",
-          "{need} MORE FOR {b}'S FIFTY."
+          "{b} NEEDS {need} FOR A FIFTY."
         ],
         "lorry": [
           "{runs} for {b}! {need} away from the half-century!",

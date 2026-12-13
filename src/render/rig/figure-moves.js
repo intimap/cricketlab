@@ -17,6 +17,14 @@ export const STAND = {
     [-0.26, 0.78, 0.03],
     [0.26, 0.78, 0.03],
   ],
+  // The finer parts (rig/skeleton.js): the head's turn and nod (degrees), each foot pointed past relaxed
+  // (degrees), and where the fingers are drawn ([right, up, forward] and how strongly): hanging, they droop.
+  look: [0, 0],
+  toes: [0, 0],
+  fingers: [
+    [0, -1, 0, 0.2],
+    [0, -1, 0, 0.2],
+  ],
 };
 
 /** Elbows out a little and back, as arms hang or pump. */

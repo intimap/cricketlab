@@ -63,20 +63,20 @@ export function drawRigFigure(skeleton, kit, view, opts = {}) {
   const skinShade = darken(skin, 30);
   const padded = opts.bat || opts.keeper;
   const glove = opts.keeper ? KEEPER_GLOVE : opts.bat ? "#f1f1f1" : null;
-  // Facing the camera if his shoulders face back towards it.
-  const toCamera = -skeleton.facing.z * away;
+  // Facing the camera if his head faces back towards it.
+  const toCamera = -(skeleton.headFacing ?? skeleton.facing).z * away;
 
   groundShadow(root.x, root.y, 0.32 * ppm, 0.08 * ppm, 0.3);
 
   const mean = (...ps) => ps.reduce((sum, p) => sum + depth(p), 0) / ps.length;
   const parts = [
-    { d: mean(skeleton.kneeL, skeleton.ankleL), draw: () => leg(S.hipL, S.kneeL, S.ankleL, skeleton.ankleL) },
-    { d: mean(skeleton.kneeR, skeleton.ankleR), draw: () => leg(S.hipR, S.kneeR, S.ankleR, skeleton.ankleR) },
+    { d: mean(skeleton.kneeL, skeleton.ankleL), draw: () => leg(S.hipL, S.kneeL, S.ankleL, "L") },
+    { d: mean(skeleton.kneeR, skeleton.ankleR), draw: () => leg(S.hipR, S.kneeR, S.ankleR, "R") },
     { d: depth(skeleton.pelvis) + 0.001, draw: () => torso() },
     // The head always over his own shoulders and neck.
     { d: Math.min(depth(skeleton.head), depth(skeleton.pelvis)) - 0.005, draw: () => head() },
-    { d: mean(skeleton.elbowL, skeleton.handL), draw: () => armOf(S.shoulderL, S.elbowL, S.handL, false) },
-    { d: mean(skeleton.elbowR, skeleton.handR), draw: () => armOf(S.shoulderR, S.elbowR, S.handR, true) },
+    { d: mean(skeleton.elbowL, skeleton.handL), draw: () => armOf(S.shoulderL, S.elbowL, S.handL, S.fingersL, false) },
+    { d: mean(skeleton.elbowR, skeleton.handR), draw: () => armOf(S.shoulderR, S.elbowR, S.handR, S.fingersR, true) },
   ];
   if (opts.bat && skeleton.bat) {
     const toe = {
@@ -90,19 +90,19 @@ export function drawRigFigure(skeleton, kit, view, opts = {}) {
   parts.sort((a, b) => b.d - a.d);
   for (const part of parts) part.draw();
 
-  function leg(hip, knee, ankle, ankle3) {
+  function leg(hip, knee, ankle, side) {
     if (padded) {
       limb(hip, knee, R.thigh[0], R.thigh[1], pants, pantsShade);
       limb(mid(knee, hip, 0.18), ankle, 0.075, 0.065, PAD, PAD_SHADE);
     } else chain([hip, knee, ankle], [R.thigh[0], R.thigh[1], R.shin[1]], pants, pantsShade);
-    // The boot points the way his hips face, foreshortened by how much of that is towards the camera.
-    const facing = skeleton.hipFacing;
-    const toe = screen({ x: ankle3.x + facing.x * 0.2, y: ankle3.y - 0.05, z: ankle3.z + facing.z * 0.2 });
-    const heel = { x: ankle.x, y: ankle.y + 0.04 * ppm };
-    limb(heel, toe, 0.045, 0.04, BOOT);
+    // The boot over the foot's heel, ball and toes (rig/extremities.js), from the ankle down.
+    const heel = S[`heel${side}`];
+    const ball = S[`ball${side}`];
+    limb(ankle, mid(heel, ball, 0.35), 0.045, 0.042, BOOT);
+    chain([heel, ball, S[`toe${side}`]], [0.034, 0.036, 0.024], BOOT);
   }
 
-  function armOf(shoulder, elbow, hand, right) {
+  function armOf(shoulder, elbow, hand, fingers, right) {
     // Short sleeves, but the umpire's coat comes down to his wrists.
     if (umpire) {
       chain([shoulder, elbow, hand], [R.upper[0] + 0.006, R.upper[1] + 0.006, R.fore[1]], shirt, shirtShade);
@@ -117,6 +117,8 @@ export function drawRigFigure(skeleton, kit, view, opts = {}) {
     }
     const size = opts.keeper ? 0.07 : glove ? 0.055 : 0.045;
     fillCircle(hand.x, hand.y, Math.max(0.8, size * ppm), glove ?? skin);
+    // The hand on past the wrist to the fingers.
+    limb(hand, fingers, size * 0.85, size * 0.6, glove ?? skin);
     if (right && opts.finger) limb(hand, { x: hand.x, y: hand.y - 0.12 * ppm }, 0.016, 0.014, skin);
     if (right && opts.ball) fillCircle(hand.x, hand.y - 0.02 * ppm, Math.max(0.7, 0.035 * ppm), opts.ball);
   }
@@ -130,7 +132,7 @@ export function drawRigFigure(skeleton, kit, view, opts = {}) {
     const neck = S.neck;
     const p = S.pelvis;
     // A thick spine gives him depth from any side; the shoulders and hips give his width when square on.
-    limb(p, neck, R.spine * 0.9, R.spine, shirt, shirtShade);
+    chain([p, S.chest, neck], [R.spine * 0.9, R.spine, R.spine], shirt, shirtShade);
     // The umpire's coat hangs below his hips.
     const hem = umpire ? 0.12 * ppm : 0;
     fillPolygon(
@@ -159,10 +161,11 @@ export function drawRigFigure(skeleton, kit, view, opts = {}) {
     const style = kit.hairStyle ?? "short";
     const wear = opts.headwear ?? null;
     // The cap's peak or the hat's brim, out in front of his face.
+    const look = skeleton.headFacing ?? skeleton.facing;
     const front = screen({
-      x: skeleton.head.x + skeleton.facing.x * 0.1,
-      y: skeleton.head.y + 0.05,
-      z: skeleton.head.z + skeleton.facing.z * 0.1,
+      x: skeleton.head.x + look.x * 0.1,
+      y: skeleton.head.y + 0.05 + look.y * 0.1,
+      z: skeleton.head.z + look.z * 0.1,
     });
     if (wear === "cap" && toCamera < 0) fillEllipse(front.x, front.y, r * 0.8, r * 0.25, darken(kit.cap));
     if (toCamera > 0.2) {

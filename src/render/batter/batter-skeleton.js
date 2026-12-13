@@ -1,6 +1,6 @@
 import { add3, sub3, mul3, unit3, length3, mix3, withinReach3 } from "../rig/vec3.js";
 import { solveTwoBone3 } from "../rig/limbs.js";
-import { bodyFor } from "../rig/body.js";
+import { bodyFor, CHEST_SHARE } from "../rig/body.js";
 
 // Local rig units retain the pixel-art proportions. All joints have real depth;
 // divide by UNITS_PER_METRE when placing them in the match's metre-based world.
@@ -252,6 +252,20 @@ export function solveBatterSkeleton(pose) {
   };
 }
 
+/** A boot's heel, ball and toe tip (rig units), as batter-surfaces.js draws it: turned by its toe yaw, the heel raised. */
+function footPoints(skeleton, name) {
+  const ankle = skeleton[`${name}Foot`];
+  const yaw = skeleton[`${name}ToeYaw`];
+  const heel = skeleton[`${name}Heel`];
+  const axis = { x: Math.cos(yaw), y: 0, z: Math.sin(yaw) };
+  const base = ankle.y - 3 - heel * HEEL_ANKLE_RISE;
+  const along = (d, y) => ({ ...add3(ankle, mul3(axis, d)), y });
+  return { heel: along(-5, base + heel), ball: along(BOOT_TOE - 3, base), toe: along(BOOT_TOE, base) };
+}
+
+/** The fingers on from the wrist along the forearm (rig units), relaxed as the shared skeleton's are. */
+const fingersAlong = (elbow, wrist) => add3(wrist, mul3(unit3(sub3(wrist, elbow)), 0.13 * UNITS_PER_METRE));
+
 /** Convert one joint to match-world metres without making it a simulation collider. */
 export function batterJointToWorld(joint, anchor, heightScale = 1) {
   return add3(anchor, mul3(joint, heightScale / UNITS_PER_METRE));
@@ -272,8 +286,27 @@ export function batterJoints(skeleton, hand = "right") {
   const [ankleL, ankleR] = side(skeleton.frontFoot, skeleton.backFoot);
   const [elbowL, elbowR] = side(skeleton.frontElbow, skeleton.backElbow);
   const [handL, handR] = side(skeleton.topHand, skeleton.bottomHand);
-  const joints = { pelvis: skeleton.pelvis, neck: skeleton.chest, head: skeleton.head };
+  // His spine is one piece (pelvis to the top of his chest, the shared skeleton's neck): its chest joint
+  // sits as far up it as the shared one does.
+  const chest = mix3(skeleton.pelvis, skeleton.chest, CHEST_SHARE);
+  const joints = { pelvis: skeleton.pelvis, chest, neck: skeleton.chest, head: skeleton.head };
   Object.assign(joints, { hipL, hipR, shoulderL, shoulderR, kneeL, kneeR, ankleL, ankleR, elbowL, elbowR, handL, handR });
+  // Heel, ball and toes from his boots (batter-surfaces.js), the fingers on along each forearm.
+  const feet = { front: footPoints(skeleton, "front"), back: footPoints(skeleton, "back") };
+  const [footL, footR] = side(feet.front, feet.back);
+  Object.assign(joints, {
+    heelL: footL.heel,
+    ballL: footL.ball,
+    toeL: footL.toe,
+    heelR: footR.heel,
+    ballR: footR.ball,
+    toeR: footR.toe,
+  });
+  const [gripL, gripR] = side(
+    fingersAlong(skeleton.frontElbow, skeleton.topHand),
+    fingersAlong(skeleton.backElbow, skeleton.bottomHand),
+  );
+  Object.assign(joints, { fingersL: gripL, fingersR: gripR });
   const out = Object.fromEntries(Object.entries(joints).map(([name, p]) => [name, m(p)]));
   out.up = unit3(sub3(out.neck, out.pelvis));
   return out;

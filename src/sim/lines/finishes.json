@@ -6,11 +6,26 @@
       "case": "easy",
       "kind": "match",
       "lines": {
-        "bunnings": ["{need} FROM {left}. THEY OUGHT TO GET THESE.", "{need} NEEDED, {left} TO COME. THEY'LL BE CONFIDENT."],
-        "lorry": ["{need} OFF {left}! SURELY THEY CAN'T LOSE IT FROM HERE!", "{need} OFF {left}! IT'S IN THE BAG, SURELY!"],
+        "bunnings": [
+          "{need} FROM {left}. THEY OUGHT TO GET THESE.",
+          "{need} NEEDED, {left} TO COME. THEY'LL BE CONFIDENT.",
+          "{need} FROM {left}. ONE WOULD BACK THEM FROM HERE.",
+          "{need} TO GET, {left} TO GET THEM IN. PLENTY OF TIME.",
+          "{need} FROM {left}. THE CHASING DRESSING ROOM HAS STOPPED PACING."
+        ],
+        "lorry": [
+          "{need} OFF {left}! SURELY THEY CAN'T LOSE IT FROM HERE!",
+          "{need} OFF {left}! IT'S IN THE BAG, SURELY!",
+          "{need} OFF {left}! KEEP YOUR HEADS, BOYS!",
+          "{need} FROM {left}! DON'T DO ANYTHING SILLY NOW!",
+          "{need} OFF {left}! THEY CAN SEE THE FINISH LINE!"
+        ],
         "grog": [
           "{need} OFF {left}. NOTHING SILLY. SINGLES WILL DO IT.",
-          "{need} FROM {left}. THE ONLY WAY TO LOSE THIS IS A CLATTER OF WICKETS."
+          "{need} FROM {left}. THE ONLY WAY TO LOSE THIS IS A CLATTER OF WICKETS.",
+          "{need} FROM {left}. RUN HARD, HIT THE GAPS, NO HEROICS.",
+          "{need} OFF {left}. THE BOWLING SIDE NEEDS WICKETS. NOTHING ELSE CHANGES THIS.",
+          "{need} FROM {left}. THE CHASERS ONLY LOSE THIS BY PANICKING."
         ]
       }
     },
@@ -19,11 +34,26 @@
       "case": "even",
       "kind": "match",
       "lines": {
-        "bunnings": ["{need} FROM {left}. NOBODY LEAVE THEIR SEATS.", "{need} OFF {left}. NAILS ARE BEING BITTEN."],
-        "lorry": ["{need} OFF {left}! THIS IS GOING RIGHT TO THE WIRE!", "{need} FROM {left}! WHO'S GOT THE NERVE?!"],
+        "bunnings": [
+          "{need} FROM {left}. NOBODY LEAVE THEIR SEATS.",
+          "{need} OFF {left}. NAILS ARE BEING BITTEN.",
+          "{need} FROM {left}. ONE COULD CUT THE AIR WITH A KNIFE.",
+          "{need} FROM {left}. I SHAN'T PRETEND TO KNOW HOW THIS ENDS.",
+          "{need} OFF {left}. A RUN A BALL, MORE OR LESS. MOSTLY MORE."
+        ],
+        "lorry": [
+          "{need} OFF {left}! THIS IS GOING RIGHT TO THE WIRE!",
+          "{need} FROM {left}! WHO'S GOT THE NERVE?!",
+          "{need} OFF {left}! ANYBODY'S GAME!",
+          "{need} FROM {left}! I'VE GOT GOOSEBUMPS!",
+          "{need} OFF {left}! THIS IS WHY WE WATCH!"
+        ],
         "grog": [
           "{need} FROM {left}. ONE BIG OVER AND IT'S THEIRS. ONE TIGHT ONE AND IT ISN'T.",
-          "{need} FROM {left}. THE BOWLER WHO HOLDS HIS LENGTH WINS IT."
+          "{need} FROM {left}. THE BOWLER WHO HOLDS HIS LENGTH WINS IT.",
+          "{need} FROM {left}. ONE BOUNDARY AN OVER AND SINGLES. THAT'S THE SUM.",
+          "{need} OFF {left}. THE DEATH BOWLER'S YORKER DECIDES THIS.",
+          "{need} FROM {left}. DON'T GIVE AWAY A WIDE. EVERY EXTRA IS GOLD."
         ]
       }
     },
@@ -32,11 +62,26 @@
       "case": "steep",
       "kind": "match",
       "lines": {
-        "bunnings": ["{need} FROM {left}. IT WOULD TAKE SOMETHING SPECIAL.", "{need} FROM {left}. THEY'D NEED A SMALL MIRACLE."],
-        "lorry": ["{need} OFF {left}! THEY NEED BOUNDARIES, AND THEY NEED THEM NOW!", "{need} OFF {left}! IT'S A BIG ASK!"],
+        "bunnings": [
+          "{need} FROM {left}. IT WOULD TAKE SOMETHING SPECIAL.",
+          "{need} FROM {left}. THEY'D NEED A SMALL MIRACLE.",
+          "{need} FROM {left}. ONE ADMIRES THE OPTIMISM.",
+          "{need} OFF {left}. A TALL ORDER, AND GROWING TALLER.",
+          "{need} FROM {left}. THE BOWLERS WILL BE QUIETLY CONTENT."
+        ],
+        "lorry": [
+          "{need} OFF {left}! THEY NEED BOUNDARIES, AND THEY NEED THEM NOW!",
+          "{need} OFF {left}! IT'S A BIG ASK!",
+          "{need} FROM {left}! THEY'VE GOT TO SWING FROM THE HIP!",
+          "{need} OFF {left}! STRANGER THINGS HAVE HAPPENED!",
+          "{need} FROM {left}! THEY NEED A HERO!"
+        ],
         "grog": [
           "{need} FROM {left}. THEY HAVE TO TARGET THE SHORT BOUNDARY.",
-          "{need} FROM {left}. SIXES OR BUST. THE BOWLERS MUST HIT THE BLOCKHOLE."
+          "{need} FROM {left}. SIXES OR BUST. THE BOWLERS MUST HIT THE BLOCKHOLE.",
+          "{need} FROM {left}. TWO SIXES AN OVER. PICK YOUR BOWLER AND GO AFTER HIM.",
+          "{need} OFF {left}. THE BOWLERS ONLY HAVE TO HIT THEIR LENGTH.",
+          "{need} FROM {left}. THE FIELD GOES BACK. THE SINGLES DON'T MATTER ANY MORE."
         ]
       }
     },
@@ -47,10 +92,25 @@
       "lines": {
         "bunnings": [
           "{need} NEEDED, {left} BALLS TO COME. A FORMALITY, ONE WOULD THINK.",
-          "{need} FROM {left}. THE FAT LADY IS WARMING UP."
+          "{need} FROM {left}. THE FAT LADY IS WARMING UP.",
+          "{need} FROM {left}. THE SORT OF FINISH THAT IS NO FINISH AT ALL.",
+          "{need} OFF {left}. THE BATTING SIDE MAY STOP CHEWING THEIR NAILS.",
+          "{need} FROM {left}. COMFORTABLE, ON PAPER."
         ],
-        "lorry": ["{need} OFF {left}! THEY'RE NEARLY HOME!", "{need} OFF {left}! JUST GET BAT ON BALL!"],
-        "grog": ["{need} OFF {left}. JUST FIND THE GAPS AND DON'T GET OUT.", "{need} FROM {left}. NO RISKS. PUSH AND RUN."]
+        "lorry": [
+          "{need} OFF {left}! THEY'RE NEARLY HOME!",
+          "{need} OFF {left}! JUST GET BAT ON BALL!",
+          "{need} OFF {left}! THEY'RE ON THE DOORSTEP!",
+          "{need} FROM {left}! JUST TICK IT OVER!",
+          "{need} OFF {left}! KEEP CALM AND KNOCK IT OFF!"
+        ],
+        "grog": [
+          "{need} OFF {left}. JUST FIND THE GAPS AND DON'T GET OUT.",
+          "{need} FROM {left}. NO RISKS. PUSH AND RUN.",
+          "{need} FROM {left}. A WICKET ONLY MATTERS IF THERE'S A COLLAPSE.",
+          "{need} OFF {left}. WORK IT INTO THE GAPS. LET THE BOWLER PANIC.",
+          "{need} FROM {left}. THE FIELD WILL COME IN. JUST HIT IT OVER THEM."
+        ]
       }
     },
     {
@@ -58,11 +118,26 @@
       "case": "even",
       "kind": "match",
       "lines": {
-        "bunnings": ["{need} FROM {left}. THE SORT OF ARITHMETIC NOBODY ENJOYS.", "{need} FROM {left}. EVERY BALL AN EVENT."],
-        "lorry": ["{need} OFF {left}! I CAN'T WATCH! I CAN'T NOT WATCH!", "{need} OFF {left}! MY HEART CAN'T TAKE THIS!"],
+        "bunnings": [
+          "{need} FROM {left}. THE SORT OF ARITHMETIC NOBODY ENJOYS.",
+          "{need} FROM {left}. EVERY BALL AN EVENT.",
+          "{need} FROM {left}. I SUGGEST NOBODY BLINKS.",
+          "{need} OFF {left}. MARVELLOUS. TERRIFYING, BUT MARVELLOUS.",
+          "{need} FROM {left}. A CHANCE FOR SOMEONE TO BECOME FAMOUS."
+        ],
+        "lorry": [
+          "{need} OFF {left}! I CAN'T WATCH! I CAN'T NOT WATCH!",
+          "{need} OFF {left}! MY HEART CAN'T TAKE THIS!",
+          "{need} OFF {left}! EDGE OF THE SEAT STUFF!",
+          "{need} FROM {left}! WHO WANTS IT MORE?!",
+          "{need} OFF {left}! I NEED A LIE DOWN!"
+        ],
         "grog": [
           "{need} FROM {left}. EXPECT THE WIDE YORKER. HE HAS TO BE READY FOR IT.",
-          "{need} FROM {left}. THE BOWLER HAS TO BOWL TO HIS FIELD. NO FREEBIES."
+          "{need} FROM {left}. THE BOWLER HAS TO BOWL TO HIS FIELD. NO FREEBIES.",
+          "{need} FROM {left}. ONE BOUNDARY CHANGES EVERYTHING. ONE DOT CHANGES IT BACK.",
+          "{need} OFF {left}. THE BATTERS MUST GET ON STRIKE. RUN THE FIRST ONE HARD.",
+          "{need} FROM {left}. NO SLOWER BALLS. THEY'RE EXPECTING THEM."
         ]
       }
     },
@@ -73,12 +148,24 @@
       "lines": {
         "bunnings": [
           "{need} FROM {left}. SOMETHING REMARKABLE IS REQUIRED.",
-          "{need} FROM {left}. THEY'LL NEED TO FIND THE CROWD."
+          "{need} FROM {left}. THEY'LL NEED TO FIND THE CROWD.",
+          "{need} FROM {left}. IT WOULD BE QUITE SOMETHING.",
+          "{need} OFF {left}. THE BOWLER NEEDN'T DO ANYTHING CLEVER.",
+          "{need} FROM {left}. IN TRUTH, THE BOWLERS ARE ALMOST THERE."
         ],
-        "lorry": ["{need} FROM {left}! THEY NEED SIXES!", "{need} OFF {left}! IT'S GOT TO BE BOUNDARIES!"],
+        "lorry": [
+          "{need} FROM {left}! THEY NEED SIXES!",
+          "{need} OFF {left}! IT'S GOT TO BE BOUNDARIES!",
+          "{need} OFF {left}! THEY NEED A MIRACLE!",
+          "{need} FROM {left}! IT'S NOW OR NEVER!",
+          "{need} OFF {left}! GO BIG OR GO HOME!"
+        ],
         "grog": [
           "{need} OFF {left}. THE BOWLER MUSTN'T BOWL IN THE ARC. FULL AND WIDE.",
-          "{need} FROM {left}. FULL AND WIDE, BOWLER. MAKE HIM REACH."
+          "{need} FROM {left}. FULL AND WIDE, BOWLER. MAKE HIM REACH.",
+          "{need} FROM {left}. EVERYTHING IN THE ARC GOES. KEEP IT OUT OF THE ARC.",
+          "{need} OFF {left}. THE BATTER HAS TO PICK HIS SIDE AND COMMIT.",
+          "{need} FROM {left}. A WIDE OR A NO-BALL IS THE BATTING SIDE'S BEST HOPE."
         ]
       }
     },
@@ -87,11 +174,26 @@
       "case": "1",
       "kind": "match",
       "lines": {
-        "bunnings": ["ONE BALL. ONE RUN. THAT'S ALL.", "ONE RUN. ONE BALL. ALL RATHER SIMPLE."],
-        "lorry": ["ONE NEEDED OFF THE LAST BALL! ANYTHING WILL DO!", "ONE OFF ONE! JUST RUN, WHATEVER HAPPENS!"],
+        "bunnings": [
+          "ONE BALL. ONE RUN. THAT'S ALL.",
+          "ONE RUN. ONE BALL. ALL RATHER SIMPLE.",
+          "ONE TO WIN. THE SIMPLEST SUM IN CRICKET, AND THE HARDEST.",
+          "A SINGLE WINS IT. SO DOES A WIDE, ONE SHOULD SAY.",
+          "ONE RUN, ONE BALL. THE GROUND HAS GONE QUIET."
+        ],
+        "lorry": [
+          "ONE NEEDED OFF THE LAST BALL! ANYTHING WILL DO!",
+          "ONE OFF ONE! JUST RUN, WHATEVER HAPPENS!",
+          "ONE TO WIN! GET IT ANYWHERE AND RUN!",
+          "ONE RUN! ONE BALL! I CAN'T BREATHE!",
+          "A SINGLE WINS IT! NERVES OF STEEL NOW!"
+        ],
         "grog": [
           "ONE TO WIN. EVERY FIELDER IN TO SAVE THE SINGLE.",
-          "ONE TO WIN. THE BATTERS RUN WHATEVER HAPPENS. THE FIELD MUST HIT THE STUMPS."
+          "ONE TO WIN. THE BATTERS RUN WHATEVER HAPPENS. THE FIELD MUST HIT THE STUMPS.",
+          "ONE TO WIN. THE KEEPER STANDS UP. NO BYES.",
+          "ONE OFF ONE. BOWL IT STRAIGHT AT THE STUMPS. MAKE HIM HIT IT.",
+          "ONE TO WIN. THE NON-STRIKER IS ALREADY BACKING UP. WATCH THE RUN-OUT."
         ]
       }
     },
@@ -100,14 +202,26 @@
       "case": "2",
       "kind": "match",
       "lines": {
-        "bunnings": ["TWO FROM THE LAST BALL. A GOOD DEAL OF RUNNING REQUIRED.", "TWO OFF ONE. A SPRINT WILL BE REQUIRED."],
+        "bunnings": [
+          "TWO FROM THE LAST BALL. A GOOD DEAL OF RUNNING REQUIRED.",
+          "TWO OFF ONE. A SPRINT WILL BE REQUIRED.",
+          "TWO TO WIN. ONE WOULD TIE IT. CHOOSE CAREFULLY.",
+          "TWO OFF THE LAST. THE FIELDERS ARE MOVING IN.",
+          "TWO FROM ONE. A GOOD DAY FOR FAST LEGS."
+        ],
         "lorry": [
           "TWO OFF THE LAST BALL! THEY'LL HAVE TO RUN LIKE THE WIND!",
-          "TWO TO WIN! THEY'LL RUN THEMSELVES INTO THE GROUND!"
+          "TWO TO WIN! THEY'LL RUN THEMSELVES INTO THE GROUND!",
+          "TWO OFF ONE! HIT IT AND RUN, RUN, RUN!",
+          "TWO NEEDED! CAN THEY SCRAMBLE IT?!",
+          "TWO TO WIN OFF THE LAST! UNBELIEVABLE!"
         ],
         "grog": [
           "TWO TO WIN. THE FIELD COMES IN; HE HAS TO HIT IT PAST THEM.",
-          "TWO OFF ONE. HIT IT INTO THE GAP AND RUN THE FIRST ONE HARD."
+          "TWO OFF ONE. HIT IT INTO THE GAP AND RUN THE FIRST ONE HARD.",
+          "TWO TO WIN. ONE TIES. THE FIELD HAS TO CHOOSE: IN FOR THE SINGLE, OR BACK.",
+          "TWO OFF ONE. A YORKER MAKES HIM SCRAMBLE. THAT'S THE BALL.",
+          "TWO TO WIN. THE THROW HAS TO GO TO THE KEEPER'S END."
         ]
       }
     },
@@ -116,11 +230,26 @@
       "case": "3",
       "kind": "match",
       "lines": {
-        "bunnings": ["THREE FROM ONE. A BOUNDARY WOULD BE HELPFUL.", "THREE FROM THE LAST. A BOUNDARY, OR A VERY LONG RUN."],
-        "lorry": ["THREE OFF THE LAST BALL! IT HAS TO BE A FOUR!", "THREE TO WIN! FIND THE ROPE!"],
+        "bunnings": [
+          "THREE FROM ONE. A BOUNDARY WOULD BE HELPFUL.",
+          "THREE FROM THE LAST. A BOUNDARY, OR A VERY LONG RUN.",
+          "THREE OFF ONE. A FOUR, OR A MIX-UP IN THE FIELD.",
+          "THREE TO WIN. TWO WOULD TIE. ONE WOULD DISAPPOINT.",
+          "THREE FROM THE LAST. ONE NEEDS THE ROPE, REALLY."
+        ],
+        "lorry": [
+          "THREE OFF THE LAST BALL! IT HAS TO BE A FOUR!",
+          "THREE TO WIN! FIND THE ROPE!",
+          "THREE OFF THE LAST! FIND THE GAP!",
+          "THREE TO WIN! IT'S GOT TO GO TO THE FENCE!",
+          "THREE NEEDED! THIS IS UNBEARABLE!"
+        ],
         "grog": [
           "THREE OFF ONE. THE FIELD GOES BACK: A BOUNDARY OR NOTHING.",
-          "THREE OFF ONE. THE FIELD'S BACK, SO THE GAP IS IN FRONT OF THEM."
+          "THREE OFF ONE. THE FIELD'S BACK, SO THE GAP IS IN FRONT OF THEM.",
+          "THREE TO WIN. TWO TIES IT. BACK FIELD, BUT DON'T GIVE AWAY THE TWO.",
+          "THREE OFF ONE. FULL AND WIDE. MAKE HIM REACH FOR IT.",
+          "THREE TO WIN. THE BOUNDARY RIDERS MUST STOP IT CLEANLY."
         ]
       }
     },
@@ -129,11 +258,26 @@
       "case": "4",
       "kind": "match",
       "lines": {
-        "bunnings": ["FOUR OFF THE LAST BALL. NO MARGIN AT ALL.", "FOUR TO WIN. THE ROPE OR NOTHING."],
-        "lorry": ["FOUR TO WIN! HE NEEDS A BOUNDARY! WHAT A FINISH!", "A FOUR WINS IT! CAN HE FIND THE GAP?!"],
+        "bunnings": [
+          "FOUR OFF THE LAST BALL. NO MARGIN AT ALL.",
+          "FOUR TO WIN. THE ROPE OR NOTHING.",
+          "FOUR OFF THE LAST. ONE CLEAN HIT.",
+          "FOUR TO WIN, THREE TO TIE. ONE BALL TO DECIDE.",
+          "A BOUNDARY, AND THEY WIN. SIMPLE TO SAY."
+        ],
+        "lorry": [
+          "FOUR TO WIN! HE NEEDS A BOUNDARY! WHAT A FINISH!",
+          "A FOUR WINS IT! CAN HE FIND THE GAP?!",
+          "FOUR OFF ONE! HIT IT INTO NEXT WEEK!",
+          "FOUR TO WIN! THE CROWD'S ON ITS FEET!",
+          "ONE BALL! FOUR RUNS! HERE WE GO!"
+        ],
         "grog": [
           "A FOUR WINS IT, A THREE TIES IT. FULL AND STRAIGHT, BOWLER.",
-          "FOUR TO WIN. THE BOWLER MUST NOT GIVE HIM WIDTH."
+          "FOUR TO WIN. THE BOWLER MUST NOT GIVE HIM WIDTH.",
+          "FOUR TO WIN. EVERYONE ON THE ROPE. THE YORKER, PLEASE.",
+          "FOUR OFF ONE. THE BOWLER BOWLS TO THE BIG SIDE OF THE GROUND.",
+          "FOUR TO WIN. HE'LL STEP AWAY. BOWL AT THE PADS."
         ]
       }
     },
@@ -142,9 +286,27 @@
       "case": "5",
       "kind": "match",
       "lines": {
-        "bunnings": ["FIVE TO WIN. A FOUR WON'T QUITE DO.", "FIVE TO WIN. ONLY THE MAXIMUM WILL DO."],
-        "lorry": ["FIVE OFF THE LAST BALL! IT'S GOT TO BE A SIX!", "FIVE NEEDED! A SIX AND THEY WIN!"],
-        "grog": ["FIVE NEEDED. A SIX WINS IT, A FOUR TIES IT.", "A FOUR TIES IT, A SIX WINS IT. THE BOWLER'S BEST BALL, PLEASE."]
+        "bunnings": [
+          "FIVE TO WIN. A FOUR WON'T QUITE DO.",
+          "FIVE TO WIN. ONLY THE MAXIMUM WILL DO.",
+          "FIVE TO WIN. A FOUR TIES IT. ONLY A SIX WILL DO FOR THE WIN.",
+          "FIVE OFF THE LAST. A MAXIMUM OR A SHORTFALL.",
+          "FIVE FROM ONE. IT'S THE ROPE ON THE FULL OR NOTHING."
+        ],
+        "lorry": [
+          "FIVE OFF THE LAST BALL! IT'S GOT TO BE A SIX!",
+          "FIVE NEEDED! A SIX AND THEY WIN!",
+          "FIVE TO WIN! HE NEEDS TO CLEAR THE ROPE!",
+          "FIVE OFF ONE! SIX WINS IT! GO ON!",
+          "ONE BALL FOR A SIX! WHAT A FINISH!"
+        ],
+        "grog": [
+          "FIVE NEEDED. A SIX WINS IT, A FOUR TIES IT.",
+          "A FOUR TIES IT, A SIX WINS IT. THE BOWLER'S BEST BALL, PLEASE.",
+          "FIVE TO WIN. A FOUR TIES. A DOT LOSES. EVERY FIELDER DEEP.",
+          "FIVE OFF ONE. THE SHORT SIDE IS THE DANGER. BOWL AWAY FROM IT.",
+          "FIVE TO WIN. A WIDE YORKER IS THE BALL."
+        ]
       }
     },
     {
@@ -152,11 +314,26 @@
       "case": "6",
       "kind": "match",
       "lines": {
-        "bunnings": ["SIX TO WIN. OFF THE LAST BALL. WELL.", "A SIX WINS IT. A BIG ASK OF ONE BALL."],
-        "lorry": ["SIX TO WIN OFF THE LAST BALL! CAN HE DO IT?!", "SIX TO WIN! THE WHOLE GROUND IS HOLDING ITS BREATH!"],
+        "bunnings": [
+          "SIX TO WIN. OFF THE LAST BALL. WELL.",
+          "A SIX WINS IT. A BIG ASK OF ONE BALL.",
+          "SIX TO WIN. HE'LL NEED TO HIT IT A VERY LONG WAY.",
+          "SIX OFF THE LAST BALL. A FOUR WOULDN'T EVEN TIE IT.",
+          "A SIX TO WIN. THE BOWLER HAS FIVE RUNS TO PLAY WITH."
+        ],
+        "lorry": [
+          "SIX TO WIN OFF THE LAST BALL! CAN HE DO IT?!",
+          "SIX TO WIN! THE WHOLE GROUND IS HOLDING ITS BREATH!",
+          "SIX OFF THE LAST! COULD HE?! COULD HE?!",
+          "ONE BALL! SIX RUNS! THE STUFF OF LEGEND!",
+          "SIX TO WIN! IF HE DOES THIS, I'LL NEVER FORGET IT!"
+        ],
         "grog": [
           "A SIX WINS IT. ANYTHING LESS AND IT'S OVER. DON'T BOWL IN THE ARC.",
-          "SIX OFF THE LAST. EVERYONE DEEP, AND BOWL THE YORKER."
+          "SIX OFF THE LAST. EVERYONE DEEP, AND BOWL THE YORKER.",
+          "SIX TO WIN. THE BOWLER HAS ONE JOB: KEEP IT ON THE GROUND.",
+          "SIX OFF ONE. A FOUR WON'T DO. BOWL FULL, BOWL WIDE.",
+          "SIX TO WIN. THE BATTER WILL CLEAR THE FRONT LEG. BOWL AT THE BLOCKHOLE."
         ]
       }
     },
@@ -165,11 +342,26 @@
       "case": "more",
       "kind": "match",
       "lines": {
-        "bunnings": ["{need} OFF THE LAST BALL. A SHADE AMBITIOUS.", "{need} OFF THE LAST. EVEN A NO-BALL WON'T SAVE THEM."],
-        "lorry": ["{need} OFF THE LAST BALL! IT'S ALL OVER, SURELY!", "{need} OFF ONE! THAT'S A MOUNTAIN!"],
+        "bunnings": [
+          "{need} OFF THE LAST BALL. A SHADE AMBITIOUS.",
+          "{need} OFF THE LAST. EVEN A NO-BALL WON'T SAVE THEM.",
+          "{need} OFF THE LAST BALL. THE ARITHMETIC IS UNKIND.",
+          "{need} FROM ONE. A SIX WOULD BE A CONSOLATION.",
+          "{need} OFF THE LAST. THEY'LL TAKE THE NET RUN RATE."
+        ],
+        "lorry": [
+          "{need} OFF THE LAST BALL! IT'S ALL OVER, SURELY!",
+          "{need} OFF ONE! THAT'S A MOUNTAIN!",
+          "{need} OFF ONE! IT WOULD TAKE A NO-BALL AND A SIX!",
+          "{need} OFF THE LAST! THEY'RE GOING DOWN SWINGING!",
+          "{need} FROM ONE BALL! NOT EVEN SUPERMAN!"
+        ],
         "grog": [
           "{need} OFF ONE BALL. SHORT OF A NO-BALL, THE BOWLERS HAVE DONE IT.",
-          "{need} OFF ONE BALL. BOWL IT LEGAL AND IT'S YOURS."
+          "{need} OFF ONE BALL. BOWL IT LEGAL AND IT'S YOURS.",
+          "{need} OFF ONE. ONLY A NO-BALL KEEPS THIS ALIVE. KEEP THE FRONT FOOT BEHIND.",
+          "{need} FROM ONE. BOWL A LEGAL BALL AND SHAKE HANDS.",
+          "{need} OFF THE LAST. THE CAPTAIN WILL TELL HIM: NO WIDES, NO NO-BALLS."
         ]
       }
     },
@@ -177,11 +369,26 @@
       "situation": "scoresLevel",
       "kind": "match",
       "lines": {
-        "bunnings": ["SCORES LEVEL. ONE RUN IN IT.", "LEVEL. A SINGLE WINS IT."],
-        "lorry": ["THE SCORES ARE LEVEL! ONE RUN TO WIN IT!", "ALL SQUARE! WHO'S GOING TO BE THE HERO?!"],
+        "bunnings": [
+          "SCORES LEVEL. ONE RUN IN IT.",
+          "LEVEL. A SINGLE WINS IT.",
+          "LEVEL. ONE RUN. IT'S BEEN A LONG DAY FOR ONE RUN.",
+          "SCORES TIED. THE NEXT RUN WINS IT.",
+          "ALL SQUARE. A LEG BYE WOULD DO."
+        ],
+        "lorry": [
+          "THE SCORES ARE LEVEL! ONE RUN TO WIN IT!",
+          "ALL SQUARE! WHO'S GOING TO BE THE HERO?!",
+          "LEVEL! ANYTHING WINS IT NOW!",
+          "WE'RE TIED! ONE MORE RUN!",
+          "SCORES LEVEL! I CAN'T BELIEVE THIS!"
+        ],
         "grog": [
           "LEVEL. EVERY FIELDER UP. DON'T GIVE AWAY THE SINGLE.",
-          "SCORES LEVEL. EVERY FIELDER SAVING ONE. THE BATTER JUST NEEDS A GAP."
+          "SCORES LEVEL. EVERY FIELDER SAVING ONE. THE BATTER JUST NEEDS A GAP.",
+          "LEVEL. THE KEEPER STANDS UP. NO BYES, NO OVERTHROWS.",
+          "SCORES LEVEL. THE BOWLER HAS TO MAKE THE BATTER HIT IT IN THE AIR.",
+          "LEVEL. EVERY FIELDER IN. ONE DIRECT HIT AND IT'S A DIFFERENT GAME."
         ]
       }
     },
@@ -191,12 +398,24 @@
       "lines": {
         "bunnings": [
           "{need} FROM {left}. THE BOWLING SIDE MAY START TO RELAX.",
-          "{need} FROM {left}. THE BATTING SIDE IS RUNNING OUT OF ROAD."
+          "{need} FROM {left}. THE BATTING SIDE IS RUNNING OUT OF ROAD.",
+          "{need} FROM {left}. THE CHASERS ARE ADMIRING THE VIEW FROM A LONG WAY OFF.",
+          "{need} OFF {left}. ONE CAN HEAR THE DRESSING ROOM DOOR CLOSING.",
+          "{need} FROM {left}. THE BOWLING SIDE CAN ALMOST RELAX."
         ],
-        "lorry": ["{need} OFF {left}! THAT'S SURELY BEYOND THEM NOW!", "{need} OFF {left}! THE BOWLERS CAN SMELL IT!"],
+        "lorry": [
+          "{need} OFF {left}! THAT'S SURELY BEYOND THEM NOW!",
+          "{need} OFF {left}! THE BOWLERS CAN SMELL IT!",
+          "{need} FROM {left}! THE BOWLERS HAVE GOT THIS UNDER CONTROL!",
+          "{need} OFF {left}! IT'S SLIPPING AWAY FROM THEM!",
+          "{need} FROM {left}! THEY NEED FIREWORKS!"
+        ],
         "grog": [
           "{need} FROM {left}. JUST DON'T BOWL NO-BALLS AND WIDES.",
-          "{need} FROM {left}. BOWL STRAIGHT AND LET THEM TAKE THE RISKS."
+          "{need} FROM {left}. BOWL STRAIGHT AND LET THEM TAKE THE RISKS.",
+          "{need} FROM {left}. NOTHING IN THE ARC. LET THEM GET OUT TRYING.",
+          "{need} OFF {left}. A WIDE IS THE ONLY GIFT LEFT TO GIVE.",
+          "{need} FROM {left}. BOWL YOUR BEST BALL SIX TIMES AND IT'S DONE."
         ]
       }
     },
@@ -204,14 +423,26 @@
       "situation": "tailWagging",
       "kind": "match",
       "lines": {
-        "bunnings": ["THE TAIL IS WAGGING. {stand} FOR THIS STAND.", "THE TAIL REFUSES TO GO QUIETLY. {stand} FOR THE STAND."],
+        "bunnings": [
+          "THE TAIL IS WAGGING. {stand} FOR THIS STAND.",
+          "THE TAIL REFUSES TO GO QUIETLY. {stand} FOR THE STAND.",
+          "{stand} FROM THE TAIL. THE TOP ORDER MAY WISH TO TAKE NOTES.",
+          "THE TAIL IS WAGGING. {stand} FOR THE STAND. MOST INCONVENIENT.",
+          "{stand} TOGETHER. NOT WHAT THE BOWLERS ORDERED."
+        ],
         "lorry": [
           "THE TAIL'S WAGGING! {stand} TOGETHER! THE BOWLERS ARE FURIOUS!",
-          "{stand} FROM THE TAIL! THE BOWLERS ARE TEARING THEIR HAIR OUT!"
+          "{stand} FROM THE TAIL! THE BOWLERS ARE TEARING THEIR HAIR OUT!",
+          "THE TAIL'S HAVING A GO! {stand} AND COUNTING!",
+          "{stand} FROM THE TAILENDERS! WHO NEEDS THE TOP ORDER?!",
+          "LOOK AT THE TAIL! {stand} TOGETHER! I LOVE IT!"
         ],
         "grog": [
           "{stand} FOR THIS PAIR. THE BOWLERS LOST THEIR LENGTH LOOKING FOR THE EASY WICKET.",
-          "THEY'RE BOWLING SHORT AT THE TAIL. PITCH IT UP AND HIT THE STUMPS."
+          "THEY'RE BOWLING SHORT AT THE TAIL. PITCH IT UP AND HIT THE STUMPS.",
+          "{stand} FROM THE TAIL. THE BOWLERS RELAXED. YOU NEVER RELAX.",
+          "{stand} FOR THIS STAND. STRAIGHT AND FULL, AND THE TAIL GOES.",
+          "{stand} TOGETHER. THE CAPTAIN HAS SPREAD THE FIELD AND LET THEM HAVE SINGLES."
         ]
       }
     },
@@ -219,11 +450,26 @@
       "situation": "leadPassed",
       "kind": "match",
       "lines": {
-        "bunnings": ["THEY'RE IN FRONT NOW. ONLY JUST.", "THEY'RE AHEAD. BY {lead}."],
-        "lorry": ["THEY'VE TAKEN THE LEAD! THE MOMENTUM HAS SWUNG!", "THEY'VE GOT THEIR NOSES IN FRONT!"],
+        "bunnings": [
+          "THEY'RE IN FRONT NOW. ONLY JUST.",
+          "THEY'RE AHEAD. BY {lead}.",
+          "IN FRONT BY {lead}. A SMALL THING, BUT IT MATTERS.",
+          "THE LEAD IS THEIRS. {lead}, AND RISING.",
+          "AHEAD BY {lead}. THE SCOREBOARD HAS CHANGED ITS MIND."
+        ],
+        "lorry": [
+          "THEY'VE TAKEN THE LEAD! THE MOMENTUM HAS SWUNG!",
+          "THEY'VE GOT THEIR NOSES IN FRONT!",
+          "THEY'RE AHEAD BY {lead}! WHAT A COMEBACK!",
+          "IN FRONT! {lead} UP AND RISING!",
+          "THE LEAD IS {lead}! THE OTHER LOT ARE CHASING NOW!"
+        ],
         "grog": [
           "IN FRONT BY {lead}. EVERY RUN NOW IS ONE THE OTHER SIDE HAS TO CHASE.",
-          "IN FRONT NOW. EVERY RUN FROM HERE IS ONE THE OTHER SIDE MUST MAKE LAST."
+          "IN FRONT NOW. EVERY RUN FROM HERE IS ONE THE OTHER SIDE MUST MAKE LAST.",
+          "{lead} AHEAD. NOW EVERY RUN IS A RUN THE OTHER SIDE MUST BAT FOR.",
+          "IN FRONT BY {lead}. THE CAPTAIN STARTS THINKING ABOUT A DECLARATION.",
+          "{lead} IN FRONT. KEEP BATTING. A LEAD IS ONLY AS GOOD AS ITS SIZE."
         ]
       }
     },
@@ -231,11 +477,26 @@
       "situation": "battingForDraw",
       "kind": "match",
       "lines": {
-        "bunnings": ["{left} OVERS LEFT. THEY'LL BAT, AND BAT.", "{left} OVERS TO SURVIVE. EVERY BLOCK APPLAUDED."],
-        "lorry": ["{left} OVERS TO SURVIVE! EVERY BLOCK IS A SMALL VICTORY!", "BLOCK! THE CROWD'S CHEERING THE BLOCKS NOW!"],
+        "bunnings": [
+          "{left} OVERS LEFT. THEY'LL BAT, AND BAT.",
+          "{left} OVERS TO SURVIVE. EVERY BLOCK APPLAUDED.",
+          "{left} OVERS LEFT. EACH ONE A SMALL VICTORY.",
+          "{left} OVERS. THE BATTERS AREN'T INTERESTED IN RUNS. NOR, FRANKLY, AM I.",
+          "{left} OVERS TO SURVIVE. A DEAD BAT IS A LIVELY THING TODAY."
+        ],
+        "lorry": [
+          "{left} OVERS TO SURVIVE! EVERY BLOCK IS A SMALL VICTORY!",
+          "BLOCK! THE CROWD'S CHEERING THE BLOCKS NOW!",
+          "{left} OVERS TO HANG ON! EVERY BALL A BATTLE!",
+          "THEY'RE DIGGING IN! {left} OVERS TO GO!",
+          "THE CROWD'S CHEERING EVERY LEAVE! {left} OVERS!"
+        ],
         "grog": [
           "{left} OVERS TO GO. FORGET THE RUNS: DON'T GIVE THEM A CHANCE.",
-          "{left} OVERS. THE BOWLERS NEED WICKETS; THE BATTERS NEED TIME."
+          "{left} OVERS. THE BOWLERS NEED WICKETS; THE BATTERS NEED TIME.",
+          "{left} OVERS. CLOSE CATCHERS IN. MAKE THEM PLAY EVERY BALL.",
+          "{left} OVERS TO GO. THE BATTERS LEAVE ANYTHING WIDE. BOWL AT THE STUMPS.",
+          "{left} OVERS. THE SPINNER INTO THE ROUGH IS THE BEST CHANCE NOW."
         ]
       }
     },
@@ -287,14 +548,26 @@
       "situation": "firstOverOfDay",
       "kind": "match",
       "lines": {
-        "bunnings": ["DAY {day}. THE PITCH HAS HAD A NIGHT TO THINK ABOUT IT.", "DAY {day}, AND A FRESH START FOR EVERYONE."],
+        "bunnings": [
+          "DAY {day}. THE PITCH HAS HAD A NIGHT TO THINK ABOUT IT.",
+          "DAY {day}, AND A FRESH START FOR EVERYONE.",
+          "DAY {day}. THE COVERS ARE OFF AND SO, WE HOPE, IS THE RAIN.",
+          "DAY {day}. THE SAME PITCH, A LITTLE OLDER. AS ARE WE ALL.",
+          "GOOD MORNING, AND WELCOME TO DAY {day}."
+        ],
         "lorry": [
           "WELCOME TO DAY {day}! A NEW DAY, AND ANYTHING CAN HAPPEN!",
-          "WE'RE BACK FOR DAY {day}! WHAT HAS THE PITCH GOT IN STORE?"
+          "WE'RE BACK FOR DAY {day}! WHAT HAS THE PITCH GOT IN STORE?",
+          "DAY {day}! I'VE HAD MY COFFEE AND I'M READY!",
+          "HERE WE GO, DAY {day}! WHO'S GOING TO GRAB IT?",
+          "DAY {day}! BIG DAY! THEY'RE ALL BIG DAYS!"
         ],
         "grog": [
           "DAY {day}, FIRST OVER. THE BALL WILL DO A BIT THIS MORNING. BAT TIGHT.",
-          "DAY {day}. THE FIRST HOUR IS THE BOWLERS' BEST CHANCE. BAT IT OUT."
+          "DAY {day}. THE FIRST HOUR IS THE BOWLERS' BEST CHANCE. BAT IT OUT.",
+          "DAY {day}. THE FIRST HALF HOUR TELLS YOU WHAT THE PITCH WANTS TO DO.",
+          "DAY {day}. FRESH BOWLERS, STIFF BATTERS. THE BOWLERS HAVE THE EDGE EARLY.",
+          "DAY {day}. WATCH THE OVERNIGHT BATTERS. THEY HAVE TO START AGAIN."
         ]
       }
     },
@@ -302,11 +575,26 @@
       "situation": "followOn",
       "kind": "match",
       "lines": {
-        "bunnings": ["FOLLOWING ON, {lead} BEHIND. A LONG ROAD BACK.", "BACK IN TO BAT, {lead} BEHIND. A DAUNTING PROSPECT."],
-        "lorry": ["THEY'RE FOLLOWING ON! {lead} BEHIND! CAN THEY SAVE IT?", "FOLLOWING ON! IT'S A FIGHT FOR SURVIVAL NOW!"],
+        "bunnings": [
+          "FOLLOWING ON, {lead} BEHIND. A LONG ROAD BACK.",
+          "BACK IN TO BAT, {lead} BEHIND. A DAUNTING PROSPECT.",
+          "{lead} BEHIND AND BACK IN. NOT HOW THEY'D PLANNED THE WEEKEND.",
+          "THE FOLLOW-ON IS ENFORCED. {lead} IN ARREARS.",
+          "{lead} BEHIND. THE BATTERS WILL NEED TO FIND SOMETHING THEY HAVEN'T SHOWN YET."
+        ],
+        "lorry": [
+          "THEY'RE FOLLOWING ON! {lead} BEHIND! CAN THEY SAVE IT?",
+          "FOLLOWING ON! IT'S A FIGHT FOR SURVIVAL NOW!",
+          "THE FOLLOW-ON! {lead} BEHIND! IT'S BACKS TO THE WALL!",
+          "BACK OUT THEY COME! {lead} TO WIPE OFF!",
+          "THEY'VE BEEN MADE TO FOLLOW ON! CAN THEY FIGHT BACK?!"
+        ],
         "grog": [
           "{lead} BEHIND AND FOLLOWING ON. BAT TIME; THE RUNS WILL COME.",
-          "{lead} BEHIND. FORGET THE DEFICIT. BAT SESSION BY SESSION."
+          "{lead} BEHIND. FORGET THE DEFICIT. BAT SESSION BY SESSION.",
+          "{lead} BEHIND. BAT TWO SESSIONS AND THE PRESSURE SWITCHES.",
+          "FOLLOWING ON, {lead} BEHIND. THE BOWLERS ARE TIRED. THAT'S THE OPPORTUNITY.",
+          "{lead} BEHIND. BIG PARTNERSHIPS. ONE AT A TIME."
         ]
       }
     },
@@ -314,11 +602,26 @@
       "situation": "nightwatchman",
       "kind": "players",
       "lines": {
-        "bunnings": ["A NIGHTWATCHMAN. HE'LL BE HOPING THE NIGHT IS QUIET.", "THE NIGHTWATCHMAN. A NOBLE CALLING."],
-        "lorry": ["THEY'VE SENT IN THE NIGHTWATCHMAN! BRAVE MAN!", "IN COMES THE NIGHTWATCHMAN! GOOD LUCK, MY FRIEND!"],
+        "bunnings": [
+          "A NIGHTWATCHMAN. HE'LL BE HOPING THE NIGHT IS QUIET.",
+          "THE NIGHTWATCHMAN. A NOBLE CALLING.",
+          "THE NIGHTWATCHMAN. HE HAS AN EARLY NIGHT AND A LATE START TO LOOK FORWARD TO.",
+          "IN COMES THE NIGHTWATCHMAN, WITH A FACE OF GRIM DUTY.",
+          "A NIGHTWATCHMAN. HIS JOB IS TO BE BORING. HE MAY EXCEL."
+        ],
+        "lorry": [
+          "THEY'VE SENT IN THE NIGHTWATCHMAN! BRAVE MAN!",
+          "IN COMES THE NIGHTWATCHMAN! GOOD LUCK, MY FRIEND!",
+          "THE NIGHTWATCHMAN! ONE OF CRICKET'S GREAT TRADITIONS!",
+          "HERE COMES THE NIGHTWATCHMAN! BLOCK, MY SON, BLOCK!",
+          "THE NIGHTWATCHMAN'S IN! PROTECT THAT WICKET!"
+        ],
         "grog": [
           "A NIGHTWATCHMAN, TO SAVE A PROPER BATTER FOR THE MORNING. SENSIBLE.",
-          "THE NIGHTWATCHMAN'S JOB: SURVIVE TO STUMPS. RUNS ARE A BONUS."
+          "THE NIGHTWATCHMAN'S JOB: SURVIVE TO STUMPS. RUNS ARE A BONUS.",
+          "A NIGHTWATCHMAN. THE BOWLERS WILL GO SHORT AT HIM. HE KNOWS IT.",
+          "THE NIGHTWATCHMAN. GET HIM OUT AND YOU'VE BEATEN THE PLAN.",
+          "A NIGHTWATCHMAN. BOWL AT THE STUMPS. HE DOESN'T WANT TO PLAY."
         ]
       }
     },
@@ -326,11 +629,26 @@
       "situation": "declarationPush",
       "kind": "match",
       "lines": {
-        "bunnings": ["{lead} IN FRONT. THE DECLARATION CAN'T BE FAR AWAY.", "{lead} AHEAD. THE CAPTAIN IS WATCHING THE CLOCK."],
-        "lorry": ["{lead} AHEAD! WHEN WILL THEY DECLARE?", "{lead} IN FRONT! DECLARE! DECLARE!"],
+        "bunnings": [
+          "{lead} IN FRONT. THE DECLARATION CAN'T BE FAR AWAY.",
+          "{lead} AHEAD. THE CAPTAIN IS WATCHING THE CLOCK.",
+          "{lead} AHEAD. THE CAPTAIN IS COUNTING OVERS RATHER THAN RUNS.",
+          "{lead} IN FRONT. THE BATTERS ARE SWINGING. THE DECLARATION IS IN THE POST.",
+          "{lead} AHEAD. ONE SENSES THE PADS COMING OFF SOON."
+        ],
+        "lorry": [
+          "{lead} AHEAD! WHEN WILL THEY DECLARE?",
+          "{lead} IN FRONT! DECLARE! DECLARE!",
+          "{lead} AHEAD! THE SLOGGING'S STARTED! DECLARATION'S COMING!",
+          "{lead} IN FRONT! GET IT DONE AND GET THEM IN!",
+          "{lead} UP! HOW MANY MORE DO THEY WANT?!"
+        ],
         "grog": [
           "{lead} ON. QUICK RUNS NOW, THEN GIVE THE BOWLERS THEIR TIME.",
-          "{lead} AHEAD. THE BOWLERS NEED TIME FOR TEN WICKETS, NOT TEN MORE RUNS."
+          "{lead} AHEAD. THE BOWLERS NEED TIME FOR TEN WICKETS, NOT TEN MORE RUNS.",
+          "{lead} AHEAD. EVERY OVER BATTED IS AN OVER YOU DON'T BOWL. TIME TO GO.",
+          "{lead} IN FRONT. THE MATHS SAYS DECLARE. THE CAPTAIN SAYS A FEW MORE.",
+          "{lead} ON. RUNS QUICKLY NOW OR NOT AT ALL."
         ]
       }
     },

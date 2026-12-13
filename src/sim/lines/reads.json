@@ -100,12 +100,16 @@
         "bunnings": [
           "UP AND OVER. QUITE DELIBERATE.",
           "AERIAL, BUT ENTIRELY DELIBERATE.",
-          "OVER THE INFIELD. THE CAPTAIN WILL BE CROSS."
+          "OVER THE INFIELD. THE CAPTAIN WILL BE CROSS.",
+          "OVER THE TOP. AS INTENDED.",
+          "LOFTED, AND NOBODY WITHIN A COUNTY OF IT."
         ],
         "lorry": [
           "OVER THE TOP! HE'S CLEARED THE INFIELD WITH ROOM TO SPARE!",
           "UP AND OVER! THE FIELDERS WERE SPECTATORS!",
-          "HE'S GONE AERIAL AND IT'S PAID OFF!"
+          "HE'S GONE AERIAL AND IT'S PAID OFF!",
+          "IN THE AIR AND SAFE! WHAT A HIT!",
+          "HE'S LIFTED IT OVER THEM ALL!"
         ],
         "grog": [
           "THE FIELD WAS UP AND HE'S HIT OVER IT. THAT'S THE CAPTAIN'S CALL NOW.",
@@ -113,7 +117,9 @@
           {
             "text": "HITTING OVER THE TOP IS HOW YOU BEAT AN INFIELD.",
             "formats": ["t20", "odi"]
-          }
+          },
+          "SHORT MID-OFF MEANS YOU CAN HIT OVER HIM. HE DID.",
+          "CLEARED THE FRONT LEG AND HIT THROUGH IT. GOOD TECHNIQUE."
         ]
       }
     },
@@ -183,13 +189,22 @@
         "bunnings": [
           "THE FEET WENT ONE WAY, THE BALL THE OTHER.",
           "THE FEET HAD OTHER IDEAS.",
-          "WRONG FOOT, WRONG LENGTH. AN UNHAPPY COMBINATION."
+          "WRONG FOOT, WRONG LENGTH. AN UNHAPPY COMBINATION.",
+          "CAUGHT ON THE WRONG FOOT. AN UNTIDY MOMENT."
         ],
-        "lorry": ["WRONG FOOT! HE'S IN A TANGLE THERE!", "HE'S ALL OVER THE PLACE!", "WHAT WAS HE DOING WITH HIS FEET?!"],
+        "lorry": [
+          "WRONG FOOT! HE'S IN A TANGLE THERE!",
+          "HE'S ALL OVER THE PLACE!",
+          "WHAT WAS HE DOING WITH HIS FEET?!",
+          "WRONG FOOT! HE DIDN'T KNOW WHERE TO GO!",
+          "HE'S BEEN DONE BY THE LENGTH!"
+        ],
         "grog": [
           "THE LENGTH SAID ONE THING, HIS FEET SAID ANOTHER. THAT'S WHERE EDGES COME FROM.",
           "FORWARD TO A SHORT ONE AND IT'S IN YOUR FACE. BACK TO A FULL ONE AND IT'S AT YOUR STUMPS.",
-          "THE BOWLER'S DONE HIM ON LENGTH. THAT'S GOOD BOWLING."
+          "THE BOWLER'S DONE HIM ON LENGTH. THAT'S GOOD BOWLING.",
+          "FORWARD TO A SHORT ONE. HE'S GUESSING THE LENGTH.",
+          "PRE-MEDITATED FOOTWORK. THE BOWLER WILL HAVE SEEN THAT."
         ]
       }
     },
@@ -198,16 +213,26 @@
       "case": "crease",
       "kind": "shot",
       "lines": {
-        "bunnings": ["STUCK ON THE CREASE. NEITHER FORWARD NOR BACK.", "A STATUE AT THE CREASE.", "HE WAITED. AND WAITED."],
+        "bunnings": [
+          "STUCK ON THE CREASE. NEITHER FORWARD NOR BACK.",
+          "A STATUE AT THE CREASE.",
+          "HE WAITED. AND WAITED.",
+          "HE STAYED IN HIS CREASE. ROOTED, ONE MIGHT SAY.",
+          "NO FOOTWORK TO SPEAK OF. NONE TO SPEAK AGAINST."
+        ],
         "lorry": [
           "HIS FEET HAVEN'T MOVED! HE'S ROOTED TO THE SPOT!",
           "NO FEET! NO FEET AT ALL!",
-          "HE'S STUCK IN CONCRETE OUT THERE!"
+          "HE'S STUCK IN CONCRETE OUT THERE!",
+          "HE HASN'T MOVED HIS FEET AT ALL!",
+          "STUCK IN THE CREASE! MOVE, MAN!"
         ],
         "grog": [
           "NO FOOTWORK AT ALL. AGAINST THIS ATTACK YOU HAVE TO COMMIT ONE WAY OR THE OTHER.",
           "ON THE CREASE HE'S NEITHER HERE NOR THERE. COMMIT.",
-          "STAYING PUT LETS THE BOWLER DICTATE. HE HAS TO MOVE."
+          "STAYING PUT LETS THE BOWLER DICTATE. HE HAS TO MOVE.",
+          "THE FEET AREN'T MOVING. THAT'S HOW YOU NICK OFF.",
+          "STUCK ON THE CREASE. BOWL A FULLER LENGTH AND MAKE HIM REACH."
         ]
       }
     },
@@ -219,17 +244,23 @@
         "bunnings": [
           "A LONG WAY ACROSS. THE STUMPS ARE RATHER ON SHOW.",
           "WELL ACROSS. THE LEG STUMP IS LONELY.",
-          "HE'S EXPOSED THE STUMPS THERE."
+          "HE'S EXPOSED THE STUMPS THERE.",
+          "ACROSS THE LINE. NOT THE TEXTBOOK'S FAVOURITE PAGE.",
+          "A HOOK OF THE BAT ACROSS IT. RISKY."
         ],
         "lorry": [
           "HE'S WALKED RIGHT ACROSS! THE BOWLER WILL HAVE SEEN THAT!",
           "HE'S SHUFFLED RIGHT ACROSS! DANGER!",
-          "LOOK AT THE GAP BEHIND HIM!"
+          "LOOK AT THE GAP BEHIND HIM!",
+          "RIGHT ACROSS THE LINE! THAT'S DANGEROUS!",
+          "HE'S SWUNG ACROSS IT! LIVING ON THE EDGE!"
         ],
         "grog": [
           "TOO FAR OVER. AIM AT THE PADS AND YOU'VE GOT THE LBW IN PLAY.",
           "WALKING ACROSS LIKE THAT, THE BOWLER WILL AIM AT THE PADS.",
-          "TOO FAR OVER. THE INSWINGER IS NOW THE WICKET BALL."
+          "TOO FAR OVER. THE INSWINGER IS NOW THE WICKET BALL.",
+          "PLAYING ACROSS THE LINE. THE LBW IS IN PLAY NOW.",
+          "ACROSS THE LINE AGAIN. STRAIGHTEN UP, BOWLER, AND HIT THE PAD."
         ]
       }
     },
@@ -241,13 +272,23 @@
         "bunnings": [
           "REACHING FOR THAT ONE. IT WAS NEVER REALLY HIS.",
           "THAT ONE WAS NEVER HIS TO PLAY.",
-          "A LONG WAY FROM THE BODY. HE'LL KNOW."
+          "A LONG WAY FROM THE BODY. HE'LL KNOW.",
+          "A LONG WAY FROM THAT ONE. THE BAT REACHED. THE FEET DIDN'T.",
+          "REACHING. THE FEET STAYED HOME."
         ],
-        "lorry": ["HE'S CHASED IT A MILE! NOWHERE NEAR IT!", "HE'S HUNG THE BAT OUT TO DRY!", "WHY CHASE THAT ONE?!"],
+        "lorry": [
+          "HE'S CHASED IT A MILE! NOWHERE NEAR IT!",
+          "HE'S HUNG THE BAT OUT TO DRY!",
+          "WHY CHASE THAT ONE?!",
+          "HE'S CHASING IT! THE FEET HAVEN'T MOVED!",
+          "A WILD REACH! NOWHERE NEAR IT!"
+        ],
         "grog": [
           "OUT OF HIS REACH. THAT'S THE BALL YOU LET GO, NOT THE ONE YOU FISH AT.",
           "WIDE OF THE BODY. LEAVE THOSE AND THE BOWLER HAS TO COME TO YOU.",
-          "FISHING OUTSIDE OFF. THAT'S HOW SLIPS GET CATCHES."
+          "FISHING OUTSIDE OFF. THAT'S HOW SLIPS GET CATCHES.",
+          "THE HANDS AWAY FROM THE BODY. THAT'S WHERE THE EDGE COMES FROM.",
+          "REACHING WITHOUT THE FEET. A GULLY WOULD BE INTERESTED."
         ]
       }
     },
@@ -259,16 +300,26 @@
         "bunnings": [
           "MADE HIMSELF SOME ROOM. QUITE ENTERPRISING.",
           "BACKING AWAY. A BOLD WAY TO TREAT A FAST BOWLER.",
-          "HE MADE THE SPACE AND USED IT."
+          "HE MADE THE SPACE AND USED IT.",
+          "A STEP TO LEG, AND THE OFF SIDE OPENS LIKE A DOOR.",
+          "HE'S MOVED. THE BOWLER HASN'T."
         ],
-        "lorry": ["BACKED AWAY AND GIVEN HIMSELF ROOM! CHEEKY!", "HE'S MADE ROOM AND CARVED IT!", "STEPPED AWAY AND LET FLY!"],
+        "lorry": [
+          "BACKED AWAY AND GIVEN HIMSELF ROOM! CHEEKY!",
+          "HE'S MADE ROOM AND CARVED IT!",
+          "STEPPED AWAY AND LET FLY!",
+          "HE'S GIVEN HIMSELF ACRES! LOOK AT THAT!",
+          "SHUFFLED AWAY AND SMACKED IT!"
+        ],
         "grog": [
           "STEPPING TO LEG TO OPEN UP THE OFF SIDE. THE BOWLER MUST FOLLOW HIM.",
           "THE BOWLER HAS TO FOLLOW HIM. FIRE IT INTO THE PADS.",
           {
             "text": "MAKING ROOM IS A SHORT-FORM SKILL. THE FIELD HAS TO MOVE.",
             "formats": ["t20", "odi"]
-          }
+          },
+          "THE BATTER IS MOVING EARLY. BOWL AT HIS BODY.",
+          "WHEN HE BACKS AWAY, BOWL A YORKER AT LEG STUMP."
         ]
       }
     },
@@ -280,13 +331,23 @@
         "bunnings": [
           "LOVELY FOOTWORK. RIGHT TO THE PITCH OF IT.",
           "RIGHT TO THE PITCH. HE MAKES IT LOOK EASY.",
-          "THE FEET WERE MOVING BEFORE THE BALL LANDED."
+          "THE FEET WERE MOVING BEFORE THE BALL LANDED.",
+          "A GOOD LONG STRIDE. ALL VERY PROPER.",
+          "FORWARD, AND RIGHT TO THE PITCH OF IT."
         ],
-        "lorry": ["WHAT FEET! HE WAS THERE AND WAITING FOR IT!", "TWINKLE-TOED! WHAT FOOTWORK!", "HE WAS THERE IN A FLASH!"],
+        "lorry": [
+          "WHAT FEET! HE WAS THERE AND WAITING FOR IT!",
+          "TWINKLE-TOED! WHAT FOOTWORK!",
+          "HE WAS THERE IN A FLASH!",
+          "WHAT A STRIDE! RIGHT TO THE BALL!",
+          "BEAUTIFUL FOOTWORK! RIGHT OUT TO IT!"
+        ],
         "grog": [
           "THAT'S THE FOOTWORK. GET TO THE LENGTH AND THE SHOT IS EASY.",
           "FEET FIRST, THEN THE HANDS. THAT'S BATTING.",
-          "HE READ THE LENGTH EARLY AND THE FEET DID THE REST."
+          "HE READ THE LENGTH EARLY AND THE FEET DID THE REST.",
+          "BIG FRONT STRIDE. THAT TAKES THE MOVEMENT OUT OF IT.",
+          "GETTING RIGHT FORWARD SMOTHERS THE SWING. GOOD BATTING."
         ]
       }
     },
@@ -295,11 +356,23 @@
       "case": "scored",
       "kind": "shot",
       "lines": {
-        "bunnings": ["DOWN THE PITCH, AND IT WORKED. THIS TIME.", "OUT OF HIS GROUND AND INTO THE GAP."],
-        "lorry": ["HE'S DANCED DOWN AND HIT IT! WHAT FOOTWORK!", "DOWN THE TRACK AND BANG!"],
+        "bunnings": [
+          "DOWN THE PITCH, AND IT WORKED. THIS TIME.",
+          "OUT OF HIS GROUND AND INTO THE GAP.",
+          "DOWN THE PITCH. THE SPINNER LOOKED HURT.",
+          "HE WENT TO MEET IT, AND IT WENT A LONG WAY."
+        ],
+        "lorry": [
+          "HE'S DANCED DOWN AND HIT IT! WHAT FOOTWORK!",
+          "DOWN THE TRACK AND BANG!",
+          "THREE STEPS DOWN AND LAUNCHED!",
+          "HE'S COME DOWN THE TRACK AND MURDERED IT!"
+        ],
         "grog": [
           "GOT TO THE PITCH OF IT. THE SPINNER HAS TO SEE THAT COMING AND DRAG IT BACK.",
-          "USING HIS FEET TO KILL THE SPIN. GOOD BATTING."
+          "USING HIS FEET TO KILL THE SPIN. GOOD BATTING.",
+          "HE'S READ THE FLIGHT EARLY. THE SPINNER HAS TO BOWL QUICKER.",
+          "GETTING TO THE PITCH TAKES THE TURN OUT. SIMPLE."
         ]
       }
     },
@@ -308,11 +381,23 @@
       "case": "blocked",
       "kind": "shot",
       "lines": {
-        "bunnings": ["ALL THAT EFFORT TO REACH IT, AND THEN A BLOCK.", "A LONG WALK FOR A FORWARD DEFENSIVE."],
-        "lorry": ["CAME DOWN THE PITCH AND KEPT IT OUT! SHOWED HIS INTENT!", "DOWN THE PITCH AND SMOTHERED IT!"],
+        "bunnings": [
+          "ALL THAT EFFORT TO REACH IT, AND THEN A BLOCK.",
+          "A LONG WALK FOR A FORWARD DEFENSIVE.",
+          "A LONG STROLL FOR A SHORT CONVERSATION.",
+          "OUT HE CAME. BACK IT WENT."
+        ],
+        "lorry": [
+          "CAME DOWN THE PITCH AND KEPT IT OUT! SHOWED HIS INTENT!",
+          "DOWN THE PITCH AND SMOTHERED IT!",
+          "HE'S CHARGED AND KILLED IT DEAD!",
+          "CAME DOWN BUT COULDN'T GET UNDER IT!"
+        ],
         "grog": [
           "SMOTHERED ON THE CHARGE. AT LEAST HE'S MADE THE BOWLER THINK ABOUT HIS LENGTH.",
-          "AT LEAST HE'S MADE THE SPINNER THINK."
+          "AT LEAST HE'S MADE THE SPINNER THINK.",
+          "THE SPINNER SAW HIM COMING AND SHORTENED IT. GOOD BOWLING.",
+          "SMOTHERED. NOT A BAD THING. THE BOWLER KNOWS HE'LL COME."
         ]
       }
     },
@@ -321,11 +406,23 @@
       "case": "missed",
       "kind": "shot",
       "lines": {
-        "bunnings": ["A LONG WAY FROM HOME, AND NOTHING TO SHOW FOR IT.", "OUT OF HIS CREASE AND VERY NEARLY OUT OF LUCK."],
-        "lorry": ["HE'S DOWN THE PITCH AND MISSED IT! HE'S A LUCKY MAN!", "HE'S MISSED IT! HE WAS A MILE OUT!"],
+        "bunnings": [
+          "A LONG WAY FROM HOME, AND NOTHING TO SHOW FOR IT.",
+          "OUT OF HIS CREASE AND VERY NEARLY OUT OF LUCK.",
+          "HE'S A LONG WAY OUT. THE KEEPER IS A LONG WAY UNINTERESTED.",
+          "COMING DOWN, AND GOING NOWHERE."
+        ],
+        "lorry": [
+          "HE'S DOWN THE PITCH AND MISSED IT! HE'S A LUCKY MAN!",
+          "HE'S MISSED IT! HE WAS A MILE OUT!",
+          "BEATEN ON THE CHARGE! HOW'S HE STILL IN?!",
+          "MISSED IT COMPLETELY! THE KEEPER FUMBLED!"
+        ],
         "grog": [
           "BEATEN ON THE CHARGE. FLIGHT AND DIP DID THAT. HE'S LUCKY TO BE IN.",
-          "THAT'S THE DANGER OF CHARGING. ONE MISS AND YOU'RE STUMPED."
+          "THAT'S THE DANGER OF CHARGING. ONE MISS AND YOU'RE STUMPED.",
+          "DOWN THE PITCH AND BEATEN. THE SPINNER HELD IT BACK. LOVELY.",
+          "HE COMMITTED TOO EARLY. THE BOWLER SAW HIM GO."
         ]
       }
     },
@@ -398,7 +495,11 @@
           {
             "text": "A LEAVE OF SOME QUALITY. TEST MATCH BATTING.",
             "formats": ["test"]
-          }
+          },
+          "LEFT. A WHISKER FROM OFF STUMP, AND HE KNEW IT.",
+          "SHOULDERED ARMS. THE BAILS DIDN'T EVEN NOTICE.",
+          "A LEAVE OF SOME CONVICTION.",
+          "LET GO. THE BOWLER LOOKS FAINTLY AFFRONTED."
         ],
         "lorry": [
           "LEFT IT! LOVELY JUDGEMENT!",
@@ -408,7 +509,11 @@
           },
           "SHOULDERED ARMS! WHAT DISCIPLINE!",
           "HE'S NOT GOING FOR THAT ONE! GOOD BOY!",
-          "BAT HELD HIGH! LET IT GO!"
+          "BAT HELD HIGH! LET IT GO!",
+          "WHAT A LEAVE! THAT WAS CLOSE!",
+          "HE'S LEFT IT! NERVES OF STEEL!",
+          "CLOSE TO OFF STUMP AND HE JUST LET IT GO!",
+          "BRAVE LEAVE! THAT WAS SHAVING THE STUMPS!"
         ],
         "grog": [
           "A DISCIPLINED LEAVE. THE BOWLER HAS TO MAKE HIM PLAY.",
@@ -421,7 +526,11 @@
           {
             "text": "IN A TEST THE LEAVE IS A SHOT. HE'S PLAYING IT WELL.",
             "formats": ["test"]
-          }
+          },
+          "LEAVING THAT CLOSE TAKES A GOOD GUARD. HE KNOWS HIS OFF STUMP.",
+          "THE BOWLER HAS TO BRING HIM FORWARD. HE'S LEAVING ON LINE.",
+          "LEFT ON LINE. MAKE HIM PLAY MORE: THE FIFTH-STUMP BALL IS TOO EASY.",
+          "A DISCIPLINED LEAVE. THAT'S THE BATTER WINNING THE BALL."
         ]
       }
     },
@@ -433,13 +542,29 @@
         "bunnings": [
           "LEFT ON LENGTH. HE TRUSTS THE BOUNCE.",
           "OVER THE STUMPS, AND HE KNEW IT.",
-          "JUDGED ON BOUNCE. QUITE RIGHT."
+          "JUDGED ON BOUNCE. QUITE RIGHT.",
+          "LEFT ON LENGTH. IT WENT OVER, AS PREDICTED.",
+          "HE LET IT SAIL OVER. CONFIDENCE, OR A GOOD GUESS.",
+          "THE BOUNCE TOOK IT OVER. HE KNEW.",
+          "LEFT, AND IT CLEARED THE BAILS. A SMALL TRIUMPH."
         ],
-        "lorry": ["LET IT GO OVER THE STUMPS! CONFIDENT!", "IT'S GONE OVER! HE KNEW!", "WHAT A LEAVE! IT SAILED OVER THE TOP!"],
+        "lorry": [
+          "LET IT GO OVER THE STUMPS! CONFIDENT!",
+          "IT'S GONE OVER! HE KNEW!",
+          "WHAT A LEAVE! IT SAILED OVER THE TOP!",
+          "LEFT ON LENGTH! HE TRUSTS THAT BOUNCE!",
+          "OVER THE TOP OF THE STUMPS! GREAT JUDGEMENT!",
+          "HE'S KNOWN THAT'S GOING OVER! CLASS!",
+          "LET IT GO! THAT'S READING THE PITCH!"
+        ],
         "grog": [
           "LEAVING ON LENGTH TELLS ME HE'S READ THE PITCH.",
           "HE'S READ THE BOUNCE. THE BOWLER HAS TO PITCH IT UP.",
-          "LEFT ON LENGTH. THAT'S TRUST IN YOUR EYES."
+          "LEFT ON LENGTH. THAT'S TRUST IN YOUR EYES.",
+          "HE'S LEAVING ON LENGTH. THE BOWLER HAS TO GO FULLER.",
+          "BACK OF A LENGTH IS THE BATTER'S BALL TO LEAVE ON THIS DECK.",
+          "HE'S WORKED OUT THE BOUNCE. TIME FOR THE YORKER.",
+          "IF HE'S LEAVING ON LENGTH, BOWL ONE THAT KEEPS LOW."
         ]
       }
     },
@@ -567,13 +692,26 @@
         "bunnings": [
           "THE BOUNCER, AND IT'S BEEN HOOKED. HE ASKED FOR THAT.",
           "THE BOUNCER, DESPATCHED. HE HAD THAT IN MIND.",
-          "HOOKED WITH SOME CONVICTION."
+          "HOOKED WITH SOME CONVICTION.",
+          "HOOKED. HE'S NOT FRIGHTENED OF THAT.",
+          "THE BOUNCER, AND IT'S GONE THE OTHER WAY.",
+          "BACK IT GOES, FASTER THAN IT CAME."
         ],
-        "lorry": ["HOOKED! HE'S TAKEN ON THE SHORT BALL AND WON!", "HE'S TAKEN IT ON! WHAT COURAGE!", "HOOKED! AND IT'S FLYING!"],
+        "lorry": [
+          "HOOKED! HE'S TAKEN ON THE SHORT BALL AND WON!",
+          "HE'S TAKEN IT ON! WHAT COURAGE!",
+          "HOOKED! AND IT'S FLYING!",
+          "HOOKED HARD! WHAT A SHOT!",
+          "HE'S PULLED THE BOUNCER AWAY! FEARLESS!",
+          "SHORT BALL, HOOKED! THE BOWLER WON'T LIKE THAT!"
+        ],
         "grog": [
           "IF YOU BOWL SHORT TO HIM, YOU NEED TWO MEN OUT THERE.",
           "IF HE'S GOING TO HOOK, PUT A MAN DEEP. NEXT TIME IT'S A CHANCE.",
-          "THE HOOK IS A WICKET-TAKING SHOT. THE CAPTAIN WON'T MIND."
+          "THE HOOK IS A WICKET-TAKING SHOT. THE CAPTAIN WON'T MIND.",
+          "HE'S ON THE HOOK. THE CAPTAIN HAS TO PUT A MAN BACK.",
+          "HE'S HOOKED IT WELL. NOW BOWL ONE QUICKER AND HIGHER.",
+          "HOOKING IS A RISK. ONE DAY IT GOES STRAIGHT UP."
         ]
       }
     },
@@ -585,17 +723,26 @@
         "bunnings": [
           "UP OFF THE TOP EDGE. NOT ENTIRELY CONVINCING.",
           "OFF THE TOP EDGE. NOT ENTIRELY INTENDED.",
-          "IT WENT UP. IT CAME DOWN. NOBODY THERE."
+          "IT WENT UP. IT CAME DOWN. NOBODY THERE.",
+          "A TOP EDGE. IT WENT UP, AND THANKFULLY CAME DOWN SAFE.",
+          "THE TOP EDGE, AND A LITTLE PRAYER.",
+          "OFF THE TOP. NOBODY UNDER IT."
         ],
         "lorry": [
           "TOP EDGE! IT'S GONE UP, BUT IT'S LANDED SAFE!",
           "IT'S IN THE AIR! IT'S SAFE! PHEW!",
-          "TOP EDGE! THE BOWLER WAS HALFWAY TO CELEBRATING!"
+          "TOP EDGE! THE BOWLER WAS HALFWAY TO CELEBRATING!",
+          "TOP EDGE! SO NEARLY A CATCH!",
+          "UP IT GOES! AND IT DROPS SAFE!",
+          "HE'S GLOVED IT... NO, TOP EDGE! SAFE!"
         ],
         "grog": [
           "THE BOUNCER'S DONE ITS JOB. HE'S GOT HIM HOOKING.",
           "THE BOUNCER'S WORKING. KEEP IT COMING.",
-          "TOP EDGED. ONE MORE MAN IN THE DEEP AND THAT'S OUT."
+          "TOP EDGED. ONE MORE MAN IN THE DEEP AND THAT'S OUT.",
+          "THE BOUNCER HAS HURRIED HIM. NEXT ONE, A MAN AT FINE LEG.",
+          "TOP EDGE. HE'S HOOKING BEFORE HE'S IN POSITION.",
+          "IT'S WORKING. THE BATTER IS LATE ON THE SHORT BALL."
         ]
       }
     },
@@ -607,13 +754,26 @@
         "bunnings": [
           "FENDED OFF. NOT THE MOST GRACEFUL OF MOMENTS.",
           "AWKWARD. HE DIDN'T ENJOY THAT ONE.",
-          "A HURRIED FEND. THE BOWLER LIKES THAT."
+          "A HURRIED FEND. THE BOWLER LIKES THAT.",
+          "FENDED. NOT A SHOT ANYONE WILL FRAME.",
+          "UP UNDER THE CHIN. HE'S DEALT WITH IT, AFTER A FASHION.",
+          "AN UNCOMFORTABLE MOMENT, BRIEFLY SURVIVED."
         ],
-        "lorry": ["HE'S GOT THE BAT UP JUST IN TIME!", "IT'S UNDER HIS CHIN! NASTY!", "HE'S HOPPING ABOUT! HE DOESN'T LIKE IT!"],
+        "lorry": [
+          "HE'S GOT THE BAT UP JUST IN TIME!",
+          "IT'S UNDER HIS CHIN! NASTY!",
+          "HE'S HOPPING ABOUT! HE DOESN'T LIKE IT!",
+          "IN HIS FACE! HE'S JUST KEPT IT OUT!",
+          "NASTY BALL! HE'S FENDED IT DOWN!",
+          "WHAT A BOUNCER! RIGHT AT HIS HEAD!"
+        ],
         "grog": [
           "THAT'S THE SHORT BALL DOING ITS JOB. NOW PITCH ONE UP.",
           "HE'S FENDING. THAT'S THE CUE FOR THE FULL ONE.",
-          "HE'S NOT COMFORTABLE WITH THE SHORT BALL. THAT'S THE PLAN."
+          "HE'S NOT COMFORTABLE WITH THE SHORT BALL. THAT'S THE PLAN.",
+          "FENDING AT THE SHORT BALL. THAT'S THE BOWLER WINNING THE BATTLE.",
+          "HE'S NOT COMFORTABLE. ANOTHER ONE, THEN THE FULL BALL.",
+          "FENDED OFF. A SHORT LEG WOULD BE IN THE GAME THERE."
         ]
       }
     },
@@ -622,16 +782,29 @@
       "case": "evaded",
       "kind": "bowling",
       "lines": {
-        "bunnings": ["UNDER IT. A SENSIBLE DECISION.", "SWAYED OUT OF THE WAY. NO FUSS.", "UNDER IT, AND IT'S GONE THROUGH."],
+        "bunnings": [
+          "UNDER IT. A SENSIBLE DECISION.",
+          "SWAYED OUT OF THE WAY. NO FUSS.",
+          "UNDER IT, AND IT'S GONE THROUGH.",
+          "DUCKED. THE BALL CARRIED ON TO ITS APPOINTMENT WITH THE KEEPER.",
+          "UNDER IT, WITH SOME AUTHORITY.",
+          "A SWAY, A NOD, AND IT'S GONE."
+        ],
         "lorry": [
           "HE'S DUCKED! THAT WHISTLED PAST HIS NOSE!",
           "OOH! THAT WAS CLOSE TO THE HELMET!",
-          "HE'S HIT THE DECK! THAT FLEW!"
+          "HE'S HIT THE DECK! THAT FLEW!",
+          "HE'S SWAYED OUT OF THE WAY! SO SMOOTH!",
+          "DUCKED UNDER IT! WHOOSH!",
+          "THAT WENT RIGHT PAST THE GRILLE!"
         ],
         "grog": [
           "WELL LEFT, UNDER IT. THAT'S ONE OF THE BOWLER'S TWO GONE.",
           "THE LEAVE UNDER THE BOUNCER IS AN UNDERRATED SKILL.",
-          "HE'S LEFT IT WELL. THE BOWLER'S WASTED ONE OF HIS TWO."
+          "HE'S LEFT IT WELL. THE BOWLER'S WASTED ONE OF HIS TWO.",
+          "HE'S DUCKING WELL. THE BOUNCER COSTS THE BOWLER ENERGY FOR NOTHING.",
+          "EYES ON IT, OUT OF THE WAY. GOOD TECHNIQUE.",
+          "HE'S LETTING THE SHORT ONES GO. BOWL AT THE STUMPS INSTEAD."
         ]
       }
     },
@@ -665,9 +838,17 @@
         "bunnings": [
           "DUG OUT. AT SOME RISK TO HIS TOES.",
           "DUG OUT. A SMALL VICTORY FOR THE BATTER.",
-          "THE TOES SURVIVED. SO DID HE."
+          "THE TOES SURVIVED. SO DID HE.",
+          "A YORKER, DUG OUT. HIS TOES WILL WRITE TO HIM.",
+          "RIGHT ON THE BOOTLACES. KEPT OUT."
         ],
-        "lorry": ["JAMMED OUT! JUST IN TIME!", "WHAT A BALL! JUST KEPT OUT!", "RIGHT AT HIS TOES! HE'S DONE WELL!"],
+        "lorry": [
+          "JAMMED OUT! JUST IN TIME!",
+          "WHAT A BALL! JUST KEPT OUT!",
+          "RIGHT AT HIS TOES! HE'S DONE WELL!",
+          "THE TOE-CRUSHER! AND HE'S DUG IT OUT!",
+          "SPOT ON THE YORKER! JUST SURVIVED!"
+        ],
         "grog": [
           "RIGHT IN THE BLOCKHOLE. NOTHING TO HIT.",
           {
@@ -678,7 +859,9 @@
           {
             "text": "YORKERS AT THE DEATH. LAND SIX OF THEM AND IT'S A MAIDEN.",
             "formats": ["t20", "odi"]
-          }
+          },
+          "A YORKER AND THE BATTER HAS NOTHING. THAT'S THE SKILL.",
+          "BAT COMES DOWN JUST IN TIME. THE YORKER WAS PERFECT."
         ]
       }
     },
@@ -753,9 +936,24 @@
       "case": "fullToss",
       "kind": "bowling",
       "lines": {
-        "bunnings": ["A FULL TOSS. HE'LL NOT BE BOASTING ABOUT THAT ONE.", "A FULL TOSS, AND IT WAS DEALT WITH."],
-        "lorry": ["A FULL TOSS! AND IT'S BEEN DESPATCHED!", "FULL TOSS! THANK YOU VERY MUCH!"],
-        "grog": ["A GIFT. YOU CAN'T BOWL THOSE AT THIS LEVEL.", "THAT SLIPPED OUT. IT HAPPENS, BUT IT COSTS."]
+        "bunnings": [
+          "A FULL TOSS. HE'LL NOT BE BOASTING ABOUT THAT ONE.",
+          "A FULL TOSS, AND IT WAS DEALT WITH.",
+          "A FULL TOSS. IT SAID 'PLEASE HIT ME' AND HE OBLIGED.",
+          "THE FULL TOSS. THE BOWLER WILL BLAME THE BALL."
+        ],
+        "lorry": [
+          "A FULL TOSS! AND IT'S BEEN DESPATCHED!",
+          "FULL TOSS! THANK YOU VERY MUCH!",
+          "A JUICY FULL TOSS AND HE'S SMASHED IT!",
+          "FULL TOSS! RIGHT IN THE SLOT!"
+        ],
+        "grog": [
+          "A GIFT. YOU CAN'T BOWL THOSE AT THIS LEVEL.",
+          "THAT SLIPPED OUT. IT HAPPENS, BUT IT COSTS.",
+          "A FULL TOSS UNDER PRESSURE. THE GRIP WENT ON THE YORKER.",
+          "MISSED THE YORKER BY A FOOT. THAT'S THE PRICE."
+        ]
       }
     },
     {
@@ -763,11 +961,23 @@
       "case": "longHop",
       "kind": "bowling",
       "lines": {
-        "bunnings": ["A LONG HOP, DULY PUNISHED.", "SHORT, AND SHORT-LIVED."],
-        "lorry": ["DRAGGED DOWN AND BELTED! HE'LL WANT THAT ONE BACK!", "THAT'S A LONG HOP AND IT'S GONE!"],
+        "bunnings": [
+          "A LONG HOP, DULY PUNISHED.",
+          "SHORT, AND SHORT-LIVED.",
+          "A LONG HOP. THE BALL HAD TIME TO CONSIDER ITS FUTURE.",
+          "SHORT. VERY SHORT. NOW VERY FAR AWAY."
+        ],
+        "lorry": [
+          "DRAGGED DOWN AND BELTED! HE'LL WANT THAT ONE BACK!",
+          "THAT'S A LONG HOP AND IT'S GONE!",
+          "A LONG HOP! AND HE'S HAMMERED IT!",
+          "SHORT AND WIDE AND GONE!"
+        ],
         "grog": [
           "TOO SHORT. A SPINNER CAN'T DROP SHORT TO A BATTER LIKE THIS.",
-          "HE'S DROPPED SHORT. THE PRESSURE OF THE BATTER COMING AT HIM."
+          "HE'S DROPPED SHORT. THE PRESSURE OF THE BATTER COMING AT HIM.",
+          "TOO SHORT. THE LENGTH IS EVERYTHING FOR A SPINNER.",
+          "DROPPED SHORT. HE'S TRYING TOO HARD TO STOP THE CHARGE."
         ]
       }
     },
@@ -776,11 +986,23 @@
       "case": "wide",
       "kind": "bowling",
       "lines": {
-        "bunnings": ["A WIDE. GENEROSITY OF A SORT.", "ANOTHER WIDE. THE SCOREBOARD IS GRATEFUL."],
-        "lorry": ["THAT'S MILES WIDE! THE KEEPER HAD TO DIVE!", "WIDE! THE BOWLER'S LOST HIS RADAR!"],
+        "bunnings": [
+          "A WIDE. GENEROSITY OF A SORT.",
+          "ANOTHER WIDE. THE SCOREBOARD IS GRATEFUL.",
+          "A WIDE. THE UMPIRE SPREADS HIS ARMS IN SORROW.",
+          "WIDE. AN EXTRA BALL NOBODY ASKED FOR."
+        ],
+        "lorry": [
+          "THAT'S MILES WIDE! THE KEEPER HAD TO DIVE!",
+          "WIDE! THE BOWLER'S LOST HIS RADAR!",
+          "WIDE AGAIN! WHAT'S GOING ON?!",
+          "WAY TOO WIDE! THE BOWLER'S RATTLED!"
+        ],
         "grog": [
           "A WIDE COSTS YOU MORE THAN THE RUN. IT'S ANOTHER BALL TOO.",
-          "A WIDE IS AN EXTRA RUN AND AN EXTRA BALL. EXPENSIVE."
+          "A WIDE IS AN EXTRA RUN AND AN EXTRA BALL. EXPENSIVE.",
+          "WIDES ARE PRESSURE LEAKING. HE NEEDS TO HIT A LENGTH AND BREATHE.",
+          "A WIDE. HE'S TRYING TO BOWL TOO WIDE OF THE BATTER'S REACH."
         ]
       }
     },
@@ -789,9 +1011,24 @@
       "case": "downLeg",
       "kind": "bowling",
       "lines": {
-        "bunnings": ["DOWN THE LEG SIDE. A WASTED BALL.", "THE LEG SIDE, AND LEG BYES."],
-        "lorry": ["DRIFTING DOWN LEG! FREE RUNS!", "DOWN LEG AGAIN! FREEBIES!"],
-        "grog": ["THE LINE HAS GONE. HE'S FALLING AWAY IN HIS ACTION.", "THE LINE'S WANDERED. THAT'S TIRED LEGS, OR NERVES."]
+        "bunnings": [
+          "DOWN THE LEG SIDE. A WASTED BALL.",
+          "THE LEG SIDE, AND LEG BYES.",
+          "DOWN THE LEG SIDE. NOBODY ENJOYED THAT.",
+          "STRAYED ONTO THE PADS AND BEYOND."
+        ],
+        "lorry": [
+          "DRIFTING DOWN LEG! FREE RUNS!",
+          "DOWN LEG AGAIN! FREEBIES!",
+          "DOWN LEG! THAT'S A FREEBIE!",
+          "DRIFTING ONTO THE PADS AGAIN! FREE RUNS!"
+        ],
+        "grog": [
+          "THE LINE HAS GONE. HE'S FALLING AWAY IN HIS ACTION.",
+          "THE LINE'S WANDERED. THAT'S TIRED LEGS, OR NERVES.",
+          "DOWN LEG. THE WRIST HAS GONE A LITTLE EARLY.",
+          "HE'S FALLING OVER IN HIS ACTION AND IT'S GOING DOWN LEG."
+        ]
       }
     },
     {
@@ -928,9 +1165,24 @@
       "situation": "sentBack",
       "kind": "match",
       "lines": {
-        "bunnings": ["YES, NO, SORRY. THE OLDEST CONVERSATION IN CRICKET.", "A CHANGE OF HEART, HALFWAY DOWN."],
-        "lorry": ["SENT BACK! THAT WAS NEARLY A MIX-UP!", "NO, NO, GO BACK! THAT WAS CHAOS!"],
-        "grog": ["CALLING. ONE OF THEM HAS TO TAKE CHARGE OF IT.", "IF YOU'RE NOT SURE, DON'T GO. THAT WAS A COIN TOSS."]
+        "bunnings": [
+          "YES, NO, SORRY. THE OLDEST CONVERSATION IN CRICKET.",
+          "A CHANGE OF HEART, HALFWAY DOWN.",
+          "YES. NO. WAIT. GO BACK. A FAMILIAR FOUR-ACT DRAMA.",
+          "A RUN WAS OFFERED, AND WITHDRAWN."
+        ],
+        "lorry": [
+          "SENT BACK! THAT WAS NEARLY A MIX-UP!",
+          "NO, NO, GO BACK! THAT WAS CHAOS!",
+          "WHOA! WHAT WAS THAT?! BACK, BACK!",
+          "MIX-UP! THEY GOT AWAY WITH IT!"
+        ],
+        "grog": [
+          "CALLING. ONE OF THEM HAS TO TAKE CHARGE OF IT.",
+          "IF YOU'RE NOT SURE, DON'T GO. THAT WAS A COIN TOSS.",
+          "THE STRIKER'S CALL IN FRONT OF THE WICKET. THE NON-STRIKER WENT ANYWAY.",
+          "LOUD, EARLY CALLS. THAT WAS NEITHER."
+        ]
       }
     },
     {
@@ -959,9 +1211,21 @@
       "case": "fieldChange",
       "kind": "bowling",
       "lines": {
-        "bunnings": ["THE FIELD HAS MOVED. INTERESTING."],
-        "lorry": ["A CHANGE IN THE FIELD! WHAT'S HE UP TO?"],
-        "grog": ["A MAN HAS MOVED. THERE'S A PLAN HERE."]
+        "bunnings": [
+          "THE FIELD HAS MOVED. INTERESTING.",
+          "A FIELDER HAS WANDERED. ON PURPOSE.",
+          "A MAN MOVED. THE BATTER NOTICED."
+        ],
+        "lorry": [
+          "A CHANGE IN THE FIELD! WHAT'S HE UP TO?",
+          "THE FIELD'S CHANGED! SOMETHING'S UP!",
+          "THEY'VE MOVED SOMEBODY! WATCH THIS!"
+        ],
+        "grog": [
+          "A MAN HAS MOVED. THERE'S A PLAN HERE.",
+          "THE FIELD CHANGE SAYS WHERE THIS ONE GOES.",
+          "MOVED A MAN. THE BALL WILL FOLLOW."
+        ]
       }
     },
     {

@@ -93,7 +93,13 @@
       "case": "green",
       "kind": "match",
       "lines": {
-        "any": ["A BIT OF GREEN IN THIS PITCH -- THE SEAMERS WILL LOVE IT.", "GRASS ON THE SURFACE. EXPECT SEAM AND SWING EARLY."]
+        "any": [
+          "A BIT OF GREEN IN THIS PITCH -- THE SEAMERS WILL LOVE IT.",
+          "GRASS ON THE SURFACE. EXPECT SEAM AND SWING EARLY.",
+          "A GREEN TINGE. THE QUICKS WILL WANT TO BOWL FIRST.",
+          "LIVE GRASS ON IT. THE NEW BALL WILL TALK.",
+          "GREEN AND DAMP-LOOKING. THE TOP ORDER WILL HAVE TO GRAFT."
+        ]
       }
     },
     {
@@ -101,7 +107,13 @@
       "case": "dust",
       "kind": "match",
       "lines": {
-        "any": ["DRY AND DUSTY -- THE SPINNERS WILL BE LICKING THEIR LIPS.", "A DUST BOWL. IT'LL TURN, AND IT'LL KEEP LOW."]
+        "any": [
+          "DRY AND DUSTY -- THE SPINNERS WILL BE LICKING THEIR LIPS.",
+          "A DUST BOWL. IT'LL TURN, AND IT'LL KEEP LOW.",
+          "BONE DRY. THE SPINNERS WILL BE ON EARLY.",
+          "DUSTY. EXPECT IT TO GRIP AND TURN.",
+          "THE SURFACE IS ALREADY BREAKING UP. SPIN WILL RULE."
+        ]
       }
     },
     {
@@ -111,7 +123,10 @@
       "lines": {
         "any": [
           "HARD AND CRACKED -- SOME WILL KEEP LOW, SOME WILL TAKE OFF.",
-          "YOU CAN SEE THE CRACKS. BATTING WON'T GET ANY EASIER."
+          "YOU CAN SEE THE CRACKS. BATTING WON'T GET ANY EASIER.",
+          "CRACKS ALL OVER IT. UNEVEN BOUNCE IS COMING.",
+          "A CRAZY-PAVING PITCH. HIT A CRACK AND ANYTHING GOES.",
+          "THE CRACKS WILL WIDEN AS IT BAKES. BAT FIRST."
         ]
       }
     },
@@ -120,7 +135,12 @@
       "case": "afternoon",
       "kind": "match",
       "lines": {
-        "any": ["THE SHADOWS STARTING TO LENGTHEN."]
+        "any": [
+          "THE SHADOWS STARTING TO LENGTHEN.",
+          "THE AFTERNOON SUN, LOW AND WARM.",
+          "THE LIGHT IS STARTING TO GO GOLDEN.",
+          "A LOVELY AFTERNOON LIGHT."
+        ]
       }
     },
     {
@@ -128,7 +148,12 @@
       "case": "evening",
       "kind": "match",
       "lines": {
-        "any": ["LONG SHADOWS ACROSS THE GROUND NOW."]
+        "any": [
+          "LONG SHADOWS ACROSS THE GROUND NOW.",
+          "THE LIGHT IS FADING.",
+          "EVENING NOW. THE BALL IS HARDER TO PICK UP.",
+          "THE SUN IS DROPPING BEHIND THE STAND."
+        ]
       }
     },
     {
@@ -136,7 +161,12 @@
       "case": "night",
       "kind": "match",
       "lines": {
-        "any": ["UNDER LIGHTS NOW."]
+        "any": [
+          "UNDER LIGHTS NOW.",
+          "THE LIGHTS ARE ON.",
+          "UNDER LIGHTS, AND THE BALL MAY SKID.",
+          "FLOODLIGHTS NOW. A DIFFERENT GAME."
+        ]
       }
     },
     {
@@ -144,11 +174,23 @@
       "case": "sunny",
       "kind": "match",
       "lines": {
-        "bunnings": ["BLUE SKY AND {temp} DEGREES. I'D BAT.", "NOT A CLOUD ABOUT. GOOD DAY FOR IT."],
-        "lorry": ["GLORIOUS! SUNSHINE AND RUNS, I SAY!", "WHAT A DAY FOR CRICKET! GET THE HATS ON!"],
+        "bunnings": [
+          "BLUE SKY AND {temp} DEGREES. I'D BAT.",
+          "NOT A CLOUD ABOUT. GOOD DAY FOR IT.",
+          "{temp} DEGREES AND CLEAR. THE BATTERS HAVE NO EXCUSES.",
+          "SUNSHINE. THE SORT OF DAY ONE REMEMBERS FONDLY."
+        ],
+        "lorry": [
+          "GLORIOUS! SUNSHINE AND RUNS, I SAY!",
+          "WHAT A DAY FOR CRICKET! GET THE HATS ON!",
+          "SUN'S OUT! {temp} DEGREES! LET'S GO!",
+          "BEAUTIFUL BLUE SKIES! A BATTING PARADISE!"
+        ],
         "grog": [
           "DRY AND SUNNY: THE PITCH WILL WEAR, AND THE SPINNERS WILL LIKE THAT LATER.",
-          "FAST OUTFIELD TODAY. PIERCE THE FIELD AND IT'S FOUR."
+          "FAST OUTFIELD TODAY. PIERCE THE FIELD AND IT'S FOUR.",
+          "CLEAR SKIES MEAN LITTLE SWING. THE SEAMERS NEED TO HIT THE DECK HARD.",
+          "{temp} DEGREES AND SUNNY. BAT FIRST, AND LET THE PITCH WEAR FOR YOUR SPINNERS."
         ]
       }
     },
@@ -157,11 +199,23 @@
       "case": "overcast",
       "kind": "match",
       "lines": {
-        "bunnings": ["GREY AND {temp} DEGREES. THE QUICKS WON'T MIND.", "LIGHTS MAY BE NEEDED. THE BATTERS WON'T ENJOY THIS."],
-        "lorry": ["LOOK AT THAT CLOUD! IT'S GOING TO HOOP AROUND!", "SWING BOWLERS' WEATHER! GET THE SLIPS IN!"],
+        "bunnings": [
+          "GREY AND {temp} DEGREES. THE QUICKS WON'T MIND.",
+          "LIGHTS MAY BE NEEDED. THE BATTERS WON'T ENJOY THIS.",
+          "CLOUD COVER. THE BATTERS WILL BE LOOKING UP NERVOUSLY.",
+          "{temp} DEGREES AND A LID ON IT. THE SEAMERS ARE SMILING."
+        ],
+        "lorry": [
+          "LOOK AT THAT CLOUD! IT'S GOING TO HOOP AROUND!",
+          "SWING BOWLERS' WEATHER! GET THE SLIPS IN!",
+          "IT'S GLOOMY! THE SWING KINGS WILL LOVE THIS!",
+          "THE CLOUDS ARE IN! WATCH THE BALL TALK!"
+        ],
         "grog": [
           "UNDER CLOUD THE BALL SWINGS. PITCH IT UP AND LET IT WORK.",
-          "LEAVE WELL OUTSIDE OFF TODAY. THE EDGES WILL CARRY."
+          "LEAVE WELL OUTSIDE OFF TODAY. THE EDGES WILL CARRY.",
+          "OVERCAST. BOWL FULL, LET IT SWING, KEEP THE SLIPS IN.",
+          "UNDER CLOUD, THE NEW BALL IS WORTH TWO WICKETS. BAT CAREFULLY."
         ]
       }
     },
@@ -170,11 +224,23 @@
       "case": "humid",
       "kind": "match",
       "lines": {
-        "bunnings": ["MUGGY. {temp} DEGREES AND HEAVY AIR.", "STICKY OUT THERE. THE BALL MAY GO ROUND CORNERS."],
-        "lorry": ["IT'S LIKE A SAUNA! AND THE BALL WILL SWING!", "HUMID! THE BOWLERS WILL BE LICKING THEIR LIPS!"],
+        "bunnings": [
+          "MUGGY. {temp} DEGREES AND HEAVY AIR.",
+          "STICKY OUT THERE. THE BALL MAY GO ROUND CORNERS.",
+          "THE AIR IS THICK ENOUGH TO SPREAD ON TOAST.",
+          "{temp} DEGREES AND CLAMMY. THE FIELDERS LOOK DAMP."
+        ],
+        "lorry": [
+          "IT'S LIKE A SAUNA! AND THE BALL WILL SWING!",
+          "HUMID! THE BOWLERS WILL BE LICKING THEIR LIPS!",
+          "SO STICKY! THE BALL'S GOING TO SWING ROUND CORNERS!",
+          "HUMID AS ANYTHING! THE BOWLERS WILL BE GRINNING!"
+        ],
         "grog": [
           "HUMIDITY HELPS THE SWING, NEW BALL OR OLD. KEEP ONE SIDE SHINY.",
-          "HEAVY AIR: THE OUTSWINGER WILL BE THE BALL TODAY."
+          "HEAVY AIR: THE OUTSWINGER WILL BE THE BALL TODAY.",
+          "HUMID DAYS HELP THE OLD BALL REVERSE. KEEP IT DRY ON ONE SIDE.",
+          "IN THIS AIR, THE BALL SWINGS LATE. PLAY IT UNDER YOUR EYES."
         ]
       }
     },
@@ -183,11 +249,23 @@
       "case": "hot",
       "kind": "match",
       "lines": {
-        "bunnings": ["{temp} DEGREES. THE FIELDERS WILL WANT SHADE.", "HOT AND DRY. THAT PITCH WILL CRACK."],
-        "lorry": ["A SCORCHER! {temp} DEGREES! BRING ON THE ICE CREAMS!", "BAKING HOT! THE BALL WILL FLY OFF THE BAT!"],
+        "bunnings": [
+          "{temp} DEGREES. THE FIELDERS WILL WANT SHADE.",
+          "HOT AND DRY. THAT PITCH WILL CRACK.",
+          "{temp} DEGREES. THE UMPIRES ARE WEARING HATS AND RESIGNATION.",
+          "A HOT ONE. THE DRINKS WILL BE POPULAR."
+        ],
+        "lorry": [
+          "A SCORCHER! {temp} DEGREES! BRING ON THE ICE CREAMS!",
+          "BAKING HOT! THE BALL WILL FLY OFF THE BAT!",
+          "IT'S BOILING! {temp} DEGREES! SUNSCREEN EVERYONE!",
+          "A SCORCHER! THE PITCH WILL BE A ROAD!"
+        ],
         "grog": [
           "HEAT LIKE THIS DRIES THE PITCH OUT: LITTLE SWING, MORE TURN AS IT GOES.",
-          "SHORT SPELLS FOR THE QUICKS IN THIS HEAT. SPIN DOES THE WORK."
+          "SHORT SPELLS FOR THE QUICKS IN THIS HEAT. SPIN DOES THE WORK.",
+          "IN THIS HEAT, SHORT SPELLS. FOUR OVERS AND REST THE QUICKS.",
+          "{temp} DEGREES. THE PITCH WILL CRACK BY THE AFTERNOON. TURN LATER."
         ]
       }
     },
@@ -196,11 +274,23 @@
       "case": "rain",
       "kind": "match",
       "lines": {
-        "bunnings": ["RAIN ABOUT. {temp} DEGREES AND DAMP.", "WET OUT THERE. THE COVERS HAVE BEEN BUSY."],
-        "lorry": ["THE RAIN! WE'LL GET SOME PLAY IN, SURELY!", "SHOWERS ABOUT! THE SEAMERS WILL LOVE IT!"],
+        "bunnings": [
+          "RAIN ABOUT. {temp} DEGREES AND DAMP.",
+          "WET OUT THERE. THE COVERS HAVE BEEN BUSY.",
+          "DAMP AND {temp} DEGREES. THE UMBRELLAS ARE OUT IN THE STAND.",
+          "RAIN ABOUT. THE GROUNDSTAFF LOOK READY."
+        ],
+        "lorry": [
+          "THE RAIN! WE'LL GET SOME PLAY IN, SURELY!",
+          "SHOWERS ABOUT! THE SEAMERS WILL LOVE IT!",
+          "GREY SKIES AND RAIN! COME ON, HOLD OFF!",
+          "WET WEATHER! PLEASE LET US PLAY!"
+        ],
         "grog": [
           "DAMP PITCH, SLOW OUTFIELD. THE SEAMERS WILL FIND MOVEMENT. BAT TIGHT.",
-          "WET GRASS SLOWS THE BALL. RUNS WILL BE HARD WORK."
+          "WET GRASS SLOWS THE BALL. RUNS WILL BE HARD WORK.",
+          "A WET BALL IS HARD TO GRIP. THE SPINNERS WILL STRUGGLE.",
+          "DAMP CONDITIONS. THE SEAMERS WILL GET IT TO NIP OFF THE SURFACE."
         ]
       }
     },
@@ -208,27 +298,35 @@
       "situation": "day",
       "kind": "match",
       "lines": {
-        "bunnings": ["DAY {day}."],
-        "lorry": ["DAY {day}!"],
-        "grog": ["DAY {day}."]
+        "bunnings": ["DAY {day}.", "IT'S DAY {day}.", "DAY {day} OF THE TEST."],
+        "lorry": ["DAY {day}!", "IT'S DAY {day}!", "DAY {day}, FOLKS!"],
+        "grog": ["DAY {day}.", "IT'S DAY {day}.", "DAY {day} OF FIVE."]
       }
     },
     {
       "situation": "rainLost",
       "kind": "match",
       "lines": {
-        "bunnings": ["RAIN HAS COST US {lost} OVERS."],
-        "lorry": ["{lost} OVERS LOST TO THE RAIN!"],
-        "grog": ["THE RAIN HAS TAKEN {lost} OVERS."]
+        "bunnings": [
+          "RAIN HAS COST US {lost} OVERS.",
+          "{lost} OVERS HAVE GONE TO THE RAIN.",
+          "THE WEATHER HAS HAD {lost} OVERS."
+        ],
+        "lorry": [
+          "{lost} OVERS LOST TO THE RAIN!",
+          "THE RAIN HAS STOLEN {lost} OVERS!",
+          "WE'VE LOST {lost} OVERS TO THE WEATHER!"
+        ],
+        "grog": ["THE RAIN HAS TAKEN {lost} OVERS.", "{lost} OVERS LOST TO RAIN.", "RAIN HAS COST {lost} OVERS."]
       }
     },
     {
       "situation": "rainCut",
       "kind": "match",
       "lines": {
-        "bunnings": ["IT'S DOWN TO {overs} OVERS A SIDE."],
-        "lorry": ["{overs} OVERS A SIDE NOW!"],
-        "grog": ["REDUCED TO {overs} OVERS A SIDE."]
+        "bunnings": ["IT'S DOWN TO {overs} OVERS A SIDE.", "THE MATCH IS NOW {overs} OVERS A SIDE.", "{overs} OVERS EACH, NOW."],
+        "lorry": ["{overs} OVERS A SIDE NOW!", "IT'S A {overs}-OVER GAME!", "DOWN TO {overs} OVERS EACH!"],
+        "grog": ["REDUCED TO {overs} OVERS A SIDE.", "CUT TO {overs} OVERS EACH.", "{overs} OVERS A SIDE NOW."]
       }
     },
     {
@@ -236,11 +334,23 @@
       "case": "lunch",
       "kind": "match",
       "lines": {
-        "bunnings": ["LUNCH. {team} {score}.", "THAT'S LUNCH. {team} ON {score}."],
-        "lorry": ["LUNCH! {team} {score}! WHAT A SESSION!", "TIME FOR A SANDWICH! {team} {score}!"],
+        "bunnings": [
+          "LUNCH. {team} {score}.",
+          "THAT'S LUNCH. {team} ON {score}.",
+          "LUNCH, WITH {team} {score}. I GATHER THERE'S SOUP.",
+          "THE LUNCH INTERVAL. {team} ON {score}."
+        ],
+        "lorry": [
+          "LUNCH! {team} {score}! WHAT A SESSION!",
+          "TIME FOR A SANDWICH! {team} {score}!",
+          "LUNCH BREAK! {team} ON {score}! WHAT A MORNING!",
+          "IT'S LUNCH! {team} {score}! I'M STARVING!"
+        ],
         "grog": [
           "LUNCH WITH {team} {score}. THE NEXT SESSION SHAPES THE DAY.",
-          "{team} {score} AT LUNCH. THE BOWLERS GET A REST."
+          "{team} {score} AT LUNCH. THE BOWLERS GET A REST.",
+          "{team} {score} AT LUNCH. THE BOWLERS WILL REGROUP OVER A SANDWICH.",
+          "LUNCH: {team} {score}. THE AFTERNOON SESSION IS WHERE TESTS ARE WON."
         ]
       }
     },
@@ -249,9 +359,24 @@
       "case": "tea",
       "kind": "match",
       "lines": {
-        "bunnings": ["TEA. {team} {score}.", "THAT'S TEA. {team} ON {score}."],
-        "lorry": ["TEA! {team} {score}! ONE SESSION LEFT TODAY!", "TIME FOR A CUPPA! {team} {score}!"],
-        "grog": ["TEA WITH {team} {score}. THE EVENING SESSION AWAITS.", "{team} {score} AT TEA. FRESH LEGS AFTER THE BREAK."]
+        "bunnings": [
+          "TEA. {team} {score}.",
+          "THAT'S TEA. {team} ON {score}.",
+          "TEA, WITH {team} {score}. SCONES, ONE HOPES.",
+          "THE TEA INTERVAL. {team} ON {score}."
+        ],
+        "lorry": [
+          "TEA! {team} {score}! ONE SESSION LEFT TODAY!",
+          "TIME FOR A CUPPA! {team} {score}!",
+          "TEA TIME! {team} {score}! WHAT A SESSION THAT WAS!",
+          "IT'S TEA! {team} ON {score}! PUT THE KETTLE ON!"
+        ],
+        "grog": [
+          "TEA WITH {team} {score}. THE EVENING SESSION AWAITS.",
+          "{team} {score} AT TEA. FRESH LEGS AFTER THE BREAK.",
+          "{team} {score} AT TEA. THE LAST SESSION, AND THE OLD BALL.",
+          "TEA: {team} {score}. THE NEW BALL MAY BE NEAR."
+        ]
       }
     },
     {
@@ -259,11 +384,23 @@
       "case": "stumps",
       "kind": "match",
       "lines": {
-        "bunnings": ["STUMPS ON DAY {day}. {team} {score}.", "THAT'S STUMPS. {team} {score}."],
-        "lorry": ["STUMPS! DAY {day} DONE! {team} {score}!", "THAT'S THE DAY! {team} {score}! SEE YOU TOMORROW!"],
+        "bunnings": [
+          "STUMPS ON DAY {day}. {team} {score}.",
+          "THAT'S STUMPS. {team} {score}.",
+          "STUMPS. {team} {score}. A GOOD DAY, FOR SOMEONE.",
+          "THE CLOSE OF PLAY ON DAY {day}. {team} {score}."
+        ],
+        "lorry": [
+          "STUMPS! DAY {day} DONE! {team} {score}!",
+          "THAT'S THE DAY! {team} {score}! SEE YOU TOMORROW!",
+          "STUMPS ON DAY {day}! {team} {score}! WHAT A DAY!",
+          "CLOSE OF PLAY! {team} {score}! BRING ON TOMORROW!"
+        ],
         "grog": [
           "STUMPS, DAY {day}: {team} {score}. A NIGHT'S REST FOR THE BOWLERS.",
-          "{team} {score} AT STUMPS. THE MORNING WILL TELL."
+          "{team} {score} AT STUMPS. THE MORNING WILL TELL.",
+          "{team} {score} AT STUMPS. THE FIRST HOUR TOMORROW DECIDES A LOT.",
+          "STUMPS, DAY {day}. {team} {score}. THE OVERNIGHT BATTERS HAVE TO START AGAIN."
         ]
       }
     },
@@ -271,11 +408,23 @@
       "situation": "declare",
       "kind": "match",
       "lines": {
-        "bunnings": ["THAT LOOKS LIKE ENOUGH. TIME TO DECLARE.", "THE CAPTAIN SHOULD DECLARE. THAT'S PLENTY."],
-        "lorry": ["DECLARE! GET THEM IN AND BOWL AT THEM!", "SURELY THAT'S A DECLARATION! ENOUGH RUNS!"],
+        "bunnings": [
+          "THAT LOOKS LIKE ENOUGH. TIME TO DECLARE.",
+          "THE CAPTAIN SHOULD DECLARE. THAT'S PLENTY.",
+          "A DECLARATION WOULD SEEM IN ORDER.",
+          "THAT'S ENOUGH, SURELY. THE BOWLERS NEED THEIR TURN."
+        ],
+        "lorry": [
+          "DECLARE! GET THEM IN AND BOWL AT THEM!",
+          "SURELY THAT'S A DECLARATION! ENOUGH RUNS!",
+          "DECLARE NOW! WHAT ARE THEY WAITING FOR?!",
+          "COME ON, CAPTAIN! DECLARE!"
+        ],
         "grog": [
           "THE LEAD IS BIG ENOUGH. DECLARE AND GIVE THE BOWLERS TIME TO WIN IT.",
-          "TIME MATTERS NOW MORE THAN RUNS. I'D DECLARE."
+          "TIME MATTERS NOW MORE THAN RUNS. I'D DECLARE.",
+          "ENOUGH RUNS. TIME IS THE ENEMY NOW. DECLARE.",
+          "EVERY OVER BATTED NOW IS AN OVER LOST FOR THE BOWLERS. DECLARE."
         ]
       }
     },
@@ -283,11 +432,23 @@
       "situation": "rainStops",
       "kind": "match",
       "lines": {
-        "bunnings": ["RAIN STOPS PLAY. ON COME THE COVERS.", "HERE COMES THE RAIN. OFF THEY GO."],
-        "lorry": ["IT'S POURING! EVERYONE OFF! COVERS ON!", "OH NO, THE RAIN! JUST AS IT WAS GETTING GOOD!"],
+        "bunnings": [
+          "RAIN STOPS PLAY. ON COME THE COVERS.",
+          "HERE COMES THE RAIN. OFF THEY GO.",
+          "RAIN. THE COVERS ARE ON AND THE PLAYERS ARE OFF.",
+          "IT'S RAINING. ONE COULD SEE IT COMING."
+        ],
+        "lorry": [
+          "IT'S POURING! EVERYONE OFF! COVERS ON!",
+          "OH NO, THE RAIN! JUST AS IT WAS GETTING GOOD!",
+          "RAIN! NOOO! OFF THEY GO!",
+          "THE HEAVENS HAVE OPENED! EVERYONE INSIDE!"
+        ],
         "grog": [
           "RAIN. THE BOWLERS GET A REST AND THE BALL GETS WET. THAT CHANGES THINGS.",
-          "A BREAK FOR RAIN. THE BATTERS WILL HAVE TO START AGAIN."
+          "A BREAK FOR RAIN. THE BATTERS WILL HAVE TO START AGAIN.",
+          "RAIN STOPS PLAY. THE BOWLERS COOL DOWN. THAT HELPS THE BATTERS.",
+          "OFF FOR RAIN. WHEN THEY COME BACK, IT'S A NEW SPELL."
         ]
       }
     },
@@ -296,9 +457,24 @@
       "case": "lost",
       "kind": "match",
       "lines": {
-        "bunnings": ["{lost} OVERS LOST TO IT.", "THAT'S COST US {lost} OVERS."],
-        "lorry": ["{lost} OVERS GONE!", "WE'VE LOST {lost} OVERS!"],
-        "grog": ["{lost} OVERS LOST. THE CAPTAINS WILL BE DOING THEIR SUMS.", "{lost} OVERS OFF THE DAY. TIME IS RUNNING SHORT."]
+        "bunnings": [
+          "{lost} OVERS LOST TO IT.",
+          "THAT'S COST US {lost} OVERS.",
+          "{lost} OVERS LOST TO THE WEATHER.",
+          "THE RAIN HAS TAKEN {lost} OVERS."
+        ],
+        "lorry": [
+          "{lost} OVERS GONE!",
+          "WE'VE LOST {lost} OVERS!",
+          "{lost} OVERS DOWN THE DRAIN!",
+          "THE RAIN'S TAKEN {lost} OVERS!"
+        ],
+        "grog": [
+          "{lost} OVERS LOST. THE CAPTAINS WILL BE DOING THEIR SUMS.",
+          "{lost} OVERS OFF THE DAY. TIME IS RUNNING SHORT.",
+          "{lost} OVERS LOST. THE PLANS CHANGE.",
+          "{lost} OVERS GONE. THE CAPTAINS HAVE TO RETHINK."
+        ]
       }
     },
     {
@@ -306,11 +482,23 @@
       "case": "dayOver",
       "kind": "match",
       "lines": {
-        "bunnings": ["NO MORE PLAY TODAY.", "THAT'S IT FOR THE DAY, I'M AFRAID."],
-        "lorry": ["THEY'VE CALLED IT OFF FOR THE DAY!", "NO MORE CRICKET TODAY!"],
+        "bunnings": [
+          "NO MORE PLAY TODAY.",
+          "THAT'S IT FOR THE DAY, I'M AFRAID.",
+          "NO MORE PLAY TODAY, I'M AFRAID. AN EARLY TEA FOR ALL.",
+          "THE UMPIRES HAVE CALLED IT A DAY."
+        ],
+        "lorry": [
+          "THEY'VE CALLED IT OFF FOR THE DAY!",
+          "NO MORE CRICKET TODAY!",
+          "THAT'S IT! NO MORE CRICKET TODAY!",
+          "THEY'VE ABANDONED THE DAY! WHAT A SHAME!"
+        ],
         "grog": [
           "PLAY ABANDONED FOR THE DAY. THAT HELPS THE SIDE HOPING FOR A DRAW.",
-          "NO MORE TODAY. A DAY LOST IS A DAY LESS TO WIN IT."
+          "NO MORE TODAY. A DAY LOST IS A DAY LESS TO WIN IT.",
+          "DAY ABANDONED. THE DRAW BECOMES MORE LIKELY.",
+          "NO MORE TODAY. THE SIDE BEHIND WILL BE QUIETLY HAPPY."
         ]
       }
     },
@@ -319,11 +507,23 @@
       "case": "target",
       "kind": "match",
       "lines": {
-        "bunnings": ["{target} OFF {overs} OVERS NOW.", "THE TARGET IS {target} OFF {overs}."],
-        "lorry": ["NEW TARGET: {target} OFF {overs} OVERS!", "{target} TO WIN OFF {overs}! GAME ON!"],
+        "bunnings": [
+          "{target} OFF {overs} OVERS NOW.",
+          "THE TARGET IS {target} OFF {overs}.",
+          "THE TARGET IS NOW {target} FROM {overs} OVERS.",
+          "{target} TO WIN IN {overs} OVERS. THE ARITHMETIC HAS SPOKEN."
+        ],
+        "lorry": [
+          "NEW TARGET: {target} OFF {overs} OVERS!",
+          "{target} TO WIN OFF {overs}! GAME ON!",
+          "{target} FROM {overs} OVERS! WHAT A TARGET!",
+          "NEW TARGET! {target} IN {overs}!"
+        ],
         "grog": [
           "REVISED: {target} OFF {overs} OVERS. WICKETS IN HAND MATTER MORE NOW.",
-          "{target} OFF {overs}. A SHORTER CHASE SUITS THE HITTERS."
+          "{target} OFF {overs}. A SHORTER CHASE SUITS THE HITTERS.",
+          "{target} FROM {overs} OVERS. THE RATE GOES UP, BUT THE WICKETS GO FURTHER.",
+          "{target} IN {overs}. THE FIRST OVERS MATTER EVEN MORE."
         ]
       }
     },
@@ -332,9 +532,24 @@
       "case": "overs",
       "kind": "match",
       "lines": {
-        "bunnings": ["{overs} OVERS A SIDE NOW.", "DOWN TO {overs} OVERS A SIDE."],
-        "lorry": ["{overs} OVERS A SIDE!", "IT'S {overs} OVERS A SIDE NOW!"],
-        "grog": ["{overs} OVERS A SIDE. THE BATTERS WILL HAVE TO GO SOONER.", "CUT TO {overs} OVERS A SIDE."]
+        "bunnings": [
+          "{overs} OVERS A SIDE NOW.",
+          "DOWN TO {overs} OVERS A SIDE.",
+          "{overs} OVERS A SIDE. A SHORTER AFFAIR.",
+          "THE MATCH IS NOW {overs} OVERS A SIDE."
+        ],
+        "lorry": [
+          "{overs} OVERS A SIDE!",
+          "IT'S {overs} OVERS A SIDE NOW!",
+          "{overs} OVERS A SIDE! A SHOOTOUT!",
+          "IT'S A {overs}-OVER GAME NOW!"
+        ],
+        "grog": [
+          "{overs} OVERS A SIDE. THE BATTERS WILL HAVE TO GO SOONER.",
+          "CUT TO {overs} OVERS A SIDE.",
+          "{overs} OVERS A SIDE. THE BATTERS CAN GO HARDER, EARLIER.",
+          "{overs} OVERS EACH. THE BOWLERS' QUOTAS CHANGE TOO."
+        ]
       }
     },
     {
@@ -342,9 +557,24 @@
       "case": "break",
       "kind": "match",
       "lines": {
-        "bunnings": ["{team} FINISH ON {score}. {chasers} NEED {need}.", "SO, {need} TO WIN. WE'LL SEE IF THAT'S ENOUGH."],
-        "lorry": ["{score} FOR {team}! {chasers} NEED {need} TO WIN!", "{need} TO WIN! THIS IS SET UP BEAUTIFULLY!"],
-        "grog": ["{score}. {chasers} WILL WANT A GOOD START CHASING {need}.", "{need} TO WIN. WICKETS IN HAND WILL BE THE KEY."]
+        "bunnings": [
+          "{team} FINISH ON {score}. {chasers} NEED {need}.",
+          "SO, {need} TO WIN. WE'LL SEE IF THAT'S ENOUGH.",
+          "{team} {score}. {chasers} WILL NEED {need}. A REASONABLE AFTERNOON'S WORK.",
+          "{need} TO WIN FOR {chasers}. ONE SUSPECTS IT WILL BE CLOSE."
+        ],
+        "lorry": [
+          "{score} FOR {team}! {chasers} NEED {need} TO WIN!",
+          "{need} TO WIN! THIS IS SET UP BEAUTIFULLY!",
+          "{chasers} NEED {need}! CAN THEY DO IT?!",
+          "{team} HAVE GOT {score}! IT'S OVER TO {chasers}!"
+        ],
+        "grog": [
+          "{score}. {chasers} WILL WANT A GOOD START CHASING {need}.",
+          "{need} TO WIN. WICKETS IN HAND WILL BE THE KEY.",
+          "{need} TO WIN. THE NEW BALL IS WHERE {chasers} WIN OR LOSE IT.",
+          "{score} ON THIS PITCH IS DEFENDABLE. {chasers} NEED A STAND."
+        ]
       }
     },
     {
@@ -352,9 +582,24 @@
       "case": "result",
       "kind": "match",
       "lines": {
-        "bunnings": ["{result}. AND THAT IS THAT.", "{result}. A FAIR RESULT, I THINK."],
-        "lorry": ["{result}! WHAT A GAME OF CRICKET!", "{result}! THEY'LL REMEMBER THIS ONE!"],
-        "grog": ["{result}. THEY EARNED IT WITH THE BALL AND THE BAT.", "{result}. THE KEY MOMENTS WENT THEIR WAY."]
+        "bunnings": [
+          "{result}. AND THAT IS THAT.",
+          "{result}. A FAIR RESULT, I THINK.",
+          "{result}. A GOOD DAY'S CRICKET.",
+          "{result}. THE BETTER SIDE ON THE DAY."
+        ],
+        "lorry": [
+          "{result}! WHAT A GAME OF CRICKET!",
+          "{result}! THEY'LL REMEMBER THIS ONE!",
+          "{result}! I LOVED EVERY MINUTE!",
+          "{result}! WHAT A MATCH!"
+        ],
+        "grog": [
+          "{result}. THEY EARNED IT WITH THE BALL AND THE BAT.",
+          "{result}. THE KEY MOMENTS WENT THEIR WAY.",
+          "{result}. THE BIG MOMENTS DECIDED IT.",
+          "{result}. THEY WON THE KEY PASSAGES."
+        ]
       }
     },
     {
@@ -362,9 +607,24 @@
       "case": "finish",
       "kind": "match",
       "lines": {
-        "bunnings": ["THAT'S THE END OF IT. {team} {score}.", "{team} END ON {score}."],
-        "lorry": ["AND THAT'S IT! {team} {score}!", "ALL DONE! {team} ON {score}!"],
-        "grog": ["{team} CLOSE ON {score}. PLENTY TO TALK ABOUT THERE.", "{score} FOR {team}. A FAIR DAY'S WORK."]
+        "bunnings": [
+          "THAT'S THE END OF IT. {team} {score}.",
+          "{team} END ON {score}.",
+          "{team} {score}, AND THAT'S THE END.",
+          "THAT'S ALL. {team} FINISH ON {score}."
+        ],
+        "lorry": [
+          "AND THAT'S IT! {team} {score}!",
+          "ALL DONE! {team} ON {score}!",
+          "{team} FINISH ON {score}! WHAT AN INNINGS!",
+          "OVER! {team} {score}!"
+        ],
+        "grog": [
+          "{team} CLOSE ON {score}. PLENTY TO TALK ABOUT THERE.",
+          "{score} FOR {team}. A FAIR DAY'S WORK.",
+          "{team} {score}. THEY'LL BE PLEASED WITH PARTS OF THAT.",
+          "{score} FOR {team}. A SOLID EFFORT."
+        ]
       }
     },
     {
@@ -374,12 +634,21 @@
       "lines": {
         "bunnings": [
           "THIRD BOUNCER OF THE OVER. NO BALL, AND A FIRST AND FINAL WARNING FOR {w}.",
-          "THE UMPIRE HAS HAD A WORD. ONE MORE OF THOSE AND HE'S OFF."
+          "THE UMPIRE HAS HAD A WORD. ONE MORE OF THOSE AND HE'S OFF.",
+          "A WARNING FOR {w}. HE'LL HAVE TO MIND HIS LENGTH.",
+          "THE UMPIRE HAS SPOKEN TO {w}. FIRMLY."
         ],
-        "lorry": ["THAT'S TOO MANY! NO BALL! FINAL WARNING FOR {w}!", "{w} HAS BEEN WARNED! HE'S PLAYING WITH FIRE!"],
+        "lorry": [
+          "THAT'S TOO MANY! NO BALL! FINAL WARNING FOR {w}!",
+          "{w} HAS BEEN WARNED! HE'S PLAYING WITH FIRE!",
+          "{w}'S BEEN WARNED! NO MORE BOUNCERS!",
+          "UH OH! A WARNING FOR {w}!"
+        ],
         "grog": [
           "TWO BOUNCERS AN OVER IS THE LIMIT. {w} IS ON A FINAL WARNING FOR THE INNINGS.",
-          "A WARNING FOR {w}. HE'LL HAVE TO PITCH IT UP NOW."
+          "A WARNING FOR {w}. HE'LL HAVE TO PITCH IT UP NOW.",
+          "ONE MORE AND HE'S OFF. {w} MUST PITCH IT UP.",
+          "{w} IS ON A WARNING. THE BATTER KNOWS NOW HE CAN GO FORWARD."
         ]
       }
     },
@@ -388,11 +657,23 @@
       "case": "suspended",
       "kind": "bowling",
       "lines": {
-        "bunnings": ["THAT'S IT. {w} IS TAKEN OFF FOR THE REST OF THE INNINGS.", "HE WAS WARNED. NOW HE'S DONE FOR THE INNINGS."],
-        "lorry": ["HE'S BEEN TAKEN OFF! {w} CAN'T BOWL AGAIN TODAY!", "UNBELIEVABLE! TAKEN OFF FOR BOUNCERS!"],
+        "bunnings": [
+          "THAT'S IT. {w} IS TAKEN OFF FOR THE REST OF THE INNINGS.",
+          "HE WAS WARNED. NOW HE'S DONE FOR THE INNINGS.",
+          "{w} IS TAKEN OFF. HE WON'T BOWL AGAIN THIS INNINGS.",
+          "THAT'S THE END OF {w}'S DAY WITH THE BALL."
+        ],
+        "lorry": [
+          "HE'S BEEN TAKEN OFF! {w} CAN'T BOWL AGAIN TODAY!",
+          "UNBELIEVABLE! TAKEN OFF FOR BOUNCERS!",
+          "{w} IS BANNED FROM BOWLING! WOW!",
+          "OFF YOU GO, {w}! WHAT A DRAMA!"
+        ],
         "grog": [
           "{w} IS OFF FOR THE INNINGS. SOMEONE ELSE HAS TO FINISH THE OVER.",
-          "THAT'S A BOWLER DOWN. THE CAPTAIN WON'T BE HAPPY."
+          "THAT'S A BOWLER DOWN. THE CAPTAIN WON'T BE HAPPY.",
+          "{w} IS SUSPENDED. THE CAPTAIN HAS TO FIND THE REST OF THE OVERS.",
+          "THAT HURTS THE SIDE. ONE BOWLER SHORT FOR THE INNINGS."
         ]
       }
     },
@@ -401,9 +682,24 @@
       "case": "bat",
       "kind": "match",
       "lines": {
-        "bunnings": ["{b} IS GOING TO REVIEW. LET'S SEE.", "{b} WANTS A SECOND LOOK."],
-        "lorry": ["HE'S REVIEWING! {b} IS NOT HAVING THAT!", "THE BATTER REVIEWS! WAS THERE AN EDGE?"],
-        "grog": ["{b} REVIEWS. HE'LL BE HOPING FOR LINE OR HEIGHT.", "A BATTER'S REVIEW. HE MUST FEEL IT WAS MISSING."]
+        "bunnings": [
+          "{b} IS GOING TO REVIEW. LET'S SEE.",
+          "{b} WANTS A SECOND LOOK.",
+          "{b} WILL REVIEW. HE SEEMS CONFIDENT.",
+          "A REVIEW FROM {b}. WE SHALL SEE."
+        ],
+        "lorry": [
+          "HE'S REVIEWING! {b} IS NOT HAVING THAT!",
+          "THE BATTER REVIEWS! WAS THERE AN EDGE?",
+          "{b} REVIEWS! HE THINKS IT'S NOT OUT!",
+          "HE'S MADE THE SIGNAL! {b} WANTS A LOOK!"
+        ],
+        "grog": [
+          "{b} REVIEWS. HE'LL BE HOPING FOR LINE OR HEIGHT.",
+          "A BATTER'S REVIEW. HE MUST FEEL IT WAS MISSING.",
+          "{b} REVIEWS QUICKLY. HE THINKS HE HIT IT.",
+          "A REVIEW FROM {b}. THE NON-STRIKER SAID GO."
+        ]
       }
     },
     {
@@ -411,9 +707,24 @@
       "case": "bowl",
       "kind": "match",
       "lines": {
-        "bunnings": ["THE FIELDING SIDE WILL REVIEW.", "THEY'RE GOING UPSTAIRS."],
-        "lorry": ["THEY'RE REVIEWING IT! THE BOWLER IS CONVINCED!", "UPSTAIRS WE GO! THE FIELDERS THINK IT'S OUT!"],
-        "grog": ["THE BOWLER TALKED HIS CAPTAIN INTO THAT ONE. WE'LL SEE.", "A FIELDING REVIEW. THEY MUST THINK IT WAS HITTING."]
+        "bunnings": [
+          "THE FIELDING SIDE WILL REVIEW.",
+          "THEY'RE GOING UPSTAIRS.",
+          "THE FIELDERS WILL REVIEW. HOPEFUL, PERHAPS.",
+          "A REVIEW FROM THE FIELDING SIDE."
+        ],
+        "lorry": [
+          "THEY'RE REVIEWING IT! THE BOWLER IS CONVINCED!",
+          "UPSTAIRS WE GO! THE FIELDERS THINK IT'S OUT!",
+          "THEY'RE GOING FOR IT! THE BOWLER WANTS IT!",
+          "UPSTAIRS! THE FIELDERS ARE SURE!"
+        ],
+        "grog": [
+          "THE BOWLER TALKED HIS CAPTAIN INTO THAT ONE. WE'LL SEE.",
+          "A FIELDING REVIEW. THEY MUST THINK IT WAS HITTING.",
+          "THE KEEPER IS SURE. THAT'S USUALLY THE ONE TO TRUST.",
+          "A FIELDING REVIEW. THEY'VE ONLY GOT SO MANY."
+        ]
       }
     },
     {
@@ -421,9 +732,24 @@
       "case": "overturnedOut",
       "kind": "match",
       "lines": {
-        "bunnings": ["OVERTURNED. {b} HAS TO GO.", "THE DECISION IS REVERSED. OUT."],
-        "lorry": ["OVERTURNED! HE'S OUT! THE REVIEW WAS SPOT ON!", "THAT IS OUT! REVIEW SUCCESSFUL!"],
-        "grog": ["THE TECHNOLOGY HAS FOUND IT. GOOD REVIEW.", "OUT ON REVIEW. THE BOWLER KNEW."]
+        "bunnings": [
+          "OVERTURNED. {b} HAS TO GO.",
+          "THE DECISION IS REVERSED. OUT.",
+          "OUT. THE TECHNOLOGY HAS SPOKEN.",
+          "REVERSED. {b} HAS TO WALK."
+        ],
+        "lorry": [
+          "OVERTURNED! HE'S OUT! THE REVIEW WAS SPOT ON!",
+          "THAT IS OUT! REVIEW SUCCESSFUL!",
+          "IT'S OUT! THE REVIEW WAS RIGHT!",
+          "GONE! OVERTURNED! {b} HAS TO GO!"
+        ],
+        "grog": [
+          "THE TECHNOLOGY HAS FOUND IT. GOOD REVIEW.",
+          "OUT ON REVIEW. THE BOWLER KNEW.",
+          "OVERTURNED TO OUT. THE FIELDING SIDE READ THAT WELL.",
+          "OUT ON REVIEW. THE ON-FIELD CALL WAS WRONG."
+        ]
       }
     },
     {
@@ -431,9 +757,24 @@
       "case": "overturnedNotOut",
       "kind": "match",
       "lines": {
-        "bunnings": ["OVERTURNED. {b} SURVIVES.", "THE DECISION IS REVERSED. NOT OUT."],
-        "lorry": ["NOT OUT! HE'S SURVIVED! WHAT A REVIEW!", "OVERTURNED! {b} LIVES ON!"],
-        "grog": ["A GOOD REVIEW. THE UMPIRE MISSED THE DETAIL ON THAT ONE.", "SAVED BY THE REVIEW. THAT'S WHAT IT'S FOR."]
+        "bunnings": [
+          "OVERTURNED. {b} SURVIVES.",
+          "THE DECISION IS REVERSED. NOT OUT.",
+          "NOT OUT, ON REFLECTION. {b} STAYS.",
+          "OVERTURNED. {b} LIVES."
+        ],
+        "lorry": [
+          "NOT OUT! HE'S SURVIVED! WHAT A REVIEW!",
+          "OVERTURNED! {b} LIVES ON!",
+          "HE SURVIVES! OVERTURNED!",
+          "NOT OUT! {b} IS STILL THERE!"
+        ],
+        "grog": [
+          "A GOOD REVIEW. THE UMPIRE MISSED THE DETAIL ON THAT ONE.",
+          "SAVED BY THE REVIEW. THAT'S WHAT IT'S FOR.",
+          "A GOOD REVIEW FROM {b}. HE KNEW.",
+          "NOT OUT ON REVIEW. THE UMPIRE WAS FOOLED."
+        ]
       }
     },
     {
@@ -441,9 +782,19 @@
       "case": "stands",
       "kind": "match",
       "lines": {
-        "bunnings": ["THE DECISION STANDS.", "NO CHANGE. THE ORIGINAL CALL STANDS."],
-        "lorry": ["IT STANDS! THE REVIEW IS LOST!", "REVIEW UNSUCCESSFUL!"],
-        "grog": ["A WASTED REVIEW. THAT WAS ALWAYS GOING TO STAND.", "REVIEW LOST. THEY'LL REGRET THAT ONE."]
+        "bunnings": [
+          "THE DECISION STANDS.",
+          "NO CHANGE. THE ORIGINAL CALL STANDS.",
+          "IT STANDS. AS IT WERE.",
+          "THE ORIGINAL DECISION STANDS."
+        ],
+        "lorry": ["IT STANDS! THE REVIEW IS LOST!", "REVIEW UNSUCCESSFUL!", "THE DECISION STANDS! NO JOY!", "STAYS AS IT IS!"],
+        "grog": [
+          "A WASTED REVIEW. THAT WAS ALWAYS GOING TO STAND.",
+          "REVIEW LOST. THEY'LL REGRET THAT ONE.",
+          "THE CALL STANDS. A REVIEW GONE.",
+          "NO CHANGE. THEY SHOULDN'T HAVE REVIEWED."
+        ]
       }
     },
     {
@@ -451,11 +802,23 @@
       "case": "umpiresCall",
       "kind": "match",
       "lines": {
-        "bunnings": ["UMPIRE'S CALL. THE DECISION STANDS, AND THEY KEEP THE REVIEW.", "UMPIRE'S CALL. NO CHANGE."],
-        "lorry": ["UMPIRE'S CALL! IT STAYS WITH THE ON-FIELD DECISION!", "SO CLOSE! UMPIRE'S CALL!"],
+        "bunnings": [
+          "UMPIRE'S CALL. THE DECISION STANDS, AND THEY KEEP THE REVIEW.",
+          "UMPIRE'S CALL. NO CHANGE.",
+          "UMPIRE'S CALL. THE MAN IN THE HAT WINS.",
+          "TOO CLOSE TO CHANGE. UMPIRE'S CALL."
+        ],
+        "lorry": [
+          "UMPIRE'S CALL! IT STAYS WITH THE ON-FIELD DECISION!",
+          "SO CLOSE! UMPIRE'S CALL!",
+          "UMPIRE'S CALL! AGONY!",
+          "IT'S UMPIRE'S CALL! SO CLOSE!"
+        ],
         "grog": [
           "MORE THAN HALF THE BALL HAS TO BE HITTING TO OVERTURN IT. UMPIRE'S CALL.",
-          "UMPIRE'S CALL: TOO CLOSE TO OVERTURN, SO THE REVIEW IS KEPT."
+          "UMPIRE'S CALL: TOO CLOSE TO OVERTURN, SO THE REVIEW IS KEPT.",
+          "UMPIRE'S CALL. THE MARGIN SITS WITH THE ON-FIELD DECISION.",
+          "UMPIRE'S CALL. A FRACTION EITHER WAY."
         ]
       }
     }

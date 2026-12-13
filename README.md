@@ -526,7 +526,8 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   plays a match through the commentary and prints what's said, with how often the box spoke (aim: about two
   balls in three) and what it said most; `tools/commentary-play.mjs` is the match it plays, shared with
   `tools/commentary-truth.test.mjs`, which checks the box never claims what isn't so (a chase won before it is,
-  an over's runs said twice, the equation ball after ball). **A new situation** needs an entry in `sim/situations.js`,
+  an over's runs said twice, the equation ball after ball); `tools/commentary-variety.mjs` counts repeats (printed
+  at the end of a transcript), and `tools/commentary-variety.test.mjs` keeps them low. **A new situation** needs an entry in `sim/situations.js`,
   its lines, and the code that spots it (`sim/booth-context.js` for remarks after the ball).
   **How the box chooses:** after each ball, every true situation is ranked (`sim/booth-context.js`: the big
   moments, `sim/match-situations.js`, the everyday reads in `sim/ball-reads.js` and the deeper reads over several

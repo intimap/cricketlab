@@ -6,7 +6,13 @@
       "case": "spin",
       "kind": "bowling",
       "lines": {
-        "any": ["SPIN ON -- THE PITCH IS OFFERING SOMETHING.", "THE SPINNER ON NOW. THE SURFACE IS STARTING TO HELP."]
+        "any": [
+          "SPIN ON -- THE PITCH IS OFFERING SOMETHING.",
+          "THE SPINNER ON NOW. THE SURFACE IS STARTING TO HELP.",
+          "SPIN NOW. THE CAPTAIN HAS SEEN A LITTLE DUST.",
+          "THE SPINNER IS ON. THE SURFACE HAS STARTED TO GRIP.",
+          "SPIN FROM THIS END. THERE'S TURN ABOUT."
+        ]
       }
     },
     {
@@ -14,7 +20,13 @@
       "case": "setBatter",
       "kind": "bowling",
       "lines": {
-        "any": ["{b} IS ON {r}. TIME FOR SOMETHING DIFFERENT.", "BROUGHT ON FOR {b}, WHO'S ON {r}. A NEW PROBLEM FOR HIM."]
+        "any": [
+          "{b} IS ON {r}. TIME FOR SOMETHING DIFFERENT.",
+          "BROUGHT ON FOR {b}, WHO'S ON {r}. A NEW PROBLEM FOR HIM.",
+          "{b} IS ON {r} AND SETTLED. A FRESH FACE TO UNSETTLE HIM.",
+          "A CHANGE FOR {b}, ON {r}. A DIFFERENT ANGLE.",
+          "{b} HAS {r}. THE CAPTAIN WANTS SOMEONE NEW AT HIM."
+        ]
       }
     },
     {
@@ -22,7 +34,13 @@
       "case": "stand",
       "kind": "bowling",
       "lines": {
-        "any": ["THIS STAND IS WORTH {stand}. THEY NEED A BREAKTHROUGH.", "TO BREAK A STAND OF {stand}."]
+        "any": [
+          "THIS STAND IS WORTH {stand}. THEY NEED A BREAKTHROUGH.",
+          "TO BREAK A STAND OF {stand}.",
+          "THE STAND IS WORTH {stand}. A CHANGE TO BREAK IT.",
+          "{stand} FOR THIS PAIR. THE CAPTAIN NEEDS SOMETHING TO HAPPEN.",
+          "A NEW BOWLER FOR A STAND OF {stand}."
+        ]
       }
     },
     {
@@ -30,7 +48,13 @@
       "case": "due",
       "kind": "bowling",
       "lines": {
-        "any": ["THE NEW BALL IS DUE IN {n} OVERS.", "{n} OVERS UNTIL THE NEW BALL."]
+        "any": [
+          "THE NEW BALL IS DUE IN {n} OVERS.",
+          "{n} OVERS UNTIL THE NEW BALL.",
+          "{n} OVERS TO THE NEW BALL. THE BATTERS WILL KNOW IT.",
+          "THE NEW BALL IS {n} OVERS AWAY.",
+          "{n} MORE OVERS OF THIS ONE, THEN THE NEW BALL."
+        ]
       }
     },
     {
@@ -38,7 +62,13 @@
       "case": "available",
       "kind": "bowling",
       "lines": {
-        "any": ["THE NEW BALL IS AVAILABLE. WILL THEY TAKE IT?", "NEW BALL AVAILABLE NOW."]
+        "any": [
+          "THE NEW BALL IS AVAILABLE. WILL THEY TAKE IT?",
+          "NEW BALL AVAILABLE NOW.",
+          "THE NEW BALL IS THERE FOR THE TAKING.",
+          "THEY CAN TAKE THE NEW BALL WHENEVER THEY LIKE.",
+          "NEW BALL'S DUE. THE CAPTAIN IS THINKING."
+        ]
       }
     },
     {
@@ -46,7 +76,13 @@
       "case": "taken",
       "kind": "bowling",
       "lines": {
-        "any": ["THE NEW BALL IN HAND -- SHINY, HARD, DANGEROUS.", "NEW BALL. IT'LL SWING AND BOUNCE."]
+        "any": [
+          "THE NEW BALL IN HAND -- SHINY, HARD, DANGEROUS.",
+          "NEW BALL. IT'LL SWING AND BOUNCE.",
+          "THE NEW BALL. HARD AND BRIGHT. THE BATTERS HAVE TO START AGAIN.",
+          "NEW BALL TAKEN. THE SLIPS WILL BE INTERESTED.",
+          "A NEW BALL, AND A NEW SET OF PROBLEMS."
+        ]
       }
     },
     {
@@ -54,7 +90,13 @@
       "case": "start",
       "kind": "match",
       "lines": {
-        "any": ["NEW BALL, CLOSE CATCHERS. THE MOST DANGEROUS TIME TO BAT.", "EARLY DAYS. THE BALL WILL DO A BIT NOW."]
+        "any": [
+          "NEW BALL, CLOSE CATCHERS. THE MOST DANGEROUS TIME TO BAT.",
+          "EARLY DAYS. THE BALL WILL DO A BIT NOW.",
+          "THE BALL IS NEW AND THE BATTERS ARE COLD. THE BOWLERS' TIME.",
+          "FIRST OVERS. WATCH FOR THE BALL THAT MOVES LATE.",
+          "THE OPENING SPELL. SURVIVAL FIRST, RUNS LATER."
+        ]
       }
     },
     {
@@ -62,7 +104,13 @@
       "case": "set",
       "kind": "match",
       "lines": {
-        "any": ["BOTH BATTERS LOOK SET. TIDY BOWLING, NOT THREATENING.", "A PERIOD OF CONSOLIDATION. BOTH BATTERS IN."]
+        "any": [
+          "BOTH BATTERS LOOK SET. TIDY BOWLING, NOT THREATENING.",
+          "A PERIOD OF CONSOLIDATION. BOTH BATTERS IN.",
+          "THE BATTERS ARE IN. THE BOWLERS NEED SOMETHING DIFFERENT.",
+          "A SETTLED STRETCH. THE FIELD HAS SPREAD.",
+          "BOTH BATTERS SET. THE BOWLERS NEED PATIENCE."
+        ]
       }
     },
     {
@@ -72,7 +120,10 @@
       "lines": {
         "any": [
           "{left} OVERS LEFT, {need} NEEDED. THIS IS WHERE IT GETS INTERESTING.",
-          "{need} FROM {left} OVERS. EVERY BALL MATTERS NOW."
+          "{need} FROM {left} OVERS. EVERY BALL MATTERS NOW.",
+          "{need} NEEDED FROM {left} OVERS. THE BUSINESS END.",
+          "{left} OVERS, {need} TO GET. THE DEATH BOWLERS ARE ON.",
+          "{need} OFF {left} OVERS. HOLD YOUR NERVE."
         ]
       }
     },
@@ -81,7 +132,13 @@
       "case": "death",
       "kind": "match",
       "lines": {
-        "any": ["{left} OVERS TO GO. TIME TO PUSH ON.", "THE LAST {left} OVERS. EXPECT THE BIG SHOTS."]
+        "any": [
+          "{left} OVERS TO GO. TIME TO PUSH ON.",
+          "THE LAST {left} OVERS. EXPECT THE BIG SHOTS.",
+          "{left} OVERS LEFT. EVERYTHING GOES FROM HERE.",
+          "THE DEATH OVERS. {left} OF THEM. THE YORKERS WILL COME.",
+          "{left} TO GO. THE BATTERS WILL SWING AT EVERYTHING."
+        ]
       }
     },
     {
@@ -89,7 +146,13 @@
       "case": "short",
       "kind": "bowling",
       "lines": {
-        "any": ["THE FIELD SAYS IT: EXPECT IT SHORT THIS OVER.", "THEY'LL TEST HIM WITH THE SHORT BALL HERE, I THINK."]
+        "any": [
+          "THE FIELD SAYS IT: EXPECT IT SHORT THIS OVER.",
+          "THEY'LL TEST HIM WITH THE SHORT BALL HERE, I THINK.",
+          "FIELD BACK ON THE LEG SIDE. THE SHORT BALL IS COMING.",
+          "THERE'S A MAN OUT FOR THE HOOK. HE'LL GO SHORT.",
+          "THEY'VE SET A BOUNCER FIELD. HE'LL BANG IT IN."
+        ]
       }
     },
     {
@@ -97,7 +160,13 @@
       "case": "corridor",
       "kind": "bowling",
       "lines": {
-        "any": ["THIS WILL BE THE CORRIDOR: OUTSIDE OFF, AND WAIT.", "HE'LL KEEP IT OUTSIDE OFF AND WAIT FOR THE MISTAKE."]
+        "any": [
+          "THIS WILL BE THE CORRIDOR: OUTSIDE OFF, AND WAIT.",
+          "HE'LL KEEP IT OUTSIDE OFF AND WAIT FOR THE MISTAKE.",
+          "OFF-SIDE FIELD. HE'LL LIVE OUTSIDE OFF STUMP THIS OVER.",
+          "FOURTH STUMP, OVER AND OVER. PATIENCE IS THE GAME.",
+          "THE SLIPS ARE WAITING. IT'LL BE OUTSIDE OFF."
+        ]
       }
     },
     {
@@ -105,7 +174,13 @@
       "case": "squeeze",
       "kind": "bowling",
       "lines": {
-        "any": ["A SQUEEZE ON: TIGHT LINES, NOTHING TO HIT.", "THEY'RE GOING TO DRY UP THE RUNS THIS OVER."]
+        "any": [
+          "A SQUEEZE ON: TIGHT LINES, NOTHING TO HIT.",
+          "THEY'RE GOING TO DRY UP THE RUNS THIS OVER.",
+          "SINGLES SAVED, BOUNDARY RIDERS OUT. A DRY OVER PLANNED.",
+          "STUMP TO STUMP, I'D THINK. NOTHING TO FREE THE ARMS.",
+          "THEY WANT A DOT-BALL OVER HERE."
+        ]
       }
     },
     {
@@ -113,7 +188,13 @@
       "case": "setup",
       "kind": "bowling",
       "lines": {
-        "any": ["WATCH FOR THE SET-UP: A FEW AWAY, THEN ONE BACK IN.", "HE'LL SET HIM UP OUTSIDE OFF, THEN BRING ONE IN."]
+        "any": [
+          "WATCH FOR THE SET-UP: A FEW AWAY, THEN ONE BACK IN.",
+          "HE'LL SET HIM UP OUTSIDE OFF, THEN BRING ONE IN.",
+          "A FEW TO TAKE HIM ACROSS, THEN ONE TO COME BACK. WATCH.",
+          "HE'LL SHOW HIM ONE THING, THEN BOWL ANOTHER.",
+          "A SET-UP OVER, I THINK. WATCH THE LAST BALL."
+        ]
       }
     },
     {
@@ -121,7 +202,13 @@
       "case": "flight",
       "kind": "bowling",
       "lines": {
-        "any": ["HE'LL GIVE IT AIR THIS OVER AND INVITE THE DRIVE.", "TOSSING IT UP: HE WANTS HIM TO COME AT HIM."]
+        "any": [
+          "HE'LL GIVE IT AIR THIS OVER AND INVITE THE DRIVE.",
+          "TOSSING IT UP: HE WANTS HIM TO COME AT HIM.",
+          "MID-OFF IS BACK. HE'S DARING HIM TO DRIVE.",
+          "HE'LL FLIGHT IT AND HOPE FOR THE MISTAKE.",
+          "AIR AND DIP. HE WANTS THE BATTER TO COME DOWN."
+        ]
       }
     },
     {
@@ -129,7 +216,13 @@
       "case": "rough",
       "kind": "bowling",
       "lines": {
-        "any": ["HE'LL AIM FOR THE FOOTMARKS. A TOUGH OVER TO SURVIVE.", "INTO THE ROUGH, I'D THINK. WATCH FOR THE BIG ONE."]
+        "any": [
+          "HE'LL AIM FOR THE FOOTMARKS. A TOUGH OVER TO SURVIVE.",
+          "INTO THE ROUGH, I'D THINK. WATCH FOR THE BIG ONE.",
+          "THE FOOTMARKS ARE THERE TO AIM AT. HE WILL.",
+          "INTO THE ROUGH OUTSIDE LEG. THE BATTER HAS TO PAD IT.",
+          "HE'LL BOWL AT THE SCUFFED PATCH. ANYTHING CAN HAPPEN."
+        ]
       }
     }
   ]

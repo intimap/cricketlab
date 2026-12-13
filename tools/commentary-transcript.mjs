@@ -7,6 +7,7 @@
 import { kindOf } from "../src/sim/lines.js";
 import { COMMENTATORS } from "../src/sim/commentators.js";
 import { playMatch } from "./commentary-play.mjs";
+import { varietyTally, note, summary } from "./commentary-variety.mjs";
 
 const [format = "t20", seedArg = "1", mode = ""] = process.argv.slice(2);
 const seed = Number(seedArg);
@@ -21,9 +22,11 @@ const count = (topic) => {
   tally.kinds[kind] = (tally.kinds[kind] ?? 0) + 1;
 };
 
+const variety = varietyTally();
 const m = playMatch(format, seed, {
   onInnings: (inn) => say(`\n=== ${inn.batTeam.name} BATTING (${format.toUpperCase()}) ===`),
   onBall: ({ rec, primary, box, runup, overStart }) => {
+    note(variety, { primary, box });
     if (overStart) {
       tally.overStart++;
       count(overStart.topic);
@@ -61,4 +64,10 @@ console.log(
     .slice(0, 14)
     .map(([k, n]) => `${k} ${n}`)
     .join(", ")}`,
+);
+const v = summary(variety);
+console.log(
+  `Repeats: the box ${(100 * v.boxRepeat).toFixed(1)}% of its remarks, the caller ${(100 * v.callRepeat).toFixed(1)}% ` +
+    `(${v.distinctCalls} different calls; ${v.nearCalls} repeated within 12 balls).` +
+    (v.topBox ? ` Most said: "${v.topBox.text}" x${v.topBox.times}.` : ""),
 );

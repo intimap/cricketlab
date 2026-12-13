@@ -1,9 +1,36 @@
-import { add3, sub3, mul3, unit3, length3, mix3, withinReach3, solveTwoBone3 } from "./rig-3d.js";
+import { add3, sub3, mul3, unit3, length3, mix3, withinReach3 } from "../rig/vec3.js";
+import { solveTwoBone3 } from "../rig/limbs.js";
+import { bodyFor } from "../rig/body.js";
 
 // Local rig units retain the pixel-art proportions. All joints have real depth;
 // divide by UNITS_PER_METRE when placing them in the match's metre-based world.
 export const UNITS_PER_METRE = 94 / 1.8;
-export const BATTER_BONES = { thigh: 22, shin: 23, upperArm: 19, forearm: 18, spine: 28, neck: 12 };
+
+/**
+ * The striker's sizes in rig units, from the shared body (render/rig/body.js, his proportions): his build
+ * broadens or narrows his hips and shoulders, as the bowler's does. Cached per build.
+ */
+const sized = {};
+function sizesFor(build = "average") {
+  if (sized[build]) return sized[build];
+  const body = bodyFor(undefined, build, "batter");
+  const units = (m) => m * UNITS_PER_METRE;
+  sized[build] = {
+    thigh: units(body.thigh),
+    shin: units(body.shin),
+    upperArm: units(body.upperArm),
+    forearm: units(body.forearm),
+    spine: units(body.spine),
+    neck: units(body.neck),
+    hipHalf: units(body.hipHalf),
+    shoulderHalf: units(body.shoulderHalf),
+  };
+  return sized[build];
+}
+/** An average build's bone lengths in rig units (thigh 22, shin 23, upper arm 19, forearm 18, spine 28, neck 12). */
+export const BATTER_BONES = (({ thigh, shin, upperArm, forearm, spine, neck }) => ({ thigh, shin, upperArm, forearm, spine, neck }))(
+  sizesFor(),
+);
 const RAD = Math.PI / 180;
 export const RIG_DEPTH_RISE = 0.25;
 export const BOOT_TOE = 7;
@@ -125,32 +152,40 @@ function poseGoals(pose) {
   return blendGoals(current, poseGoals(pose.from), Math.max(0, Math.min(1, pose.fromK)));
 }
 
-function hipsAt(pelvis, angle) {
-  const offset = { x: Math.cos(angle) * 5.5, y: 0, z: Math.sin(angle) * 5.5 };
+function hipsAt(pelvis, angle, half) {
+  const offset = { x: Math.cos(angle) * half, y: 0, z: Math.sin(angle) * half };
   return { backHip: sub3(pelvis, offset), frontHip: add3(pelvis, offset) };
 }
 
-/** Canonical XYZ skeleton. It is independent of the camera and never changes match physics. */
+/**
+ * Canonical XYZ skeleton. It is independent of the camera and never changes match physics. `pose.build`
+ * (slim, average, stocky) sizes his hips and shoulders.
+ */
 export function solveBatterSkeleton(pose) {
   const g = poseGoals(pose);
+  const size = sizesFor(pose.build);
   const originalPelvis = g.pelvis;
   let pelvis = { ...g.pelvis };
   // Move the pelvis into both legs' reach; planted ankle targets remain fixed.
-  const legReach = (BATTER_BONES.thigh + BATTER_BONES.shin) * 0.98;
+  const legReach = (size.thigh + size.shin) * 0.98;
   for (let i = 0; i < 16; i++) {
     const previous = pelvis;
     for (const name of ["front", "back"]) {
-      const hip = hipsAt(pelvis, g.hipTurn)[`${name}Hip`];
+      const hip = hipsAt(pelvis, g.hipTurn, size.hipHalf)[`${name}Hip`];
       const reached = withinReach3(g[`${name}Foot`], hip, legReach);
       pelvis = add3(pelvis, sub3(reached, hip));
     }
     if (length3(sub3(pelvis, previous)) < 1e-8) break;
   }
-  const hips = hipsAt(pelvis, g.hipTurn);
+  const hips = hipsAt(pelvis, g.hipTurn, size.hipHalf);
   const shift = sub3(pelvis, originalPelvis);
-  const chest = add3(pelvis, mul3(unit3(sub3(g.chest, originalPelvis)), BATTER_BONES.spine));
-  const head = add3(chest, mul3(unit3(sub3(g.head, g.chest)), BATTER_BONES.neck));
-  const shoulderOffset = { x: Math.cos(g.shoulderTurn) * 10, y: 0, z: Math.sin(g.shoulderTurn) * 10 };
+  const chest = add3(pelvis, mul3(unit3(sub3(g.chest, originalPelvis)), size.spine));
+  const head = add3(chest, mul3(unit3(sub3(g.head, g.chest)), size.neck));
+  const shoulderOffset = {
+    x: Math.cos(g.shoulderTurn) * size.shoulderHalf,
+    y: 0,
+    z: Math.sin(g.shoulderTurn) * size.shoulderHalf,
+  };
   const backShoulder = sub3(chest, shoulderOffset);
   const frontShoulder = add3(chest, shoulderOffset);
   const batDir = g.batDir;
@@ -158,7 +193,7 @@ export function solveBatterSkeleton(pose) {
   let topHand = add3(g.topHand, shift);
   // Both wrists share one rigid grip. Constrain the grip as a whole to the
   // intersection of the two arms' reach spheres instead of separating hands.
-  const armReach = (BATTER_BONES.upperArm + BATTER_BONES.forearm) * 0.98;
+  const armReach = (size.upperArm + size.forearm) * 0.98;
   const keepWristClear = (shoulder, wrist) => {
     const delta = sub3(wrist, shoulder);
     return length3(delta) < 4 ? add3(shoulder, mul3(unit3(delta), 4)) : wrist;
@@ -172,7 +207,7 @@ export function solveBatterSkeleton(pose) {
     if (length3(sub3(topHand, previous)) < 1e-8) break;
   }
   const bottomHand = add3(topHand, grip);
-  const { thigh, shin, upperArm, forearm } = BATTER_BONES;
+  const { thigh, shin, upperArm, forearm } = size;
   const kneeHinge = { x: 1, y: 0.05 };
   const frontLeg = solveTwoBone3(hips.frontHip, g.frontFoot, thigh, shin, kneeHinge);
   const backLeg = solveTwoBone3(hips.backHip, g.backFoot, thigh, shin, kneeHinge);
@@ -215,4 +250,26 @@ export function solveBatterSkeleton(pose) {
 /** Convert one joint to match-world metres without making it a simulation collider. */
 export function batterJointToWorld(joint, anchor, heightScale = 1) {
   return add3(anchor, mul3(joint, heightScale / UNITS_PER_METRE));
+}
+
+/**
+ * The striker's joints under the shared skeleton's names (render/rig/skeleton.js JOINTS), in metres from his
+ * stance origin: a right-hander's front side is his left, a left-hander's his right (and the world mirrored).
+ * One set of names lets one drawing and one set of checks serve every figure.
+ */
+export function batterJoints(skeleton, hand = "right") {
+  const left = hand === "left";
+  const m = (p) => ({ x: (left ? -p.x : p.x) / UNITS_PER_METRE, y: p.y / UNITS_PER_METRE, z: p.z / UNITS_PER_METRE });
+  const side = (front, back) => (left ? [back, front] : [front, back]);
+  const [hipL, hipR] = side(skeleton.frontHip, skeleton.backHip);
+  const [shoulderL, shoulderR] = side(skeleton.frontShoulder, skeleton.backShoulder);
+  const [kneeL, kneeR] = side(skeleton.frontKnee, skeleton.backKnee);
+  const [ankleL, ankleR] = side(skeleton.frontFoot, skeleton.backFoot);
+  const [elbowL, elbowR] = side(skeleton.frontElbow, skeleton.backElbow);
+  const [handL, handR] = side(skeleton.topHand, skeleton.bottomHand);
+  const joints = { pelvis: skeleton.pelvis, neck: skeleton.chest, head: skeleton.head };
+  Object.assign(joints, { hipL, hipR, shoulderL, shoulderR, kneeL, kneeR, ankleL, ankleR, elbowL, elbowR, handL, handR });
+  const out = Object.fromEntries(Object.entries(joints).map(([name, p]) => [name, m(p)]));
+  out.up = unit3(sub3(out.neck, out.pelvis));
+  return out;
 }

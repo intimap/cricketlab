@@ -299,9 +299,9 @@ src/
     tiny-run.js       the small figures' run: four frames, side-on or face-on, the way they're going
     bowler-motion.js  where the bowler is through a ball, on the chosen side: his action for the close view, poses for the wide
     keyframes.js      keyframed motion on smooth curves, shared by the batter's and bowler's rigs
-    rig/              the shared skeleton every figure is moving onto (the bowler first)
+    rig/              the shared skeleton every figure is moving onto (the bowler and the striker so far)
       vec3.js           small 3D vector helpers
-      body.js           the body in metres: bone lengths for a 1.85 m player, scaled to his height, widths to his build
+      body.js           the body in metres, scaled to a player's height, widths to his build (the bowler's and the striker's proportions)
       limbs.js          elbows and knees: two-bone solves that never stretch or flip (towards a pole, or by a hinge)
       skeleton.js       the named joints (JOINTS): the trunk from the pelvis and its turn, legs to the feet, arms to the hands
     bowler/           the bowler
@@ -312,7 +312,8 @@ src/
     batter/           the striker
       batter-rig.js     pixel-art striker drawing; re-exports poses and the projected rig for older callers
       batter-poses.js   legacy stances, pose blending and whole-body reach
-      batter-skeleton.js  canonical XYZ joints, fixed-length 3D IK, planted feet and rigid hand grip
+      batter-skeleton.js  canonical XYZ joints, fixed-length 3D IK, planted feet and rigid hand grip; sized from render/rig/,
+                        and named as the shared skeleton's joints in metres (batterJoints)
       batter-projection.js  either close-camera view of the same skeleton, limb depth order and bat faces
       rig-3d.js         re-exports render/rig/'s vector maths and hinge solve, for older callers
       bat-mesh.js       the rigid 3D willow blade carried by the solved hands

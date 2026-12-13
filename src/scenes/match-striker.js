@@ -49,13 +49,15 @@ function contactOffset(scene, cur, place) {
   cur.batOffset ??= {};
   if (cur.batOffset[key]) return cur.batOffset[key];
   const { pose } = strikerStroke(scene, cur, res.start.t, place.front);
+  // His build sizes his shoulders, so the blade is matched to the ball as he's drawn.
+  const build = playerKit(scene.kitBat, scene.inn.bat[scene.inn.striker].p).build;
   const ball = projectClose(res.start.pos.x, res.start.pos.y, res.start.pos.z);
   // He's drawn mirrored face-on, and as a left-hander; both together cancel (render/batter/batter-rig.js).
   const mirror = place.front !== viewFacing() < 0 ? -1 : 1;
   const at = (q) => ({ x: place.x + mirror * q.x * place.scale, y: place.y + q.y * place.scale });
   // Screen distance from the ball to the blade (shoulder to toe) for a pose.
   const gap = (p) => {
-    const rig = solveBatterRig(p, place.front);
+    const rig = solveBatterRig({ ...p, build }, place.front);
     const a = at({ x: rig.topHand.x + rig.dir.x * 9, y: rig.topHand.y + rig.dir.y * 9 });
     const b = at({ x: rig.topHand.x + rig.dir.x * 36, y: rig.topHand.y + rig.dir.y * 36 });
     const vx = b.x - a.x;

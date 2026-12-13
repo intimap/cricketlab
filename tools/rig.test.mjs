@@ -51,3 +51,33 @@ test("the bowler is built on the shared skeleton: every joint named, bones true 
     }
   }
 });
+
+import { solveBatterSkeleton, batterJoints } from "../src/render/batter/batter-skeleton.js";
+import { BATTER_CLIPS, sampleBatterMotion } from "../src/render/batter/batter-motion-all.js";
+
+test("the striker is on the shared skeleton: every stroke, every build, the shared joints and bone lengths", () => {
+  for (const build of ["slim", "average", "stocky"]) {
+    const body = bodyFor(undefined, build, "batter");
+    for (const [name, clip] of Object.entries(BATTER_CLIPS)) {
+      for (let i = 0; i <= 40; i++) {
+        const pose = { ...sampleBatterMotion(name, clip.start + ((clip.end - clip.start) * i) / 40), build };
+        const s = batterJoints(solveBatterSkeleton(pose));
+        for (const j of JOINTS) assert.ok(s[j] && Number.isFinite(s[j].x + s[j].y + s[j].z), `${name} ${j}`);
+        for (const side of ["L", "R"]) {
+          assert.ok(near(dist(s[`hip${side}`], s[`knee${side}`]), body.thigh, 1e-9), `${name} thigh`);
+          assert.ok(near(dist(s[`knee${side}`], s[`ankle${side}`]), body.shin, 1e-9), `${name} shin`);
+          assert.ok(near(dist(s[`shoulder${side}`], s[`elbow${side}`]), body.upperArm, 1e-9), `${name} upper arm`);
+          assert.ok(near(dist(s[`elbow${side}`], s[`hand${side}`]), body.forearm, 1e-9), `${name} forearm`);
+        }
+        assert.ok(near(dist(s.hipL, s.hipR), body.hipHalf * 2, 1e-9) && near(dist(s.pelvis, s.neck), body.spine, 1e-9));
+      }
+    }
+  }
+});
+
+test("a left-handed striker is the right-hander mirrored, his sides swapped", () => {
+  const sk = solveBatterSkeleton(sampleBatterMotion("straightDrive", 0));
+  const r = batterJoints(sk, "right");
+  const l = batterJoints(sk, "left");
+  assert.ok(near(l.handR.x, -r.handL.x) && near(l.handR.y, r.handL.y) && near(l.kneeL.z, r.kneeR.z));
+});

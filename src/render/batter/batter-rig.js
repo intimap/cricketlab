@@ -140,7 +140,7 @@ function drawBatterBody(x, y, scale, pose, kit, number, front, parts) {
     frontFootShadow,
     backFootShadow,
     batBehind,
-  } = solveBatterRig(pose, front);
+  } = solveBatterRig({ ...pose, build: kit.build }, front);
 
   // --- Flesh and kit ---
   // Arms: sleeves to mid upper arm, bare forearms.

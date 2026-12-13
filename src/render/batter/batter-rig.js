@@ -1,4 +1,5 @@
 import { drawLine, fillCircle, fillEllipse, fillPolygon } from "../../engine/screen.js";
+import { drawLimbChain } from "../rig/limb-chain.js";
 import { drawText } from "../../engine/text.js";
 import { PAD, PAD_SHADE, HAIR, mirrored, groundShadow, lighten, darken } from "../kit.js";
 import { drawCloth, drawBoot } from "./batter-surfaces.js";
@@ -91,23 +92,17 @@ function drawBatterBody(x, y, scale, pose, kit, number, front, parts) {
   // A limb segment tapering from radius r0 to r1, lit from the left: a shade rim on the right.
   // Thicker or thinner limbs for the player's build (render/skins.js).
   const thick = BUILDS[kit.build] ?? 1;
-  const limb = (a, b, w0, w1, color, shade) => {
-    const r0 = w0 * thick;
-    const r1 = w1 * thick;
-    const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) * scale) + 1;
-    for (const [c, off, trim] of shade
-      ? [
-          [shade, 0, 0],
-          [color, -0.8, 0.9],
-        ]
-      : [[color, 0, 0]]) {
-      for (let i = 0; i <= n; i++) {
-        const t = i / n;
-        const p = at({ x: a.x + (b.x - a.x) * t + off, y: a.y + (b.y - a.y) * t });
-        fillCircle(p.x, p.y, Math.max(0.5, (r0 + (r1 - r0) * t - trim) * scale), c);
-      }
-    }
-  };
+  // Drawn through its joints in one piece (render/rig/limb-chain.js), so elbows bend round without a seam.
+  const light = { off: -0.8 * scale, trim: 0.9 * scale };
+  const chain = (points, widths, color, shade) =>
+    drawLimbChain(
+      points.map(at),
+      widths.map((w) => w * thick * scale),
+      color,
+      shade,
+      light,
+    );
+  const limb = (a, b, w0, w1, color, shade) => chain([a, b], [w0, w1], color, shade);
   const poly = (points, color) => fillPolygon(points.map(at), color);
   const line = (a, b, w, color) => {
     const p = at(a);
@@ -146,9 +141,8 @@ function drawBatterBody(x, y, scale, pose, kit, number, front, parts) {
   // Arms: sleeves to mid upper arm, bare forearms.
   const arm = (shoulder, elbow, hand) => {
     const sleeve = { x: shoulder.x + (elbow.x - shoulder.x) * 0.65, y: shoulder.y + (elbow.y - shoulder.y) * 0.65 };
-    limb(shoulder, elbow, 4.5, 3.6, kit.skin, darken(kit.skin, 35));
+    chain([shoulder, elbow, hand], [4.5, 3.5, 2.6], kit.skin, darken(kit.skin, 35));
     limb(shoulder, sleeve, 5, 4.4, kit.shirt, kit.shade);
-    limb(elbow, hand, 3.4, 2.6, kit.skin, darken(kit.skin, 35));
     if ((kit.extras ?? []).includes("sweatbands")) {
       const w = at({ x: elbow.x + (hand.x - elbow.x) * 0.72, y: elbow.y + (hand.y - elbow.y) * 0.72 });
       fillCircle(w.x, w.y, 3.2 * scale, kit.cap2);

@@ -14,8 +14,17 @@ const glyphOf = (ch, style) =>
 // Rendered strings are cached as small canvases, keyed by colour, scale and text.
 const cache = new Map();
 
-function renderText(text, color, scale, cased = false) {
-  const key = `${color}|${scale}|${cased || 0}|${text}`;
+/** A hex colour mixed towards another by t (0..1). */
+function mix(hex, toward, t) {
+  const a = parseInt(hex.slice(1, 7), 16);
+  const b = parseInt(toward.slice(1, 7), 16);
+  const ch = (v, sh) => (v >> sh) & 255;
+  const m = (sh) => Math.round(ch(a, sh) + (ch(b, sh) - ch(a, sh)) * t);
+  return `rgb(${m(16)},${m(8)},${m(0)})`;
+}
+
+function renderText(text, color, scale, cased = false, bevel = false) {
+  const key = `${color}|${scale}|${cased || 0}|${bevel ? 1 : 0}|${text}`;
   let canvas = cache.get(key);
   if (canvas) return canvas;
   canvas = document.createElement("canvas");
@@ -31,11 +40,46 @@ function renderText(text, color, scale, cased = false) {
         if (g.rows[row] & (1 << (g.w - 1 - col))) c.fillRect(x + col * scale, row * scale, scale, scale);
       }
     }
+    if (bevel) {
+      bevelGlyph(c, g, x, scale, color);
+      c.fillStyle = color;
+    }
     x += (g.w + GAP) * scale;
   }
   if (cache.size > 600) cache.clear();
   cache.set(key, canvas);
   return canvas;
+}
+
+/**
+ * Light the edges of a glyph's strokes that face up and left, shade those facing down and right, so big
+ * words read as raised. Worked out per font pixel, so joins inside a letter stay seamless.
+ */
+function bevelGlyph(c, g, x, scale, color) {
+  const lit = (row, col) => row >= 0 && row < g.rows.length && col >= 0 && col < g.w && !!(g.rows[row] & (1 << (g.w - 1 - col)));
+  const t = Math.max(1, Math.round(scale / 3));
+  const light = mix(color, "#ffffff", 0.6);
+  const dark = mix(color, "#000000", 0.5);
+  const lower = mix(color, "#000000", 0.14);
+  const half = Math.ceil(g.rows.length / 2);
+  for (let row = 0; row < g.rows.length; row++) {
+    for (let col = 0; col < g.w; col++) {
+      if (!lit(row, col)) continue;
+      const px = x + col * scale;
+      const py = row * scale;
+      // The lower half a shade darker, as if lit from above.
+      if (row >= half) {
+        c.fillStyle = lower;
+        c.fillRect(px, py, scale, scale);
+      }
+      c.fillStyle = light;
+      if (!lit(row - 1, col)) c.fillRect(px, py, scale, t);
+      if (!lit(row, col - 1)) c.fillRect(px, py, t, scale);
+      c.fillStyle = dark;
+      if (!lit(row + 1, col)) c.fillRect(px, py + scale - t, scale, t);
+      if (!lit(row, col + 1)) c.fillRect(px + scale - t, py, t, scale);
+    }
+  }
 }
 
 /** How wide (px) `text` is drawn: each letter its own width, a pixel between them. */
@@ -59,7 +103,7 @@ const OUTLINE_OFFSETS = [
 /**
  * Draw text in the pixel font and return its width.
  * opts: scale, align ("left" | "center" | "right"), color, outline (colour), cased (keep small letters), font ("field": the field font),
- * shadow (colour, or null for none; ignored when outlined).
+ * shadow (colour, or null for none; ignored when outlined), bevel (raised edges and a drop under the outline, for big words).
  */
 export function drawText(text, x, y, opts = {}) {
   const scale = opts.scale ?? 1;
@@ -73,12 +117,14 @@ export function drawText(text, x, y, opts = {}) {
   if (opts.outline) {
     const outline = renderText(text, opts.outline, scale, cased);
     const d = Math.max(1, scale / 2);
+    // A bevelled word sits on a one-step drop of its outline, as if raised off the screen.
+    if (opts.bevel) for (const [dx, dy] of OUTLINE_OFFSETS) ctx.drawImage(outline, left + dx * d + d, y + dy * d + d * 2);
     for (const [dx, dy] of OUTLINE_OFFSETS) ctx.drawImage(outline, left + dx * d, y + dy * d);
   }
   if (opts.shadow !== null && !opts.outline) {
     ctx.drawImage(renderText(text, opts.shadow ?? "rgba(0,0,0,0.6)", scale, cased), left + 1, y + 1);
   }
-  ctx.drawImage(renderText(text, opts.color ?? COLORS.cream, scale, cased), left, y);
+  ctx.drawImage(renderText(text, opts.color ?? COLORS.cream, scale, cased, !!opts.bevel && scale >= 2), left, y);
   return width;
 }
 

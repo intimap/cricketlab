@@ -71,6 +71,10 @@ const SAMPLE = {
   brk: "STUMPS",
   fielder: "STOKESY",
   ended: "no",
+  // The deeper reads (sim/booth-depth.js).
+  kph: "147",
+  pct: "78",
+  proj: "186",
 };
 // The wrap-up's result is a whole sentence.
 const SAMPLE_FOR = { wrapUp: { result: "AUSTRALIA WON BY 4 WICKETS" } };

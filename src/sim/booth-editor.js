@@ -1,4 +1,5 @@
 import { boothChat } from "./booth-chat.js";
+import { depthMemory, depthOverStart } from "./booth-depth.js";
 import { BoothCaller } from "./booth-caller.js";
 import { boothContext } from "./booth-context.js";
 import { boothWords, safeBoothCalls, fillLine } from "./booth-policy.js";
@@ -75,6 +76,8 @@ export class BoothEditor {
   runupOver = null;
   /** Each batter's weakness the bowlers have read (sim/scouting.js), by batting index. */
   weak = new Map();
+  /** The box's notes for its deeper reads (sim/booth-depth.js). */
+  depth = depthMemory();
   /** The match memory's moments for the coming ball (Commentary.onMoments), used once. */
   moments = [];
   /** Moments that came on a ball the box spent recapping the over: offered once more, on the next ball. */
@@ -273,7 +276,8 @@ export class BoothEditor {
   /** At the start of an over: a remark on what's new about it (the powerplay, a Test day...), or null. */
   overStart(inn, match, { caller, rng, fits = () => true } = {}) {
     const format = formatOf(inn);
-    for (const option of overStartSituations(inn, match, format)) {
+    const options = [...overStartSituations(inn, match, format), ...depthOverStart(inn, this.depth, format)];
+    for (const option of options.sort((a, b) => b.priority - a.priority)) {
       const rest = Math.max(OVER_START_REST, SITUATIONS[option.topic]?.rest ?? 0);
       const key = option.case !== undefined && option.case !== null ? `${option.topic}:${option.case}` : option.topic;
       if (this.ball - (this.topics.get(key) ?? -Infinity) < rest) continue;

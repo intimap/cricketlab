@@ -241,4 +241,13 @@ export const SITUATIONS = {
   phasePowerplayEnd: { rest: 0, facts: ["team", "runs", "wkts", "overs"] },
   phaseLight: { rest: 6, facts: ["light"] },
   phaseLastOverBeforeBreak: { rest: 0, facts: ["brk", "day"] },
+
+  // --- The box's deeper reads over several balls (sim/booth-depth.js; depth.json). ---
+  setUpWorked: { rest: 0, cases: ["swingBack", "swingAway", "shortThenFull", "wideThenStraight"] },
+  boundaryVsField: { rest: 18, facts: ["where"], cases: ["gap", "pastFielder"] },
+  scoringZone: { rest: 30, facts: ["pct"], cases: ["off", "leg"] },
+  quickest: { rest: 60, facts: ["kph"] },
+  firstInningsPar: { rest: 0, facts: ["score", "par", "proj"], cases: ["ahead", "behind", "par"] },
+  redemption: { rest: 0, facts: ["n"] },
+  letoffEnds: { rest: 0, facts: ["gained"] },
 };

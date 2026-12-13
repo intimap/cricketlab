@@ -157,7 +157,8 @@ src/
     font-glyphs.js    the text font's letters: bold serif capitals and figures, seven pixels tall, each its own width
     font-field.js     the field font: wide, thin capitals for words that pop up over the play
     silhouette.js     cast shadows: a sprite's shape sheared onto the ground, all of a frame's in one layer
-    outline.js        a sprite drawn with a 1px outline round its whole shape (the striker)
+    outline.js        a sprite drawn with a 1px outline round its whole shape: one colour (the striker), or each edge
+                      a shade darker than the kit it borders (the other figures)
     input.js          keyboard and mouse state, polled per frame
     touch.js          on-screen controls for phones (the sticks, MENU, REVIEW/APPEAL when offered), pressing the same keys
     gamepad.js        the browser's gamepads: stick and d-pad as arrows, buttons as each screen's keys
@@ -325,7 +326,12 @@ src/
       extremities.js    beyond the wrists and ankles: the fingers, and each foot's heel, ball and toes (flat when planted)
       figure-poses.js   fielders', keeper's, umpires' and runners' poses (stand, run, sprint, crouches, throw, dive, catch...)
       figure-moves.js   the standing pose and the moves with a phase (throw, dive, catch) as eased keyframes
-      figure-draw.js    any skeleton drawn in pixel style: kit, face, cap, umpire's coat and hat, pads, helmet, gloves, bat
+      figure-draw.js    any skeleton drawn in pixel style: the parts in depth order, the bat, the outline once he's big enough
+      figure-body.js    the trunk as shaded rings round the bending spine, legs and arms through the muscles' swell,
+                        mitten hands with a thumb, boots with a sole, pads, collar, sleeve hems, knee creases
+      figure-head.js    the head: skull, face, jaw, ears and nose in depth order, eyes and hair, cap, helmet and grille, hat
+      figure-light.js   the sun's side of the screen (set by the scene), each colour's lit/base/shade/deep tones,
+                        shaded discs and limbs
       limb-chain.js     a limb drawn through its joints in one piece, so knees and elbows bend round (the batter's too)
     bowler/           the bowler
       bowler-styles.js  the five actions as data: timing, distances, angles from take-off to follow-through
@@ -392,7 +398,7 @@ src/
     practice-session.js  practice in the match scene: the Esc menu's PRACTICE panel, the change action, the strip
     match.js          the match scene: state, phases, camera, banners
     match-update.js   one frame of the match scene: pause and camera keys, then the phase's update
-    match-shadows.js  the close view's cast shadows, laid before anyone is drawn
+    match-shadows.js  the close view's cast shadows, laid before anyone is drawn; the players shaded from the sun's side
     effects-auto.js   the effects setting; AUTO steps down to SIMPLE on a slow machine
     player-actions.js every player decision as a message (swing, bowl, review...): the one way input changes the match
     match-ball.js     a ball's life: next ball, release, dead ball, completing it, the walk back, simulating
@@ -484,7 +490,9 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
 - **Fielder, keeper and umpire animation:** the poses and moves in `render/rig/figure-poses.js` and
   `render/rig/figure-moves.js` (metres, [right, up, forward] for a figure facing the batter's end); which pose a
   fielder's state shows zoomed in is `closeMove` in `scenes/match-wide.js`. Review them on
-  `tools/sheets/figure-sheet.html` (with a local server running; `?rows=THROW,DIVE&px=150`).
+  `tools/sheets/figure-sheet.html` (with a local server running; `?rows=THROW,DIVE&px=150`). How they're drawn (the
+  shapes, kit and shading) is `render/rig/figure-body.js` and `figure-head.js`; `tools/figure-draw.test.mjs` draws
+  every pose at every size.
 - **Batter animation:** which pose or stroke when, in `scenes/batter-pose.js`; the poses, skeleton and drawing in
   `render/batter/batter-poses.js`, `render/batter/batter-skeleton.js` and `render/batter/batter-rig.js`;
   the skeleton has X across the pitch, Y up and Z towards the bowler, in local rig units (94 units per 1.8 m).

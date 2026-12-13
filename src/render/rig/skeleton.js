@@ -57,7 +57,7 @@ const MOST_ROUND = 24;
 const MOST_ARCH = 10;
 /** How much of the upper back's lean the neck takes back (his eyes stay up as he bends), and the head after it. */
 const NECK_KEEP = 0.5;
-const HEAD_KEEP = 0.5;
+const HEAD_KEEP = 0.75;
 
 /**
  * The trunk: pelvis (its height scaled to the body), hips turned `hips`, shoulders turned `shoulders`, the

@@ -1,6 +1,7 @@
 import { beginShadows, takeSilhouette, castSilhouette, endShadows } from "../engine/silhouette.js";
-import { projectClose, closePixelsPerMetre, closeDepth, viewFacing } from "../render/camera.js";
+import { projectClose, projectWide, closePixelsPerMetre, closeDepth, viewFacing } from "../render/camera.js";
 import { shadowSlope } from "../render/lighting.js";
+import { setFigureLight } from "../render/sprites.js";
 import { NEAR_PIXELS_PER_METRE } from "./match-positions.js";
 import { CREASE, MID_PITCH } from "../sim/geometry.js";
 import { strikerFeet } from "./match-striker.js";
@@ -57,4 +58,22 @@ export function closeStreak(scene) {
   });
   // groundShadow takes a figure as three of its radii tall; a close figure is 48 units to its 9.
   return { gx: (slope.gx * 48) / 27, gy: (slope.gy * 48) / 27 };
+}
+
+/** The players are shaded from the side of the screen the sun is on, close or wide (render/rig/figure-light.js). */
+export function lightFigures(scene, wide) {
+  setFigureLight(sunSide(scene, wide));
+}
+
+/**
+ * The side of the screen the sun is on (-1 left, 1 right): its shadows fall the other way.
+ * Under floodlights all round the players are lit from the left, as the rest of the art is.
+ */
+function sunSide(scene, wide) {
+  const casts = scene.light.casts?.length ? scene.light.casts : (scene.baseLight?.hd?.casts ?? []);
+  if (casts.length !== 1) return -1;
+  const project = wide ? projectWide : projectClose;
+  const foot = project(0, 0, MID_PITCH);
+  const tip = project(casts[0].x * viewFacing() * 5, 0, MID_PITCH + casts[0].z * 5);
+  return tip.x < foot.x - 0.5 ? 1 : -1;
 }

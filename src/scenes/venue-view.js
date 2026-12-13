@@ -76,11 +76,13 @@ export function drawWideArt(scene) {
   const R = HI_REGION;
   // A replay's side-on angle (scenes/replay-side.js): its own picture, at 2x like the wide one.
   const side = scene.side ? art.sideFor(end) : null;
-  const near = !side && v.zoom > 2.05 && x0 >= R.x && y0 >= R.y && x0 + w <= R.x + R.w && y0 + h <= R.y + R.h;
+  const inside = !side && v.zoom > 2.05 && x0 >= R.x && y0 >= R.y && x0 + w <= R.x + R.w && y0 + h <= R.y + R.h;
+  // The 3x middle only once it's been drawn (venue-build.js nearFor); till then the 2x picture, enlarged.
+  const near = inside ? art.nearFor(end) : null;
   ctx.save();
   if (near) {
     ctx.imageSmoothingEnabled = Math.abs(v.zoom - 3) > 0.01;
-    ctx.drawImage(art.nearFor(end), (x0 - R.x) * 3, (y0 - R.y) * 3, w * 3, h * 3, 0, 0, WIDTH, HEIGHT);
+    ctx.drawImage(near, (x0 - R.x) * 3, (y0 - R.y) * 3, w * 3, h * 3, 0, 0, WIDTH, HEIGHT);
   } else {
     // 1:1 at 2x zoom; any other zoom is smoothed rather than left to shimmer.
     ctx.imageSmoothingEnabled = Math.abs(v.zoom - 2) > 0.01;

@@ -1,9 +1,10 @@
 import { keys, mouse } from "../engine/input.js";
 import { CELEBRATION_HOLD } from "../render/match-broadcast.js";
+import { replayOrReturn } from "./replay.js";
 
 /**
  * A wicket or boundary's celebration can be skipped with Space, Enter or a tap, once it has been up for
- * CELEBRATION_HOLD seconds: on to the next ball.
+ * CELEBRATION_HOLD seconds: on to its replay (scenes/replay.js), or the next ball.
  */
 export function skipCelebration(scene) {
   const rec = scene.cur?.done?.rec;
@@ -13,6 +14,6 @@ export function skipCelebration(scene) {
   scene.sledges = [];
   scene.walkOff = null;
   scene.chirp = null;
-  scene.setPhase("return");
+  replayOrReturn(scene);
   return true;
 }

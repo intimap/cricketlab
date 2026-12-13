@@ -8,6 +8,7 @@ import { updateForecast, updateFollowOn } from "./match-test.js";
 import { updateRain } from "./match-rain.js";
 import { ASSISTS, setAssist } from "./assists.js";
 import { updateScorecardPages } from "./scorecard-pages.js";
+import { tapeFrame, replayOrReturn, updateReplay } from "./replay.js";
 
 /** How long the over's summary stays up while bowling, unless Space moves on (s). */
 const OVER_SUMMARY_TIME = 8;
@@ -94,9 +95,12 @@ export function updateMatch(scene, dt) {
         break;
       }
       if (wicket && scene.cam === "auto" && scene.phaseT > 1) scene.view = "wide";
-      if (scene.phaseT > scene.afterDuration()) scene.setPhase("return");
+      if (scene.phaseT > scene.afterDuration()) replayOrReturn(scene);
       break;
     }
+    case "replay":
+      updateReplay(scene, dt);
+      break;
     case "return":
       scene.updateReturn(dt);
       break;
@@ -129,6 +133,7 @@ export function updateMatch(scene, dt) {
       break;
   }
 
+  tapeFrame(scene);
   stepEffects(scene, dt);
 }
 

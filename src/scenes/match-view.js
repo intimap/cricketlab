@@ -52,6 +52,8 @@ import { closeArt, drawCloseBoard } from "./venue-view.js";
 import { runBarOf } from "./run-bar.js";
 import { drawRunBar } from "../render/run-bar.js";
 import { drawNearStumps, drawBrokenStumps, nearStumpsCast } from "../render/near-stumps.js";
+import { replayScene, replayAngle } from "./replay.js";
+import { drawReplayOverlay } from "../render/replay-overlay.js";
 
 /** The score box's left edge (render/hud.js drawScoreBox: 132 wide, 4 from the right). */
 const SCORE_BOX_LEFT = WIDTH - 4 - 132;
@@ -60,16 +62,11 @@ const MINI_MAP = { left: 552, top: HUD_Y - 3 - SPEED_GUN_MAX_H - 66 };
 const miniMapShown = (scene) =>
   !showingWide(scene) && scene.phase !== "setup" && scene.phase !== "chooseBowler" && scene.phase !== "rain";
 
-export function drawMatch(scene) {
+/** The picture of the field, close or wide, without the scoreboard and panels (a replay draws this too). */
+export function drawPicture(scene) {
   setShadowStretch(scene.light.shadow.stretch);
   // The sim's positions are in the striker's frame; the camera mirrors them back for a left-hander.
   setFacing(scene.facing);
-  // A sweet strike or broken stumps shakes the picture (not the scoreboard) by a pixel.
-  const shake = shakeOffset(scene.juice, scene.now);
-  if (shake) {
-    ctx.save();
-    ctx.translate(shake.x, shake.y);
-  }
   if (showingWide(scene)) drawWide(scene);
   else {
     // Without cast silhouettes (SIMPLE effects) the close figures' shadows streak away from the sun too.
@@ -77,6 +74,20 @@ export function drawMatch(scene) {
     drawClose(scene);
     setShadowCast(null);
   }
+}
+
+export function drawMatch(scene) {
+  if (scene.phase === "replay") {
+    drawReplay(scene);
+    return;
+  }
+  // A sweet strike or broken stumps shakes the picture (not the scoreboard) by a pixel.
+  const shake = shakeOffset(scene.juice, scene.now);
+  if (shake) {
+    ctx.save();
+    ctx.translate(shake.x, shake.y);
+  }
+  drawPicture(scene);
   if (shake) ctx.restore();
   // The time of day's grade, over everything on the field (not the scoreboard and panels drawn after).
   gradeFrame(ctx, scene.light);
@@ -111,6 +122,16 @@ export function drawMatch(scene) {
   if (booth && over) drawBooth(scene.booth, scene.now, scene.commentary);
   drawFeedback(scene);
   drawMatchBroadcast(scene);
+}
+
+/** A replay (scenes/replay.js): the taped ball from another angle, with the box still talking over it. */
+function drawReplay(scene) {
+  drawPicture(replayScene(scene));
+  gradeFrame(ctx, scene.light);
+  if (raining(scene)) drawRain(scene.now);
+  const booth = boothShowing(scene.booth, scene.now);
+  if (booth) drawBooth(scene.booth, scene.now, scene.commentary);
+  drawReplayOverlay(scene.now, replayAngle(scene));
 }
 
 // --- Close view: the broadcast angle down the pitch. ---

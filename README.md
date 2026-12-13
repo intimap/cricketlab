@@ -299,17 +299,22 @@ src/
     tiny-run.js       the small figures' run: four frames, side-on or face-on, the way they're going
     bowler-motion.js  where the bowler is through a ball, on the chosen side: his action for the close view, poses for the wide
     keyframes.js      keyframed motion on smooth curves, shared by the batter's and bowler's rigs
+    rig/              the shared skeleton every figure is moving onto (the bowler first)
+      vec3.js           small 3D vector helpers
+      body.js           the body in metres: bone lengths for a 1.85 m player, scaled to his height, widths to his build
+      limbs.js          elbows and knees: two-bone solves that never stretch or flip (towards a pole, or by a hinge)
+      skeleton.js       the named joints (JOINTS): the trunk from the pelvis and its turn, legs to the feet, arms to the hands
     bowler/           the bowler
       bowler-styles.js  the five actions as data: timing, distances, angles from take-off to follow-through
       bowler-action.js  his pose through a ball: the run-up's gait, the keyed delivery, standing
-      bowler-skeleton.js  joints from the pose: legs and arms solved, the bowling arm straight
+      bowler-skeleton.js  his joints on the shared skeleton (render/rig/): his own height and build, the bowling arm straight
       bowler-draw.js    drawing him in pixel style from either end
     batter/           the striker
       batter-rig.js     pixel-art striker drawing; re-exports poses and the projected rig for older callers
       batter-poses.js   legacy stances, pose blending and whole-body reach
       batter-skeleton.js  canonical XYZ joints, fixed-length 3D IK, planted feet and rigid hand grip
       batter-projection.js  either close-camera view of the same skeleton, limb depth order and bat faces
-      rig-3d.js         vector math and two-bone hinge solves for visual rigs
+      rig-3d.js         re-exports render/rig/'s vector maths and hinge solve, for older callers
       bat-mesh.js       the rigid 3D willow blade carried by the solved hands
       bat.js            draw the projected blade faces in depth order on the pixel grid
       batter-surfaces.js  rotating cloth panels and 3D boots, drawn on the pixel grid

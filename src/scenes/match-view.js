@@ -323,7 +323,7 @@ function drawBowler(scene, bowler, kit, w) {
   const root = projectClose(bowler.x * w, 0, z);
   const ppm = Math.min(closePixelsPerMetre(z), NEAR_PIXELS_PER_METRE);
   const sx = projectClose((bowler.x + 0.1) * w, 0, z).x > root.x ? 1 : -1;
-  const skeleton = bowlerSkeleton(bowler.rig.action, kit.height);
+  const skeleton = bowlerSkeleton(bowler.rig.action, kit.height, kit.build);
   // The ball is in his hand until it's bowled.
   const ball = scene.cur?.delivery ? null : BALL_IN_HAND[scene.ballKind];
   const view = { root, ppm, line: bowler.rig.line, sx, away: closeFromBowlerEnd() ? -1 : 1, mirror: bowler.rig.arm };

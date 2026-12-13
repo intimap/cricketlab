@@ -1,6 +1,7 @@
 import { fillCircle, fillEllipse, fillPolygon, fillRect } from "../../engine/screen.js";
 import { drawText } from "../../engine/text.js";
 import { BOOT, HAIR, groundShadow, darken } from "../kit.js";
+import { BUILDS } from "../skins.js";
 
 /**
  * The bowler drawn from his skeleton (bowler-skeleton.js) in the close view, in the same pixel style as the
@@ -31,7 +32,11 @@ export function drawBowlerRig(skeleton, kit, view, opts = {}) {
   const depth = (p) => (p.z - rootZ) * away;
   const S = Object.fromEntries(Object.entries(skeleton).map(([k, p]) => [k, p && "y" in p ? screen(p) : p]));
 
+  // Thicker or thinner limbs for his build, as the batter's (render/skins.js).
+  const thick = BUILDS[kit.build] ?? 1;
   const limb = (a, b, r0, r1, colour, shade) => {
+    r0 *= thick;
+    r1 *= thick;
     const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y)) + 1;
     for (const [c, trim, off] of shade
       ? [

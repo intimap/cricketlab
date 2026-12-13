@@ -15,7 +15,8 @@ import { drawTimingMeter, drawFloat } from "../render/feedback.js";
 import { floatAge, timingFade, footworkFade } from "./match-feedback.js";
 import { STRIKER_X, footworkOf } from "./batter-pose.js";
 import { METER_TRACK_FROM, meterPos, noBallPos } from "../sim/runup.js";
-import { HUD_Y, staminaColor, drawScorecard } from "../render/hud.js";
+import { HUD_Y, staminaColor } from "../render/hud.js";
+import { drawScorecardPages } from "./scorecard-pages.js";
 import { strikerPlace } from "./match-striker.js";
 import { drawWeatherReport, drawRainReport } from "../render/weather-report.js";
 import { declareAdvice } from "./match-test.js";
@@ -146,7 +147,7 @@ export function drawPanels(scene) {
 
   if (scene.phase === "inningsEnd") {
     const ending = scene.ending;
-    drawScorecard(inn, 20, 18, 600, 290, ending.title);
+    drawScorecardPages(scene.cardPages, inn, 20, 18, 600, 290, ending.title);
     drawText(ending.sub, WIDTH / 2, 284, { align: "center", color: COLORS.cream });
     if (ending.followOn) drawFollowOnChoice(scene.followOn.enforce, 296);
     else {

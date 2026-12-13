@@ -7,6 +7,7 @@ import { act } from "./player-actions.js";
 import { updateForecast, updateFollowOn } from "./match-test.js";
 import { updateRain } from "./match-rain.js";
 import { ASSISTS, setAssist } from "./assists.js";
+import { updateScorecardPages } from "./scorecard-pages.js";
 
 /** How long the over's summary stays up while bowling, unless Space moves on (s). */
 const OVER_SUMMARY_TIME = 8;
@@ -123,6 +124,7 @@ export function updateMatch(scene, dt) {
       break;
     case "inningsEnd":
       if (updateFollowOn(scene)) break;
+      updateScorecardPages(scene.cardPages, scene.inn);
       if (scene.phaseT > 0.8 && (keys.pressed("Enter") || keys.pressed("Space"))) scene.leaveInnings();
       break;
   }

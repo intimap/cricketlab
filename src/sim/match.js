@@ -362,6 +362,8 @@ export class Match {
       lbwNote: res.lbwNote && !res.lbw ? res.lbwNote : "",
       reversing: delivery.reversing,
       exit: contact.exit ? { x: contact.exit.x, z: contact.exit.z } : null,
+      /** Where the shot got to (striker's frame), for the wagon wheel. */
+      reach: out.reach,
       bounceNote: delivery.bounceNote,
       beatBat,
       missReason: contact.missReason,

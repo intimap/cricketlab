@@ -132,8 +132,9 @@ export function drawScorecard(inn, x, y, w, h, title) {
   drawText(`EXTRAS ${e.b + e.lb + e.w + e.nb} (B ${e.b}, LB ${e.lb}, W ${e.w}, NB ${e.nb})`, x + 10, row + 2, dim);
   row += 14;
   if (inn.fow.length) {
-    const lines = wrapText("FOW: " + inn.fow.map((f) => `${f.score}-${f.wkt} (${f.name})`).join(", "), Math.floor((w - 20) / 6));
-    for (const line of lines.slice(0, 2)) {
+    // Kept to the batting side of the card, clear of the bowling figures and conditions.
+    const lines = wrapText("FOW: " + inn.fow.map((f) => `${f.score}-${f.wkt} (${f.name})`).join(", "), Math.floor(380 / 6));
+    for (const line of lines.slice(0, 3)) {
       drawText(line, x + 10, row, dim);
       row += 9;
     }

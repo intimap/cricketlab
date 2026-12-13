@@ -169,9 +169,10 @@ src/
     geometry.js       pitch dimensions and the world coordinate system
     handedness.js     left-handers: the sim in the striker's frame, deliveries mirrored into it
     rng.js            seedable random numbers
-    teams.js          squads and player ratings
+    teams.js          how a squad becomes players: skills by role and class, bowling styles, looks
+    ratings.js        the ratings out of 100 on the team sheets: each player's, and a side's BAT and BOWL
     team-list.js      every team the menu offers (Australia, England, New Zealand, South Africa, India, Pakistan, Sri Lanka, West Indies)
-    squads/           the New Zealand, South Africa, India, Pakistan and Sri Lanka squads
+    squads/           every country's squad as last named (December 2026), one file each
     conditions.js     pitch types, pitch wear, ball wear (swing, reverse, grip)
     weather.js        the five weathers, what each does to the pitch and outfield, each ground's climate
     rain.js           rain stopping play: when, the overs lost, the revised target
@@ -421,7 +422,8 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
 - **Ball physics and difficulty:** `sim/delivery.js` (how balls are bowled) and `sim/batting.js` (timing
   windows, edges, LBW); which shot suits a ball in `sim/shot-choice.js`, where it goes in `sim/shot-direction.js`,
   how it comes off the bat in `sim/bat-ball.js`, where and when the feet meet it in `sim/feet.js`.
-- **Player ratings and squads:** `sim/teams.js`.
+- **Player ratings and squads:** a squad in `sim/squads/<country>.js` (a player's `class` sets how good he is
+  for his role); how they become skills in `sim/teams.js`; the ratings shown in `sim/ratings.js`.
 - **Pitch behaviour:** `PITCH_TYPES` in `sim/conditions.js`.
 - **AI tactics:** `sim/ai.js`.
 - **Fielding and running:** `sim/ball-in-play.js`; the batters' running in `sim/running.js`; fielders' movement,

@@ -6,7 +6,7 @@ import { crossingAtZ } from "../src/sim/delivery.js";
 import { TEAMS } from "../src/sim/team-list.js";
 import { stepPractice, bowlersOf, deliveriesOf, fixPractice, setPractice } from "../src/sim/practice.js";
 
-// The West Indies: 0 Braithwhite (RH), 3 Poorun (LH); 5 Chace (offspin), 7 Motey (left-arm spin), 8 Josephs (fast).
+// The West Indies: 2 Kinge (RH), 0 Cambell (LH); 4 Chace (offspin), 7 Warican (left-arm spin), 9 Jozef (fast).
 const ALL_RANDOM = { side: "random", delivery: "random", length: "random", line: "random" };
 const practice = (settings, mode = "bat", pitch = "green", seed = 3) =>
   createMatch({ format: "nets", mode, team: "WI", pitch, practice: { ...ALL_RANDOM, ...settings } }, new Rng(seed));
@@ -28,7 +28,7 @@ function bowl(m, n = 60) {
 }
 
 test("practice: the same batter faces the same bowler, with no overs, no wickets, and nothing wearing", () => {
-  const m = practice({ batter: 3, bowler: 8 });
+  const m = practice({ batter: 0, bowler: 9 });
   const inn = m.inn;
   const ballOvers = inn.ball.overs;
   const wear = inn.pitch.wear;
@@ -36,8 +36,8 @@ test("practice: the same batter faces the same bowler, with no overs, no wickets
   for (let i = 0; i < 40; i++) {
     const { rec, applied } = m.simBall();
     if (applied.overEnded) overs++;
-    assert.equal(inn.bat[rec.striker].p.name, "Nicholas Poorun");
-    assert.equal(inn.bowl[rec.bowler].p.name, "Alzarri Josephs");
+    assert.equal(inn.bat[rec.striker].p.name, "John Cambell");
+    assert.equal(inn.bowl[rec.bowler].p.name, "Shamar Jozef");
   }
   assert.equal(overs, 0, "no over is ever called");
   assert.equal(inn.wkts, 0, "nobody walks off");
@@ -50,13 +50,13 @@ test("practice: the same batter faces the same bowler, with no overs, no wickets
 
 test("practice: the ball asked for, at the length and line asked for, whoever bats and bowls", () => {
   const cases = [
-    [{ batter: 0, bowler: 8, length: "good", line: "off", side: "over" }, 6.3, 0.3],
-    [{ batter: 0, bowler: 8, length: "short", line: "off", side: "around" }, 9.2, 0.3],
-    [{ batter: 3, bowler: 8, length: "full", line: "stumps" }, 3.4, 0.03],
-    [{ batter: 3, bowler: 5, length: "good", line: "stumps" }, 5.2, 0.03],
-    [{ batter: 3, bowler: 7, length: "good", line: "off" }, 5.2, 0.3],
-    [{ batter: 0, bowler: 8, delivery: "inswing", length: "good", line: "stumps" }, 6.3, 0.03],
-    [{ batter: 0, bowler: 8, delivery: "bouncer" }, 11, -0.05],
+    [{ batter: 2, bowler: 9, length: "good", line: "off", side: "over" }, 6.3, 0.3],
+    [{ batter: 2, bowler: 9, length: "short", line: "off", side: "around" }, 9.2, 0.3],
+    [{ batter: 0, bowler: 9, length: "full", line: "stumps" }, 3.4, 0.03],
+    [{ batter: 0, bowler: 4, length: "good", line: "stumps" }, 5.2, 0.03],
+    [{ batter: 0, bowler: 7, length: "good", line: "off" }, 5.2, 0.3],
+    [{ batter: 2, bowler: 9, delivery: "inswing", length: "good", line: "stumps" }, 6.3, 0.03],
+    [{ batter: 2, bowler: 10, delivery: "bouncer" }, 11, -0.05],
   ];
   for (const [settings, length, line] of cases) {
     const got = bowl(practice(settings, "bat", "dust"));
@@ -68,37 +68,37 @@ test("practice: the ball asked for, at the length and line asked for, whoever ba
 });
 
 test("practice: RANDOM is his own mix, but never a bouncer or yorker when a length is asked for", () => {
-  assert.ok(bowl(practice({ bowler: 8 }), 200).types.size > 1);
-  const full = bowl(practice({ bowler: 8, length: "full" }), 200).types;
+  assert.ok(bowl(practice({ bowler: 9 }), 200).types.size > 1);
+  const full = bowl(practice({ bowler: 9, length: "full" }), 200).types;
   assert.ok(!full.has("bouncer") && !full.has("yorker"), [...full].join(" "));
 });
 
 test("practice choices: a batter, a bowler who bowls and isn't him, and only the bowler's deliveries", () => {
   const team = TEAMS.WI();
   const bowlers = bowlersOf(team);
-  let s = fixPractice({ batter: 0, bowler: 8 }, team);
+  let s = fixPractice({ batter: 2, bowler: 9 }, team);
   for (let i = 0; i < 25; i++) {
     s = stepPractice(s, "bowler", 1, team);
     assert.ok(bowlers.includes(s.bowler) && s.bowler !== s.batter);
   }
-  s = fixPractice({ batter: 5, bowler: 8 }, team);
+  s = fixPractice({ batter: 4, bowler: 9 }, team);
   for (let i = 0; i < 25; i++) {
     s = stepPractice(s, "batter", -1, team);
     assert.notEqual(s.batter, s.bowler);
   }
   // A seamer's bouncer, then a spinner: the delivery goes back to RANDOM.
-  s = { ...fixPractice({ batter: 0, bowler: 8 }, team), delivery: "bouncer" };
-  assert.ok(deliveriesOf(team.players[8]).includes("bouncer"));
-  assert.equal(fixPractice({ ...s, bowler: 5 }, team).delivery, "random");
+  s = { ...fixPractice({ batter: 2, bowler: 9 }, team), delivery: "bouncer" };
+  assert.ok(deliveriesOf(team.players[9]).includes("bouncer"));
+  assert.equal(fixPractice({ ...s, bowler: 4 }, team).delivery, "random");
   assert.equal(stepPractice(s, "side", 1, team).side, "over");
 });
 
 test("practice: the pitch can be changed in the session", () => {
-  const m = practice({ batter: 0, bowler: 5 }, "bowl", "green");
+  const m = practice({ batter: 2, bowler: 4 }, "bowl", "green");
   assert.equal(m.pitch.type.id, "green");
-  setPractice(m, { ...m.practice, batter: 3 }, "dust");
+  setPractice(m, { ...m.practice, batter: 0 }, "dust");
   assert.equal(m.pitch.type.id, "dust");
   assert.equal(m.inn.pitch, m.pitch);
-  assert.equal(m.inn.bat[m.inn.striker].p.name, "Nicholas Poorun");
+  assert.equal(m.inn.bat[m.inn.striker].p.name, "John Cambell");
   assert.equal(m.needOver, false, "bowling, no choosing a bowler: he's chosen");
 });

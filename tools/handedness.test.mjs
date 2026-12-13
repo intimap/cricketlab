@@ -26,7 +26,7 @@ test("mirroring a delivery twice gives it back", () => {
 test("a left-hander faces the same bowler from the world, and sees the ball in his own frame", () => {
   assert.equal(facingOf({ hand: "left" }), -1);
   assert.equal(facingOf({}), 1);
-  // Australia open with a left-hander (Kawaga).
+  // Australia open with a left-hander (Headley).
   const m = new Match(australia(), england(), "green", 10, new Rng(3), "bowl");
   m.startOver();
   assert.equal(m.facing, -1);

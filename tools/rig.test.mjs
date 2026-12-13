@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { BODY, bodyFor, REF_HEIGHT } from "../src/render/rig/body.js";
-import { JOINTS, trunk, leg, arm } from "../src/render/rig/skeleton.js";
+import { JOINTS, trunk, leg, arm, plantedPelvis } from "../src/render/rig/skeleton.js";
 import { length3, sub3 } from "../src/render/rig/vec3.js";
 import { bowlerSkeleton } from "../src/render/bowler/bowler-skeleton.js";
 import { bowlerAction } from "../src/render/bowler/bowler-action.js";
@@ -25,7 +25,11 @@ test("the body scales with height, and build widens only the hips and shoulders"
 test("legs and arms keep their bone lengths, even reaching for something too far away", () => {
   const body = bodyFor(1.9, "stocky");
   const t = trunk({ pelvis: { x: 0, y: 0.95, z: 0 }, hips: 30, shoulders: 60, pitch: 20, roll: -10 }, body);
-  for (const foot of [{ x: 0.1, y: 0, z: -0.3 }, { x: 0.4, y: 0, z: -2 }, { x: 0, y: 0.6, z: 0 }]) {
+  for (const foot of [
+    { x: 0.1, y: 0, z: -0.3 },
+    { x: 0.4, y: 0, z: -2 },
+    { x: 0, y: 0.6, z: 0 },
+  ]) {
     const l = leg(t, t.hipR, foot, 1, body);
     assert.ok(near(dist(t.hipR, l.knee), body.thigh) && near(dist(l.knee, l.ankle), body.shin));
   }
@@ -80,4 +84,31 @@ test("a left-handed striker is the right-hander mirrored, his sides swapped", ()
   const r = batterJoints(sk, "right");
   const l = batterJoints(sk, "left");
   assert.ok(near(l.handR.x, -r.handL.x) && near(l.handR.y, r.handL.y) && near(l.kneeL.z, r.kneeR.z));
+});
+
+test("a planted foot stays on the turf: the pelvis drops to reach it, through the run-up, delivery and follow-through", () => {
+  for (const id of Object.keys(BOWLER_STYLES)) {
+    for (let t = -2.4; t <= 1.6; t += 0.01) {
+      const pose = bowlerAction(id, t, 1.8);
+      const s = bowlerSkeleton(pose, 1.85);
+      for (const [foot, ankle] of [
+        [pose.left, s.ankleL],
+        [pose.right, s.ankleR],
+      ])
+        if (foot.y < 0.005)
+          assert.ok(ankle.y - BODY.ankle - foot.y < 0.01, `${id} at ${t.toFixed(2)}: foot ${(ankle.y - 0.07).toFixed(3)} m up`);
+    }
+  }
+});
+
+test("the pelvis drop eases in and out with the foot, and never more than a bend can give", () => {
+  const body = bodyFor();
+  const pelvis = { x: 0, y: 1.0, z: 0 };
+  const far = (y) => [[{ x: -0.1, y, z: -0.5 }, -1]];
+  const drops = [0, 0.03, 0.06, 0.1, 0.2].map((y) => pelvis.y - plantedPelvis(pelvis, 0, far(y), body).y);
+  assert.ok(drops[0] > 0.05 && drops[0] <= 0.15, `drop ${drops[0]}`);
+  for (let i = 1; i < drops.length; i++) assert.ok(drops[i] <= drops[i - 1] + 1e-9);
+  assert.equal(drops.at(-1), 0);
+  // A foot well out of reach doesn't drag him down.
+  assert.equal(pelvis.y - plantedPelvis(pelvis, 0, [[{ x: 0, y: 0, z: -2 }, -1]], body).y, 0);
 });

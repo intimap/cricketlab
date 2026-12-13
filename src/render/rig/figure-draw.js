@@ -13,7 +13,7 @@ import { BUILDS } from "../skins.js";
  *         -1 if nearer, mirror: -1 to mirror his x (a left-armer), anchor?: { x, z } }.
  * opts: { ball?: colour of a ball in his right hand, umpire?, bat? (pads, helmet, gloves, a bat in his left
  *         hand), keeper? (pads and gloves), headwear?: "cap" | "hat" | "helmet" (bare-headed by default),
- *         finger?: the umpire's raised finger }.
+ *         finger?: the umpire's raised finger, lookAt?: a screen point his eyes follow (the ball) }.
  */
 
 /** How far up the screen a metre further from the camera lifts a point (the close camera looks down a little). */
@@ -170,6 +170,16 @@ export function drawRigFigure(skeleton, kit, view, opts = {}) {
       fillCircle(h.x, h.y, r, skin);
       if (style !== "bald" && wear !== "helmet") fillEllipse(h.x, h.y - r * 0.55, r * 1.02, r * 0.55, hair);
       face(h, r, wear === "helmet");
+    } else if (toCamera > -0.2 && Math.abs(front.x - h.x) > r * 0.2) {
+      // Side-on: his profile, the hair over the back of his head and an eye towards the way he faces.
+      const side = Math.sign(front.x - h.x);
+      fillCircle(h.x, h.y, r, skin);
+      fillCircle(h.x + side * r * 0.95, h.y + r * 0.15, Math.max(0.6, r * 0.22), skin);
+      if (style !== "bald" && wear !== "helmet") fillEllipse(h.x - side * r * 0.3, h.y - r * 0.35, r * 0.85, r * 0.75, hair);
+      if (wear !== "helmet") {
+        const eye = Math.max(1, Math.round(r * 0.22));
+        fillRect(h.x + side * r * 0.55 - eye / 2, h.y, eye, eye, "#1d1d22");
+      }
     } else {
       fillCircle(h.x, h.y, r, style === "bald" ? skin : hair);
       // From behind: his number across the shoulders, once he's big enough on screen to read it.
@@ -203,13 +213,17 @@ export function drawRigFigure(skeleton, kit, view, opts = {}) {
     // Facial hair and the like are drawn in the 48-unit figure space (render/kit.js): 4.6 units to the head's radius.
     const k = r / 4.6;
     const rect = (x, y, w, hh, c) => fillRect(h.x + x * k, h.y + y * k, Math.max(1, w * k), Math.max(1, hh * k), c);
+    // Eyes on the ball: they shift towards it, across and up, as far as the face allows.
+    const look = opts.lookAt;
+    const across = look ? Math.max(-1, Math.min(1, (look.x - h.x) / (r * 8))) * 0.22 : 0;
+    const up = look ? Math.max(-1, Math.min(1, (h.y - look.y) / (r * 10))) * 0.15 : 0;
     const extras = kit.extras ?? [];
     if (!helmet && extras.includes("sunglasses")) {
-      rect(-3.6, -0.8, 7.2, 1.8, "#15171c");
-      rect(-2.6, -0.4, 1, 0.5, "#8fb8d8");
+      rect(-3.6 + across * 4.6, -0.8 - up * 4.6, 7.2, 1.8, "#15171c");
+      rect(-2.6 + across * 4.6, -0.4 - up * 4.6, 1, 0.5, "#8fb8d8");
     } else if (!helmet) {
       const eye = Math.max(1, Math.round(r * 0.22));
-      for (const dx of [-0.38, 0.38]) fillRect(h.x + dx * r - eye / 2, h.y, eye, eye, "#1d1d22");
+      for (const dx of [-0.38, 0.38]) fillRect(h.x + (dx + across) * r - eye / 2, h.y - up * r, eye, eye, "#1d1d22");
     }
     if (!helmet && extras.includes("zinc")) {
       rect(-0.7, 0.3, 1.6, 1.4, "#f6f6f0");

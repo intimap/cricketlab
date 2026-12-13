@@ -1,6 +1,6 @@
 import { add3, mul3, v3 } from "../rig/vec3.js";
 import { BODY, REF_HEIGHT, bodyFor } from "../rig/body.js";
-import { trunk, leg, arm, skeletonOf, offset, RAD } from "../rig/skeleton.js";
+import { trunk, leg, arm, skeletonOf, offset, plantedPelvis, RAD } from "../rig/skeleton.js";
 
 /**
  * The bowler's joints from a pose (bowler-action.js), on the shared skeleton (render/rig/): metres, `x` to the
@@ -20,7 +20,16 @@ const CARRY = { r: -0.08, up: -0.32, fwd: 0.16 };
 export function bowlerSkeleton(pose, height = REF_HEIGHT, build = "average") {
   const body = bodyFor(height, build);
   const k = body.k;
-  const t = trunk(pose, body);
+  const pelvis = plantedPelvis(
+    pose.pelvis,
+    pose.hips,
+    [
+      [pose.left, -1],
+      [pose.right, 1],
+    ],
+    body,
+  );
+  const t = trunk({ ...pose, pelvis }, body);
   const { up, across, facing } = t;
   const legs = { left: leg(t, t.hipL, pose.left, -1, body), right: leg(t, t.hipR, pose.right, 1, body) };
 

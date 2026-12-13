@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { BATTER_CLIPS, sampleBatterMotion } from "../src/render/batter/batter-motion-all.js";
 import { BATTER_POSES } from "../src/render/batter/batter-poses.js";
-import { solveBatterSkeleton, batterJointToWorld, UNITS_PER_METRE } from "../src/render/batter/batter-skeleton.js";
+import { solveBatterSkeleton, batterJointToWorld, UNITS_PER_METRE, BATTER_BONES } from "../src/render/batter/batter-skeleton.js";
 import { solveBatterRig, projectBatterJoint } from "../src/render/batter/batter-projection.js";
 import { batMesh } from "../src/render/batter/bat-mesh.js";
 import { solveTwoBone3, length3, sub3 } from "../src/render/batter/rig-3d.js";
@@ -12,16 +12,16 @@ const distance = (a, b) => length3(sub3(a, b));
 function checkBones(r) {
   for (const side of ["front", "back"]) {
     for (const [a, b, length] of [
-      ["Hip", "Knee", 22],
-      ["Knee", "Foot", 23],
-      ["Shoulder", "Elbow", 19],
-      ["Elbow", "Wrist", 18],
+      ["Hip", "Knee", BATTER_BONES.thigh],
+      ["Knee", "Foot", BATTER_BONES.shin],
+      ["Shoulder", "Elbow", BATTER_BONES.upperArm],
+      ["Elbow", "Wrist", BATTER_BONES.forearm],
     ]) {
       near(distance(r[side + a], r[side + b]), length);
     }
   }
-  near(distance(r.pelvis, r.chest), 28);
-  near(distance(r.chest, r.head), 12);
+  near(distance(r.pelvis, r.chest), BATTER_BONES.spine);
+  near(distance(r.chest, r.head), BATTER_BONES.neck);
   near(distance(r.topHand, r.bottomHand), 4.5);
   near(distance(r.topHand, r.batToe), 36);
 }

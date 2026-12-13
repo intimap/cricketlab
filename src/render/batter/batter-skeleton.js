@@ -7,7 +7,7 @@ import { bodyFor } from "../rig/body.js";
 export const UNITS_PER_METRE = 94 / 1.8;
 
 /**
- * The striker's sizes in rig units, from the shared body (render/rig/body.js, his proportions): his build
+ * The striker's sizes in rig units, from the shared body (render/rig/body.js), 1.8 m tall: his build
  * broadens or narrows his hips and shoulders, as the bowler's does. Cached per build.
  */
 const sized = {};
@@ -27,10 +27,15 @@ function sizesFor(build = "average") {
   };
   return sized[build];
 }
-/** An average build's bone lengths in rig units (thigh 22, shin 23, upper arm 19, forearm 18, spine 28, neck 12). */
-export const BATTER_BONES = (({ thigh, shin, upperArm, forearm, spine, neck }) => ({ thigh, shin, upperArm, forearm, spine, neck }))(
-  sizesFor(),
-);
+/** An average build's bone lengths in rig units (thigh 23.4, shin 24.4, upper arm 15.8, forearm 17.8, spine 28, neck 10.2). */
+export const BATTER_BONES = (({ thigh, shin, upperArm, forearm, spine, neck }) => ({
+  thigh,
+  shin,
+  upperArm,
+  forearm,
+  spine,
+  neck,
+}))(sizesFor());
 const RAD = Math.PI / 180;
 export const RIG_DEPTH_RISE = 0.25;
 export const BOOT_TOE = 7;

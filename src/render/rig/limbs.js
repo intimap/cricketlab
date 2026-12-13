@@ -8,10 +8,14 @@ import { add3, sub3, mul3, unit3, length3, cross3, dot3, v3 } from "./vec3.js";
  *   solveTwoBone3    by a hinge direction carried along the limb, which can't flip as the hand crosses a pole
  */
 
-/** Two bones from `origin` towards `target`, bending towards `pole`; never stretched, `lock` of full reach at most. */
-export function twoBone(origin, target, upper, lower, pole, lock = 0.998) {
+/**
+ * Two bones from `origin` towards `target`, bending towards `pole`; never stretched, `lock` of full reach at most.
+ * With `soft` (a share of the reach), the last of the straightening eases in: the end falls a little short of a
+ * target near full reach, so a limb coming off the straight bends smoothly instead of the joint jumping out.
+ */
+export function twoBone(origin, target, upper, lower, pole, lock = 0.998, soft = 0) {
   const delta = sub3(target, origin);
-  const dist = Math.max(Math.abs(upper - lower) + 0.01, Math.min(length3(delta), (upper + lower) * lock));
+  const dist = Math.max(Math.abs(upper - lower) + 0.01, softReach(length3(delta), (upper + lower) * lock, soft));
   const axis = unit3(delta);
   const end = add3(origin, mul3(axis, dist));
   const toPole = sub3(pole, origin);
@@ -47,4 +51,12 @@ export function solveTwoBone3(origin, target, upper, lower, hinge) {
   const along = (upper * upper - lower * lower + distance * distance) / (2 * distance);
   const height = Math.sqrt(Math.max(0, upper * upper - along * along));
   return { joint: add3(add3(origin, mul3(axis, along)), mul3(unit3(bend), height)), end };
+}
+
+/** A reach of `d` towards a limit of `full`: unchanged up to `soft` short of it, then easing in, never past it. */
+export function softReach(d, full, soft) {
+  if (soft <= 0) return Math.min(d, full);
+  const band = full * soft;
+  const start = full - band;
+  return d <= start ? d : start + band * (1 - Math.exp(-(d - start) / band));
 }

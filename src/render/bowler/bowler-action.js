@@ -39,7 +39,17 @@ function keysOf(id) {
     zT,
     px: [0, 0, 0.02, s.releaseX * 0.5, s.releaseX, -0.1, -v * 0.4, -v * 0.8, -v],
     py: table(s.height),
-    pz: [zT - 0.15, zT - s.bound * 0.45, zB - 0.05, zB - s.stride * 0.52, zF, zF - 0.3, zF - f * 0.45, zF - f * 0.8, zF - f],
+    pz: [
+      zT - 0.15,
+      zT - s.bound * 0.45,
+      zB - 0.05,
+      zB - s.stride * 0.52,
+      zF,
+      zF - 0.3,
+      zF - f * 0.45,
+      zF - f * 0.8,
+      zF - f * 0.9,
+    ],
     hips: table(s.hips),
     shoulders: table(s.shoulders),
     pitch: table(s.pitch),
@@ -47,13 +57,13 @@ function keysOf(id) {
     arm: table(s.arm),
     reach: table(s.reach),
     // Front (left) foot: take-off, swung up and forward, the leg raised at back-foot contact, planted, pivoting.
-    lfx: [-0.06, -0.08, -0.1, -0.1, -0.1, -0.1, -v * 0.35, -v * 0.65, -v * 0.65],
+    lfx: [-0.06, -0.08, -0.1, -0.1, -0.1, -0.1, -v * 0.4, -v * 0.78, -v * 0.78],
     lfy: [0, 0.25 + leap, 0.22, 0, 0, 0, 0.22, 0, 0],
     lfz: [zT, zT - s.bound * 0.5, zF + 0.55, zF, zF, zF, zF - f * 0.5, zF - f * 0.75, zF - f * 0.75],
     // Back (right) foot: driven up at take-off, tucked, landing side-on, dragging, swinging through.
     rfx: [0.05, 0.05, 0.05, 0.05, 0.02, -0.12, -v * 0.35, -v * 0.75, -v],
     rfy: [0.25, 0.38 + leap, 0, 0.02, 0.1, 0.35, 0, 0.2, 0],
-    rfz: [zT - 0.4, zT - s.bound * 0.55, zB, zB, zB - 0.25, zF - 0.15, zF - f * 0.55, zF - f * 0.85, zF - f - 0.3],
+    rfz: [zT - 0.4, zT - s.bound * 0.55, zB, zB, zB - 0.25, zF - 0.15, zF - f * 0.55, zF - f * 0.85, zF - f * 1.02],
     // Front hand from its shoulder: coming up, at the chin, reaching high at the batter, pulled down past the hip.
     lhr: [0.05, 0.22, -0.02, -0.05, -0.12, -0.08, 0.02, 0, 0],
     lhu: [-0.3, 0.02, 0.48, 0.38, -0.42, -0.5, -0.55, -0.58, -0.58],
@@ -83,6 +93,9 @@ function keyed(keys, tr) {
   };
 }
 
+/** How long a foot is down in the run-up, either side of his being over it (a share of a stride). */
+const STANCE = 0.2;
+
 /** Running in: alternate footfalls a stride apart ending on the take-off foot, arms pumping, the ball carried. */
 function gait(id, keys, tau, runTime) {
   const s = styleOf(id);
@@ -96,13 +109,16 @@ function gait(id, keys, tau, runTime) {
   const k = Math.round(q);
   const u = q - k;
   const plant = (n) => keys.zT + n * stride;
-  const p = 0.5 - u;
-  // The swing foot lifts and sets down softly (no speed at either end of its stride).
-  const swing = { z: plant(k + 1) + (plant(k - 1) - plant(k + 1)) * smooth(p), y: Math.sin(Math.PI * p) ** 2 * stride * 0.15 };
-  const leftDown = k % 2 === 0;
-  const support = { z: plant(k), y: 0 };
-  const left = leftDown ? support : swing;
-  const right = leftDown ? swing : support;
+  // Each foot is down for only part of its stride (from STANCE before he's over it to STANCE after), then
+  // swings through the air to its next footfall two strides on, lifting and setting down softly.
+  const foot = (parity) => {
+    const n = 2 * Math.floor((q + STANCE - parity) / 2) + parity;
+    if (q <= n + STANCE) return { z: plant(n), y: 0 };
+    const w = (q - n - STANCE) / (2 - 2 * STANCE);
+    return { z: plant(n) + 2 * stride * smooth(w), y: Math.sin(Math.PI * w) ** 2 * stride * 0.15 };
+  };
+  const left = foot(0);
+  const right = foot(1);
   const phase = Math.PI * q;
   const pump = Math.sin(phase) * 0.24;
   return {

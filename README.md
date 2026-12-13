@@ -299,9 +299,10 @@ src/
     keyframes.js      keyframed motion on smooth curves, shared by the batter's and bowler's rigs
     rig/              the shared skeleton every figure is built on
       vec3.js           small 3D vector helpers
-      body.js           the body in metres, scaled to a player's height, widths to his build (the bowler's and the striker's proportions)
+      body.js           one body for everyone in metres, scaled to a player's height, widths to his build
       limbs.js          elbows and knees: two-bone solves that never stretch or flip (towards a pole, or by a hinge)
-      skeleton.js       the named joints (JOINTS): the trunk from the pelvis and its turn, legs to the feet, arms to the hands
+      skeleton.js       the named joints (JOINTS): the trunk from the pelvis and its turn, legs to the feet, arms to the hands;
+                        the pelvis drops to keep planted feet on the turf (plantedPelvis)
       figure-poses.js   fielders', keeper's, umpires' and runners' poses (stand, run, sprint, crouches, throw, dive, catch...)
       figure-moves.js   the standing pose and the moves with a phase (throw, dive, catch) as eased keyframes
       figure-draw.js    any skeleton drawn in pixel style: kit, face, cap, umpire's coat and hat, pads, helmet, gloves, bat

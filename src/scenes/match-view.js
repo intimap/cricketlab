@@ -150,12 +150,15 @@ function drawClose(scene) {
   const live = cur?.play?.live;
   drawRough(inn.pitch, w);
   const sprites = [];
+  // Everyone watching keeps his eyes on the ball once it's bowled.
+  const watched = ballPosition(scene);
+  const lookAt = watched ? projectClose(watched.x, watched.y, watched.z) : null;
   // Figures right by the camera are held to the striker's size; anyone behind it isn't drawn.
   const figure = (x, z, height, opts) => {
     if (closeDepth(z) < -1) return;
     const p = projectClose(x, 0, z);
     const ppm = Math.min(closePixelsPerMetre(z), NEAR_PIXELS_PER_METRE);
-    drawFigure(p.x, p.y, height * ppm, { ...opts, back: fromBowler && z > MID_PITCH });
+    drawFigure(p.x, p.y, height * ppm, { lookAt, ...opts, back: fromBowler && z > MID_PITCH });
   };
 
   const rec = cur?.done?.rec;

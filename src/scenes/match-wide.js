@@ -57,6 +57,7 @@ function wideFigure(x, y, s, pose, cap, phase, opts = {}, kit = null) {
     umpire: opts.umpire,
     keeper: opts.keeper,
     side: opts.side,
+    lookAt: opts.lookAt,
     flip: across && h.x < 0,
   });
 }
@@ -101,9 +102,12 @@ export function drawWide(scene) {
   const cur = scene.cur;
   const live = cur?.play?.live;
   const cap = scene.kitBowl.cap;
+  // Eyes on the ball in play, or on the striker waiting for it.
+  const watched = live ? live.ball.pos : { x: -0.6, y: 1.2, z: CREASE };
+  const lookAt = projectWide(watched.x, watched.y, watched.z);
   // Each side in its own kit (whites, or coloured for limited overs: render/skins.js).
-  const field = { shirt: scene.kitBowl.shirt, pants: scene.kitBowl.pants };
-  const batting = { bat: true, shirt: scene.kitBat.shirt, pants: scene.kitBat.pants };
+  const field = { shirt: scene.kitBowl.shirt, pants: scene.kitBowl.pants, lookAt };
+  const batting = { bat: true, shirt: scene.kitBat.shirt, pants: scene.kitBat.pants, lookAt };
   const nonStrikerX = bowlingGeometry(scene.spinner, activeWicketSide(scene), armOf(scene.inn.bowler?.p.bowl)).nonStrikerX * w;
   const sprites = [];
   const add = (x, y, z, draw) => {
@@ -114,9 +118,9 @@ export function drawWide(scene) {
   // Umpires.
   const umpire = { ...scene.kitBowl, cap: "#f4f4f0" };
   add((activeWicketSide(scene) === "around" ? 1.2 : -1.2) * w, 0, PITCH_LENGTH + 2.4, (x, y, s) =>
-    wideFigure(x, y, s, "idle", "#f4f4f0", 0, { umpire: true }, umpire),
+    wideFigure(x, y, s, "idle", "#f4f4f0", 0, { umpire: true, lookAt }, umpire),
   );
-  add(-26, 0, 1, (x, y, s) => wideFigure(x, y, s, "idle", "#f4f4f0", 0, { umpire: true }, umpire));
+  add(-26, 0, 1, (x, y, s) => wideFigure(x, y, s, "idle", "#f4f4f0", 0, { umpire: true, lookAt }, umpire));
 
   if (live && (scene.phase === "flight" || scene.phase === "after" || scene.phase === "return")) {
     for (const f of live.fielders) {

@@ -1,5 +1,5 @@
 import { add3, v3 } from "./vec3.js";
-import { trunk, leg, arm, skeletonOf, RAD } from "./skeleton.js";
+import { trunk, leg, arm, skeletonOf, plantedPelvis, RAD } from "./skeleton.js";
 import { pose, ELBOWS_BACK, ELBOWS_OUT, THROW, DIVE, CATCH, keyframes, mixSpecs } from "./figure-moves.js";
 
 export { mixSpecs };
@@ -21,9 +21,14 @@ function gait(phase, g) {
   const c = Math.cos(a);
   // A foot lifts as it swings forward (and its heel kicks up behind, running).
   const lift = (forward, back) => g.lift * Math.max(0, forward) + g.heel * Math.max(0, back);
+  // His weight goes over whichever foot is down (the left while it moves back under him, cos < 0), the hips
+  // turning with the leading leg and the shoulders against them.
   return pose({
-    pelvis: [0, g.height - g.bob * Math.abs(c), 0.04 * g.lean],
+    pelvis: [g.sway * c, g.height - g.bob * Math.abs(c), 0.04 * g.lean],
+    hips: g.twist * s,
+    shoulders: -g.twist * 0.7 * s,
     pitch: g.lean * 10,
+    roll: -g.sway * c * 60,
     feet: [
       [-0.12, lift(c, -s), g.stride * s],
       [0.12, lift(-c, s), -g.stride * s],
@@ -34,9 +39,45 @@ function gait(phase, g) {
     ],
   });
 }
-const WALK = { stride: 0.22, lift: 0.07, heel: 0.03, height: 0.97, bob: 0.02, lean: 0.2, swing: 0.15, hand: 0.8, carry: 0.02 };
-const RUN = { stride: 0.32, lift: 0.22, heel: 0.12, height: 0.95, bob: 0.04, lean: 1, swing: 0.24, hand: 1.02, carry: 0.12 };
-const SPRINT = { stride: 0.55, lift: 0.3, heel: 0.28, height: 0.95, bob: 0.05, lean: 1.4, swing: 0.32, hand: 1.0, carry: 0.1 };
+const WALK = {
+  sway: 0.035,
+  twist: 6,
+  stride: 0.22,
+  lift: 0.07,
+  heel: 0.03,
+  height: 0.97,
+  bob: 0.02,
+  lean: 0.2,
+  swing: 0.15,
+  hand: 0.8,
+  carry: 0.02,
+};
+const RUN = {
+  sway: 0.02,
+  twist: 9,
+  stride: 0.32,
+  lift: 0.22,
+  heel: 0.12,
+  height: 0.95,
+  bob: 0.04,
+  lean: 1,
+  swing: 0.24,
+  hand: 1.02,
+  carry: 0.12,
+};
+const SPRINT = {
+  sway: 0.012,
+  twist: 12,
+  stride: 0.55,
+  lift: 0.3,
+  heel: 0.28,
+  height: 0.95,
+  bob: 0.05,
+  lean: 1.4,
+  swing: 0.32,
+  hand: 1.0,
+  carry: 0.1,
+};
 
 const POSES = {
   stand: () => pose({}),
@@ -198,9 +239,17 @@ export function figureSkeleton(name, phase, body, facing = 0, side = 1) {
   if (side < 0) spec = mirrorSpec(spec);
   const k = body.k;
   const at = ([r, up, fwd]) => v3(r * k, up * k, -fwd * k);
-  const pelvis = v3(spec.pelvis[0] * k, spec.pelvis[1], -spec.pelvis[2] * k);
-  const t = trunk({ pelvis, hips: spec.hips, shoulders: spec.shoulders, pitch: spec.pitch, roll: spec.roll }, body);
   const foot = ([r, up, fwd]) => v3(r * k, up, -fwd * k);
+  const pelvis = plantedPelvis(
+    v3(spec.pelvis[0] * k, spec.pelvis[1], -spec.pelvis[2] * k),
+    spec.hips,
+    [
+      [foot(spec.feet[0]), -1],
+      [foot(spec.feet[1]), 1],
+    ],
+    body,
+  );
+  const t = trunk({ pelvis, hips: spec.hips, shoulders: spec.shoulders, pitch: spec.pitch, roll: spec.roll }, body);
   const legs = {
     left: leg(t, t.hipL, foot(spec.feet[0]), -1, body),
     right: leg(t, t.hipR, foot(spec.feet[1]), 1, body),

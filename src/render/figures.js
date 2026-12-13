@@ -15,7 +15,7 @@ const SIDE_ON = new Set(["sprint"]);
  * camera unless `back` (seen from behind) or a side-on pose.
  * opts: { kit, pose (render/rig/figure-poses.js), phase (a gait's cycles, or 0..1 through a move), umpire?,
  *         bat? (a batter: pads, helmet, his bat), keeper?, back?, flip? (a side-on pose facing left),
- *         side? (-1: a dive to his left) }
+ *         side? (-1: a dive to his left), lookAt? (a screen point his eyes follow) }
  */
 export function drawFigure(x, y, height, opts) {
   const kit = opts.kit;
@@ -37,6 +37,7 @@ export function drawFigure(x, y, height, opts) {
       keeper: opts.keeper,
       headwear: opts.umpire ? "hat" : opts.bat ? "helmet" : "cap",
       finger: opts.pose === "outFinger",
+      lookAt: opts.lookAt,
     },
   );
 }

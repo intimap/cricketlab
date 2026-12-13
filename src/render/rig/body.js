@@ -3,11 +3,7 @@ import { BUILDS } from "../skins.js";
 /**
  * The body every figure shares: bone lengths in metres, scaled to a player's own height, the hips and
  * shoulders a little broader or narrower for his build (render/skins.js BUILDS). Where his feet and hands go
- * is the pose's business, not the body's.
- *
- * Two sets of proportions for now: the bowler's (BODY, for a 1.85 m player) and the striker's (BATTER_BODY,
- * 1.8 m, as his 37 strokes were drawn: shorter legs, longer upper arms, narrower hips). Making them one body
- * changes how both look, so it waits for a pass with screenshots.
+ * is the pose's business, not the body's. The bowler, the striker, fielders and umpires all use it.
  */
 export const REF_HEIGHT = 1.85;
 export const BODY = {
@@ -21,26 +17,24 @@ export const BODY = {
   upperArm: 0.31,
   forearm: 0.35,
 };
-/** The striker's proportions (render/batter/batter-skeleton.js), in metres for a 1.8 m player. */
-const STRIKER_UNITS = 94 / 1.8;
+/** The striker's height when his kit gives none: his 37 strokes are drawn for a 1.8 m player. */
 export const BATTER_REF_HEIGHT = 1.8;
+/** The same body at the striker's reference height (older callers). */
 export const BATTER_BODY = Object.fromEntries(
-  Object.entries({ hipHalf: 5.5, shoulderHalf: 10, spine: 28, neck: 12, thigh: 22, shin: 23, upperArm: 19, forearm: 18 }).map(
-    ([name, units]) => [name, units / STRIKER_UNITS],
-  ),
+  Object.entries(BODY).map(([name, m]) => [name, (m * BATTER_REF_HEIGHT) / REF_HEIGHT]),
 );
-const PROFILES = { bowler: { ref: REF_HEIGHT, sizes: BODY }, batter: { ref: BATTER_REF_HEIGHT, sizes: BATTER_BODY } };
+const DEFAULT_HEIGHT = { bowler: REF_HEIGHT, batter: BATTER_REF_HEIGHT };
 
 /** How much of a build's limb thickness goes into the width of his hips and shoulders. */
 const BUILD_WIDTH = 0.5;
 
 /**
- * A player's body: every length scaled by `k` (his height over the reference), widths by his build too.
- * `profile`: "bowler" (BODY) or "batter" (BATTER_BODY); height defaults to the profile's own.
+ * A player's body: every length scaled by `k` (his height over REF_HEIGHT), widths by his build too.
+ * With no height, `profile` picks the default: "bowler" (1.85 m) or "batter" (1.8 m).
  */
 export function bodyFor(height, build = "average", profile = "bowler") {
-  const { ref, sizes } = PROFILES[profile] ?? PROFILES.bowler;
-  const k = (height ?? ref) / ref;
+  const sizes = BODY;
+  const k = (height ?? DEFAULT_HEIGHT[profile] ?? REF_HEIGHT) / REF_HEIGHT;
   const wide = 1 + ((BUILDS[build] ?? 1) - 1) * BUILD_WIDTH;
   const scaled = Object.fromEntries(Object.entries(sizes).map(([name, m]) => [name, m * k]));
   return { ...scaled, k, hipHalf: scaled.hipHalf * wide, shoulderHalf: scaled.shoulderHalf * wide };

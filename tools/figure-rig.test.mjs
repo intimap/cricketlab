@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { bodyFor } from "../src/render/rig/body.js";
 import { JOINTS } from "../src/render/rig/skeleton.js";
 import { length3, sub3 } from "../src/render/rig/vec3.js";
-import { FIGURE_POSES, figureSkeleton } from "../src/render/rig/figure-poses.js";
+import { FIGURE_POSES, figureSkeleton, figureSpec } from "../src/render/rig/figure-poses.js";
 
 const dist = (a, b) => length3(sub3(a, b));
 const near = (a, b, tol = 1e-6) => Math.abs(a - b) < tol;
@@ -68,4 +68,20 @@ test("turning a figure turns every joint about the ground under him, and a mirro
   const left = figureSkeleton("fieldDive", 1, body, 0, -1);
   assert.ok(right.handR.x > 1 && left.handL.x < -1, "stretched out to the side he dives");
   assert.ok(near(right.handR.x, -left.handL.x) && near(right.kneeL.y, left.kneeR.y));
+});
+
+test("figures' planted feet stay on the turf, and walking or running shifts the weight over the foot that's down", () => {
+  const body = bodyFor(1.9, "stocky");
+  for (const name of ["stand", "walk", "run", "sprint", "keeper", "ready", "throw", "catch", "appeal", "outFinger"]) {
+    for (const phase of PHASES) {
+      const spec = figureSpec(name, phase);
+      const s = figureSkeleton(name, phase, body);
+      spec.feet.forEach(([, up], i) => {
+        const ankle = i ? s.ankleR : s.ankleL;
+        if (up === 0) assert.ok(ankle.y - body.ankle < 0.01, `${name} at ${phase}: foot ${i} off the turf`);
+      });
+    }
+  }
+  // Left foot down and moving back under him (a quarter-cycle past its reach forward): his pelvis is to the left.
+  assert.ok(figureSkeleton("walk", 0.5, body).pelvis.x < -0.02 && figureSkeleton("walk", 0, body).pelvis.x > 0.02);
 });

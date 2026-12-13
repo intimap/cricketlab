@@ -1,0 +1,88 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Figure poses</title>
+    <style>
+      body {
+        margin: 0;
+        background: #0d2318;
+      }
+      canvas {
+        image-rendering: pixelated;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="sheet"></canvas>
+    <script type="module">
+      // A sheet of the fielders', keeper's, umpires' and batters' poses (render/rig/figure-poses.js), drawn as in
+      // the game (render/figures.js): one row per pose, frames left to right through its phase.
+      // ?px=96 sets the figures' height on screen; ?back=1 shows them from behind; ?rows=THROW,DIVE picks rows.
+      import { drawInto } from "../../src/engine/screen.js";
+      import { drawText } from "../../src/engine/text.js";
+      import { drawFigure } from "../../src/render/figures.js";
+
+      const params = new URLSearchParams(location.search);
+      const px = Number(params.get("px") ?? 96);
+      const back = params.get("back") === "1";
+      const W = Math.round(px * 1.05);
+      const H = Math.round(px * 1.35);
+      const kit = {
+        shirt: "#f7f2e2",
+        shade: "#cdc4a5",
+        pants: "#eee6cf",
+        skin: "#d8a27a",
+        hair: "#3b2a1e",
+        cap: "#172a50",
+        cap2: "#c9a227",
+        number: 8,
+        height: 1.82,
+        beard: "stubble",
+      };
+      const steps = (n) => Array.from({ length: n }, (_, i) => i / (n - 1));
+      const only = params.get("rows")?.split(",");
+      const all = [
+        ["STAND", "stand", [0], {}],
+        ["WALK", "walk", steps(6).slice(0, 5), {}],
+        ["RUN", "run", steps(6).slice(0, 5), {}],
+        ["SPRINT", "sprint", steps(6).slice(0, 5), {}],
+        ["READY", "ready", [0], {}],
+        ["KEEPER", "keeper", [0], { keeper: true }],
+        ["THROW", "throw", steps(6), {}],
+        ["DIVE", "fieldDive", steps(5), {}],
+        ["DOWN", "down", [0], {}],
+        ["CATCH", "catch", steps(3), {}],
+        ["CELEBRATE", "celebrate", [0, 0.25], {}],
+        ["APPEAL", "appeal", [0], {}],
+        ["UMPIRE", "stand", [0], { umpire: true }],
+        ["OUT", "outFinger", [0], { umpire: true }],
+        ["NON-STRIKER", "stand", [0], { bat: true }],
+        ["RUNNER", "run", steps(5).slice(0, 4), { bat: true }],
+        ["BAT DIVE", "dive", [0], { bat: true }],
+      ];
+      const rows = only ? all.filter(([label]) => only.includes(label)) : all;
+      const sheet = document.getElementById("sheet");
+      sheet.width = W * 7;
+      sheet.height = H * rows.length;
+      const g = sheet.getContext("2d");
+      g.imageSmoothingEnabled = false;
+      drawInto(g, () => {
+        rows.forEach(([label, pose, phases, opts], row) => {
+          for (let col = 0; col < 7; col++) {
+            g.fillStyle = (row + col) % 2 ? "#2f6b3e" : "#2a6238";
+            g.fillRect(col * W, row * H, W, H);
+          }
+          drawText(label, 3, row * H + 3, { color: "#e8b931" });
+          phases.forEach((phase, i) => {
+            const x = (i + 1) * W + W / 2;
+            const y = row * H + H - 12;
+            drawFigure(x, y, px, { kit, pose, phase, back, ...opts });
+          });
+        });
+      });
+      document.title = "ready";
+    </script>
+  </body>
+</html>

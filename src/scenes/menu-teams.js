@@ -4,11 +4,13 @@ import { keys } from "../engine/input.js";
 import { sfx } from "../engine/audio.js";
 import { TEAMS, TEAM_IDS } from "../sim/team-list.js";
 import { drawTeamSheet, SHEET } from "../render/team-sheet.js";
+import { HOME_GROUNDS } from "../render/home-grounds.js";
 
 /**
  * The menu's team-selection page: your side on the left and the computer's on the right, each with its
  * flag and XI. Up and down pick a side, left and right change its team (never the same as the other's),
- * Enter goes on to where and when, Esc goes back. Takes the menu (scenes/menu.js).
+ * Enter goes on to where and when, Esc goes back. Takes the menu (scenes/menu.js). Changing your team
+ * takes the match to its home ground, on the pitch that ground usually has (both still changeable).
  */
 
 const SIDES = ["team", "opponent"];
@@ -40,6 +42,7 @@ export function updateTeams(menu) {
     do i = (i + dir + TEAM_IDS.length) % TEAM_IDS.length;
     while (TEAM_IDS[i] === other);
     cfg[key] = TEAM_IDS[i];
+    if (key === "team") playAtHome(cfg);
     sfx.click();
   }
   if (keys.pressed("Escape")) return menu.turn("game", "next");
@@ -47,6 +50,14 @@ export function updateTeams(menu) {
     sfx.click();
     menu.turn("setup", "start");
   }
+}
+
+/** Your team's home ground, and the pitch it usually has. */
+export function playAtHome(cfg) {
+  const home = HOME_GROUNDS[cfg.team];
+  if (!home) return;
+  cfg.ground = home.id;
+  cfg.pitch = home.pitch ?? "green";
 }
 
 export function drawTeams(menu) {

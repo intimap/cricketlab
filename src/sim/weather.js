@@ -80,6 +80,15 @@ const CLIMATES = {
   scg: { sunny: 4, overcast: 1, humid: 3, hot: 2, rain: 1 },
   // By the water: fewer hot days, more grey and close ones, so the ball swings more often.
   bayside: { sunny: 3, overcast: 3, humid: 3, hot: 1, rain: 1 },
+  // The home grounds (render/home-grounds.js), each with its country's weather.
+  ironbark: { sunny: 5, overcast: 1, humid: 1, hot: 3, rain: 1 },
+  abbeyfield: { sunny: 2, overcast: 5, humid: 1, hot: 0, rain: 3 },
+  tussock: { sunny: 3, overcast: 4, humid: 1, hot: 0, rain: 2 },
+  kloof: { sunny: 5, overcast: 2, humid: 1, hot: 2, rain: 1 },
+  gulmohar: { sunny: 3, overcast: 1, humid: 2, hot: 5, rain: 1 },
+  fiveRivers: { sunny: 4, overcast: 1, humid: 1, hot: 5, rain: 0 },
+  fortGreen: { sunny: 2, overcast: 2, humid: 5, hot: 2, rain: 2 },
+  tradewinds: { sunny: 5, overcast: 1, humid: 3, hot: 2, rain: 1 },
   default: { sunny: 4, overcast: 2, humid: 2, hot: 2, rain: 1 },
 };
 

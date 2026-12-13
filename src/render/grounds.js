@@ -2,6 +2,7 @@ import { MCG_CAMERA } from "./stadium-camera.js";
 import { PARKLANDS_MAP } from "./venue/parklands-map.js";
 import { CITY_BOWL_MAP } from "./venue/city-bowl-map.js";
 import { BAYSIDE_MAP } from "./venue/bayside-map.js";
+import { addHomeGrounds, HOME_GROUND_IDS } from "./home-grounds.js";
 import { tvWideCamera } from "./venue/venue-cameras.js";
 /**
  * Grounds as data. Each view is built from layers (see ground.js):
@@ -329,7 +330,10 @@ GROUNDS.bayside = {
   wide: { camera: tvWideCamera() },
 };
 
-const ON_MENU = ["parklands", "cityBowl", "bayside"];
+// The teams' home grounds (render/home-grounds.js).
+addHomeGrounds(GROUNDS, GROUNDS.parklandsNew, GROUNDS.oval.close, tvWideCamera());
+
+const ON_MENU = ["parklands", "cityBowl", "bayside", ...HOME_GROUND_IDS];
 export const GROUND_CHOICES = Object.keys(GROUNDS).filter((id) => !GROUNDS[id].hidden && ON_MENU.includes(id));
 export const DEFAULT_GROUND = "parklands";
 

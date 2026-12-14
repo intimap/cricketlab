@@ -93,41 +93,41 @@
             [
               "1.3",
               "BIG BANNER",
-              72,
+              96,
               (y) => {
                 run(
                   [
-                    ["FREE HIT", { scale: 4, color: COLORS.gold, outline: B, bevel: true }],
-                    ["NO BALL", { scale: 4, color: COLORS.red, outline: B, bevel: true }],
-                    ["END OF OVER", { scale: 4, color: COLORS.cream, outline: B, bevel: true }],
+                    ["FREE HIT", { scale: 4, palette: "gold" }],
+                    ["NO BALL", { scale: 4, palette: "out" }],
+                    ["END OF OVER", { scale: 4, palette: "cream" }],
                   ],
                   y,
                   16,
-                  34,
+                  44,
                 );
-                t("THE BATTER CAN ONLY BE RUN OUT", X, y + 64, { color: COLORS.cream, outline: OUT });
+                t("THE BATTER CAN ONLY BE RUN OUT", X, y + 88, { color: COLORS.cream, outline: OUT });
               },
             ],
             [
               "1.4",
               "BROADCAST CAPTION",
-              62,
+              78,
               (y) => {
                 run(
                   [
-                    ["DECISION OVERTURNED", { scale: 3, color: COLORS.red, outline: B }],
-                    ["ON-FIELD: NOT OUT", { scale: 3, color: COLORS.mint, outline: B }],
+                    ["DECISION OVERTURNED", { scale: 3, palette: "out" }],
+                    ["ON-FIELD: NOT OUT", { scale: 3, palette: "notOut" }],
                   ],
                   y,
                   16,
-                  26,
+                  32,
                 );
                 run(
                   [
-                    ["BALL TRACKING", { color: COLORS.cream, outline: B }],
-                    ["SPACE / ENTER / TAP = SKIP", { color: COLORS.dim, outline: B }],
+                    ["BALL TRACKING", { color: COLORS.cream, outline: OUT }],
+                    ["SPACE / ENTER / TAP = SKIP", { color: COLORS.dim, outline: OUT }],
                   ],
-                  y + 52,
+                  y + 68,
                 );
               },
             ],
@@ -136,9 +136,9 @@
               "REPLAY TAG",
               30,
               (y) => {
-                t("REPLAY", X, y, { scale: 2, color: COLORS.cream, outline: COLORS.black, bevel: true });
-                t("SIDE-ON", X + 80, y + 4, { color: COLORS.dim });
-                t("SPACE / ENTER / TAP = SKIP", X + 140, y + 4, { color: COLORS.dim });
+                drawDisplayText("REPLAY", X, y - 2, { scale: 2, palette: "cream" });
+                t("SIDE-ON", X + 92, y + 4, { color: COLORS.dim });
+                t("SPACE / ENTER / TAP = SKIP", X + 156, y + 4, { color: COLORS.dim });
               },
             ],
           ],

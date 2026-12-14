@@ -251,7 +251,7 @@ export class MatchScene {
   /** Big centre-screen announcement. */
   /** `display`: a display-font palette (render/display-font.js) for an announcement such as OUT!. */
   big(text, color, sub, dur = 1.8, display = null) {
-    this.banners.push({ text, sub, color, t0: this.now, dur, scale: 4, y: 96, display });
+    this.banners.push({ text, sub, color, t0: this.now, dur, scale: 4, y: 96, display, big: true });
   }
 
   betweenBalls() {

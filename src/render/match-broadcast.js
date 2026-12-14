@@ -49,7 +49,7 @@ export function drawMatchBroadcast(scene) {
   if (scene.phase === "review") {
     if (scene.phaseT < REPLAY_TIME) {
       drawReplayTag(WIDTH / 2, 46, "center");
-      drawText("BALL TRACKING", WIDTH / 2, 66, { align: "center", color: COLORS.dim, outline: COLORS.shade });
+      drawText("BALL TRACKING", WIDTH / 2, 69, { align: "center", color: COLORS.dim, outline: COLORS.shade });
     } else if (scene.phaseT < TRACKING_TIME) drawReview(scene, scene.phaseT - REPLAY_TIME);
     else {
       const { out, changed } = reviewResult(cur);

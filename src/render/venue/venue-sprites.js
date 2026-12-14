@@ -1,4 +1,5 @@
 import { hash, noise, PAL } from "./venue-materials.js";
+import { palmSprite } from "./venue-palm.js";
 
 /**
  * Trees and people as pixel sprites (venue-raster.js drawSprite): drawn at the size the camera sees them,
@@ -54,6 +55,14 @@ export const TREES = {
     cone: true,
     open: 0.16,
   },
+  // A palm (venue-palm.js draws it): only its shadow and the shape of its crown are read from here.
+  palm: {
+    tones: ["#1d3a1c", "#2a5024", "#3a6a2c", "#4f8436", "#6c9e44"].map(hex),
+    trunk: hex("#7a6650"),
+    wide: 0.7,
+    tall: 0.5,
+    clumps: 0,
+  },
   pine: {
     tones: ["#172f1f", "#1f3e27", "#29502f", "#35623b", "#4a7a4c"].map(hex),
     trunk: hex("#4a3828"),
@@ -76,6 +85,7 @@ const BAYER = [
  * darker underneath) over a short trunk. Returns paint(put, x, y, ppm).
  */
 export function treeSprite(kind, height, seed) {
+  if (kind === "palm") return palmSprite(height, seed);
   const t = TREES[kind] ?? TREES.oak;
   const crownR = height * 0.4 * t.wide;
   const crownH = crownR * t.tall;

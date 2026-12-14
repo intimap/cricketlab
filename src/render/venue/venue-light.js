@@ -3,6 +3,7 @@ import { polar } from "./venue-map.js";
 import { frame } from "./venue-geometry.js";
 import { treePlacement } from "./venue-parts.js";
 import { bowlCasters } from "./venue-stadium.js";
+import { landmarkCasters } from "./venue-landmarks.js";
 import { inHull, footDistances, contactShade, softShadow } from "./venue-shade.js";
 
 /**
@@ -63,6 +64,7 @@ export function castersOf(map) {
       boxes.push({ corners, height: p.height + 3.6, from: p.height - 1 });
     }
     if (p.kind === "bowl") boxes.push(...bowlCasters(p));
+    boxes.push(...landmarkCasters(p));
     if (p.kind === "trees") for (let i = 0; i < p.count; i++) crowns.push(treePlacement(p, i));
   }
   return { boxes, crowns };

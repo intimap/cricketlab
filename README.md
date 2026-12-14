@@ -267,11 +267,13 @@ src/
     camera.js         projections for the close (either end) and wide views
     stadium-camera.js the MCG stadium image's measured wide projection
     grounds.js        grounds as data: stripe layout, colours, pitch looks, which paintings to use
+    home-grounds.js   each team's home ground (built from its map), and the pitch it usually has
     ground.js         the layer compositor: builds each view's background from a ground's data
     ground-paint.js   the compositor's kit: pitch sizes, colour helpers, noise, scenery layers, cracks
     near-stumps.js    the stumps behind the batter in the close view, upright or broken, drawn through the close camera
     stadium-ground.js a ground built round a stadium image (the MCG's wide view)
-    venue/            grounds built from a map of the ground, drawn through the game's cameras (Parklands, the City Bowl, Bayside Oval)
+    venue/            grounds built from a map of the ground, drawn through the game's cameras (Parklands, the City Bowl,
+                      Bayside Oval and the teams' home grounds)
       venue-map.js      the map's format: its frame, bearings, the ends turning with the bowling, fingerprints
       parklands-map.js  Parklands as a map: pavilion, terrace, stands, banks, scoreboard, trees, lights
       venue-cameras.js  the close camera and the wide TV camera as pinholes in the map's frame
@@ -283,6 +285,17 @@ src/
       venue-shade.js    soft shade from distance fields: banded shadow edges, darker ground at the foot of things
       venue-stadium.js  a stadium's parts: the bowl (tiers, boxes, roof with lamps), the video screen, advertising boards
       city-bowl-map.js  the City Bowl's map: a two-tier stadium, the members' pavilion at one end, the screen at the other
+      venue-landmarks.js landmarks for home grounds: far hills and mountains, a church spire, a fort's rampart, an
+                        arcade stand, a lighthouse
+      venue-palm.js     palm trees, as a kind of tree sprite
+      ironbark-map.js   Australia's home: Ironbark Oval, a members' bowl and a grass Hill with gums
+      abbeyfield-map.js England's home: Abbeyfield, a county ground with marquees and an abbey spire
+      tussock-map.js    New Zealand's home: Tussock Park, grass banks in a valley, hills and a snowy range
+      kloof-map.js      South Africa's home: Kloof Oval, oaks and picnic banks under a flat-topped mountain
+      gulmohar-map.js   India's home: Gulmohar Stadium, a packed bowl and an arcaded pavilion
+      five-rivers-map.js Pakistan's home: Five Rivers Stadium, open stands and old arches, palms
+      fort-green-map.js Sri Lanka's home: Fort Green, a fort's rampart and the ocean, a lighthouse on the point
+      tradewinds-map.js the West Indies' home: Tradewinds Oval, a party stand, green hills and the bay
       venue-pavilion.js the pavilion: two storeys, verandah and balcony, clock gable, flag
       venue-materials.js the surfaces: weatherboard, brick, iron, windows, seating and crowd, pickets, boards
       venue-sprites.js  trees and spectators as pixel sprites
@@ -484,7 +497,9 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   and `scenes/match-rain.js`; how each weather looks in `render/weather-look.js`; when the light changes in
   `scenes/match-light.js`.
 - **Ground art:** Parklands has no images: it's drawn from a map (see "Making a ground from a map"
-  below), and the City Bowl (a stadium) and Bayside Oval (on the foreshore, with a climate of its own in `sim/weather.js`) are drawn the same way, and the three are the grounds on the menu (`ON_MENU` in `src/render/grounds.js`; the others
+  below), and the City Bowl (a stadium), Bayside Oval (on the foreshore, with a climate of its own in `sim/weather.js`)
+  and each team's home ground (`src/render/home-grounds.js`; choosing your team on the menu takes you there) are drawn
+  the same way, and these are the grounds on the menu (`ON_MENU` in `src/render/grounds.js`; the others
   still work and come back by adding them there). The other grounds' images live in `assets/` (layer art in `assets/close/`), listed by id in `src/assets.js`;
   grounds pick their layers in `src/render/grounds.js` (`hidden: true` keeps a ground off the menu; The Oval is
   hidden for now). `tools/art/make_scenery.py` regenerates the
@@ -625,10 +640,13 @@ the bowling each over. To make another ground this way:
    `floodlight`, `sightscreen`, `trees` (`bush` for shrubs), `carpark`, `nets`, `shed`, `path`
    and for a stadium `bowl` (a run of tiers and roof round the arc; `members: true` for a pavilion front),
    a `scoreboard` with `style: "screen"`, and `fence.style: "boards"` (`venue-stadium.js`; the City Bowl's map shows them)
-   and by the water `shore`, `pier`, `yachts` and `bathingBoxes` (`venue-bay.js`; Bayside Oval's map shows them)
+   and by the water `shore`, `pier`, `yachts` and `bathingBoxes` (`venue-bay.js`; Bayside Oval's map shows them),
+   and the landmarks `ridge` (hills on the skyline), `spire`, `rampart`, `arcade` and `lighthouse`
+   (`venue-landmarks.js`; the home grounds' maps show them) and `palm` trees
    (`venue-parts.js` lists what each takes). A new kind goes in `venue-parts.js`, and in `venue-light.js`
    `castersOf` if it should throw a shadow.
-2. **Add the ground** to `src/render/grounds.js` as Parklands (new) is (`parklandsNew`, which signing off
+2. **Add the ground** (a team's home ground: an entry in `HOME_GROUNDS`, `src/render/home-grounds.js`, does
+   this part) to `src/render/grounds.js` as Parklands (new) is (`parklandsNew`, which signing off
    copies over Parklands): `venue: <MAP>`, its `ends`, and
    `wide: { camera: tvWideCamera() }`, and put it in `ON_MENU`; its commentary lines as a `venue` case in
    `sim/lines/scene.json` (and the case in `sim/situations.js`), and its weather in `sim/weather.js` if it has its own.
@@ -637,10 +655,11 @@ the bowling each over. To make another ground this way:
    light took. Things to know about the cameras:
    - The close camera sees about 60 m across at the far rope (76 m from the striker, screen row 72). Things
      taller than about 10 m at 100 m from the middle run off the top; the sightscreen hides what's straight
-     behind it up to about 14 px above the horizon.
+     behind it up to about 14 px above the horizon. Far hills show only what's under about 0.055 m up for
+     every metre out (a 130 m mountain 2.5 km away just fits), and need low trees in front of them.
    - The TV camera is 1.1 km off and 20 degrees up, with the whole ground in its 640 x 360 frame. It zooms
      in to 3x on the square, where the middle of the frame (`HI_REGION`) is drawn at 3x detail.
-4. **Check it**: `npm test` (`tools/venue.test.mjs`) checks the rope, fence and sightscreen land where the
+4. **Check it**: `npm test` (`tools/venue.test.mjs`, and `tools/home-grounds.test.mjs` for the home grounds) checks the rope, fence and sightscreen land where the
    cameras put them at both ends, each end shows its own end, the TV camera has the whole ground in shot,
    painted layers fit, and drawing stays quick. In the game the menu draws the scenery while the teams are
    picked. The first view at the start of a match takes about 60-100 ms in the test browser; the rest is

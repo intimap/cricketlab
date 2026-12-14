@@ -89,6 +89,118 @@
       }
     },
     {
+      "situation": "venue",
+      "case": "ironbark",
+      "kind": "match",
+      "lines": {
+        "any": [
+          "IRONBARK OVAL. THE HILL IS FULL AND IT'S ONLY THE FIRST OVER.",
+          "A BIG CROWD AT IRONBARK, AND MOST OF THEM ON THE HILL.",
+          "THE GUMS ON THE HILL, THE MEMBERS IN THEIR SEATS. IRONBARK OVAL.",
+          "HARD AND FAST AT IRONBARK, AS IT USUALLY IS.",
+          "IRONBARK OVAL. THE HILL WILL HAVE SOMETHING TO SAY TODAY."
+        ]
+      }
+    },
+    {
+      "situation": "venue",
+      "case": "abbeyfield",
+      "kind": "match",
+      "lines": {
+        "any": [
+          "ABBEYFIELD. THE SPIRE OVER THE TREES, THE MARQUEES OUT.",
+          "A PROPER COUNTY GROUND, ABBEYFIELD. YOU CAN HEAR THE ABBEY BELLS.",
+          "THE OLD STAND IS FULL AT ABBEYFIELD.",
+          "CLOUD OVER ABBEYFIELD. THE SEAMERS WILL BE LICKING THEIR LIPS.",
+          "ABBEYFIELD. TEA IN THE MARQUEES, CRICKET ON THE GRASS."
+        ]
+      }
+    },
+    {
+      "situation": "venue",
+      "case": "tussock",
+      "kind": "match",
+      "lines": {
+        "any": [
+          "TUSSOCK PARK. HILLS ALL ROUND, AND A BREEZE COMING DOWN THEM.",
+          "RUGS OUT ON THE BANKS AT TUSSOCK PARK.",
+          "SNOW ON THE TOPS, PEOPLE ON THE BANKS. TUSSOCK PARK.",
+          "TUSSOCK PARK. THE BOUNDARIES AREN'T LONG HERE.",
+          "TUSSOCK PARK. YOU COME FOR THE CRICKET AND STAY FOR THE VIEW."
+        ]
+      }
+    },
+    {
+      "situation": "venue",
+      "case": "kloof",
+      "kind": "match",
+      "lines": {
+        "any": [
+          "KLOOF OVAL, AND THE MOUNTAIN LOOKING DOWN ON IT.",
+          "THE TABLETOP CLEAR TODAY. KLOOF OVAL AT ITS BEST.",
+          "PICNICS UNDER THE OAKS AT KLOOF.",
+          "KLOOF OVAL. HALF THE CROWD ARE WATCHING THE MOUNTAIN.",
+          "A WIND OFF THE MOUNTAIN AT KLOOF. THE BOWLERS WILL BE BATTLING IT."
+        ]
+      }
+    },
+    {
+      "situation": "venue",
+      "case": "gulmohar",
+      "kind": "match",
+      "lines": {
+        "any": [
+          "GULMOHAR STADIUM, AND NOT AN EMPTY SEAT IN IT.",
+          "THE NOISE AT GULMOHAR. YOU CAN'T HEAR YOURSELF THINK.",
+          "HOT AND DRY AT GULMOHAR. THE SPINNERS WON'T BE KEPT WAITING.",
+          "A FULL HOUSE UNDER THE ARCHES AT GULMOHAR.",
+          "GULMOHAR STADIUM. EVERY BALL GETS A ROAR HERE."
+        ]
+      }
+    },
+    {
+      "situation": "venue",
+      "case": "fiveRivers",
+      "kind": "match",
+      "lines": {
+        "any": [
+          "FIVE RIVERS STADIUM. A BIG OUTFIELD TO RUN ON.",
+          "THE OLD ARCHES AT FIVE RIVERS. A GROUND WITH HISTORY.",
+          "DUST IN THE AIR AT FIVE RIVERS. THE QUICKS WILL WANT IT TO REVERSE.",
+          "A PACKED ENCLOSURE AT THE GATE END. FIVE RIVERS IS READY.",
+          "FIVE RIVERS STADIUM. THERE ARE RUNS HERE FOR ANYONE WHO SETS IN."
+        ]
+      }
+    },
+    {
+      "situation": "venue",
+      "case": "fortGreen",
+      "kind": "match",
+      "lines": {
+        "any": [
+          "FORT GREEN. THE OLD WALLS ON ONE SIDE, THE OCEAN ON THE OTHER.",
+          "THE PRETTIEST GROUND THERE IS? FORT GREEN MAKES A CASE.",
+          "HUMID AT FORT GREEN. THE BALL COULD DO A BIT IN THIS.",
+          "THE LIGHTHOUSE OUT ON THE POINT, THE CROWD UNDER THE RAMPARTS. FORT GREEN.",
+          "FORT GREEN. HIT ONE BIG AT THE SEA END AND IT'S A LONG WAY TO FETCH."
+        ]
+      }
+    },
+    {
+      "situation": "venue",
+      "case": "tradewinds",
+      "kind": "match",
+      "lines": {
+        "any": [
+          "TRADEWINDS OVAL. THE BAY AT ONE END, THE HILLS AT THE OTHER.",
+          "THE MUSIC'S GOING IN THE PARTY STAND AT TRADEWINDS.",
+          "A BREEZE OFF THE SEA AT TRADEWINDS. THE QUICKS WILL WANT IT AT THEIR BACKS.",
+          "PALMS, YACHTS AND A FULL MOUND. TRADEWINDS OVAL.",
+          "TRADEWINDS OVAL. EVERY SIX GETS A DANCE HERE."
+        ]
+      }
+    },
+    {
       "situation": "pitch",
       "case": "green",
       "kind": "match",

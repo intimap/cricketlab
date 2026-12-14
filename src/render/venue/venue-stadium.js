@@ -5,7 +5,7 @@ import { PAL, hash, flat, seating, lampHead, windowed, steel } from "./venue-mat
 
 /**
  * A stadium's parts (the City Bowl), for the parts kit (venue-parts.js):
- *   bowl        { from, to, r0, ... }                 a run of the bowl round the arc: a lower tier, a level of
+ *   bowl        { from, to, r0, full, seat, roof }                 a run of the bowl round the arc: a lower tier, a level of
  *                                                      glass-fronted boxes, an upper tier and a roof with lamps
  *                                                      along its edge. `members: true` makes it the members'
  *                                                      pavilion instead: its own seats, and storeys of glass
@@ -120,14 +120,17 @@ export function bowl(pic, p, ctx) {
   const length = (span * Math.PI * r0) / 180;
   const full = p.full ?? 0.88;
   const seed = p.seed ?? 81;
-  const seatOpts = p.members ? { members: true } : { colour: SEAT, dark: SEAT_DARK };
+  // A home ground's seats can be its own colour (`seat`, a hex colour).
+  const seat = p.seat ? [1, 3, 5].map((i) => parseInt(p.seat.slice(i, i + 2), 16)) : SEAT;
+  const seatDark = p.seat ? seat.map((c) => c * 0.7) : SEAT_DARK;
+  const seatOpts = p.members ? { members: true } : { colour: seat, dark: seatDark };
   const lowerRise = Math.hypot(B.lower.depth, B.lower.top - B.wall);
   const mats = {
     wall: keep(p.members ? flat(PAL.trim, 4, 77) : flat(NAVY, 4, 77)),
     lower: keep(tierSeats({ rowDepth: 0.85, full, seed, ...seatOpts }, 15, length)),
     boxes: keep(p.members ? membersFront(length, B.roof.edge - B.lower.top) : boxFront(B.boxes.top - B.lower.top)),
     parapet: keep(parapet(B.upper.parapet - B.boxes.top)),
-    upper: keep(tierSeats({ rowDepth: 0.85, full: full * 0.96, seed: seed + 7, colour: SEAT, dark: SEAT_DARK }, 15, length)),
+    upper: keep(tierSeats({ rowDepth: 0.85, full: full * 0.96, seed: seed + 7, colour: seat, dark: seatDark }, 15, length)),
     back: keep(dark),
     roof: keep((u, v, ppm, x, y) => (((u % 8) + 8) % 8 < Math.max(0.4, 1 / ppm) ? PAL.steel : membrane(u, v, ppm, x, y))),
     under: keep((u, v, ppm, x, y) => (((u % 8) + 8) % 8 < Math.max(0.5, 1 / ppm) ? PAL.steelDark : underRoof(u, v, ppm, x, y))),

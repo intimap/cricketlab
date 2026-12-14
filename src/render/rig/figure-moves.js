@@ -4,11 +4,13 @@
  */
 
 export const STAND = {
-  pelvis: [0, 0.97, 0],
+  // Standing tall: knees soft, not sat into.
+  pelvis: [0, 1.0, 0],
   hips: 0,
   shoulders: 0,
   pitch: 3,
   roll: 0,
+  hipRoll: 0,
   feet: [
     [-0.15, 0, 0],
     [0.15, 0, 0],
@@ -55,6 +57,9 @@ export const THROW = [
       hips: 60,
       shoulders: 80,
       pitch: -6,
+      // Arched back, eyes on the target over his front shoulder.
+      curl: -8,
+      look: [-70, 0],
       feet: [
         [-0.05, 0, 0.42],
         [0.1, 0, -0.32],
@@ -77,6 +82,8 @@ export const THROW = [
       hips: 35,
       shoulders: 30,
       pitch: 2,
+      curl: -10,
+      look: [-28, 0],
       feet: [
         [-0.08, 0, 0.48],
         [0.11, 0.02, -0.3],
@@ -98,6 +105,8 @@ export const THROW = [
       hips: 5,
       shoulders: -15,
       pitch: 14,
+      curl: 6,
+      look: [12, 4],
       feet: [
         [-0.1, 0, 0.5],
         [0.12, 0.06, -0.25],
@@ -119,6 +128,8 @@ export const THROW = [
       hips: -15,
       shoulders: -35,
       pitch: 30,
+      curl: 14,
+      look: [30, 8],
       feet: [
         [-0.1, 0, 0.5],
         [0.16, 0.18, 0.02],
@@ -139,6 +150,7 @@ export const DIVE = [
       pelvis: [0.1, 0.72, 0],
       pitch: 10,
       roll: -30,
+      hipRoll: -15,
       feet: [
         [-0.25, 0, 0],
         [0.3, 0, 0],
@@ -156,6 +168,13 @@ export const DIVE = [
       pelvis: [0.45, 0.6, 0],
       pitch: 5,
       roll: -78,
+      hipRoll: -70,
+      // Toes pointed, fingers stretched for the ball.
+      toes: [40, 40],
+      fingers: [
+        [1, 0, 0, 0.6],
+        [1, 0, 0, 0.6],
+      ],
       feet: [
         [-0.45, 0.35, 0],
         [-0.38, 0.5, 0.1],
@@ -173,6 +192,12 @@ export const DIVE = [
       pelvis: [0.45, 0.22, 0],
       pitch: 5,
       roll: -84,
+      hipRoll: -78,
+      toes: [40, 40],
+      fingers: [
+        [1, 0, 0, 0.6],
+        [1, 0, 0, 0.6],
+      ],
       feet: [
         [-0.45, 0.04, 0],
         [-0.4, 0.14, 0.12],
@@ -193,6 +218,12 @@ export const CATCH = [
     pose({
       pelvis: [0, 0.95, 0],
       pitch: 6,
+      // Fingers up, palms to the ball, watching it in.
+      fingers: [
+        [0, 1, 0.4, 0.7],
+        [0, 1, 0.4, 0.7],
+      ],
+      look: [0, 5],
       hands: [
         [-0.07, 1.4, 0.5],
         [0.07, 1.4, 0.5],
@@ -205,6 +236,11 @@ export const CATCH = [
     pose({
       pelvis: [0, 0.88, -0.03],
       pitch: 14,
+      fingers: [
+        [0, 1, 0.4, 0.7],
+        [0, 1, 0.4, 0.7],
+      ],
+      look: [0, 22],
       feet: [
         [-0.17, 0, 0.05],
         [0.17, 0, -0.05],

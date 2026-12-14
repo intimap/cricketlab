@@ -39,9 +39,13 @@ function gait(phase, g) {
       [-0.22, g.hand, -g.swing * s + g.carry],
       [0.22, g.hand, g.swing * s + g.carry],
     ],
+    // Heel to toe: the foot ahead lands on its heel, toes up; the one behind pushes off its toes.
+    toes: [g.push * Math.max(0, -s) - g.strike * Math.max(0, s), g.push * Math.max(0, s) - g.strike * Math.max(0, -s)],
   });
 }
 const WALK = {
+  push: 15,
+  strike: 8,
   sway: 0.035,
   twist: 6,
   stride: 0.22,
@@ -55,6 +59,8 @@ const WALK = {
   carry: 0.02,
 };
 const RUN = {
+  push: 30,
+  strike: 10,
   sway: 0.02,
   twist: 9,
   stride: 0.32,
@@ -68,6 +74,8 @@ const RUN = {
   carry: 0.12,
 };
 const SPRINT = {
+  push: 40,
+  strike: 6,
   sway: 0.012,
   twist: 12,
   stride: 0.55,
@@ -91,6 +99,12 @@ const POSES = {
     pose({
       pelvis: [0, 0.52, 0],
       pitch: 28,
+      look: [0, -12],
+      // Gloves open to the ball, fingers forward and down.
+      fingers: [
+        [0, -0.3, 1, 0.6],
+        [0, -0.3, 1, 0.6],
+      ],
       feet: [
         [-0.32, 0, 0.04],
         [0.32, 0, 0.04],
@@ -106,6 +120,8 @@ const POSES = {
     pose({
       pelvis: [0, 0.82, 0],
       pitch: 30,
+      // Bent over, but his eyes up on the batter.
+      look: [0, -15],
       feet: [
         [-0.28, 0, 0],
         [0.28, 0, 0],
@@ -187,6 +203,8 @@ const POSES = {
     pose({
       pelvis: [0, 0.32, 0],
       pitch: 80,
+      toes: [45, 45],
+      look: [0, -30],
       feet: [
         [-0.15, 0.04, -0.92],
         [0.15, 0.1, -0.88],
@@ -225,6 +243,7 @@ function mirrorSpec(s) {
     hips: -s.hips,
     shoulders: -s.shoulders,
     roll: -s.roll,
+    hipRoll: -s.hipRoll,
     feet: [flip(s.feet[1]), flip(s.feet[0])],
     hands: [flip(s.hands[1]), flip(s.hands[0])],
     elbows: [flip(s.elbows[1]), flip(s.elbows[0])],

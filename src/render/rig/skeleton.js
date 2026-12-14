@@ -63,12 +63,14 @@ const HEAD_KEEP = 0.75;
  * The trunk: pelvis (its height scaled to the body), hips turned `hips`, shoulders turned `shoulders`, the
  * spine leaning forward `pitch` over the shoulders' facing and bent sideways `roll` (degrees). The back rounds
  * with the lean, or by `curl` (degrees between its two parts, minus to arch); the head turns `look[0]` from
- * the shoulders and nods `look[1]` (degrees, chin down).
+ * the shoulders and nods `look[1]` (degrees, chin down); `hipRoll` rolls the hips over with a body on its side.
  */
-export function trunk({ pelvis: at, hips, shoulders, pitch = 0, roll = 0, curl = null, look = null }, body) {
+export function trunk({ pelvis: at, hips, shoulders, pitch = 0, roll = 0, hipRoll = 0, curl = null, look = null }, body) {
   const k = body.k;
   const pelvis = v3(at.x, at.y * k, at.z);
-  const hipRight = rightAt(hips);
+  // Lying on his side, his hips roll over with him (hipRoll, degrees, as roll), so his legs leave them square.
+  const r = hipRoll * RAD;
+  const hipRight = add3(mul3(rightAt(hips), Math.cos(r)), v3(0, Math.sin(r), 0));
   const hipFacing = forwardAt(hips);
   const hipR = add3(pelvis, mul3(hipRight, body.hipHalf));
   const hipL = sub3(pelvis, mul3(hipRight, body.hipHalf));
@@ -148,7 +150,7 @@ const LEG_SOFT = 0.06;
 /** How high (m) a foot is before it counts as fully off the ground. */
 const LIFTED = 0.15;
 /** The most of a leg's reach a planted foot is held to, and the most (m) the pelvis drops to give it. */
-const PLANT_REACH = 0.97;
+const PLANT_REACH = 0.985;
 const MAX_DROP = 0.15;
 
 /**

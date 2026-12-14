@@ -32,7 +32,10 @@ export function bowlerSkeleton(pose, height = REF_HEIGHT, build = "average") {
   const t = trunk({ ...pose, pelvis }, body);
   // The arms go round the chest's own line, which bends from the hips' as his back arches and rounds.
   const { chestUp: up, across, facing } = t;
-  const legs = { left: leg(t, t.hipL, pose.left, -1, body), right: leg(t, t.hipR, pose.right, 1, body) };
+  const legs = {
+    left: leg(t, t.hipL, pose.left, -1, body, pose.lToe ?? 0),
+    right: leg(t, t.hipR, pose.right, 1, body, pose.rToe ?? 0),
+  };
 
   // Front arm: the hand placed from its shoulder, the elbow down and back (a little out), as a runner's is.
   // The shoulder rides up its collarbone as the arm reaches high (rig/skeleton.js shoulderFor).

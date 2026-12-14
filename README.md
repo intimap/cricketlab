@@ -271,12 +271,13 @@ src/
     ground.js         the layer compositor: builds each view's background from a ground's data
     ground-paint.js   the compositor's kit: pitch sizes, colour helpers, noise, scenery layers, cracks
     near-stumps.js    the stumps behind the batter in the close view, upright or broken, drawn through the close camera
+    side-stumps.js    the stumps through the side-on replay camera, standing or knocked back
     stadium-ground.js a ground built round a stadium image (the MCG's wide view)
     venue/            grounds built from a map of the ground, drawn through the game's cameras (Parklands, the City Bowl,
                       Bayside Oval and the teams' home grounds)
       venue-map.js      the map's format: its frame, bearings, the ends turning with the bowling, fingerprints
       parklands-map.js  Parklands as a map: pavilion, terrace, stands, banks, scoreboard, trees, lights
-      venue-cameras.js  the close camera and the wide TV camera as pinholes in the map's frame
+      venue-cameras.js  the close camera, the wide TV camera and the replays' side-on camera as pinholes in the map's frame
       venue-raster.js   the small renderer: faces with a depth test, sprites, the ground; per-pixel normals and layers
       venue-geometry.js walls, slopes, boxes, roofs and arcs from plan points
       venue-parts.js    the parts kit: each kind of thing round a ground, drawn from its map entry
@@ -407,12 +408,13 @@ src/
     match-light.js    the light through the day, with the weather over it; the ball's colour
     assists.js        the assist level (EASY, NORMAL, HARD) and what each changes
     match-rain.js     rain stopping play in the scene: the covers, the panel, carrying on
-    match-feedback.js what feedback to show and when: shot words, +/-PRESSURE, hit-stop, shake
+    match-feedback.js what feedback to show and when: shot words, +/-PRESSURE, hit-stop, shakes in three sizes, the punch-in, a catch's slow motion
     match-audio.js    contact timbres and broadcast sound cues
     bat-sound.js      bat on ball as synth layers: click, the blade's ring, knock, thump, the stands' slap back
     strike-presentation.js  full-pace launch after contact and the close-to-wide broadcast cut
     celebrations.js   skipping a wicket's or boundary's celebration
     replay.js         replays: every ball taped as it's drawn, and a wicket, six, drop or near run-out shown again from another angle
+    replay-side.js    the replays' side-on look for run-outs, stumpings, lbws and bowleds: which stretch, and the window on the crease or the ball
     broadcast-commentary.js  the caller's and the box's calls for each ball
     booth-beats.js    who says what when: the caller on the HUD line through each ball, the box's remarks around it
     commentary-level.js  the COMMENTARY setting: FULL, QUIET or CALLS ONLY
@@ -423,7 +425,9 @@ src/
     match-view.js     drawing for the match scene: the close and wide views (drawPicture, the field alone, for replays too)
     match-wide.js     the wide view: the whole ground with everyone as small figures
     venue-view.js     a map-built ground in the match: the bowling end, each view's picture, the live scoreboard
-    wide-director.js  the wide view's TV camera directing itself: the wicket and the ball or fielder, zooming while placing the field
+    wide-director.js  the wide view's TV camera directing itself: the shot for the moment, on a spring that overshoots, cutting for a catch
+    wide-shots.js     the wide camera's shots: running, a chase to the rope, a six, a catch, a throw at the stumps, what each frames
+    close-tilt.js     the close camera tilting up after a skied ball, sky filled in above the picture
     run-bar.js        when the run bar shows and what's on it (render/run-bar.js draws it)
     match-positions.js where the non-striker and bowler are, shared by both views
     match-striker.js  where the striker is drawn, and the blade onto the ball at contact

@@ -13,7 +13,7 @@ const ball = process.argv[4] ?? "white";
 const weather = process.argv[5] ?? "sunny";
 const lights = process.argv[6] ?? "midday,afternoon,evening,night";
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 3200, height: 1600 } });
+const page = await browser.newPage({ viewport: { width: 4000, height: 1600 } });
 page.on("pageerror", (e) => console.error(e));
 await page.goto(
   `http://localhost:8000/tools/sheets/ground-sheet.html?ground=${ground}&ball=${ball}&weather=${weather}&lights=${lights}`,

@@ -39,7 +39,10 @@ export function closeFar(scene) {
   return bowlingEnd(scene) ^ (scene.closeEnd === "bowl" ? 1 : 0);
 }
 
-/** The views to draw ahead, most wanted first: what's on screen, then the other end's, then the 3x middle. */
+/**
+ * The views to draw ahead, most wanted first: what's on screen, then the other end's, then the 3x middle,
+ * and last the replays' side-on picture (only ever shown once drawn).
+ */
 export function venueWants(scene) {
   const end = bowlingEnd(scene);
   const far = closeFar(scene);
@@ -48,7 +51,7 @@ export function venueWants(scene) {
     ["wide", end],
   ];
   if (scene.view === "wide") close.reverse();
-  return [...close, ["close", far ^ 1], ["wide", end ^ 1], ["near", end], ["near", end ^ 1]];
+  return [...close, ["close", far ^ 1], ["wide", end ^ 1], ["near", end], ["near", end ^ 1], ["side", end]];
 }
 
 /** The close view's background canvas (drawn 24 px up). */
@@ -71,7 +74,9 @@ export function drawWideArt(scene) {
   const x0 = v.cx - w / 2;
   const y0 = v.cy - h / 2;
   const R = HI_REGION;
-  const near = v.zoom > 2.05 && x0 >= R.x && y0 >= R.y && x0 + w <= R.x + R.w && y0 + h <= R.y + R.h;
+  // A replay's side-on angle (scenes/replay-side.js): its own picture, at 2x like the wide one.
+  const side = scene.side ? art.sideFor(end) : null;
+  const near = !side && v.zoom > 2.05 && x0 >= R.x && y0 >= R.y && x0 + w <= R.x + R.w && y0 + h <= R.y + R.h;
   ctx.save();
   if (near) {
     ctx.imageSmoothingEnabled = Math.abs(v.zoom - 3) > 0.01;
@@ -79,7 +84,7 @@ export function drawWideArt(scene) {
   } else {
     // 1:1 at 2x zoom; any other zoom is smoothed rather than left to shimmer.
     ctx.imageSmoothingEnabled = Math.abs(v.zoom - 2) > 0.01;
-    ctx.drawImage(art.wideFor(end), x0 * 2, y0 * 2, w * 2, h * 2, 0, 0, WIDTH, HEIGHT);
+    ctx.drawImage(side ?? art.wideFor(end), x0 * 2, y0 * 2, w * 2, h * 2, 0, 0, WIDTH, HEIGHT);
   }
   ctx.restore();
 }
@@ -122,6 +127,7 @@ export function drawCloseBoard(scene) {
 
 /** The venue's scoreboard in the wide view, through the camera's window. */
 export function drawWideBoard(scene) {
+  if (scene.side) return;
   const rect = scene.groundArt.board?.("wide", bowlingEnd(scene));
   if (!rect) return;
   const v = wideViewNow();

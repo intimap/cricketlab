@@ -14,6 +14,7 @@ import { nonStrikerDepth, bowlerState, walkInShare, runnerSpot } from "./match-p
 import { setShadowCast } from "../render/sprites.js";
 import { shadowSlope } from "../render/lighting.js";
 import { drawWideArt, drawWideBoard, drawGroundScoreboard } from "./venue-view.js";
+import { drawSideStumps } from "../render/side-stumps.js";
 
 /** The wide view: the whole ground from the stands, with everyone on it as small figures. */
 
@@ -207,6 +208,10 @@ export function drawWide(scene) {
   for (const bit of scene.particles) {
     if (bit.wide) add(bit.x, bit.y, bit.z, (x, y) => fillRect(x, y - bit.y * 3, 2, 1, "#f4e1b0"));
   }
+  // Side on (a replay), the stumps are drawn live, so they can be seen broken.
+  if (scene.side)
+    for (const [i, z] of [0, PITCH_LENGTH].entries())
+      add(0, 0, z, () => drawSideStumps(z, scene.side.broken[i], scene.ground?.stumps));
   // Back to front.
   sprites.sort((a, b) => a.y - b.y);
   for (const s of sprites) s.draw();

@@ -191,3 +191,71 @@ test("each new ball starts afresh: the last one's 'dead' doesn't hold the camera
   assert.ok(run(s, 1 / 60).zoom > 2);
   setWideCamera();
 });
+
+test("the shot fits the moment: in on a catch, the stumps on a throw at them, pulled back under a six", () => {
+  setWideCamera(camera);
+  const inShot = (p) => {
+    const q = projectWide(p.x, p.y ?? 0, p.z);
+    return q.x > 0 && q.x < 640 && q.y > 0 && q.y < 360;
+  };
+  // A catch on at long-off: the ball coming down, the catcher under it; the far wicket isn't needed.
+  const catchOn = scene({ phase: "flight", cur: inPlay({ x: 22, y: 9, z: 52 }, { x: 26, z: 58 }) });
+  const live = catchOn.cur.play.live;
+  live.ball.vel = { x: 2, y: -6, z: 4 };
+  live.plan = { kind: "catch", fielder: 0, point: { x: 25, y: 1.6, z: 57 } };
+  let v = run(catchOn, 1.5);
+  assert.ok(v.zoom > 2.4, `in on the catch (${v.zoom.toFixed(2)})`);
+  for (const p of [
+    { x: 22, y: 9, z: 52 },
+    { x: 26, z: 58 },
+  ])
+    assert.ok(inShot(p), `(${p.x}, ${p.z}) in shot`);
+  assert.ok(!inShot({ x: 0, z: 0 }), "the striker's stumps let go");
+  // Thrown at the bowler's end from cover: the ball, those stumps and the batter racing it.
+  const runout = scene({ phase: "flight", cur: inPlay({ x: 10, y: 1.5, z: 22 }, { x: 25, z: 25 }) });
+  const rl = runout.cur.play.live;
+  rl.ball.throwing = { fielder: 0, end: 1 };
+  rl.runners[1].target = 1;
+  v = run(runout, 1.5);
+  assert.ok(v.zoom > 2.4, `tight on the stumps (${v.zoom.toFixed(2)})`);
+  for (const p of [
+    { x: 0, z: 20.12 },
+    { x: 10, z: 22 },
+    { x: 0, z: 17 },
+  ])
+    assert.ok(inShot(p), `(${p.x}, ${p.z}) in shot`);
+  // A six over long-on: pulled back, the ball well in shot.
+  const six = scene({ phase: "flight", cur: inPlay({ x: 15, y: 22, z: 70 }, { x: 20, z: 80 }) });
+  const sl = six.cur.play.live;
+  sl.ball.vel = { x: 4, y: 3, z: 18 };
+  sl.predictedBoundary = true;
+  sl.plan = { kind: "pickup", fielder: 0 };
+  v = run(six, 1.5);
+  assert.ok(v.zoom <= 1.75, `pulled back (${v.zoom.toFixed(2)})`);
+  assert.ok(inShot({ x: 15, y: 22, z: 70 }));
+  setWideCamera();
+});
+
+test("it moves on a spring: a touch past where it's going, then settles; a catch is cut to straight away", () => {
+  setWideCamera(camera);
+  const s = scene({ phase: "flight", cur: inPlay({ x: 5, y: 0.5, z: 12 }, { x: 8, z: 14 }) });
+  run(s, 2);
+  // Out to the rope: the zoom drops past its mark before it settles.
+  s.cur.play.live.ball.pos = { x: 50, y: 0.2, z: 60 };
+  s.cur.play.live.fielders[0].pos = { x: 45, z: 55 };
+  let lowest = Infinity;
+  for (let i = 0; i < 180; i++) lowest = Math.min(lowest, run(s, 1 / 60).zoom);
+  const settled = run(s, 2).zoom;
+  assert.ok(
+    lowest < settled - 0.01 && lowest > settled - 0.25,
+    `overshoots a little: ${lowest.toFixed(3)} vs ${settled.toFixed(3)}`,
+  );
+  // A catch comes on: straight there, no swing across.
+  const live = s.cur.play.live;
+  live.ball.pos = { x: 20, y: 10, z: 45 };
+  live.plan = { kind: "catch", fielder: 0, point: { x: 24, y: 1.6, z: 50 } };
+  live.fielders[0].pos = { x: 24, z: 50 };
+  const v = run(s, 1 / 60);
+  assert.ok(v.zoom > 2.4, `cut in (${v.zoom.toFixed(2)})`);
+  setWideCamera();
+});

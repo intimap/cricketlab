@@ -12,6 +12,7 @@ import { teamKit } from "../render/skins.js";
 import { buildGround } from "../render/ground.js";
 import { updateVenue, venueArt } from "./venue-view.js";
 import { GROUNDS, DEFAULT_GROUND } from "../render/grounds.js";
+import { stepTilt } from "./close-tilt.js";
 import { setWideCamera } from "../render/camera.js";
 import { drawMatch } from "./match-view.js";
 import { updateMatch } from "./match-update.js";
@@ -217,6 +218,7 @@ export class MatchScene {
 
   update(dt) {
     updateVenue(this, dt);
+    stepTilt(this, dt);
     updateMatch(this, dt);
   }
 

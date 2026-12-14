@@ -29,28 +29,89 @@ const WORDS = {
   missed: ["MISSED", "#e0283c"],
 };
 
+/** A kick's shake: how many px at its start, and how long (s) it takes to die away, by size (1 to 3). */
+const KICK_PX = [0, 1, 2, 3];
+const KICK_TIME = [0, 0.14, 0.24, 0.36];
+/** The zoom pulse on a big moment: how far in (share) at its peak, and how long it lasts (s). */
+const PULSE_TIME = 0.24;
+/** The catch's slow motion: how slow at its slowest, and how long the dip lasts (real s). */
+const SLOW_RATE = 0.35;
+const SLOW_TIME = 0.7;
+
 export function createFeedback() {
-  return { floats: [], timing: null, stopUntil: -1, shakeUntil: -1, shown: { eye: null, pressure: null } };
+  return {
+    floats: [],
+    timing: null,
+    stopUntil: -1,
+    shakeUntil: -1,
+    shakePx: 1,
+    shakeFor: SHAKE,
+    pulse: null,
+    slow: null,
+    shown: { eye: null, pressure: null },
+  };
 }
 
 /** Freeze the frame for a beat, with a little shake. */
 export function hitStop(fb, now) {
   fb.stopUntil = now + HIT_STOP;
-  fb.shakeUntil = now + SHAKE;
+  kick(fb, now, 1);
 }
 
-/** The rate ball time runs at just now (1, or a crawl during a hit-stop). */
-export const timeFactor = (fb, now) => (now < fb.stopUntil ? HIT_STOP_RATE : 1);
+/** Shake the picture: size 1 (a sweet strike), 2 (a six, a catch) or 3 (stumps flying). A bigger one wins. */
+export function kick(fb, now, size) {
+  const live = now < fb.shakeUntil ? fb.shakePx * ((fb.shakeUntil - now) / fb.shakeFor) : 0;
+  if (KICK_PX[size] < live) return;
+  fb.shakePx = KICK_PX[size];
+  fb.shakeFor = size === 1 ? SHAKE : KICK_TIME[size];
+  fb.shakeUntil = now + fb.shakeFor;
+}
 
-/** The camera's shake offset (px) just now. */
+/** A quick push in on the picture and back out, `amount` (share of the frame) at its peak. */
+export function pulse(fb, now, amount) {
+  if (fb.pulse && now - fb.pulse.t0 < PULSE_TIME && fb.pulse.amount >= amount) return;
+  fb.pulse = { t0: now, amount };
+}
+
+/** How much the picture is scaled up just now (1 when there's no pulse). In fast, out easy. */
+export function pulseScale(fb, now) {
+  if (!fb.pulse) return 1;
+  const t = (now - fb.pulse.t0) / PULSE_TIME;
+  if (t >= 1 || t < 0) return 1;
+  const shape = t < 0.25 ? t / 0.25 : (1 - (t - 0.25) / 0.75) ** 2;
+  return 1 + fb.pulse.amount * shape;
+}
+
+/** Slow the ball down for a beat as a catch arrives, and back up to speed. */
+export function slowMo(fb, now) {
+  if (fb.slow && now < fb.slow.t0 + SLOW_TIME) return;
+  fb.slow = { t0: now };
+}
+
+/** The slow motion's rate just now: down to SLOW_RATE and back, along a smooth dip. */
+function slowRate(fb, now) {
+  if (!fb.slow) return 1;
+  const t = (now - fb.slow.t0) / SLOW_TIME;
+  if (t >= 1 || t < 0) return 1;
+  return 1 - (1 - SLOW_RATE) * Math.sin(Math.PI * t) ** 2;
+}
+
+/** The rate ball time runs at just now (1, a crawl during a hit-stop, slower through a catch). */
+export const timeFactor = (fb, now) => (now < fb.stopUntil ? HIT_STOP_RATE : 1) * slowRate(fb, now);
+
+/** The camera's shake offset (px) just now, dying away. */
 export function shakeOffset(fb, now) {
   if (now >= fb.shakeUntil) return null;
-  return [
+  const px = Math.max(1, Math.round(fb.shakePx * ((fb.shakeUntil - now) / fb.shakeFor)));
+  const d = [
     { x: 1, y: 0 },
     { x: -1, y: 1 },
     { x: 0, y: -1 },
     { x: 1, y: 1 },
-  ][Math.floor(now * 60) % 4];
+    { x: -1, y: -1 },
+    { x: 0, y: 1 },
+  ][Math.floor(now * 60) % 6];
+  return { x: d.x * px, y: d.y * px };
 }
 
 function float(fb, now, text, color, anchor) {
@@ -83,7 +144,11 @@ export function onContact(fb, now, res, shot, playerBatting, pitchZ = 5) {
   if (playerBatting && shot.type !== "leave" && Number.isFinite(timing)) fb.timing = { timing, t0: now };
   const feet = playerBatting ? footworkWord(res, shot.type, pitchZ) : null;
   fb.footwork = feet ? { text: feet.text, color: feet.good ? FEET_GOOD : FEET_BAD, t0: now } : null;
-  if (res.touchedBat && res.contact.quality > SWEET) hitStop(fb, now);
+  if (res.touchedBat && res.contact.quality > SWEET) {
+    hitStop(fb, now);
+    // The cleanest strikes punch the picture in a touch.
+    pulse(fb, now, 0.02 + 0.04 * Math.min(1, (res.contact.quality - SWEET) / (1 - SWEET)));
+  }
 }
 
 /** The ball is done: tags for the striker's eye (when the player bats) and the bowling pressure. */

@@ -121,9 +121,9 @@ export class SeasonScene {
     drawPanel(x, y, 300, 186, "#0d2318");
     const title =
       s.round === 0 ? "THE LADDER" : s.round <= s.rounds.length ? `LADDER AFTER ${roundName(s, s.round - 1)}` : "FINAL LADDER";
-    drawText(title, x + 150, y + 7, { align: "center", color: COLORS.gold });
+    drawText(title, x + 150, y + 5, { align: "center", color: COLORS.gold, scale: 2 });
     const cols = { club: x + 26, p: x + 188, w: x + 210, l: x + 232, pts: x + 258, nrr: x + 292 };
-    const head = y + 22;
+    const head = y + 24;
     for (const [k, label] of Object.entries({ p: "P", w: "W", l: "L", pts: "PTS", nrr: "NRR" }))
       drawText(label, cols[k], head, { align: "right", color: COLORS.dim });
     ladder(s).forEach((r, i) => {
@@ -139,13 +139,13 @@ export class SeasonScene {
       drawText(String(r.pts), cols.pts, ry, { align: "right", color });
       drawText((r.nrr >= 0 ? "+" : "") + r.nrr.toFixed(2), cols.nrr, ry, { align: "right", color: COLORS.dim });
     });
-    drawText(`TOP ${FINALISTS} PLAY THE FINALS`, x + 150, y + 176, { align: "center", color: COLORS.dim });
+    drawText(`TOP ${FINALISTS} PLAY THE FINALS`, x + 150, y + 177, { align: "center", color: COLORS.dim });
   }
 
   drawNext(x, y) {
     const s = this.season;
     drawPanel(x, y, 280, 186, "#0d2318");
-    drawText(`YOU: ${name(s.club)}`, x + 140, y + 7, { align: "center", color: COLORS.gold });
+    drawText(`YOU: ${short(s.club)}`, x + 140, y + 5, { align: "center", color: COLORS.gold, scale: 2 });
     const fixture = playerFixture(s);
     let line = y + 26;
     if (s.champion) {
@@ -175,7 +175,7 @@ export class SeasonScene {
       if (selected) fillRect(x + 20, by - 4, 240, 15, "#24563a");
       drawText(label, x + 140, by, { align: "center", color: selected ? COLORS.gold : COLORS.cream });
     });
-    drawText("ARROWS + ENTER   ESC = MENU", WIDTH / 2, 262, { align: "center", color: COLORS.dim });
+    drawText("ARROWS = CHOOSE  ENTER = PICK  ESC = MENU", WIDTH / 2, 262, { align: "center", color: COLORS.dim });
   }
 
   /** The last round played: each match, its scores and its best players. */
@@ -188,7 +188,7 @@ export class SeasonScene {
       drawText("NO RESULTS YET", WIDTH / 2, 150, { align: "center", color: COLORS.dim });
       return this.drawBack();
     }
-    drawText(roundName(s, last[0].round), WIDTH / 2, 69, { align: "center", color: COLORS.gold });
+    drawText(roundName(s, last[0].round), WIDTH / 2, 67, { align: "center", color: COLORS.gold, scale: 2 });
     last.forEach((f, i) => {
       const r = s.results[f.id];
       const y = 88 + i * 42;

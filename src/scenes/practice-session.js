@@ -89,7 +89,7 @@ export function drawPracticeScreen(menu, scene) {
   const h = 34 + rows.length * PRACTICE_PANEL_STEP;
   const title = `PRACTICE: ${scene.human === "bat" ? "BATTING" : "BOWLING"}`;
   drawPracticePanel((WIDTH - w) / 2, 70, w, h, { title, rows, sel: menu.prow ?? 0, now: scene.now });
-  drawText("UP/DOWN = CHOOSE   LEFT/RIGHT = CHANGE   FROM THE NEXT BALL", WIDTH / 2, 76 + h, {
+  drawText("UP/DOWN = CHOOSE  LEFT/RIGHT = CHANGE (FROM THE NEXT BALL)", WIDTH / 2, 76 + h, {
     align: "center",
     color: COLORS.dim,
   });

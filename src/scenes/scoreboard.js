@@ -2,6 +2,7 @@ import { WIDTH, HEIGHT, COLORS, ctx, fillRect, drawPanel } from "../engine/scree
 import { MENU_PAD } from "../engine/gamepad.js";
 
 import { drawText } from "../engine/text.js";
+import { drawDisplayText } from "../render/display-font.js";
 import { keys, onKeyDown } from "../engine/input.js";
 import { sfx } from "../engine/audio.js";
 import { load, save } from "../engine/storage.js";
@@ -175,8 +176,7 @@ export class ScoreboardScene {
   draw() {
     ctx.drawImage(this.game.images.wide, 0, 0, WIDTH, HEIGHT);
     fillRect(0, 0, WIDTH, HEIGHT, "rgba(6,18,10,0.72)");
-    drawText("HIGH SCORES", WIDTH / 2 + 2, 14 + 2, { scale: 4, color: COLORS.black, align: "center", shadow: null });
-    drawText("HIGH SCORES", WIDTH / 2, 14, { scale: 4, color: COLORS.gold, align: "center", outline: "#3a2a08" });
+    drawDisplayText("HIGH SCORES", WIDTH / 2, 8, { scale: 4, palette: "title", align: "center" });
     drawText(boardTitle(this.cfg), WIDTH / 2, 50, { align: "center", color: COLORS.cream });
     if (this.phase === "entry") this.drawEntry();
     else if (this.phase === "table") this.drawTable();
@@ -215,8 +215,8 @@ export class ScoreboardScene {
     }
     const touch = matchMedia("(pointer: coarse)").matches;
     const help = touch
-      ? ["KEYBOARD = TYPE IT,  OR  UP/DOWN = LETTER  RIGHT = NEXT  LEFT = BACK", "OK = SAVE"]
-      : ["TYPE YOUR NAME,  OR  UP/DOWN = LETTER  RIGHT = NEXT  LEFT = BACK", "ENTER = SAVE    ESC = DON'T SAVE"];
+      ? ["KEYBOARD = TYPE IT  UP/DOWN = LETTER  RIGHT = NEXT  LEFT = BACK", "OK = SAVE"]
+      : ["KEYS = TYPE IT  UP/DOWN = LETTER  RIGHT = NEXT  LEFT = BACK", "ENTER = SAVE  ESC = DON'T SAVE"];
     help.forEach((line, i) => drawText(line, WIDTH / 2, 204 + i * 12, { align: "center", color: COLORS.dim }));
     drawText(`UP TO ${NAME_MAX} LETTERS`, WIDTH / 2, 248, { align: "center", color: COLORS.dim });
   }

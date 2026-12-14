@@ -30,7 +30,7 @@ function arc(x, y, from, to, colour) {
 export function drawSwingGauge(x, y, g) {
   fillRect(x - 3, y - R - 3, R + 7, 2 * R + 6, "rgba(10, 30, 18, 0.55)");
   arc(x, y, -1, g.back, "#2c6b45");
-  arc(x, y, g.back, g.full, "#7cd67c");
+  arc(x, y, g.back, g.full, COLORS.mint);
   arc(x, y, g.full, 1, COLORS.gold);
   // How far back he went this time.
   if (g.depth > 0) {

@@ -48,7 +48,7 @@ export function drawAudioMix(menu) {
     drawBar(BAR_X, y + 9, BAR_W, 5, levels[name], COLORS.gold);
     drawText(`${Math.round(levels[name] * 100)}%`, 467, y - 3, { align: "right", color: COLORS.cream });
   });
-  drawText("ARROWS TO ADJUST / TAP A BAR", WIDTH / 2, 226, { align: "center", color: COLORS.dim });
+  drawText("ARROWS OR TAP A BAR = ADJUST", WIDTH / 2, 226, { align: "center", color: COLORS.dim });
   drawText("< BACK", 170, 251, { color: COLORS.gold });
-  drawText("M: MUTE ALL", 467, 251, { align: "right", color: COLORS.dim });
+  drawText("M = MUTE ALL", 467, 251, { align: "right", color: COLORS.dim });
 }

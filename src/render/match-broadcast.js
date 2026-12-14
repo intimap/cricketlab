@@ -4,6 +4,7 @@ import { clamp } from "../math.js";
 import { hitsStumps } from "../sim/delivery.js";
 import { projectClose } from "./camera.js";
 import { drawBroadcastBanner, drawDisplayBanner } from "./hud.js";
+import { drawReplayTag } from "./replay-overlay.js";
 
 /**
  * The DRS broadcast's beats (s into the review phases): the on-field call; REPLAY on screen, then the ball
@@ -23,7 +24,7 @@ export function reviewResult(cur) {
   return { out, changed: out !== cur.onField };
 }
 
-const SAFE = "#66d890";
+const SAFE = COLORS.mint;
 
 /** Why a ball that was hitting the stumps is still not out, for the verdict card. */
 const SAVED_BY = {
@@ -40,14 +41,16 @@ export function drawMatchBroadcast(scene) {
     if (scene.phaseT >= ON_FIELD_TIME && side === (scene.human === "bowl" ? "bowl" : "bat") && left > 0) {
       const secs = scene.reviewTimeLeft;
       drawPanel(150, 165, 340, 57, "rgba(10,28,18,0.96)", COLORS.gold);
-      drawText("R: REVIEW | SPACE: ACCEPT", WIDTH / 2, 175, { align: "center", color: COLORS.gold });
+      drawText("R = REVIEW  SPACE = ACCEPT", WIDTH / 2, 175, { align: "center", color: COLORS.gold });
       drawText(`${left} REVIEWS LEFT   ${Math.ceil(secs)} SECONDS`, WIDTH / 2, 190, { align: "center", color: COLORS.cream });
       drawBar(162, 207, 316, 4, secs / 10, secs < 3 ? COLORS.red : COLORS.gold);
     }
   }
   if (scene.phase === "review") {
-    if (scene.phaseT < REPLAY_TIME) drawBroadcastBanner("REPLAY", COLORS.gold, "BALL TRACKING", Math.min(1, scene.phaseT / 0.15));
-    else if (scene.phaseT < TRACKING_TIME) drawReview(scene, scene.phaseT - REPLAY_TIME);
+    if (scene.phaseT < REPLAY_TIME) {
+      drawReplayTag(WIDTH / 2, 46, "center");
+      drawText("BALL TRACKING", WIDTH / 2, 66, { align: "center", color: COLORS.dim, outline: COLORS.shade });
+    } else if (scene.phaseT < TRACKING_TIME) drawReview(scene, scene.phaseT - REPLAY_TIME);
     else {
       const { out, changed } = reviewResult(cur);
       const sub =
@@ -106,7 +109,7 @@ function drawReview(scene, t) {
     const s = d.samples[i];
     const p = projectClose(s.x, s.y, s.z);
     // Real path up to the pad, projected path after it.
-    fillRect(p.x - 1, p.y - 1, 3, 3, s.z > impact.z ? "#7ec8ff" : "#ff8a7a");
+    fillRect(p.x - 1, p.y - 1, 3, 3, s.z > impact.z ? COLORS.blue : "#ff8a7a");
   }
   if (d.pitchedAt && k > 0.5) {
     const p = projectClose(d.pitchedAt.x, 0, d.pitchedAt.z);

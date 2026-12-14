@@ -4,7 +4,7 @@ import { drawTeamFlag, FLAG_SIZE } from "./team-flag.js";
 import { overBallLayout, drawOverBalls } from "./over-balls.js";
 
 export const HUD_Y = 320;
-export const staminaColor = (s) => (s > 0.6 ? "#7cd67c" : s > 0.35 ? COLORS.gold : COLORS.red);
+export const staminaColor = (s) => (s > 0.6 ? COLORS.mint : s > 0.35 ? COLORS.gold : COLORS.red);
 const LEFT = 4 + FLAG_SIZE.w + 6;
 const RIGHT = WIDTH - LEFT;
 const GAP = 10;

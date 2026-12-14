@@ -27,10 +27,10 @@ export function drawWeatherReport(report, now) {
   }
   if (report.rain) {
     row += 15;
-    drawText(report.rain, x + 22, row, { color: "#6cb6ff" });
+    drawText(report.rain, x + 22, row, { color: COLORS.blue });
   }
   if (report.status) drawText(report.status, mid, y + h - 30, { align: "center", color: COLORS.white });
-  if (Math.floor(now * 2) % 2 === 0) drawText("SPACE TO PLAY", mid, y + h - 14, { align: "center", color: COLORS.gold });
+  if (Math.floor(now * 2) % 2 === 0) drawText("SPACE = PLAY", mid, y + h - 14, { align: "center", color: COLORS.gold });
 }
 
 /** Rain has stopped play: what it has cost (scenes/match-rain.js), at the top, clear of the commentators. */
@@ -39,7 +39,7 @@ export function drawRainReport(report, now) {
   const h = 34 + report.lines.length * 12 + 16;
   const x = (WIDTH - w) / 2;
   const y = 30;
-  drawPanel(x, y, w, h, "rgba(10,20,28,0.92)", "#6cb6ff");
+  drawPanel(x, y, w, h, "rgba(10,20,28,0.92)", COLORS.blue);
   drawWeatherIcon("rain", x + 10, y + 8, 1);
   drawText("RAIN STOPS PLAY", WIDTH / 2, y + 8, { align: "center", color: COLORS.white, scale: 2 });
   report.lines.forEach((line, i) => drawText(line, WIDTH / 2, y + 30 + i * 12, { align: "center", color: COLORS.cream }));

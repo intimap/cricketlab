@@ -67,7 +67,7 @@ export function drawTeams(menu) {
   SIDES.forEach((key, i) =>
     drawTeamSheet(squad(cfg[key]), left + i * (SHEET.w + GAP), TOP, { label: labels[i], active: menu.side === i, now: menu.t }),
   );
-  drawText("UP/DOWN = SIDE    LEFT/RIGHT = TEAM    ENTER = NEXT    ESC = BACK", WIDTH / 2, TOP + SHEET.h + 10, {
+  drawText("UP/DOWN = SIDE  LEFT/RIGHT = TEAM  ENTER = NEXT  ESC = BACK", WIDTH / 2, TOP + SHEET.h + 10, {
     align: "center",
     color: COLORS.dim,
   });

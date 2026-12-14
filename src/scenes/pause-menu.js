@@ -252,7 +252,7 @@ export class PauseMenu {
     }
     if (this.screen === "card") {
       drawScorecardPages(this.cardPages, inn, 20, 18, 600, 290, "SCORECARD");
-      drawText("ESC / CLICK = BACK", WIDTH / 2, 296, { align: "center", color: COLORS.gold });
+      drawText("ESC / CLICK = BACK", WIDTH / 2, 296, { align: "center", color: COLORS.dim });
       return;
     }
     if (this.screen === "help") {
@@ -299,6 +299,6 @@ export class PauseMenu {
       drawText(what, 216, y, { color: COLORS.cream });
     });
     drawText("< BACK", 30, 299, { color: COLORS.gold });
-    drawText("LEFT / RIGHT OR CLICK A TAB   ESC = BACK", WIDTH / 2 + 30, 299, { align: "center", color: COLORS.dim });
+    drawText("LEFT/RIGHT OR CLICK = TAB  ESC = BACK", WIDTH / 2 + 30, 299, { align: "center", color: COLORS.dim });
   }
 }

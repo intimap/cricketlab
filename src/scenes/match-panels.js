@@ -36,7 +36,7 @@ const GAUGE_AT = { x: 232, y: 200 };
  * feedback (timing meter, floating words). Drawing only; scenes/match-view.js calls drawPanels.
  */
 
-const PANEL_TEXT = { align: "center", outline: "rgba(0,0,0,0.7)" };
+const PANEL_TEXT = { align: "center", outline: COLORS.shade };
 /** Is the wide view on screen (rather than the close one)? DRS and appeals always use the close view. */
 export function showingWide(scene) {
   const tracking = scene.phase === "review" || scene.phase === "appeal" || scene.phase === "decision";
@@ -53,7 +53,7 @@ export function drawPanels(scene) {
 
   if (scene.phase === "ready" && scene.human === "bat") {
     if (declareAdvice(scene)) {
-      drawText("THE DRESSING ROOM SAYS DECLARE: PRESS C TWICE", WIDTH / 2, 36, { ...PANEL_TEXT, color: COLORS.gold });
+      drawText("THE DRESSING ROOM SAYS DECLARE  C TWICE = DECLARE", WIDTH / 2, 36, { ...PANEL_TEXT, color: COLORS.gold });
     }
   }
   if (scene.phase === "forecast" && scene.report) drawWeatherReport(scene.report, scene.now);
@@ -62,12 +62,13 @@ export function drawPanels(scene) {
     const dots = inn.lastOverPitches;
     const review = overReview(dots);
     const wkts = review.wickets ? `, ${review.wickets} WICKET${review.wickets > 1 ? "S" : ""}` : "";
-    const title = `OVER ${inn.overNo}: ${review.runs} RUN${review.runs === 1 ? "" : "S"}${wkts}`;
-    drawOverSummary({ title, dots, line: review.line, facing: scene.screenTurn }, scene.now);
+    const title = `OVER ${inn.overNo}`;
+    const tally = `${review.runs} RUN${review.runs === 1 ? "" : "S"}${wkts}`;
+    drawOverSummary({ title, tally, dots, line: review.line, facing: scene.screenTurn }, scene.now);
   }
 
   if (scene.phase === "runup" && scene.human === "bowl" && scene.cur && scene.cur.tRun < 0.6) {
-    drawText("SPACE ON HIS LAST TWO STRIDES, THEN AT THE DELIVERY STRIDE  -  HOLD LEFT/RIGHT FOR AFTERTOUCH", WIDTH / 2, 6, {
+    drawText("SPACE = HIS LAST TWO STRIDES, THEN THE DELIVERY STRIDE  HOLD LEFT/RIGHT = AFTERTOUCH", WIDTH / 2, 6, {
       ...PANEL_TEXT,
       color: COLORS.gold,
     });
@@ -85,14 +86,14 @@ export function drawPanels(scene) {
   const res = cur?.play?.res;
   const blink = Math.floor(scene.now * 3) % 2 === 0;
   if (scene.human === "bowl" && scene.phase === "flight" && cur?.contactDone && res?.padHit && !cur.appealed && blink) {
-    drawText("H: APPEAL!", WIDTH / 2, 6, { ...PANEL_TEXT, color: COLORS.gold, scale: 2 });
+    drawText("H = APPEAL!", WIDTH / 2, 6, { ...PANEL_TEXT, color: COLORS.gold, scale: 2 });
   }
-  if (scene.phase === "appeal" && blink) drawText("H: APPEAL!", WIDTH / 2, 6, { ...PANEL_TEXT, color: COLORS.gold, scale: 2 });
+  if (scene.phase === "appeal" && blink) drawText("H = APPEAL!", WIDTH / 2, 6, { ...PANEL_TEXT, color: COLORS.gold, scale: 2 });
 
   if (scene.phase === "chooseBowler") {
     drawPanel(150, 60, 340, 40 + inn.bowl.length * 22);
-    const title = inn.midOver ? `FINISH OVER ${inn.overNo + 1}: CHOOSE A BOWLER` : `OVER ${inn.overNo + 1}: CHOOSE YOUR BOWLER`;
-    drawText(title, WIDTH / 2, 68, { align: "center", color: COLORS.gold });
+    const title = inn.midOver ? `FINISH OVER ${inn.overNo + 1}` : `OVER ${inn.overNo + 1}: YOUR BOWLER`;
+    drawText(title, WIDTH / 2, 65, { align: "center", color: COLORS.gold, scale: 2 });
     inn.bowl.forEach((b, i) => {
       const y = 84 + i * 22;
       const available = inn.canBowl(i);
@@ -107,10 +108,15 @@ export function drawPanels(scene) {
       else if (b.bouncerWarnings) drawText("WARNED: BOUNCERS", 400, y + 10, { color: COLORS.gold });
       else if (b.spell >= 5) drawText(`SPELL ${b.spell} OV`, 400, y + 10, { color: COLORS.dim });
     });
-    drawText(`ARROWS/1-${inn.bowl.length} + ENTER.  STAMINA RECOVERS WHEN RESTED.`, WIDTH / 2, 92 + inn.bowl.length * 22, {
-      align: "center",
-      color: COLORS.dim,
-    });
+    drawText(
+      `ARROWS/1-${inn.bowl.length} = CHOOSE  ENTER = BOWL  STAMINA RECOVERS WHEN RESTED`,
+      WIDTH / 2,
+      92 + inn.bowl.length * 22,
+      {
+        align: "center",
+        color: COLORS.dim,
+      },
+    );
   }
 
   if (scene.phase === "simSummary") {
@@ -127,16 +133,16 @@ export function drawPanels(scene) {
       align: "center",
       color: COLORS.white,
     });
-    drawText("SPACE TO CONTINUE", WIDTH / 2, 282, { align: "center", color: COLORS.dim });
+    drawText("SPACE = CONTINUE", WIDTH / 2, 282, { align: "center", color: COLORS.gold });
   }
 
   if (scene.phase === "fieldEdit") {
     drawPanel(4, 4, 250, 34, "#0d2318");
-    drawText(scene.human === "bowl" ? "DRAG FIELDERS WITH THE MOUSE.  F = PRESET" : "THE OPPOSITION FIELD", 10, 10, {
-      color: COLORS.gold,
+    drawText(scene.human === "bowl" ? "MOUSE = DRAG A FIELDER  F = PRESET" : "THE OPPOSITION FIELD", 10, 10, {
+      color: COLORS.dim,
     });
-    drawText(`FIELD: ${inn.customField ? "CUSTOM" : PRESET_LABELS[inn.preset]}   V/ENTER = DONE`, 10, 22, {
-      color: COLORS.cream,
+    drawText(`FIELD: ${inn.customField ? "CUSTOM" : PRESET_LABELS[inn.preset]}  V/ENTER = DONE`, 10, 22, {
+      color: COLORS.gold,
     });
   }
 
@@ -216,24 +222,25 @@ function drawBatterPanel(scene) {
 function drawCoachCard(scene) {
   const fb = scene.feedback;
   const lines = fb.lines.flatMap((l) => wrapText(l, 62));
-  const h = 34 + lines.length * 10;
+  const h = 48 + lines.length * 10;
   const x = 110;
   const y = 34;
-  const accent = fb.grade === "good" ? "#7cd67c" : fb.grade === "poor" ? COLORS.red : COLORS.gold;
+  const accent = fb.grade === "good" ? COLORS.mint : fb.grade === "poor" ? COLORS.red : COLORS.gold;
   drawPanel(x, y, 420, h, "rgba(10,28,18,0.92)", accent);
   const tally = scene.netsTally;
-  drawText(`COACH  -  ${fb.title}`, x + 8, y + 6, { color: accent });
-  drawText(`BALL ${tally.balls}   GOOD ${tally.good}`, x + 412, y + 6, { color: COLORS.dim, align: "right" });
+  drawText("COACH", x + 8, y + 5, { color: accent, scale: 2 });
+  drawText(`BALL ${tally.balls}  GOOD ${tally.good}`, x + 412, y + 9, { color: COLORS.dim, align: "right" });
+  drawText(fb.title, x + 8, y + 23, { color: accent });
   lines.forEach((line, i) =>
-    drawText(line, x + 8, y + 19 + i * 10, { color: line.startsWith("COACH:") ? COLORS.gold : COLORS.cream }),
+    drawText(line, x + 8, y + 33 + i * 10, { color: line.startsWith("COACH:") ? COLORS.gold : COLORS.cream }),
   );
   if (scene.phase === "after" && scene.phaseT > 0.6) {
-    drawText("SPACE = NEXT BALL", x + 210, y + h - 9, { align: "center", color: COLORS.dim });
+    drawText("SPACE = NEXT BALL", x + 210, y + h - 9, { align: "center", color: COLORS.gold });
   }
 }
 
 /** Bar showing the run-up against the release window, and where the last release landed. */
-const RELEASE_GOLD = "#ffe066";
+const RELEASE_GOLD = COLORS.yellow;
 const TIMING_METER = { x: 440, y: 268 };
 
 /**

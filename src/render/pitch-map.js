@@ -20,8 +20,8 @@ export function pitchDotColour(dot) {
   if (dot.wicket) return COLORS.red;
   if (dot.extra) return COLORS.grey;
   if (dot.runs >= 4) return COLORS.gold;
-  if (dot.beaten) return "#6cb6ff";
-  return dot.runs > 0 ? COLORS.cream : "#7cd67c";
+  if (dot.beaten) return COLORS.blue;
+  return dot.runs > 0 ? COLORS.cream : COLORS.mint;
 }
 
 /** The map in a box at (x, y), w by h, with a title; `facing` turns a left-hander's map round. */

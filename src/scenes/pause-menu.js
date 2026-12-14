@@ -3,7 +3,7 @@ import { COLORS, WIDTH, fillRect, drawPanel } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { keys, mouse } from "../engine/input.js";
 import { toggleMute, isMuted } from "../engine/audio.js";
-import { drawScorecard } from "../render/hud.js";
+import { drawScorecardPages, scorecardPages, updateScorecardPages } from "./scorecard-pages.js";
 import { commentaryLevel, cycleCommentary } from "./commentary-level.js";
 import { CRT_PRESET_NAMES, crtPreset } from "../engine/crt-settings.js";
 import { CONTROL_NAMES, controlsSetting, cycleControls } from "./bat-stick.js";
@@ -170,6 +170,7 @@ export class PauseMenu {
           return null;
         }
       }
+      if (this.screen === "card") updateScorecardPages(this.cardPages, scene.inn);
       const back = mouse.pressed && (this.screen === "card" || inside(26, 296, 80, 14));
       if (keys.pressed("Escape") || keys.pressed("Enter") || keys.pressed("Backspace") || back) this.screen = "menu";
       return null;
@@ -194,6 +195,7 @@ export class PauseMenu {
         return "resume";
       case "SCORECARD":
         this.screen = "card";
+        this.cardPages = scorecardPages();
         return null;
       case "PRACTICE":
         this.screen = "practice";
@@ -249,7 +251,7 @@ export class PauseMenu {
       return;
     }
     if (this.screen === "card") {
-      drawScorecard(inn, 20, 18, 600, 290, "SCORECARD");
+      drawScorecardPages(this.cardPages, inn, 20, 18, 600, 290, "SCORECARD");
       drawText("ESC / CLICK = BACK", WIDTH / 2, 296, { align: "center", color: COLORS.gold });
       return;
     }

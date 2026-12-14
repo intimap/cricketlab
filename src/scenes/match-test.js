@@ -72,11 +72,11 @@ export function statusLine(scene) {
 export function overEndBanner(scene, applied) {
   const brk = applied.testBreak;
   const { inn, match } = scene;
-  // Batting, the end of an over shows which over it was and the run rate; bowling, the over's summary takes
+  // Batting, the end of an over says so, with the overs bowled and the run rate under it; bowling, the over's summary takes
   // the banner's place (render/over-summary.js).
   if (!brk) {
     if (scene.human === "bowl") return null;
-    return scene.big(`OVER ${inn.overNo}`, COLORS.cream, `RUN RATE ${inn.runRate.toFixed(2)}`, 2.3);
+    return scene.big("END OF OVER", COLORS.cream, `OVERS ${inn.overNo}   RUN RATE ${inn.runRate.toFixed(2)}`, 2.3);
   }
   // Stumps has already turned the clock to tomorrow.
   const day = brk === "stumps" ? match.clock.day - 1 : match.clock.day;

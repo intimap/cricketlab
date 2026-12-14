@@ -3,6 +3,7 @@ import { load, save } from "../engine/storage.js";
 import { boardFor } from "../sim/leaderboard.js";
 import * as beats from "./booth-beats.js";
 import { followOnChoice, testBreakEnding } from "./match-test.js";
+import { scorecardPages } from "./scorecard-pages.js";
 
 /**
  * The end of an innings in the match scene: the end screen's words, the box's wrap-up, a Classic Match
@@ -11,6 +12,7 @@ import { followOnChoice, testBreakEnding } from "./match-test.js";
 
 export function endInnings(scene) {
   scene.setPhase("inningsEnd");
+  scene.cardPages = scorecardPages();
   scene.followOn = followOnChoice(scene);
   beats.onInningsEnd(scene);
   const ending = scene.ending;

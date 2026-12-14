@@ -3,6 +3,7 @@ import { Ball } from "./conditions.js";
 import { presetPlacements } from "./field.js";
 import { isSpinner } from "./teams.js";
 import { EFFORT_STAMINA } from "./delivery.js";
+import { chartBall } from "./innings-charts.js";
 
 /** Score, batting and bowling cards, field and ball state for one innings. */
 /** How many balls to each batter the pitch map keeps. */
@@ -199,6 +200,8 @@ export class Innings {
     return rule(index);
   }
 
+  /** Every ball of the innings for the wagon wheel and pitch map (sim/innings-charts.js). */
+  chart = [];
   /** Where each ball pitched and what came of it: the last PITCH_MAP_BALLS to each batter, and this over's. */
   overPitches = [];
   lastOverPitches = [];
@@ -257,6 +260,7 @@ export class Innings {
     const batter = this.bat[rec.striker];
     const bowler = this.bowl[rec.bowler];
     this.notePitch(batter, rec);
+    this.chart.push(chartBall(rec, batter));
     const before = { bat: batter.runs, part: this.partnership.runs };
 
     this.runs += rec.total;

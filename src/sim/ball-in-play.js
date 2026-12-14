@@ -51,6 +51,8 @@ export class BallInPlay {
   /** How long a fielder holding the ball by the stumps takes to break them. */
   breakDelay = 0.28;
   crossedBoundary = false;
+  /** Where the shot got to: the first hands on it, or the rope (set once). */
+  reach = null;
 
   constructor(setup) {
     this.setup = setup;
@@ -260,6 +262,8 @@ export class BallInPlay {
       else b.pos = { x: holder.pos.x, y: 1, z: holder.pos.z };
     }
 
+    // Where the shot got to, for the wagon wheel: the first hands on it, or the rope.
+    if (!this.reach && (b.held >= 0 || this.crossedBoundary)) this.reach = { x: b.pos.x, z: b.pos.z };
     if (this.plan && !this.dead && b.held < 0 && !b.throwing && this.t >= this.plan.t) this.resolvePlan();
     if (!this.dead && b.held >= 0 && !b.throwing && b.atEnd === null && this.t >= this.pickupAt) {
       this.throwBall(this.fielders[b.held]);
@@ -388,6 +392,8 @@ export class BallInPlay {
       runs,
       boundary: this.boundary,
       kind,
+      // Off the bat: where it got to (the first hands on it, the rope, or where it lay when the ball went dead).
+      reach: res.touchedBat ? (this.reach ?? { x: this.ball.pos.x, z: this.ball.pos.z }) : null,
       wicket: this.wicket,
       catchDropped: this.catchDropped,
       // The running counts for nothing once it's a boundary, so the commentary leaves it out.

@@ -1,0 +1,192 @@
+import { keys, mouse } from "../engine/input.js";
+import { setWideView, viewFacing, wideViewNow } from "../render/camera.js";
+
+/**
+ * Replays. Every frame of a ball (the run-up's end, the flight, the moment after) is taped as what's drawn:
+ * the time, phase, view and wide camera, and copies of the ball's state, the fielders and the runners. A wicket,
+ * a six, a drop or a near run-out is then shown again from another angle: the close view from the other end in
+ * slow motion, and the wide view pulled in on the ball. Looking only: the match isn't touched, and nothing
+ * here uses the match's dice. Space, Enter or a tap skips it.
+ */
+
+/** Taping: which phases, and the most kept (s). */
+const TAPED = new Set(["runup", "flight", "after"]);
+const TAPE_MAX = 30;
+/** The replay starts this long before the release and ends this long after the ball's dead (tape time, s). */
+const LEAD_IN = 0.6;
+const RUN_OUT = 0.7;
+/** A long chase is cut: the delivery to this long after contact, then the last LAST seconds. */
+const LONGEST = 6.5;
+const AFTER_CONTACT = 1.2;
+const LAST = 3.2;
+/** Close-view frames play at half speed. */
+const SLOW = 0.5;
+/** How long it must have been up before a press skips it (s). */
+const SKIP_AFTER = 0.3;
+
+/** Things in `cur` shared, never changed after they're set: kept by reference. */
+const SHARED = new Set(["delivery", "intent", "runup", "ring", "shot", "done"]);
+
+const plain = (v) => v && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype;
+
+/** A copy one level down: arrays and plain objects inside copied too. */
+function copyOne(o) {
+  const c = { ...o };
+  for (const [k, v] of Object.entries(c)) {
+    if (Array.isArray(v)) c[k] = v.slice();
+    else if (plain(v)) c[k] = { ...v };
+  }
+  return c;
+}
+
+/** The ball in play as it is now, keeping its methods (the renderers ask it where the runners are). */
+function copyLive(live) {
+  if (!live) return live;
+  const c = Object.assign(Object.create(Object.getPrototypeOf(live)), live);
+  c.ball = copyOne(live.ball);
+  if (live.ball.throwing) c.ball.throwing = copyOne(live.ball.throwing);
+  c.fielders = live.fielders.map(copyOne);
+  c.runners = live.runners.map(copyOne);
+  return c;
+}
+
+function copyCur(cur) {
+  const c = { ...cur };
+  for (const [k, v] of Object.entries(c)) {
+    if (SHARED.has(k)) continue;
+    if (Array.isArray(v)) c[k] = v.slice();
+    else if (plain(v)) c[k] = { ...v };
+  }
+  if (cur.play) c.play = { ...cur.play, live: copyLive(cur.play.live) };
+  return c;
+}
+
+/** Tape this frame (call once a frame, after the update). A new ball starts a new tape. */
+export function tapeFrame(scene) {
+  const cur = scene.cur;
+  if (!cur || !TAPED.has(scene.phase) || scene.nets) return;
+  if (scene.tape?.cur !== cur) scene.tape = { cur, frames: [] };
+  const frames = scene.tape.frames;
+  frames.push({
+    now: scene.now,
+    phase: scene.phase,
+    phaseT: scene.phaseT,
+    view: scene.view,
+    wideView: { ...wideViewNow() },
+    cur: copyCur(cur),
+    particles: scene.particles.map((p) => ({ ...p })),
+  });
+  while (frames.length > 2 && frames[frames.length - 1].now - frames[0].now > TAPE_MAX) frames.shift();
+}
+
+/** Is this ball worth seeing again? */
+export function replayWorthy(rec) {
+  if (!rec) return false;
+  return !!(rec.wicket || rec.boundary === 6 || rec.dropped || rec.nearRunout);
+}
+
+/** The stretches of tape to show: [[from, to], ...] in tape time. */
+function stretches(frames) {
+  const released = frames.find((f) => f.phase === "flight");
+  const dead = frames.find((f) => f.cur.play?.live?.dead);
+  if (!released || !dead) return null;
+  const from = released.now - LEAD_IN;
+  const to = Math.min(dead.now + RUN_OUT, frames[frames.length - 1].now);
+  if (to - from <= LONGEST) return [[from, to]];
+  const contact = frames.find((f) => f.cur.contactDone)?.now ?? released.now + 0.8;
+  return [
+    [from, contact + AFTER_CONTACT],
+    [to - LAST, to],
+  ];
+}
+
+/** After the ball (its celebration over or skipped): the replay if it's worth one, else on as before. */
+export function replayOrReturn(scene) {
+  const frames = scene.tape?.cur === scene.cur ? scene.tape.frames : null;
+  const parts = frames && replayWorthy(scene.cur?.done?.rec) ? stretches(frames) : null;
+  if (!parts) {
+    scene.setPhase("return");
+    return;
+  }
+  scene.replay = { frames, parts, part: 0, at: parts[0][0], view: scene.view };
+  scene.setPhase("replay");
+}
+
+/** One frame of the replay: the tape's clock moves on (slower close in), Space, Enter or a tap skips it. */
+export function updateReplay(scene, dt) {
+  const r = scene.replay;
+  const frame = frameAt(r);
+  r.at += dt * (frame?.view === "close" ? SLOW : 1);
+  const skip = scene.phaseT > SKIP_AFTER && (keys.pressed("Space") || keys.pressed("Enter") || mouse.pressed);
+  if (r.at > r.parts[r.part][1]) {
+    r.part++;
+    if (r.part < r.parts.length) r.at = r.parts[r.part][0];
+  }
+  if (skip || r.part >= r.parts.length) endReplay(scene);
+}
+
+function endReplay(scene) {
+  scene.view = scene.replay.view;
+  scene.replay = null;
+  scene.setPhase("return");
+}
+
+/** The taped frame at the replay's clock. */
+function frameAt(r) {
+  const frames = r.frames;
+  let lo = 0;
+  let hi = frames.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (frames[mid].now <= r.at) lo = mid;
+    else hi = mid - 1;
+  }
+  return frames[lo];
+}
+
+/**
+ * The scene as the replay shows it this frame: the taped frame over the real scene, from the other end
+ * close in, or on the wide camera pulled in on the ball. Sets the wide camera's window for the drawing.
+ */
+export function replayScene(scene) {
+  const r = scene.replay;
+  const f = frameAt(r);
+  const shown = Object.create(scene);
+  Object.assign(shown, {
+    now: f.now,
+    phase: f.phase,
+    phaseT: f.phaseT,
+    view: f.view,
+    cur: f.cur,
+    particles: f.particles,
+    banners: [],
+    sledges: [],
+    chirp: null,
+    walkOff: null,
+  });
+  Object.defineProperty(shown, "closeEnd", { value: scene.closeEnd === "bat" ? "bowl" : "bat" });
+  if (f.view === "wide") setWideView(onTheBall(scene, f));
+  return shown;
+}
+
+/** The angle's name for the corner. */
+export function replayAngle(scene) {
+  const f = frameAt(scene.replay);
+  if (f.view === "wide") return "ON THE BALL";
+  return scene.closeEnd === "bat" ? "FROM BEHIND THE BOWLER" : "FROM BEHIND THE BATTER";
+}
+
+/** The wide camera's window pulled in towards the ball (grounds whose camera can zoom: render/camera.js). */
+function onTheBall(scene, f) {
+  const v = f.wideView;
+  const cam = scene.ground.wide?.camera;
+  const ball = f.cur.play?.live?.ball;
+  if (!cam?.project || !ball) return v;
+  const p = cam.project(ball.pos.x * viewFacing(), ball.pos.y, ball.pos.z);
+  const zoom = Math.min(3, Math.max(1.6, v.zoom * 1.5));
+  const cx = v.cx + (p.x - v.cx) * 0.7;
+  const cy = v.cy + (p.y - v.cy) * 0.7;
+  const hw = 320 / zoom;
+  const hh = 180 / zoom;
+  return { zoom, cx: Math.min(640 - hw, Math.max(hw, cx)), cy: Math.min(360 - hh, Math.max(hh, cy)) };
+}

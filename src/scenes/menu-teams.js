@@ -12,7 +12,7 @@ import { drawTeamSheet, SHEET } from "../render/team-sheet.js";
  */
 
 const SIDES = ["team", "opponent"];
-const GAP = 16;
+const GAP = 6;
 const TOP = 92;
 
 /** Squads are built once for showing (sim/team-list.js builds a fresh one for each match). */
@@ -60,7 +60,7 @@ export function drawTeams(menu) {
     align: "center",
     color: COLORS.dim,
   });
-  drawText("BAT: WEIGHT (KG)   + BIG EDGES   L / S LONG OR SHORT HANDLE", WIDTH / 2, TOP + SHEET.h + 22, {
+  drawText("RATING /100 (BAT OR BOWL)   BAT: WEIGHT (KG)  + BIG EDGES  L / S HANDLE", WIDTH / 2, TOP + SHEET.h + 22, {
     align: "center",
     color: COLORS.dim,
   });

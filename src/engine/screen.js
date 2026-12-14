@@ -24,6 +24,8 @@ export const COLORS = {
   yellow: "#ffe066",
   // The outline under small words over the play (banners use plain black).
   shade: "rgba(0,0,0,0.8)",
+  // Ink on paper: the fielders' speech bubbles.
+  ink: "#151515",
 };
 
 /** 2D context of the offscreen frame buffer. Every draw call goes here. */

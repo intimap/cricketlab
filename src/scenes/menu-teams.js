@@ -5,6 +5,7 @@ import { sfx } from "../engine/audio.js";
 import { TEAMS, TEAM_IDS } from "../sim/team-list.js";
 import { drawTeamSheet, SHEET } from "../render/team-sheet.js";
 import { HOME_GROUNDS } from "../render/home-grounds.js";
+import { TEXT, hint } from "../render/text-styles.js";
 
 /**
  * The menu's team-selection page: your side on the left and the computer's on the right, each with its
@@ -67,12 +68,12 @@ export function drawTeams(menu) {
   SIDES.forEach((key, i) =>
     drawTeamSheet(squad(cfg[key]), left + i * (SHEET.w + GAP), TOP, { label: labels[i], active: menu.side === i, now: menu.t }),
   );
-  drawText("UP/DOWN = SIDE  LEFT/RIGHT = TEAM  ENTER = NEXT  ESC = BACK", WIDTH / 2, TOP + SHEET.h + 10, {
+  drawText(hint(["UP/DOWN", "SIDE"], ["LEFT/RIGHT", "TEAM"], ["ENTER", "NEXT"], ["ESC", "BACK"]), WIDTH / 2, TOP + SHEET.h + 10, {
     align: "center",
-    color: COLORS.dim,
+    ...TEXT.hint,
   });
   drawText("RATING /100 (BAT OR BOWL)   BAT: WEIGHT (KG)  + BIG EDGES  L / S HANDLE", WIDTH / 2, TOP + SHEET.h + 22, {
     align: "center",
-    color: COLORS.dim,
+    ...TEXT.secondary,
   });
 }

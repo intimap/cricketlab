@@ -5,6 +5,7 @@ import { hitsStumps } from "../sim/delivery.js";
 import { projectClose } from "./camera.js";
 import { drawBroadcastBanner, drawDisplayBanner } from "./hud.js";
 import { drawReplayTag } from "./replay-overlay.js";
+import { TEXT, hint } from "./text-styles.js";
 
 /**
  * The DRS broadcast's beats (s into the review phases): the on-field call; REPLAY on screen, then the ball
@@ -41,15 +42,15 @@ export function drawMatchBroadcast(scene) {
     if (scene.phaseT >= ON_FIELD_TIME && side === (scene.human === "bowl" ? "bowl" : "bat") && left > 0) {
       const secs = scene.reviewTimeLeft;
       drawPanel(150, 165, 340, 57, "rgba(10,28,18,0.96)", COLORS.gold);
-      drawText("R = REVIEW  SPACE = ACCEPT", WIDTH / 2, 175, { align: "center", color: COLORS.gold });
-      drawText(`${left} REVIEWS LEFT   ${Math.ceil(secs)} SECONDS`, WIDTH / 2, 190, { align: "center", color: COLORS.cream });
+      drawText(hint(["R", "REVIEW"], ["SPACE", "ACCEPT"]), WIDTH / 2, 175, { align: "center", ...TEXT.cta });
+      drawText(`${left} REVIEWS LEFT   ${Math.ceil(secs)} SECONDS`, WIDTH / 2, 190, { align: "center", ...TEXT.body });
       drawBar(162, 207, 316, 4, secs / 10, secs < 3 ? COLORS.red : COLORS.gold);
     }
   }
   if (scene.phase === "review") {
     if (scene.phaseT < REPLAY_TIME) {
       drawReplayTag(WIDTH / 2, 46, "center");
-      drawText("BALL TRACKING", WIDTH / 2, 69, { align: "center", color: COLORS.dim, outline: COLORS.shade });
+      drawText("BALL TRACKING", WIDTH / 2, 69, { align: "center", ...TEXT.secondary, ...TEXT.overPlay });
     } else if (scene.phaseT < TRACKING_TIME) drawReview(scene, scene.phaseT - REPLAY_TIME);
     else {
       const { out, changed } = reviewResult(cur);
@@ -85,13 +86,13 @@ export function drawMatchBroadcast(scene) {
 }
 
 function drawTrackingBoxes(lines, time) {
-  drawText("BALL TRACKING", 510, 58, { align: "center", color: COLORS.gold });
+  drawText("BALL TRACKING", 510, 58, { align: "center", ...TEXT.section });
   lines.forEach(([label, value], i) => {
     const ready = time >= 1 + i * 0.6;
     const safe = value.startsWith("OUTSIDE") || value === "MISSING" || value === "GOING OVER" || value === "IN LINE";
     const color = !ready ? COLORS.dim : value === "UMPIRE'S CALL" ? COLORS.gold : safe ? SAFE : COLORS.red;
     drawPanel(405, 73 + i * 43, 215, 37, "rgba(10,28,18,0.96)", color);
-    drawText(label, 415, 79 + i * 43, { color: COLORS.dim });
+    drawText(label, 415, 79 + i * 43, { ...TEXT.secondary });
     drawText(ready ? value : "CHECKING...", 512, 92 + i * 43, { align: "center", color });
   });
 }

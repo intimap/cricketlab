@@ -1,6 +1,7 @@
 import { keys } from "../engine/input.js";
 import * as beats from "./booth-beats.js";
 import { updateLight } from "./match-light.js";
+import { hint } from "../render/text-styles.js";
 
 /**
  * Rain stopping play in the match scene (sim/rain.js has the rules): the covers come on, the light darkens
@@ -48,6 +49,10 @@ function rainReport(scene, rain) {
     else lines.push(`NOW ${rain.overs} OVERS A SIDE`);
   }
   if (inn.isOver) lines.push("THAT'S THE END OF THE INNINGS");
-  const prompt = rain.dayOver ? "SPACE = TOMORROW" : inn.isOver ? "SPACE = CONTINUE" : "SPACE = PLAY ON WHEN IT STOPS";
+  const prompt = rain.dayOver
+    ? hint(["SPACE", "TOMORROW"])
+    : inn.isOver
+      ? hint(["SPACE", "CONTINUE"])
+      : hint(["SPACE", "PLAY ON WHEN IT STOPS"]);
   return { lines, prompt };
 }

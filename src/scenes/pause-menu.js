@@ -9,6 +9,7 @@ import { CRT_PRESET_NAMES, crtPreset } from "../engine/crt-settings.js";
 import { CONTROL_NAMES, controlsSetting, cycleControls } from "./bat-stick.js";
 import { updatePracticeScreen, drawPracticeScreen } from "./practice-session.js";
 import { updateScreenPage, drawScreenPage } from "./pause-screen.js";
+import { TEXT, hint } from "../render/text-styles.js";
 
 const ITEMS = [
   "RESUME",
@@ -252,7 +253,7 @@ export class PauseMenu {
     }
     if (this.screen === "card") {
       drawScorecardPages(this.cardPages, inn, 20, 18, 600, 290, "SCORECARD");
-      drawText("ESC / CLICK = BACK", WIDTH / 2, 296, { align: "center", color: COLORS.dim });
+      drawText(hint(["ESC / CLICK", "BACK"]), WIDTH / 2, 296, { align: "center", ...TEXT.hint });
       return;
     }
     if (this.screen === "help") {
@@ -262,7 +263,7 @@ export class PauseMenu {
     fillRect(0, 0, WIDTH, 360, "rgba(0,0,0,0.45)");
     const top = menuTop(this.items);
     drawPanel(MENU_X, top, MENU_W, 22 + this.items.length * ROW_H + 6, "#0d2318");
-    drawText("PAUSED", WIDTH / 2, top + 7, { align: "center", color: COLORS.gold });
+    drawText("PAUSED", WIDTH / 2, top + 7, { align: "center", ...TEXT.highlight });
     this.items.forEach((item, i) => {
       const y = top + 22 + i * ROW_H;
       const selected = i === this.sel;
@@ -295,10 +296,10 @@ export class PauseMenu {
     });
     PAGES[this.page].rows.forEach(([key, what], i) => {
       const y = 52 + i * 18;
-      drawText(key, 200, y, { align: "right", color: COLORS.gold });
-      drawText(what, 216, y, { color: COLORS.cream });
+      drawText(key, 200, y, { align: "right", ...TEXT.highlight });
+      drawText(what, 216, y, { ...TEXT.body });
     });
-    drawText("< BACK", 30, 299, { color: COLORS.gold });
-    drawText("LEFT/RIGHT OR CLICK = TAB  ESC = BACK", WIDTH / 2 + 30, 299, { align: "center", color: COLORS.dim });
+    drawText("< BACK", 30, 299, { ...TEXT.highlight });
+    drawText(hint(["LEFT/RIGHT OR CLICK", "TAB"], ["ESC", "BACK"]), WIDTH / 2 + 30, 299, { align: "center", ...TEXT.hint });
   }
 }

@@ -362,6 +362,8 @@ src/
     display-font.js   the display font: the title and announcements (FOUR!, SIX!, WICKET!, LBW!, OUT) at any scale,
                       two-tone fill, line, base, outline and shadow, in a palette for each
     display-glyphs.js the display font's letters, digits and punctuation, as rows of cells
+    text-styles.js    the named text styles (TEXT.panelTitle, TEXT.body, TEXT.hint ...) and hint(), which writes
+                      key hints as KEY = ACTION, naming the on-screen buttons on a touch screen
     score-bar.js      two-line batting/bowling strip with partnership; the bottom line's plain text
     practice-bar.js   practice's strip in place of the score bar: batter, bowler, the ball asked for, the count
     practice-panel.js practice's settings panel (the menu's practice page, the Esc menu's PRACTICE)
@@ -477,6 +479,9 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
 - **What's shown on screen:** `scenes/match-view.js` (the close view) and `match-wide.js`, `match-striker.js`,
   `match-panels.js` and `render/`.
 - **A new player control:** turn the key into an action in `scenes/player-actions.js` (see the rule in CLAUDE.md).
+- **Text styles:** draw text with a role from `render/text-styles.js` (`drawText(s, x, y, { ...TEXT.body })`) and
+  build key hints with `hint(["SPACE", "PLAY"])`; `tools/text-styles.test.mjs` fails on written-out colours or
+  hints. `tools/sheets/text-sheet.html` shows every style in groups.
 - **Commentary lines:** append to `sim/lines/*.json`, then `npm test` and `node tools/lines-report.mjs thin`
   (see Commentary below); a new situation also needs `sim/situations.js` and its spotting code.
 - **Left-handers:** a player's `hand` in `sim/teams.js`; the sim works in the striker's frame (`sim/handedness.js`),

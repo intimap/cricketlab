@@ -8,6 +8,7 @@ import { drawTeamSheet, SHEET } from "../render/team-sheet.js";
 import { drawPracticePanel } from "../render/practice-panel.js";
 import { squad } from "./menu-teams.js";
 import { practiceRows, stepRow } from "./practice-rows.js";
+import { TEXT, hint } from "../render/text-styles.js";
 
 /**
  * The menu's practice page (in place of choosing the teams): one squad, its sheet on the left with the batter
@@ -79,14 +80,19 @@ export function drawPractice(menu) {
       ? "RANDOM IS HIS OWN CHOICE. ESC > PRACTICE CHANGES IT ALL AS YOU GO"
       : "ESC > PRACTICE CHANGES WHO BATS, WHO BOWLS OR THE PITCH AS YOU GO";
   wrapText(note, 46).forEach((line, i) =>
-    drawText(line, x + PANEL_W / 2, TOP + SHEET.h - 26 + i * 10, { align: "center", color: COLORS.dim }),
+    drawText(line, x + PANEL_W / 2, TOP + SHEET.h - 26 + i * 10, { align: "center", ...TEXT.secondary }),
   );
-  drawText("UP/DOWN = CHOOSE  LEFT/RIGHT = CHANGE  ENTER = NEXT  ESC = BACK", WIDTH / 2, TOP + SHEET.h + 10, {
-    align: "center",
-    color: COLORS.dim,
-  });
+  drawText(
+    hint(["UP/DOWN", "CHOOSE"], ["LEFT/RIGHT", "CHANGE"], ["ENTER", "NEXT"], ["ESC", "BACK"]),
+    WIDTH / 2,
+    TOP + SHEET.h + 10,
+    {
+      align: "center",
+      ...TEXT.hint,
+    },
+  );
   drawText("GOLD = BATTING   BLUE = BOWLING   NO OVERS, NO SCORE: THE COACH RATES EVERY BALL", WIDTH / 2, TOP + SHEET.h + 22, {
     align: "center",
-    color: COLORS.dim,
+    ...TEXT.hint,
   });
 }

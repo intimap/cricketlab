@@ -2,6 +2,7 @@ import { COLORS, fillRect, drawPanel } from "../engine/screen.js";
 import { CREASE, PITCH_LENGTH, RUN_LENGTH } from "../sim/geometry.js";
 import { HUD_Y } from "./score-bar.js";
 import { drawText } from "../engine/text.js";
+import { TEXT, hint } from "./text-styles.js";
 
 /**
  * The run bar: the pitch laid on its side just above the score bar while the ball's in play, the
@@ -64,12 +65,12 @@ export function drawRunBar(bar, now = 0) {
     }
   }
   if (bar.dive && Math.floor(now * 6) % 2 === 0)
-    drawText("SPACE = DIVE!", x + w / 2, y - 9, { align: "center", color: COLORS.gold, outline: COLORS.shade, font: "field" });
+    drawText(hint(["SPACE", "DIVE!"]), x + w / 2, y - 9, { align: "center", ...TEXT.cta, ...TEXT.overPlay, font: "field" });
   if (bar.queued > 0)
     drawText(`+${bar.queued}`, x + w - 4, y - 9, {
       align: "right",
-      color: COLORS.gold,
-      outline: COLORS.shade,
+      ...TEXT.highlight,
+      ...TEXT.overPlay,
       font: "field",
     });
 }

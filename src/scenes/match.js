@@ -239,8 +239,8 @@ export class MatchScene {
     drawTimed(this, () => drawMatch(this));
   }
 
-  /** `big`: in the display font, as callouts (scale 3 and up), flash notices and big banners are. */
-  banner(text, color, dur, scale, y, t0 = this.now, big = scale >= 3) {
+  /** Every banner is in the display font when it has all the letters (`big: false` keeps the text font). */
+  banner(text, color, dur, scale, y, t0 = this.now, big = true) {
     this.banners.push({ text, color, t0, dur, scale, y, big });
   }
 

@@ -6,6 +6,7 @@ import { setPractice } from "../sim/practice.js";
 import { drawPracticePanel, practicePanelWidth, PRACTICE_PANEL_STEP } from "../render/practice-panel.js";
 import { act } from "./player-actions.js";
 import { practiceRows, stepRow, stepPitch, ballWords } from "./practice-rows.js";
+import { TEXT, hint } from "../render/text-styles.js";
 
 /**
  * A practice session in the match scene (sim/practice.js has its rules): the Esc menu's PRACTICE panel for
@@ -89,8 +90,8 @@ export function drawPracticeScreen(menu, scene) {
   const h = 34 + rows.length * PRACTICE_PANEL_STEP;
   const title = `PRACTICE: ${scene.human === "bat" ? "BATTING" : "BOWLING"}`;
   drawPracticePanel((WIDTH - w) / 2, 70, w, h, { title, rows, sel: menu.prow ?? 0, now: scene.now });
-  drawText("UP/DOWN = CHOOSE  LEFT/RIGHT = CHANGE (FROM THE NEXT BALL)", WIDTH / 2, 76 + h, {
+  drawText(hint(["UP/DOWN", "CHOOSE"], ["LEFT/RIGHT", "CHANGE (FROM THE NEXT BALL)"]), WIDTH / 2, 76 + h, {
     align: "center",
-    color: COLORS.dim,
+    ...TEXT.hint,
   });
 }

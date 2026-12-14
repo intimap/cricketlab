@@ -15,6 +15,7 @@ import { setShadowCast } from "../render/sprites.js";
 import { shadowSlope } from "../render/lighting.js";
 import { drawWideArt, drawWideBoard, drawGroundScoreboard } from "./venue-view.js";
 import { drawSideStumps } from "../render/side-stumps.js";
+import { TEXT } from "../render/text-styles.js";
 
 /** The wide view: the whole ground from the stands, with everyone on it as small figures. */
 
@@ -191,7 +192,7 @@ export function drawWide(scene) {
           drawText(place.name.toUpperCase(), x, y + 3, {
             align: "center",
             color: i === scene.dragIdx ? COLORS.gold : COLORS.cream,
-            shadow: "rgba(0,0,0,0.8)",
+            shadow: COLORS.shade,
             font: "field",
           });
         }
@@ -237,7 +238,7 @@ function drawInvolved(live) {
   if (!f || f.role === "bowler" || f.role === "keeper") return;
   const p = projectWide(f.pos.x, 0, f.pos.z);
   const name = f.player.name.split(" ").at(-1).toUpperCase();
-  drawText(name, p.x, p.y - 16 * p.s - 10, { align: "center", color: COLORS.cream, outline: COLORS.shade, font: "field" });
+  drawText(name, p.x, p.y - 16 * p.s - 10, { align: "center", ...TEXT.body, ...TEXT.overPlay, font: "field" });
 }
 
 /** How long the keeper's chirp at a beaten batter stays up (s). */

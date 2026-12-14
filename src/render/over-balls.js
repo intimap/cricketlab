@@ -1,5 +1,6 @@
 import { COLORS, fillCircle, fillRect } from "../engine/screen.js";
 import { drawText, textWidth } from "../engine/text.js";
+import { TEXT } from "./text-styles.js";
 
 const DIAMETER = 15;
 const STEP = 17;
@@ -21,7 +22,7 @@ export function overBallLayout(symbols) {
 /** Shaded pixel spheres keep two-letter extras legible without emoji or image assets. */
 export function drawOverBalls(layout, right, y) {
   let x = right - layout.width;
-  if (layout.prefix) x += drawText(layout.prefix, x, y, { color: COLORS.dim }) + 5;
+  if (layout.prefix) x += drawText(layout.prefix, x, y, { ...TEXT.secondary }) + 5;
   for (const label of layout.entries) {
     const wicket = label === "W";
     const boundary = label === "4" || label === "6";

@@ -2,6 +2,7 @@ import { WIDTH, HEIGHT, COLORS, fillRect } from "../engine/screen.js";
 import { drawText, textWidth } from "../engine/text.js";
 import { drawTeamFlag, FLAG_SIZE } from "./team-flag.js";
 import { HUD_Y } from "./score-bar.js";
+import { TEXT } from "./text-styles.js";
 
 /**
  * Practice's strip along the bottom, in place of the score bar: no score, overs or partnership. The squad's
@@ -30,14 +31,14 @@ export function drawPracticeBar(bar) {
   drawTeamFlag(bar.team, 4, y1);
   drawTeamFlag(bar.team, WIDTH - 4 - FLAG_SIZE.w, y1);
   const half = (RIGHT - LEFT) / 2 - 8;
-  drawText("•", LEFT, y1, { color: COLORS.gold });
-  drawText(fit(bar.batter, half - 7), LEFT + 7, y1, { color: COLORS.cream });
+  drawText("•", LEFT, y1, { ...TEXT.highlight });
+  drawText(fit(bar.batter, half - 7), LEFT + 7, y1, { ...TEXT.body });
   const bowlerWidth = Math.min(textWidth(bar.bowler), half);
-  drawText(fit(bar.bowler, half), RIGHT, y1, { align: "right", color: COLORS.cream });
+  drawText(fit(bar.bowler, half), RIGHT, y1, { align: "right", ...TEXT.body });
   if (bar.delivery)
-    drawText(fit(bar.delivery, half - bowlerWidth - 10), RIGHT - bowlerWidth - 10, y1, { align: "right", color: COLORS.gold });
+    drawText(fit(bar.delivery, half - bowlerWidth - 10), RIGHT - bowlerWidth - 10, y1, { align: "right", ...TEXT.highlight });
   const tallyWidth = textWidth(bar.tally);
-  drawText(bar.tally, RIGHT, y2, { align: "right", color: COLORS.gold });
-  if (bar.ball) drawText(fit(bar.ball, RIGHT - LEFT - tallyWidth - 12), LEFT, y2, { color: COLORS.dim });
-  drawText(fit(bar.line, WIDTH - 8), WIDTH / 2, HUD_Y + 31, { align: "center", color: COLORS.cream });
+  drawText(bar.tally, RIGHT, y2, { align: "right", ...TEXT.highlight });
+  if (bar.ball) drawText(fit(bar.ball, RIGHT - LEFT - tallyWidth - 12), LEFT, y2, { ...TEXT.secondary });
+  drawText(fit(bar.line, WIDTH - 8), WIDTH / 2, HUD_Y + 31, { align: "center", ...TEXT.body });
 }

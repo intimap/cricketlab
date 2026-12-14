@@ -26,11 +26,26 @@
       "situation": "longDuck",
       "kind": "players",
       "lines": {
-        "bunnings": ["{n} BALLS AND NOTHING TO SHOW FOR IT. HARD WORK UNREWARDED.", "{b} BATTLED {n} BALLS FOR NO RUN."],
-        "lorry": ["ALL THAT EFFORT! {n} BALLS AND {b} GOES FOR NOUGHT!", "{n} DELIVERIES OF RESISTANCE, AND IT ENDS IN A DUCK!"],
+        "bunnings": [
+          "{n} BALLS AND NOTHING TO SHOW FOR IT. HARD WORK UNREWARDED.",
+          "{b} BATTLED {n} BALLS FOR NO RUN.",
+          "{n} BALLS, NO RUNS. A DUCK OF SOME DIGNITY.",
+          "{b} GOES FOR NOUGHT AFTER {n} BALLS. A CERTAIN STUBBORNNESS UNREWARDED.",
+          "A DUCK, BUT A LONG ONE. {n} BALLS."
+        ],
+        "lorry": [
+          "ALL THAT EFFORT! {n} BALLS AND {b} GOES FOR NOUGHT!",
+          "{n} DELIVERIES OF RESISTANCE, AND IT ENDS IN A DUCK!",
+          "{n} BALLS FOR NOTHING! THE POOR MAN!",
+          "{b} HUNG IN FOR {n} BALLS AND GOT NOTHING! CRUEL!",
+          "OUT FOR NOUGHT AFTER {n}! I FEEL FOR HIM!"
+        ],
         "grog": [
           "{n} BALLS WITHOUT SCORING. THE PRESSURE TOLD IN THE END.",
-          "SURVIVAL WITHOUT SCORING ONLY LASTS SO LONG. {n} BALLS."
+          "SURVIVAL WITHOUT SCORING ONLY LASTS SO LONG. {n} BALLS.",
+          "{n} BALLS WITHOUT A RUN. THE BOWLERS NEVER GAVE HIM A FREE ONE.",
+          "{b} BLOCKED {n} AND NEVER FOUND THE SINGLE. THE STRIKE NEVER ROTATED.",
+          "{n} BALLS. HE NEEDED ONE PUSH INTO THE GAP. IT NEVER CAME."
         ]
       }
     },
@@ -55,11 +70,26 @@
       "situation": "bowlerThird",
       "kind": "match",
       "lines": {
-        "bunnings": ["THREE FOR {w}. A VERY USEFUL DAY'S WORK.", "{w} HAS HIS THIRD."],
-        "lorry": ["THAT'S THREE FOR {w}! HE'S ON A ROLL!", "THREE WICKETS FOR {w}! THIS SPELL IS SPECIAL!"],
+        "bunnings": [
+          "THREE FOR {w}. A VERY USEFUL DAY'S WORK.",
+          "{w} HAS HIS THIRD.",
+          "THREE FOR {w}. A GOOD DAY AT THE OFFICE.",
+          "{w} HAS THREE. HE'LL BE BUYING LATER.",
+          "A THIRD FOR {w}. THE SCORECARD BEGINS TO LOOK RATHER HANDSOME."
+        ],
+        "lorry": [
+          "THAT'S THREE FOR {w}! HE'S ON A ROLL!",
+          "THREE WICKETS FOR {w}! THIS SPELL IS SPECIAL!",
+          "THREE FOR {w}! HE'S RUNNING THROUGH THEM!",
+          "{w}'S GOT THREE! CAN HE GET FIVE?!",
+          "ANOTHER FOR {w}! THAT'S THREE!"
+        ],
         "grog": [
           "{w} NOW HAS THREE. THE CAPTAIN WILL KEEP HIM ON.",
-          "THIRD WICKET FOR {w}. HE'S FOUND THE RIGHT LENGTH FOR THIS SURFACE."
+          "THIRD WICKET FOR {w}. HE'S FOUND THE RIGHT LENGTH FOR THIS SURFACE.",
+          "THREE FOR {w}. SAME LENGTH, SAME LINE, OVER AND OVER.",
+          "{w} HAS THREE. HE'S BOWLING TO A PLAN AND THE PLAN IS WORKING.",
+          "THIRD WICKET FOR {w}. KEEP HIM ON. YOU RIDE THE HOT HAND."
         ]
       }
     },
@@ -67,11 +97,26 @@
       "situation": "shyMissed",
       "kind": "match",
       "lines": {
-        "bunnings": ["A SHY, AND A MISS. THE BATTER WAS IN TROUBLE THERE.", "HAD THAT HIT, HE WAS GONE."],
-        "lorry": ["HE MISSED THE STUMPS! THAT WAS OUT IF IT HITS!", "SO CLOSE! A DIRECT HIT AND HE WAS GONE!"],
+        "bunnings": [
+          "A SHY, AND A MISS. THE BATTER WAS IN TROUBLE THERE.",
+          "HAD THAT HIT, HE WAS GONE.",
+          "A SHY AT THE STUMPS. THE STUMPS SURVIVED. SO DID THE BATTER.",
+          "MISSED. THE BATTER IS BREATHING AGAIN.",
+          "A DIRECT HIT AND IT WAS OUT. THERE WASN'T ONE."
+        ],
+        "lorry": [
+          "HE MISSED THE STUMPS! THAT WAS OUT IF IT HITS!",
+          "SO CLOSE! A DIRECT HIT AND HE WAS GONE!",
+          "MISSED BY A WHISKER! HE WAS MILES OUT!",
+          "IF THAT HITS, HE'S GONE! WHAT A LET-OFF!",
+          "OH, SO CLOSE! THE STUMPS WERE BEGGING FOR IT!"
+        ],
         "grog": [
           "THE RIGHT IDEA TO SHY. THE BACKING UP WAS THE PROBLEM.",
-          "WORTH THE SHY AT THAT RANGE. THE BATTERS TOOK A BIG RISK."
+          "WORTH THE SHY AT THAT RANGE. THE BATTERS TOOK A BIG RISK.",
+          "SHY AT THE STUMPS, NOBODY BACKING UP. A RISK WORTH TAKING.",
+          "MISSED. THE BATTERS WILL STOP RUNNING TO THAT FIELDER. OR THEY SHOULD.",
+          "A HALF-CHANCE RUN-OUT. THE BATTERS CALLED LATE."
         ]
       }
     },
@@ -221,17 +266,32 @@
       "situation": "maiden",
       "kind": "match",
       "lines": {
-        "bunnings": ["A MAIDEN FROM {w}.", "NOTHING FROM THE OVER. A MAIDEN.", "A MAIDEN. {w} WILL ENJOY THAT."],
+        "bunnings": [
+          "A MAIDEN FROM {w}.",
+          "NOTHING FROM THE OVER. A MAIDEN.",
+          "A MAIDEN. {w} WILL ENJOY THAT.",
+          "A MAIDEN. SIX BALLS OF NOTHING, BEAUTIFULLY DONE.",
+          "MAIDEN OVER. {w} WILL HAVE ENJOYED THAT.",
+          "NO RUNS. A MAIDEN FOR {w}.",
+          "A MAIDEN. THE SCORER HAS HAD A QUIET OVER.",
+          "SIX DOTS. {w} WAS ON THE SPOT."
+        ],
         "lorry": [
           "A MAIDEN! {w} HAS TIED THEM DOWN!",
           "SIX BALLS, NO RUNS! A MAIDEN FOR {w}!",
           "A MAIDEN OVER! {w} HAS GIVEN NOTHING!",
-          "PUT AN M IN THE BOOK! A MAIDEN FOR {w}!"
+          "PUT AN M IN THE BOOK! A MAIDEN FOR {w}!",
+          "MAIDEN! {w} HAS NAILED IT!",
+          "NOTHING OFF THAT OVER! BRILLIANT FROM {w}!"
         ],
         "grog": [
           "A MAIDEN. {w} KEPT IT IN THE CORRIDOR ALL OVER.",
           "A MAIDEN OVER. THE PRESSURE IS QUIETLY BUILDING.",
-          "SIX DOTS. {w} HIT THE SAME SPOT ALL OVER."
+          "SIX DOTS. {w} HIT THE SAME SPOT ALL OVER.",
+          "A MAIDEN. {w} HIT HIS LENGTH SIX TIMES. THAT'S THE JOB.",
+          "MAIDEN FROM {w}. THE BATTERS NEVER GOT A BAD BALL.",
+          "A MAIDEN. THE PRESSURE BUILDS ON THE OTHER BOWLER TOO.",
+          "SIX BALLS, NO RUNS. NOW THE OTHER END HAS TO KEEP IT GOING."
         ]
       }
     },
@@ -242,17 +302,25 @@
         "bunnings": [
           "ANOTHER MAIDEN FROM {w}. BACK-TO-BACK.",
           "TWO MAIDENS IN A ROW FOR {w}.",
-          "ANOTHER MAIDEN. THE BATTERS ARE BECALMED."
+          "ANOTHER MAIDEN. THE BATTERS ARE BECALMED.",
+          "ANOTHER MAIDEN. THE SCOREBOARD HAS NODDED OFF.",
+          "MAIDEN AFTER MAIDEN. VERY RESTFUL.",
+          "A SECOND MAIDEN IN A ROW FROM {w}. THE BATTERS ARE BECALMED, AND KNOW IT."
         ],
         "lorry": [
           "BACK-TO-BACK MAIDENS! {w} IS SQUEEZING THEM!",
           "ANOTHER MAIDEN! THE BATTERS CAN'T GET HIM AWAY!",
-          "ANOTHER MAIDEN! THIS IS A STRANGLEHOLD!"
+          "ANOTHER MAIDEN! THIS IS A STRANGLEHOLD!",
+          "ANOTHER MAIDEN! {w} IS UNPLAYABLE!",
+          "BACK-TO-BACK MAIDENS! INCREDIBLE CONTROL!"
         ],
         "grog": [
           "CONSECUTIVE MAIDENS. SOMEONE WILL HAVE TO TAKE A RISK SOON.",
           "TWO MAIDENS. THAT'S WHERE WICKETS COME FROM.",
-          "BACK-TO-BACK MAIDENS. THE BATTERS HAVE TO FIND A WAY OUT."
+          "BACK-TO-BACK MAIDENS. THE BATTERS HAVE TO FIND A WAY OUT.",
+          "TWO MAIDENS. THE BATTERS HAVE TO TAKE A RISK NOW, AND THEY KNOW IT.",
+          "MAIDEN AGAIN. {w} IS BOWLING DRY. THE WICKET WILL COME FROM THE OTHER END.",
+          "BACK-TO-BACK MAIDENS. THAT'S A SPELL THAT WINS SESSIONS."
         ]
       }
     },

@@ -3,6 +3,7 @@
  * many balls the box rests after saying it (`rest`), the facts its lines may use as {placeholders} beyond
  * the batter {b} and bowler {w}, and, for a situation split by case, the cases there are.
  *
+ * `answer`: a reply to the voice who just spoke, written only for the other two.
  * `short`: lines said in the run-up, kept to RUNUP_CHARS so they're done before he lets go. `exchanges`: the
  * situation's words are exchanges between the voices rather than single lines.
  *
@@ -181,8 +182,8 @@ export const SITUATIONS = {
   thirdRun: { rest: 18 },
 
   // --- The match's state (sim/match-situations.js; finishes.json): the end of a chase, the tail, a Test. ---
-  chaseLastTwo: { rest: 3, facts: ["need", "left"], cases: ["easy", "even", "steep"] },
-  chaseLastOver: { rest: 0, facts: ["need", "left"], cases: ["easy", "even", "steep"] },
+  chaseLastTwo: { rest: 5, facts: ["need", "left"], cases: ["easy", "even", "steep"] },
+  chaseLastOver: { rest: 2, facts: ["need", "left"], cases: ["easy", "even", "steep"] },
   chaseLastBall: { rest: 0, facts: ["need", "left"], cases: ["1", "2", "3", "4", "5", "6", "more"] },
   scoresLevel: { rest: 6, facts: ["need", "left"] },
   closingOut: { rest: 12, facts: ["need", "left"] },
@@ -241,4 +242,28 @@ export const SITUATIONS = {
   phasePowerplayEnd: { rest: 0, facts: ["team", "runs", "wkts", "overs"] },
   phaseLight: { rest: 6, facts: ["light"] },
   phaseLastOverBeforeBreak: { rest: 0, facts: ["brk", "day"] },
+
+  // --- The box's deeper reads over several balls (sim/booth-depth.js; depth.json). ---
+  setUpWorked: { rest: 0, cases: ["swingBack", "swingAway", "shortThenFull", "wideThenStraight"] },
+  boundaryVsField: { rest: 18, facts: ["where"], cases: ["gap", "pastFielder"] },
+  scoringZone: { rest: 30, facts: ["pct"], cases: ["off", "leg"] },
+  quickest: { rest: 60, facts: ["kph"] },
+  firstInningsPar: { rest: 0, facts: ["score", "par", "proj"], cases: ["ahead", "behind", "par"] },
+  redemption: { rest: 0, facts: ["n"] },
+  letoffEnds: { rest: 0, facts: ["gained"] },
+
+  // --- Running jokes through a match (jokes.json) and a quick answer from the other voice (replies.json). ---
+  runningJoke: {
+    rest: 0,
+    exchanges: true,
+    cases: ["pigeon1", "pigeon2", "pigeon3", "tea1", "tea2", "tea3", "notebook1", "notebook2", "notebook3"].concat([
+      "banner1",
+      "banner2",
+      "banner3",
+      "stat1",
+      "stat2",
+      "stat3",
+    ]),
+  },
+  reply: { rest: 0, answer: true, cases: ["shout", "theory", "dry"] },
 };

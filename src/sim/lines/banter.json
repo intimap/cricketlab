@@ -129,6 +129,107 @@
             ["lorry", "FIFTY OVERS! THE PERFECT LENGTH FOR A GAME!"],
             ["bunnings", "AND FOR A LONG LUNCH, BILL. WHICH IS WHY YOU LIKE IT."]
           ]
+        },
+        [
+          ["grog", "THAT OVER WAS ALL ABOUT THE FOURTH STUMP. VERY DISCIPLINED."],
+          ["lorry", "IT WAS ALL ABOUT NOTHING HAPPENING, TONY!"]
+        ],
+        [
+          ["bunnings", "TIDY CRICKET. THE SORT ONE ENJOYS WITH A BISCUIT."],
+          ["lorry", "RICHIE, YOU ENJOY EVERYTHING WITH A BISCUIT!"]
+        ],
+        [
+          ["lorry", "I THINK SOMETHING'S ABOUT TO HAPPEN!"],
+          ["bunnings", "SOMETHING USUALLY IS, BILL. THAT'S CRICKET."]
+        ],
+        [
+          ["grog", "THE CAPTAIN HAS MOVED MID-ON TWO YARDS."],
+          ["bunnings", "THE SCOREBOARD OPERATOR HAS BEEN INFORMED."]
+        ],
+        [
+          ["bunnings", "THE GROUNDSMAN IS WATCHING FROM THE BOUNDARY. HE LOOKS PROUD."],
+          ["grog", "HE SHOULD. THAT PITCH HAS SOMETHING FOR EVERYONE."]
+        ],
+        [
+          ["lorry", "THE BOWLER LOOKS FURIOUS!"],
+          ["grog", "HE ALWAYS LOOKS LIKE THAT, BILL. IT'S HIS FACE."]
+        ],
+        [
+          ["grog", "WATCH THE KEEPER. HE'S STANDING A YARD DEEPER NOW."],
+          ["lorry", "TONY, NOBODY BUT YOU IS WATCHING THE KEEPER!"]
+        ],
+        [
+          ["bunnings", "THE BATTERS ARE HAVING A CHAT MID-PITCH."],
+          ["lorry", "PROBABLY ABOUT LUNCH, RICHIE!"],
+          ["bunnings", "THAT WOULD BE YOU, BILL."]
+        ],
+        [
+          ["lorry", "WHAT A CROWD TODAY! THEY'RE LOVING IT!"],
+          ["bunnings", "THEY'RE LOVING THE SUNSHINE, BILL. THE CRICKET IS INCIDENTAL."]
+        ],
+        [
+          ["grog", "I'D HAVE A SHORT LEG IN FOR THIS BATTER."],
+          ["bunnings", "YOU'D HAVE A SHORT LEG IN FOR THE UMPIRE, TONY."]
+        ],
+        [
+          ["bunnings", "A QUIET OVER. I SHALL SAY NOTHING ABOUT IT."],
+          ["lorry", "YOU JUST DID, RICHIE!"]
+        ],
+        [
+          ["lorry", "THE SPEED GUN SAYS THAT WAS QUICK!"],
+          ["grog", "IT SAID SLOW, BILL. YOU'RE READING THE TEMPERATURE."]
+        ],
+        [
+          ["grog", "THE BALL'S STARTING TO GO SOFT."],
+          ["lorry", "SO IS RICHIE!"],
+          ["bunnings", "I HEARD THAT, BILL."]
+        ],
+        [
+          ["bunnings", "THE UMPIRE HAS ADJUSTED HIS COLLAR. SOMETHING IS AFOOT."],
+          ["grog", "HE'S COLD, RICHIE."]
+        ],
+        [
+          ["lorry", "I'VE GOT A HUNCH ABOUT THE NEXT BALL!"],
+          ["bunnings", "YOUR HUNCHES ARE ROUGHLY AS RELIABLE AS THE WEATHER, BILL."]
+        ],
+        [
+          ["grog", "TIDY STUFF. THE CAPTAIN WILL BE PLEASED."],
+          ["bunnings", "THE BATTERS WILL BE LESS SO."]
+        ],
+        {
+          "formats": ["t20"],
+          "turns": [
+            ["lorry", "THE DJ HAS PLAYED THAT SONG FOUR TIMES NOW!"],
+            ["bunnings", "FIVE, BILL. I'VE BEEN COUNTING. IT'S HELPED."]
+          ]
+        },
+        {
+          "formats": ["t20"],
+          "turns": [
+            ["grog", "THE STRATEGIC TIMEOUT IS COMING UP."],
+            ["lorry", "MY FAVOURITE TIMEOUT! SNACKS!"]
+          ]
+        },
+        {
+          "formats": ["test"],
+          "turns": [
+            ["bunnings", "THE PIGEONS HAVE TAKEN UP RESIDENCE AT THIRD MAN."],
+            ["grog", "THEY'RE THE ONLY ONES WHO'VE STOOD STILL ALL DAY."]
+          ]
+        },
+        {
+          "formats": ["test"],
+          "turns": [
+            ["grog", "SESSION BY SESSION. THAT'S HOW YOU WIN A TEST."],
+            ["lorry", "AND BISCUIT BY BISCUIT, TONY!"]
+          ]
+        },
+        {
+          "formats": ["odi"],
+          "turns": [
+            ["lorry", "WE'RE IN THE MIDDLE OVERS! MY FAVOURITE!"],
+            ["bunnings", "NOBODY'S FAVOURITE IS THE MIDDLE OVERS, BILL."]
+          ]
         }
       ]
     },
@@ -208,7 +309,95 @@
         [
           ["grog", "THEY'RE PLAYING FOR A DRINKS BREAK, I THINK."],
           ["lorry", "SO AM I, TONY! SO AM I!"]
-        ]
+        ],
+        [
+          ["bunnings", "IT'S GONE VERY QUIET OUT THERE."],
+          ["lorry", "THE CALM BEFORE THE STORM, RICHIE!"],
+          ["bunnings", "OR JUST THE CALM, BILL."]
+        ],
+        [
+          ["lorry", "COME ON! SOMEBODY DO SOMETHING!"],
+          ["grog", "THEY ARE DOING SOMETHING, BILL. IT'S CALLED BUILDING PRESSURE."]
+        ],
+        [
+          ["grog", "THIS IS THE PART OF THE GAME NOBODY TALKS ABOUT, BUT IT DECIDES MATCHES."],
+          ["bunnings", "AND YET HERE YOU ARE, TALKING ABOUT IT."]
+        ],
+        [
+          ["bunnings", "I'VE SEEN LIVELIER CHURCH SERVICES."],
+          ["lorry", "AT LEAST THEY'VE GOT SINGING, RICHIE!"]
+        ],
+        [
+          ["lorry", "I'M GOING TO PREDICT A WICKET IN THE NEXT FIVE BALLS!"],
+          ["grog", "YOU SAID THAT TWENTY BALLS AGO, BILL."],
+          ["lorry", "AND I'LL KEEP SAYING IT!"]
+        ],
+        [
+          ["grog", "DOTS ARE DOING THE BOWLING SIDE'S WORK HERE."],
+          ["bunnings", "THE BATTERS APPEAR TO HAVE NO OBJECTION."]
+        ],
+        [
+          ["bunnings", "A SEAGULL HAS LANDED AT SHORT MIDWICKET."],
+          ["grog", "THAT'S A BETTER FIELD PLACING THAN THE CAPTAIN'S."]
+        ],
+        [
+          ["lorry", "THE BATTERS ARE REALLY DIGGING IN!"],
+          ["bunnings", "ANY DEEPER AND THEY'LL FIND OIL."]
+        ],
+        [
+          ["grog", "THE BOWLERS HAVE FOUND A RHYTHM. THE BATTERS HAVEN'T."],
+          ["lorry", "NOBODY'S FOUND A RHYTHM IN THIS COMMENTARY BOX!"]
+        ],
+        [
+          ["bunnings", "THE CROWD HAS STARTED A MEXICAN WAVE."],
+          ["grog", "IT'S THE MOST MOVEMENT WE'VE SEEN IN HALF AN HOUR."]
+        ],
+        [
+          ["lorry", "THIS IS PROPER, OLD-FASHIONED CRICKET!"],
+          ["bunnings", "IT IS CERTAINLY OLD-FASHIONED, BILL."]
+        ],
+        [
+          ["grog", "THE NEXT BOUNDARY WILL RELEASE A LOT OF PRESSURE."],
+          ["bunnings", "THE NEXT BOUNDARY MAY BE SOME TIME AWAY."]
+        ],
+        [
+          ["bunnings", "I'M TOLD THERE'S A TRAFFIC JAM OUTSIDE THE GROUND."],
+          ["lorry", "THERE'S ONE IN THE MIDDLE TOO, RICHIE!"]
+        ],
+        [
+          ["lorry", "MY NOTES SAY THIS PAIR LOVE A QUICK SINGLE!"],
+          ["grog", "THEY HAVEN'T TAKEN ONE IN FOUR OVERS, BILL."],
+          ["lorry", "THEY'RE SAVING THEM UP!"]
+        ],
+        [
+          ["grog", "THE BOWLER IS WAITING. THE BATTER IS WAITING. SOMEONE HAS TO BLINK."],
+          ["bunnings", "I SHALL BLINK, TONY, IF IT HELPS."]
+        ],
+        [
+          ["bunnings", "THE PLAYERS LOOK HOT. THE COMMENTATORS ARE WARM. THE BISCUITS ARE GONE."],
+          ["lorry", "WHO ATE THE BISCUITS?!"]
+        ],
+        {
+          "formats": ["test"],
+          "turns": [
+            ["lorry", "IS THIS WHAT TEST CRICKET IS ALL ABOUT?"],
+            ["bunnings", "YES, BILL. AND I'VE NEVER BEEN HAPPIER."]
+          ]
+        },
+        {
+          "formats": ["test"],
+          "turns": [
+            ["grog", "THIS IS ATTRITIONAL. BOTH SIDES ARE WAITING FOR A MISTAKE."],
+            ["bunnings", "I MADE ONE THIS MORNING. I CAME TO WORK."]
+          ]
+        },
+        {
+          "formats": ["t20", "odi"],
+          "turns": [
+            ["lorry", "THE RUN RATE IS STALLING!"],
+            ["grog", "THE BOWLERS ARE BOWLING WELL, BILL. IT'S ALLOWED."]
+          ]
+        }
       ]
     }
   ]

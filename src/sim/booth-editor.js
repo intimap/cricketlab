@@ -1,4 +1,6 @@
 import { boothChat } from "./booth-chat.js";
+import { depthMemory, depthOverStart } from "./booth-depth.js";
+import { jokeMemory, runningJoke, replyTo } from "./booth-asides.js";
 import { BoothCaller } from "./booth-caller.js";
 import { boothContext } from "./booth-context.js";
 import { boothWords, safeBoothCalls, fillLine } from "./booth-policy.js";
@@ -9,6 +11,10 @@ import { loggedBall, runupRead } from "./runup-reads.js";
 
 /** Moments of the over itself: said as the over ends, before the recap (which otherwise keeps the second voice quiet). */
 const OVER_MOMENTS = new Set(["maiden", "maidenAgain", "bigOver", "tightSpell", "equation"]);
+/** Everything that states the chase's equation shares one rest, so it isn't said ball after ball. */
+const CHASE = new Set(["equation", "closingOut"]);
+/** Over moments that already say the over's runs, so the recap after them leaves its "N from the over" out. */
+const SAYS_RUNS = new Set(["maiden", "maidenAgain", "bigOver"]);
 
 /** Quiet outcomes, said calmly once a passage has gone quiet (no shouting over a run of dots). */
 const CALM = new Set(["defend", "leave", "beaten", "miss", "pad", "stopped", "miscue", "edgeDot", "offCentreDot", "single"]);
@@ -24,7 +30,7 @@ const LEAN = { bowling: 2, shot: 1, match: 0, players: 0, banter: 0 };
 /** Remarks below this priority are everyday reads, said on most balls but not all. */
 const EVERYDAY = 50;
 /** Chance the box has an everyday word on a ball it could talk about. */
-const TALK = 0.85;
+const TALK = 0.75;
 /** No more than this many remarks of one kind in a row, unless it's notable (this priority or more). */
 const KIND_RUN = 2;
 const NOTABLE = 60;
@@ -71,6 +77,12 @@ export class BoothEditor {
   runupOver = null;
   /** Each batter's weakness the bowlers have read (sim/scouting.js), by batting index. */
   weak = new Map();
+  /** The box's notes for its deeper reads (sim/booth-depth.js). */
+  depth = depthMemory();
+  /** The match's running joke (sim/booth-asides.js). */
+  joke = jokeMemory();
+  /** The ball after a wicket: the box lets it breathe, saying only what's notable. */
+  breath = false;
   /** The match memory's moments for the coming ball (Commentary.onMoments), used once. */
   moments = [];
   /** Moments that came on a ball the box spent recapping the over: offered once more, on the next ball. */
@@ -87,20 +99,34 @@ export class BoothEditor {
     // Match the energy to the passage: a quiet spell gets quiet calls.
     if (primary && this.quiet >= QUIET_PASSAGE && CALM.has(primary.category)) primary = calmly(primary);
     this.remember(rec, context.inn);
+    const lead = !SAYS_RUNS.has(rec.moment?.kind);
     const recap =
-      context.applied?.overEnded && context.commentary ? boothChat(context.commentary, context.inn, rng, { rec, fits, hpd }) : [];
+      context.applied?.overEnded && context.commentary
+        ? boothChat(context.commentary, context.inn, rng, { rec, fits, hpd, lead })
+        : [];
     const overMoment = recap.length > 0 && OVER_MOMENTS.has(rec.moment?.kind) ? rec.moment.kind : null;
+    const hush = this.breath;
+    this.breath = !!rec.wicket;
+    const caller = rec.over % 3;
+    const format = formatOf(context.inn);
     const analysis = this.context(rec, hpd, names, rng, fits, {
       ...context,
       lead: (rec.over + 1) % 3,
-      caller: rec.over % 3,
+      caller,
       silent: recap.length > 0 && !overMoment,
       only: overMoment,
+      hush,
     });
     let extra = analysis.calls;
-    // A quiet over ends: after the recap, now and then the two in the box have a word with each other.
-    if (recap.length && !overMoment && !rec.wicket && !rec.boundary && this.quiet >= 3 && rng.random() < BETWEEN_OVERS)
-      extra = this.exchange("betweenOvers", undefined, rec.over % 3, rng, fits, hpd, formatOf(context.inn));
+    const aside = { caller, rng, fits, hpd, format };
+    // A single remark may draw a word from the other voice in the box.
+    if (!recap.length && extra.length === 1) extra = [...extra, ...replyTo(this, extra[0], rec, aside)];
+    // A quiet over ends: after the recap, now and then the two in the box have a word with each other, or the
+    // running joke moves on a stage.
+    if (recap.length && !overMoment && !rec.wicket && !rec.boundary && this.quiet >= 3 && rng.random() < BETWEEN_OVERS) {
+      const joke = runningJoke(this, this.joke, aside);
+      extra = joke.length ? joke : this.exchange("betweenOvers", undefined, caller, rng, fits, hpd, format);
+    }
     const calls = overMoment ? [...extra, ...recap] : [...recap, ...extra];
     const called = primary ? safeBoothCalls([primary], hpd, fitsCall) : [];
     return { calls: [...called, ...safeBoothCalls(calls, hpd, fits)] };
@@ -130,6 +156,7 @@ export class BoothEditor {
       light,
       silent = false,
       only = null,
+      hush = false,
     } = {},
   ) {
     this.ball++;
@@ -169,6 +196,8 @@ export class BoothEditor {
     options.sort((a, b) => b.priority - a.priority);
     for (const option of only ? options.filter((o) => o.topic === only) : options) {
       if (option.priority < EVERYDAY && !chatty) break;
+      // The ball after a wicket breathes: only what's notable.
+      if (hush && option.priority < NOTABLE) break;
       const { situation, kase } = situationOf(option);
       const sit = SITUATIONS[situation];
       if (!sit || (option.key && this.narrativeKeys.has(option.key))) continue;
@@ -176,7 +205,7 @@ export class BoothEditor {
       const key = kase !== undefined ? `${situation}:${kase}` : situation;
       if (this.ball - (this.topics.get(key) ?? -Infinity) < rest) continue;
       // Closely related story names cannot evade a topic cooldown.
-      const group = situation.startsWith("chase") ? "chase" : (SHARED[situation] ?? situation);
+      const group = CHASE.has(situation) || situation.startsWith("chase") ? "chase" : (SHARED[situation] ?? situation);
       if (this.ball - (this.topics.get(group) ?? -Infinity) < rest) continue;
       if (!option.key && option.topic === this.lastTopic && rest > 0) continue;
       const kind = kindOf(situation);
@@ -266,7 +295,8 @@ export class BoothEditor {
   /** At the start of an over: a remark on what's new about it (the powerplay, a Test day...), or null. */
   overStart(inn, match, { caller, rng, fits = () => true } = {}) {
     const format = formatOf(inn);
-    for (const option of overStartSituations(inn, match, format)) {
+    const options = [...overStartSituations(inn, match, format), ...depthOverStart(inn, this.depth, format)];
+    for (const option of options.sort((a, b) => b.priority - a.priority)) {
       const rest = Math.max(OVER_START_REST, SITUATIONS[option.topic]?.rest ?? 0);
       const key = option.case !== undefined && option.case !== null ? `${option.topic}:${option.case}` : option.topic;
       if (this.ball - (this.topics.get(key) ?? -Infinity) < rest) continue;

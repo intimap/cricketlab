@@ -2,6 +2,7 @@ import { broadcastContext } from "./broadcast-context.js";
 import { MOMENT_PRIORITY } from "./booth-moment-lines.js";
 import { ballReads } from "./ball-reads.js";
 import { matchSituations } from "./match-situations.js";
+import { depthSituations } from "./booth-depth.js";
 
 /**
  * Read-only, post-ball context: every situation worth a remark, most important first. The big moments,
@@ -69,7 +70,10 @@ export function boothContext(rec, inn, memory, beforePressure, { narrative, ligh
       add("dropCost", 75, { b: survivor.p.short, gained: survivor.runs - drop.on });
     }
   }
-  for (const option of [...matchSituations(rec, inn, match, format), ...ballReads(rec, inn, format)])
+  const depth = memory.depth
+    ? depthSituations(rec, inn, memory.depth, { log: memory.overLog?.balls, drops: memory.drops, format })
+    : [];
+  for (const option of [...matchSituations(rec, inn, match, format), ...ballReads(rec, inn, format), ...depth])
     options.push({ ...option, facts: { ...facts, ...option.facts } });
   // Lulls may have banter. Never interrupt wickets, boundaries, extras or match endings with a joke.
   if (memory.quiet >= 12 && !rec.wicket && !rec.boundary && !rec.extra?.type && !rec.moment && !inn?.isOver) add("lull", 20);

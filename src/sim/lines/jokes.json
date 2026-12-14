@@ -1,0 +1,232 @@
+{
+  "about": "Running jokes that build through a match, a stage at a time between quiet overs (sim/booth-editor.js runningJoke). Each thread's cases are its stages in order (pigeon1, pigeon2, pigeon3); a stage is an exchange, opened by a voice who isn't calling.",
+  "groups": [
+    {
+      "situation": "runningJoke",
+      "case": "pigeon1",
+      "kind": "banter",
+      "exchanges": [
+        [
+          ["bunnings", "THERE'S A PIGEON AT FINE LEG. IT HASN'T MOVED FOR TWO OVERS."],
+          ["lorry", "HE'S BETTER POSITIONED THAN THE FIELDER, RICHIE!"]
+        ],
+        [
+          ["grog", "THE PIGEON AT FINE LEG IS STANDING TOO SQUARE."],
+          ["bunnings", "I'LL LET HIM KNOW, TONY."]
+        ]
+      ]
+    },
+    {
+      "situation": "runningJoke",
+      "case": "pigeon2",
+      "kind": "banter",
+      "exchanges": [
+        [
+          ["lorry", "THE PIGEON'S STILL THERE! HE'S MOVED TO DEEP SQUARE!"],
+          ["bunnings", "A CAPTAIN'S DECISION, ONE ASSUMES."]
+        ],
+        [
+          ["bunnings", "OUR PIGEON HAS BEEN JOINED BY A SECOND PIGEON."],
+          ["grog", "THAT'S A LEG-SIDE TRAP. VERY SMART."]
+        ]
+      ]
+    },
+    {
+      "situation": "runningJoke",
+      "case": "pigeon3",
+      "kind": "banter",
+      "exchanges": [
+        [
+          ["grog", "THE PIGEONS HAVE GONE. NOBODY MOVED THEM."],
+          ["bunnings", "THEY'VE READ THE SCOREBOARD, TONY. THEY KNOW WHEN IT'S OVER."]
+        ],
+        [
+          ["lorry", "THE PIGEONS HAVE FLOWN OFF! I'LL MISS THEM!"],
+          ["bunnings", "THEY WERE THE MOST CONSISTENT THING OUT THERE, BILL."]
+        ]
+      ]
+    },
+    {
+      "situation": "runningJoke",
+      "case": "tea1",
+      "kind": "banter",
+      "exchanges": [
+        [
+          ["lorry", "SOMEBODY HAS BROUGHT IN A PLATE OF BISCUITS! MARVELLOUS!"],
+          ["grog", "COUNT THEM NOW, BILL. FOR LATER."]
+        ],
+        [
+          ["bunnings", "A PLATE OF BISCUITS HAS ARRIVED IN THE BOX. I SHALL SAY NO MORE."],
+          ["lorry", "YOU'VE SAID PLENTY, RICHIE! PASS THEM OVER!"]
+        ]
+      ]
+    },
+    {
+      "situation": "runningJoke",
+      "case": "tea2",
+      "kind": "banter",
+      "exchanges": [
+        [
+          ["grog", "HALF THE BISCUITS HAVE GONE. I'VE ONLY HAD ONE."],
+          ["lorry", "IT'S BEEN A LONG SPELL, TONY! A MAN NEEDS FUEL!"]
+        ],
+        [
+          ["bunnings", "THE BISCUIT PLATE IS LOOKING RATHER LIKE THE TOP ORDER."],
+          ["lorry", "WHAT, RICHIE? FULL OF PROMISE?"],
+          ["bunnings", "NO, BILL. MOSTLY CRUMBS."]
+        ]
+      ]
+    },
+    {
+      "situation": "runningJoke",
+      "case": "tea3",
+      "kind": "banter",
+      "exchanges": [
+        [
+          ["bunnings", "THE BISCUITS ARE FINISHED. BILL HAS GONE QUIET, WHICH IS A FIRST."],
+          ["lorry", "I'M IN MOURNING, RICHIE!"]
+        ],
+        [
+          ["grog", "THE LAST BISCUIT HAS GONE. I KNOW WHO HAD IT."],
+          ["lorry", "IT WAS A CUSTARD CREAM AND I REGRET NOTHING!"]
+        ]
+      ]
+    },
+    {
+      "situation": "runningJoke",
+      "case": "notebook1",
+      "kind": "banter",
+      "exchanges": [
+        [
+          ["grog", "I'VE WRITTEN A PREDICTION IN MY NOTEBOOK. I'LL REVEAL IT AT THE END."],
+          ["bunnings", "HOW EXCITING. I SHALL TRY TO CONTAIN MYSELF."]
+        ],
+        [
+          ["lorry", "TONY'S GOT HIS LITTLE NOTEBOOK OUT! WHAT ARE YOU WRITING?"],
+          ["grog", "A PREDICTION, BILL. SEALED. YOU'LL FIND OUT."]
+        ]
+      ]
+    },
+    {
+      "situation": "runningJoke",
+      "case": "notebook2",
+      "kind": "banter",
+      "exchanges": [
+        [
+          ["lorry", "IS THE NOTEBOOK PREDICTION STILL ON, TONY?"],
+          ["grog", "I MAY HAVE CROSSED A FEW THINGS OUT."]
+        ],
+        [
+          ["bunnings", "TONY HAS TURNED TO A FRESH PAGE IN HIS NOTEBOOK."],
+          ["grog", "THE FIRST PAGE WAS A WORKING DRAFT, RICHIE."]
+        ]
+      ]
+    },
+    {
+      "situation": "runningJoke",
+      "case": "notebook3",
+      "kind": "banter",
+      "exchanges": [
+        [
+          ["lorry", "COME ON, TONY! THE NOTEBOOK! WHAT DID IT SAY?"],
+          ["grog", "IT SAID 'CRICKET WILL BE PLAYED.' I STAND BY IT."]
+        ],
+        [
+          ["bunnings", "I'VE HAD A LOOK AT TONY'S NOTEBOOK. IT'S A SHOPPING LIST."],
+          ["grog", "THERE'S A FIELD SETTING ON THE BACK, RICHIE."]
+        ]
+      ]
+    },
+    {
+      "situation": "runningJoke",
+      "case": "banner1",
+      "kind": "banter",
+      "exchanges": [
+        [
+          ["lorry", "THERE'S A BANNER IN THE CROWD! 'WE WANT A SIX'!"],
+          ["bunnings", "AN UNREASONABLE DEMAND, BUT A POLITE ONE."]
+        ],
+        [
+          ["bunnings", "A GENTLEMAN IN THE STAND HAS A BANNER. IT SAYS 'HELLO MUM'."],
+          ["grog", "SHE'S PROBABLY WATCHING THE OTHER CHANNEL, RICHIE."]
+        ]
+      ]
+    },
+    {
+      "situation": "runningJoke",
+      "case": "banner2",
+      "kind": "banter",
+      "exchanges": [
+        [
+          ["grog", "THE BANNER HAS BEEN UPDATED. IT NOW SAYS 'WE STILL WANT A SIX'."],
+          ["lorry", "I'M WITH HIM! WE ALL WANT A SIX!"]
+        ],
+        [
+          ["lorry", "THE BANNER MAN HAS A NEW ONE! 'MUM, CALL ME'!"],
+          ["bunnings", "THINGS ARE MOVING QUICKLY IN THAT FAMILY."]
+        ]
+      ]
+    },
+    {
+      "situation": "runningJoke",
+      "case": "banner3",
+      "kind": "banter",
+      "exchanges": [
+        [
+          ["bunnings", "OUR FRIEND WITH THE BANNER HAS PUT IT AWAY. HE'S EATING A PIE."],
+          ["lorry", "THE MAN HAS HIS PRIORITIES, RICHIE!"]
+        ],
+        [
+          ["grog", "THE BANNER'S DOWN. HE'S BEEN TOLD TO SIT DOWN BY THE ROW BEHIND."],
+          ["bunnings", "THE FIRST SUCCESSFUL APPEAL OF THE DAY."]
+        ]
+      ]
+    },
+    {
+      "situation": "runningJoke",
+      "case": "stat1",
+      "kind": "banter",
+      "exchanges": [
+        [
+          ["bunnings", "A STATISTIC: NO BOWLER HAS EVER TAKEN A WICKET WITH THE BALL BEFORE HE BOWLED IT."],
+          ["lorry", "RICHIE, WHERE DO YOU FIND THESE?"]
+        ],
+        [
+          ["bunnings", "I'M TOLD THIS IS THE FOURTH-WARMEST TUESDAY SINCE RECORDS BEGAN."],
+          ["grog", "IT'S SATURDAY, RICHIE."]
+        ]
+      ]
+    },
+    {
+      "situation": "runningJoke",
+      "case": "stat2",
+      "kind": "banter",
+      "exchanges": [
+        [
+          ["lorry", "GOT ANY MORE STATS FOR US, RICHIE?"],
+          ["bunnings", "THREE OF THE LAST FOUR BALLS HAVE BEEN BOWLED. THE OTHER IS COMING."]
+        ],
+        [
+          ["grog", "RICHIE'S STATISTICIAN HAS SENT A NOTE UP. IT JUST SAYS 'PLEASE STOP'."],
+          ["bunnings", "HE'LL COME ROUND, TONY. THEY ALWAYS DO."]
+        ]
+      ]
+    },
+    {
+      "situation": "runningJoke",
+      "case": "stat3",
+      "kind": "banter",
+      "exchanges": [
+        [
+          ["bunnings", "ONE LAST STATISTIC. THAT'S THE LAST STATISTIC I SHALL OFFER TODAY."],
+          ["lorry", "IS THAT A STATISTIC, RICHIE?"],
+          ["bunnings", "IT IS NOW, BILL."]
+        ],
+        [
+          ["lorry", "RICHIE'S PUT HIS STATS BOOK AWAY! A HISTORIC MOMENT!"],
+          ["bunnings", "THE FIRST TIME SINCE NINETEEN SEVENTY-NINE, BILL."]
+        ]
+      ]
+    }
+  ]
+}

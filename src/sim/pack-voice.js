@@ -47,7 +47,7 @@ function render(entry, ctx) {
     b: names.b,
     w: names.w,
     f: rec.dropped || rec.wicket?.fielder,
-    r: rec.total,
+    r: NUMBER_WORDS[rec.total] ?? rec.total,
     s: rec.shotName,
     n: rec.moment?.n,
     k: typeof k === "number" ? (NUMBER_WORDS[k] ?? String(k)) : k,

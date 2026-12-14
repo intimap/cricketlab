@@ -50,12 +50,12 @@ function fitCalls(text, who, fits) {
 }
 
 /** The outgoing commentator resets the score before the change of ends. */
-export function boothChat(comm, inn, rng, { fits = fitsPanel, hpd = "" } = {}) {
+export function boothChat(comm, inn, rng, { fits = fitsPanel, hpd = "", lead = true } = {}) {
   const snapshot = comm?.narrative?.lastOver;
   if (!snapshot || snapshot.number !== (inn?.overNo ?? 0) - 1 || inn.legal % 6 !== 0) return [];
   const key = `over:${snapshot.number}`;
   if (comm.chatMemory.has(key)) return [];
-  const calls = safeBoothCalls(fitCalls(getOverSummary(inn, snapshot), snapshot.number % 3, fits), hpd, fits);
+  const calls = safeBoothCalls(fitCalls(getOverSummary(inn, snapshot, { lead }), snapshot.number % 3, fits), hpd, fits);
   if (calls.length) comm.chatMemory.add(key);
   return calls;
 }

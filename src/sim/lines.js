@@ -9,6 +9,9 @@ import reads from "./lines/reads.json" with { type: "json" };
 import finishes from "./lines/finishes.json" with { type: "json" };
 import banter from "./lines/banter.json" with { type: "json" };
 import memory from "./lines/memory.json" with { type: "json" };
+import depth from "./lines/depth.json" with { type: "json" };
+import jokes from "./lines/jokes.json" with { type: "json" };
+import replies from "./lines/replies.json" with { type: "json" };
 import { SITUATIONS } from "./situations.js";
 
 /**
@@ -26,7 +29,7 @@ import { SITUATIONS } from "./situations.js";
  * { "turns": [...], "formats": [...] } to narrow one to a format.
  */
 
-export const LINE_FILES = { calls, results, overs, stories, moments, colour, scene, reads, finishes, banter, memory };
+export const LINE_FILES = { calls, results, overs, stories, moments, colour, scene, reads, finishes, banter, memory, depth, jokes, replies };
 export const VOICES = ["bunnings", "lorry", "grog"];
 export const KINDS = ["call", "shot", "bowling", "match", "players", "banter"];
 export const FORMATS = ["t20", "odi", "test"];

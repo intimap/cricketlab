@@ -235,7 +235,8 @@ src/
     commentators.js   commentary voices and compatible booth entry points
     lines.js          the commentary's words, loaded from lines/*.json: per voice, per case, by format
     lines/            the line files (JSON): calls, results, overs, stories, moments, colour, scene, reads,
-                      finishes, banter, memory (the match memory's moments)
+                      finishes, banter, memory (the match memory's moments), depth (the deeper reads), jokes
+                      (running jokes, a stage at a time), replies (one voice answering another)
     situations.js     every situation the lines are for: its rest, its {facts} and its cases
     booth-editor.js   every ball: the caller's call, then a remark (or an exchange) from the other two voices;
                       the run-up remark and the start-of-over remark; the voice lean and no-repeat memory
@@ -244,6 +245,9 @@ src/
     runup-reads.js    the pattern of the over so far, read as the bowler runs in (never the ball in his hand)
     booth-caller.js   factual outcome classification and fresh calls for how the ball ended
     booth-context.js  read-only match situations and story priorities
+    booth-depth.js    the deeper reads over several balls: a set-up paying off, a boundary against the field, a
+                      batter's favourite side, the quickest ball, a first innings against par, amends, a let-off out
+    booth-asides.js   the running jokes that build through a match, and the other voice's quick answer to a remark
     booth-stories.js  personality-specific analysis, reactions and banter
     booth-chat.js     between-balls chat topics for the box
     booth-policy.js   final HPD duplication and booth line validation
@@ -520,14 +524,21 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   `node tools/lines-report.mjs` (or `... thin`, or `... banter`) counts the lines per situation, voice and format
   and flags the thin ones: the place to write more. `node tools/commentary-transcript.mjs t20|odi|test [seed]`
   plays a match through the commentary and prints what's said, with how often the box spoke (aim: about two
-  balls in three) and what it said most. **A new situation** needs an entry in `sim/situations.js`,
+  balls in three) and what it said most; `tools/commentary-play.mjs` is the match it plays, shared with
+  `tools/commentary-truth.test.mjs`, which checks the box never claims what isn't so (a chase won before it is,
+  an over's runs said twice, the equation ball after ball); `tools/commentary-variety.mjs` counts repeats (printed
+  at the end of a transcript), and `tools/commentary-variety.test.mjs` keeps them low. **A new situation** needs an entry in `sim/situations.js`,
   its lines, and the code that spots it (`sim/booth-context.js` for remarks after the ball).
   **How the box chooses:** after each ball, every true situation is ranked (`sim/booth-context.js`: the big
-  moments, `sim/match-situations.js` and the everyday reads in `sim/ball-reads.js`); the first that isn't
+  moments, `sim/match-situations.js`, the everyday reads in `sim/ball-reads.js` and the deeper reads over several
+  balls in `sim/booth-depth.js`); the first that isn't
   resting is said, by the voice its kind leans to (Grog the bowling, Lorry the shots, Bunnings the match, the
   players and the quips), never by the caller. Everyday reads are said on most balls, not all; no kind gets
   more than two in a row unless it's notable; a written line isn't said twice in a match until its pool runs
-  dry. Quiet passages and quiet overs' ends can bring an exchange between two voices. As the bowler runs in,
+  dry. Quiet passages and quiet overs' ends can bring an exchange between two voices, or
+  the next stage of the match's running joke (`sim/booth-asides.js`); now and then the other voice answers a
+  remark (a dry word after Lorry's shouting over a boundary). The ball after a wicket breathes: only what's
+  notable is said. As the bowler runs in,
   a pattern in the over so far (`sim/runup-reads.js`) gets a short word, once an over; at the start of an
   over, what's new (the powerplay, a Test's new day, the follow-on).
   The rest: `sim/call.js` owns the factual play description (HPD), which every line is checked against

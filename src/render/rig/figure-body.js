@@ -166,11 +166,14 @@ export function drawTrunk(pen) {
   // From behind, his number across his back once he's big enough on screen to read it.
   const kit = pen.kit;
   if (kit.number && pen.ppm > 38 && toCamera < -0.5 && !pen.umpire) {
-    const back = pen.screen(add3(add3(s.chest, mul3(s.chestUp, 0.03)), mul3(s.facing, -0.12)));
-    drawText(String(kit.number), back.x, back.y - 3, {
+    const back = pen.screen(add3(add3(s.chest, mul3(s.chestUp, 0.03)), mul3(s.facing, -0.09)));
+    // Twice the size once he's twice as big as the far-end figures.
+    const big = pen.ppm >= 78;
+    drawText(String(kit.number), back.x, back.y - (big ? 6 : 3), {
       align: "center",
       color: kit.numberColour ?? kit.cap ?? "#1d1d22",
       shadow: null,
+      scale: big ? 2 : 1,
     });
   }
 }
@@ -225,14 +228,14 @@ function drawPad(pen, hip, knee, ankle, front) {
   const pad = tones(PAD, PAD_SHADE);
   const roll = add3(knee, mul3(front, 0.02));
   limb(pen, [mix3(knee, hip, 0.2), roll, mix3(knee, ankle, 0.5), ankle], [0.07, 0.08, 0.072, 0.066], pad);
-  if (pen.ppm < 30 || dot3(front, pen.toCamera) < 0.25) return;
+  const facing = dot3(front, pen.toCamera);
+  if (pen.ppm < 30 || Math.abs(facing) < 0.25) return;
   const sideways = unit3(cross3(front, sub3(ankle, knee)));
-  for (const off of [-0.028, 0.028]) {
-    const cane = (k, out) => pen.screen(add3(add3(mix3(knee, ankle, k), mul3(front, out)), mul3(sideways, off)));
-    const a = cane(0.2, 0.068);
-    const b = cane(0.9, 0.058);
-    drawLine(a.x, a.y, b.x, b.y, 1, PAD_SHADE);
-  }
+  const at = (k, out, off) => pen.screen(add3(add3(mix3(knee, ankle, k), mul3(front, out)), mul3(sideways, off)));
+  const stroke = (a, b) => drawLine(a.x, a.y, b.x, b.y, 1, PAD_SHADE);
+  // Canes down its face; from behind, the straps across the back of his leg.
+  if (facing > 0) for (const off of [-0.028, 0.028]) stroke(at(0.2, 0.068, off), at(0.9, 0.058, off));
+  else for (const k of [0.12, 0.46, 0.8]) stroke(at(k, -0.05, -0.045), at(k, -0.05, 0.045));
 }
 
 /** A boot on the foot's heel, ball and toes (rig/extremities.js): the upper over the instep, a light sole under it. */
@@ -268,7 +271,9 @@ export function drawArm(pen, side, opts = {}) {
       limb(pen, [mix3(elbow, hand, 0.76), mix3(elbow, hand, 0.9)], [0.04, 0.038], band);
     }
   }
-  drawHand(pen, side, hand, fingers);
+  // (Or left off, for drawing over what it holds: the striker's gloves go over his bat.)
+  if (opts.hand === false) return;
+  drawHand(pen, side);
   const knuckles = mix3(hand, fingers, 0.5);
   if (opts.finger) limb(pen, [knuckles, add3(knuckles, v3(0, 0.1, 0))], [0.015, 0.013], pen.skin, true);
   if (opts.ball) {
@@ -291,10 +296,12 @@ function hemLine(pen, from, end, r) {
 
 /**
  * A mitten hand: the palm on from the wrist, the fingers together to their tips, and a thumb off the side,
- * forward and in towards his middle as it is with the palms in; bigger in batting or keeping gloves.
+ * forward and in towards his middle as it is with the palms in; bigger in batting or keeping gloves, and a
+ * batting glove's cuff in his team's colour.
  */
-function drawHand(pen, side, hand, fingers) {
+export function drawHand(pen, side) {
   const s = pen.skeleton;
+  const [hand, fingers] = [s[`hand${side}`], s[`fingers${side}`]];
   const along = sub3(fingers, hand);
   const dir = unit3(along, v3(0, -1, 0));
   const reach = length3(along);
@@ -305,14 +312,20 @@ function drawHand(pen, side, hand, fingers) {
     ? [0.031, 0.036, 0.024, 0.015]
     : pen.keeper
       ? [0.05, 0.064, 0.052, 0.03]
-      : [0.042, 0.05, 0.04, 0.025];
+      : [0.047, 0.056, 0.046, 0.026];
   const base = add3(hand, mul3(dir, reach * 0.15));
   const end = add3(add3(hand, mul3(dir, reach * 0.42)), mul3(thumbWay, 0.032 + (pen.glove ? 0.016 : 0)));
-  // Flat, in one tone: shading over something this small only speckles it.
+  // Flat, in one tone, unless he's big: shading over something this small only speckles it.
   // (No thumb on a figure too small to show one.)
-  const drawThumb = () => pen.ppm >= 20 && limb(pen, [base, end], [thumb * 1.2, thumb], t, true);
+  const flat = pen.ppm < 40;
+  const drawThumb = () => pen.ppm >= 20 && limb(pen, [base, end], [thumb * 1.2, thumb], t, flat);
   const inFront = dot3(thumbWay, pen.toCamera) > 0;
   if (!inFront) drawThumb();
-  limb(pen, [hand, add3(hand, mul3(dir, reach * 0.5)), fingers], [wrist, palm, tip], t, true);
+  limb(pen, [hand, add3(hand, mul3(dir, reach * 0.5)), fingers], [wrist, palm, tip], t, flat);
+  // A batting glove's team colour, on the back of the hand.
+  if (pen.glove && !pen.keeper && pen.ppm >= 40) {
+    const back = pen.screen(add3(add3(hand, mul3(dir, reach * 0.4)), mul3(thumbWay, -0.012)));
+    fillCircle(back.x, back.y, 0.022 * pen.ppm, pen.gloveTrim);
+  }
   if (inFront) drawThumb();
 }

@@ -253,7 +253,7 @@ export function solveBatterSkeleton(pose) {
 }
 
 /** A boot's heel, ball and toe tip (rig units), as batter-surfaces.js draws it: turned by its toe yaw, the heel raised. */
-function footPoints(skeleton, name) {
+export function footPoints(skeleton, name) {
   const ankle = skeleton[`${name}Foot`];
   const yaw = skeleton[`${name}ToeYaw`];
   const heel = skeleton[`${name}Heel`];

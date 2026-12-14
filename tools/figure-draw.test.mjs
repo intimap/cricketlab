@@ -158,3 +158,32 @@ test("each colour's tones run lit, as it is, shade, deep shade; and a surface's 
   assert.equal(toneFacing({ x: 1, y: 0, z: 0 }, light, t), t.base);
   assert.equal(toneFacing({ x: 0, y: -1, z: 0 }, light, t), t.deep);
 });
+
+import { drawBatter } from "../src/render/batter/batter-rig.js";
+import { batterFigure } from "../src/render/batter/batter-figure.js";
+import { BATTER_CLIPS, sampleBatterMotion } from "../src/render/batter/batter-motion-all.js";
+import { solveBatterSkeleton } from "../src/render/batter/batter-skeleton.js";
+
+test("the striker draws through every stroke, from either end, either hand, at game size and zoomed", () => {
+  for (const [name, clip] of Object.entries(BATTER_CLIPS))
+    for (const k of [0, 0.3, 0.5, 0.7, 1]) {
+      const pose = sampleBatterMotion(name, clip.start + (clip.end - clip.start) * k);
+      for (const front of [false, true])
+        for (const hand of ["right", "left"])
+          for (const scale of [0.4, 1, 2]) {
+            const n = drawn(() => drawBatter(320, 300, scale, pose, { ...KIT, hand, grip: "#2b2b33" }, 8, front));
+            assert.ok(n > 40, `${name} at ${k}: only ${n} rectangles`);
+          }
+    }
+});
+
+test("in his guard the striker shows his back from behind, his gloves round the handle", () => {
+  const sk = solveBatterSkeleton(sampleBatterMotion("straightDrive", BATTER_CLIPS.straightDrive.start));
+  const f = batterFigure(sk);
+  // The camera behind him looks up the pitch (+z): his back is towards it.
+  assert.ok(f.facing.z > 0.3);
+  // Each glove's middle is on the handle, where his hand grips it.
+  const U = 94 / 1.8;
+  const grip = { x: -sk.topHand.x / U, y: sk.topHand.y / U, z: sk.topHand.z / U };
+  assert.ok(length3(sub3(mix3(f.handL, f.fingersL, 0.45), grip)) < 0.01);
+});

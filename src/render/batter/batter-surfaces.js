@@ -44,7 +44,10 @@ function boot(ankle, yaw, heel) {
 const SHOW_TURN = 1.5;
 const shown = (yaw) => Math.max(-Math.PI / 2, Math.min(Math.PI / 2, yaw * SHOW_TURN));
 
-/** Cloth panels and boots follow the same XYZ hip, shoulder and foot rotations as the bones. */
+/**
+ * Cloth panels and boots following the same XYZ hip, shoulder and foot rotations as the bones: the old box
+ * drawing's, kept for the footwork checks (tools/batter-footwork.test.mjs); he's drawn by batter-figure.js now.
+ */
 export function batterSurfaces(skeleton, front = false) {
   const { pelvis, chest } = skeleton;
   const hipTurn = shown(skeleton.hipTurn);
@@ -65,13 +68,4 @@ export function batterSurfaces(skeleton, front = false) {
     ],
     number: backPoint(add3(chest, { x: 0, y: -6, z: 0 }), shoulderTurn, 4),
   };
-}
-
-export function drawCloth(panels, colour, shade, poly) {
-  for (const panel of panels) poly(panel.points, panel.kind === "side" ? shade : colour);
-}
-
-export function drawBoot(panels, poly) {
-  for (const panel of panels)
-    poly(panel.points, panel.kind === "sole" ? "#d8d7cd" : panel.kind === "side" ? "#252c29" : "#3a3a3a");
 }

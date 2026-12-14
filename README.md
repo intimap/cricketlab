@@ -339,7 +339,9 @@ src/
       bowler-skeleton.js  his joints on the shared skeleton (render/rig/): his own height and build, the bowling arm straight
       bowler-draw.js    drawing him (render/rig/figure-draw.js) from either end
     batter/           the striker
-      batter-rig.js     pixel-art striker drawing; re-exports poses and the projected rig for older callers
+      batter-rig.js     the striker's drawing (shadows, his bat); re-exports poses and the projected rig for older callers
+      batter-figure.js  the striker on the shared figure drawing (render/rig/): his skeleton as the shared one, gloves
+                        round the handle, his bat over him
       batter-poses.js   legacy stances, pose blending and whole-body reach
       batter-skeleton.js  canonical XYZ joints, fixed-length 3D IK, planted feet and rigid hand grip; sized from render/rig/,
                         and named as the shared skeleton's joints in metres (batterJoints)
@@ -449,7 +451,7 @@ src/
 netlify/
   functions/scores.mjs  the shared high-score service on Netlify (/api/scores)
   score-table.mjs       its tables: checks scores, keeps each table's best 200, safe against saves at once
-tools/                frame sheets (bowler-sheet.mjs, tools/sheets/figure-sheet.html for every figure pose, ground-sheet.mjs for every view of a map-built ground, with tools/sheets/; ground-templates.mjs and fit-painted.mjs for painting over one), balance reports (sim-report.mjs; bowling-report.mjs for the player's bowling, batting-report.mjs for his batting, test-report.mjs for Tests, weather-report.mjs per weather), one-file build, art generators (tools/art/), tests (*.test.mjs), batter-snaps.mjs (animation jolts)
+tools/                frame sheets (bowler-sheet.mjs, tools/sheets/figure-sheet.html for every figure pose, tools/sheets/batter-sheet.html for the striker's strokes, ground-sheet.mjs for every view of a map-built ground, with tools/sheets/; ground-templates.mjs and fit-painted.mjs for painting over one), balance reports (sim-report.mjs; bowling-report.mjs for the player's bowling, batting-report.mjs for his batting, test-report.mjs for Tests, weather-report.mjs per weather), one-file build, art generators (tools/art/), tests (*.test.mjs), batter-snaps.mjs (animation jolts)
 ```
 
 The rule of thumb: `sim/` knows nothing about the screen, `engine/` knows nothing about cricket, and

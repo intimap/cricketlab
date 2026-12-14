@@ -59,6 +59,8 @@ export function drawHead(pen, opts = {}) {
   if (style === "long" || (helmet && style === "curly")) pieces.push({ p: at(-0.055, -0.07, 0), r: 0.08, t: hair, nape: true });
   const peak = wear === "cap" ? capPeak(pen, at, kit) : helmet ? helmetPeak(pen, at, kit) : null;
   if (peak && toCamera <= 0) peak();
+  // Turned away, the grille's edge shows past the helmet only where his head is turned a little.
+  if (helmet && toCamera <= -0.3) grille(pen, at);
   if (helmet) helmetHead(pen, pieces, at, toCamera, ball, kit);
   else {
     // Unless he's turned away, the face goes over the skull (in profile they're as near as each other).
@@ -83,6 +85,8 @@ export function drawHead(pen, opts = {}) {
   }
   if (peak && toCamera > 0) peak();
   if (helmet && toCamera > -0.3) grille(pen, at);
+  // From behind, the guard over the back of his neck.
+  if (helmet && toCamera < -0.3) neckGuard(pen, at, kit);
   // Bare-headed from behind with short hair, the crown of his head catches the light.
   if (!wear && style !== "bald" && toCamera < -0.3 && R >= 4) {
     fillCircle(c.x + pen.side * R * 0.35, c.y - R * 0.45, R * 0.28, hair.lit);
@@ -144,6 +148,12 @@ function helmetHead(pen, pieces, at, toCamera, ball, kit) {
   if (open <= 0) return;
   ball(at(0.05 + 0.05 * (1 - open), -0.035, 0), 0.035 + 0.04 * open, pieces[1].t);
   if (open > 0.6) face(pen, at, toCamera, 0.112 * pen.ppm, null, kit, true);
+}
+
+/** A helmet's neck guard: a flap below the back of the shell, darker than it. */
+function neckGuard(pen, at, kit) {
+  const pts = [at(-0.1, -0.07, -0.07), at(-0.1, -0.07, 0.07), at(-0.085, -0.13, 0.055), at(-0.085, -0.13, -0.055)];
+  fillPolygon(pts.map(pen.screen), darken(kit.cap, 30));
 }
 
 /** The helmet's grille: bars across the front of his face, seen face on or end on in profile. */

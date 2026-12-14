@@ -76,7 +76,7 @@ export function drawBanners(banners, now) {
     const fade = age > b.dur - 0.25 ? (b.dur - age) / 0.25 : 1;
     if (fade <= 0.05) continue;
     // The words only, outlined: no strip behind them to hide the play. An announcement (b.display, a palette) and
-    // a big banner (b.big, its colour's palette) are in the display font, when it has every letter.
+    // a big banner, callout or flash notice (b.big, its colour's palette) are in the display font, when it has every letter.
     const palette = b.display ?? (b.big && displayHas(b.text) ? bannerPalette(b.color) : null);
     if (palette) {
       const fit = Math.max(2, Math.min(scale, Math.floor(584 / displaySize(b.text, 1).w)));

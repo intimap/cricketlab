@@ -239,13 +239,14 @@ export class MatchScene {
     drawTimed(this, () => drawMatch(this));
   }
 
-  banner(text, color, dur, scale, y, t0 = this.now) {
-    this.banners.push({ text, color, t0, dur, scale, y });
+  /** `big`: in the display font, as callouts (scale 3 and up), flash notices and big banners are. */
+  banner(text, color, dur, scale, y, t0 = this.now, big = scale >= 3) {
+    this.banners.push({ text, color, t0, dur, scale, y, big });
   }
 
   /** Small notice near the top of the screen. */
   flash(text, color = COLORS.cream) {
-    this.banner(text, color, 1, 2, 40);
+    this.banner(text, color, 1, 2, 40, this.now, true);
   }
 
   /** Big centre-screen announcement. */

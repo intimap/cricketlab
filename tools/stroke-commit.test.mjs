@@ -11,8 +11,11 @@ import { worstJolt } from "./batter-snaps.mjs";
 const ARRIVE = 0.47;
 const JOINTS = ["head", "chest", "pelvis", "topHand", "batToe", "frontFoot", "backFoot", "frontKnee", "backKnee", "frontElbow"];
 
-/** The player's drive pressed at `press` (ball time, s): the striker's joints frame by frame at 60 fps. */
-export function lateDrive(press) {
+/**
+ * The player's drive pressed at `press` (ball time, s): the striker's joints frame by frame at 60 fps. `stick`:
+ * played on the bat's stick, pulled back from `stick` s (all the way in 0.1 s) and pushed forward at `press`.
+ */
+export function lateDrive(press, stick = null) {
   const scene = { human: "bat", now: 0, arrival: () => ARRIVE, inn: { striker: 0, bat: [{ p: { bat: { footwork: 0.5 } } }] } };
   const ball = [
     { x: 0, y: 0.7, z: 20 },
@@ -28,10 +31,16 @@ export function lateDrive(press) {
   Object.assign(cur, { defendAt: null, leaveAt: null, stickLift: 0, feet: null, shot: null });
   const frames = [];
   for (let t = 0; t <= 1; t += 1 / 60) {
+    if (stick !== null && !cur.shot) {
+      cur.stickLift = Math.min(1, Math.max(0, (t - stick) / 0.1));
+      cur.stickDepth = cur.stickLift * 0.7;
+    }
     if (!cur.shot && t >= press) {
+      // On the stick the bat's already up: it comes down from the press (scenes/match-input.js commitSwing).
+      const lifted = stick !== null;
       cur.swingType = "drive";
-      cur.backliftAt = press;
-      cur.swingAt = press + BACKLIFT_TIME;
+      cur.backliftAt = lifted ? press - BACKLIFT_TIME : press;
+      cur.swingAt = lifted ? press : press + BACKLIFT_TIME;
       cur.shot = { type: "drive", charge: NORMAL_CHARGE, feet: { stride: "forward", across: 0, from: press } };
     }
     scene.now = t;
@@ -49,5 +58,24 @@ test("a drive pressed while the bat's lifting out of the way doesn't jolt back t
       jolt < Math.max(25, before * 1.5),
       `pressed ${into}s into the lift: jolt ${jolt.toFixed(1)} at ${t.toFixed(2)}s (${joint})`,
     );
+  }
+});
+
+test("on the stick, the bat held up stays up until the swing, which fades in from it", () => {
+  for (const [from, press] of [
+    [0.1, 0.385],
+    [0.1, 0.3],
+    [0.3, 0.43],
+    [0, 0.2],
+  ]) {
+    const frames = lateDrive(press, from);
+    // Up once: until the press the bat never drops back from the height it's reached (y up, rig units).
+    let top = -Infinity;
+    for (const f of frames.filter((x) => x.t < press)) {
+      top = Math.max(top, f.joints[4].y);
+      assert.ok(f.joints[4].y > top - 5, `held from ${from}s, pressed ${press}s: the bat dropped at ${f.t.toFixed(2)}s`);
+    }
+    const { jolt, t, joint } = worstJolt(frames.filter((x) => x.t >= press - 0.05));
+    assert.ok(jolt < 30, `held from ${from}s, pressed ${press}s: jolt ${jolt.toFixed(1)} at ${t.toFixed(2)}s (${joint})`);
   }
 });

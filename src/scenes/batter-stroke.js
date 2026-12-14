@@ -51,7 +51,8 @@ export function attemptedStroke(cur) {
 export function rigStroke(scene, cur) {
   if (!cur.delivery) return null;
   if (!cur.shot) {
-    if (scene.human !== "bat") return null;
+    // No shot yet: the bat lifts out of the way, unless he's holding it up on the stick (scenes/bat-stick.js).
+    if (scene.human !== "bat" || cur.stickLift > 0) return null;
     return { name: "leave", type: "leave", contactAt: scene.arrival("drive"), window: 0.22, frontFoot: false };
   }
   const type = cur.shot.type ?? cur.swingType;

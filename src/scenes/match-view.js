@@ -150,12 +150,15 @@ function drawClose(scene) {
   const live = cur?.play?.live;
   drawRough(inn.pitch, w);
   const sprites = [];
+  // Everyone watching keeps his eyes on the ball once it's bowled.
+  const watched = ballPosition(scene);
+  const lookAt = watched ? projectClose(watched.x, watched.y, watched.z) : null;
   // Figures right by the camera are held to the striker's size; anyone behind it isn't drawn.
   const figure = (x, z, height, opts) => {
     if (closeDepth(z) < -1) return;
     const p = projectClose(x, 0, z);
     const ppm = Math.min(closePixelsPerMetre(z), NEAR_PIXELS_PER_METRE);
-    drawFigure(p.x, p.y, height * ppm, { ...opts, back: fromBowler && z > MID_PITCH });
+    drawFigure(p.x, p.y, height * ppm, { lookAt, ...opts, back: fromBowler && z > MID_PITCH });
   };
 
   const rec = cur?.done?.rec;
@@ -323,7 +326,7 @@ function drawBowler(scene, bowler, kit, w) {
   const root = projectClose(bowler.x * w, 0, z);
   const ppm = Math.min(closePixelsPerMetre(z), NEAR_PIXELS_PER_METRE);
   const sx = projectClose((bowler.x + 0.1) * w, 0, z).x > root.x ? 1 : -1;
-  const skeleton = bowlerSkeleton(bowler.rig.action, kit.height);
+  const skeleton = bowlerSkeleton(bowler.rig.action, kit.height, kit.build);
   // The ball is in his hand until it's bowled.
   const ball = scene.cur?.delivery ? null : BALL_IN_HAND[scene.ballKind];
   const view = { root, ppm, line: bowler.rig.line, sx, away: closeFromBowlerEnd() ? -1 : 1, mirror: bowler.rig.arm };

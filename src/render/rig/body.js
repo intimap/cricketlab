@@ -16,7 +16,15 @@ export const BODY = {
   ankle: 0.07,
   upperArm: 0.31,
   forearm: 0.35,
+  // The finer parts: the foot from the ankle (back to the heel, on to the ball of the foot, then the toes)
+  // and the hand from the wrist to the fingertips, open.
+  heel: 0.05,
+  ball: 0.15,
+  toes: 0.07,
+  hand: 0.17,
 };
+/** How much of the spine is below the chest (the middle of the ribcage), where the back bends. */
+export const CHEST_SHARE = 0.55;
 /** The striker's height when his kit gives none: his 37 strokes are drawn for a 1.8 m player. */
 export const BATTER_REF_HEIGHT = 1.8;
 /** The same body at the striker's reference height (older callers). */

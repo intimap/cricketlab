@@ -1,5 +1,5 @@
 import { add3, v3 } from "./vec3.js";
-import { trunk, leg, arm, skeletonOf, plantedPelvis, RAD } from "./skeleton.js";
+import { trunk, leg, arm, skeletonOf, plantedPelvis, shoulderFor, RAD } from "./skeleton.js";
 import { pose, ELBOWS_BACK, ELBOWS_OUT, THROW, DIVE, CATCH, keyframes, mixSpecs } from "./figure-moves.js";
 
 export { mixSpecs };
@@ -11,7 +11,9 @@ export { mixSpecs };
  * knees and elbows. Moves with a phase (a throw, a dive, a catch) are keyframes eased between, so nothing snaps.
  *
  * A spec: { pelvis, hips, shoulders, pitch, roll, feet: [left, right], hands: [left, right],
- *           elbows?: [left, right] (where each elbow bends towards, from its shoulder), bat?: (the bat's way) }.
+ *           elbows?: [left, right] (where each elbow bends towards, from its shoulder), bat?: (the bat's way),
+ *           curl?: the back's bend (degrees, minus arches), look: [turn, nod] (degrees), toes: [left, right]
+ *           (degrees pointed), fingers: [left, right] ([right, up, forward, weight]) }.
  */
 
 /** Walking, running at the camera, or sprinting side-on: legs and arms swinging against each other. */
@@ -37,9 +39,13 @@ function gait(phase, g) {
       [-0.22, g.hand, -g.swing * s + g.carry],
       [0.22, g.hand, g.swing * s + g.carry],
     ],
+    // Heel to toe: the foot ahead lands on its heel, toes up; the one behind pushes off its toes.
+    toes: [g.push * Math.max(0, -s) - g.strike * Math.max(0, s), g.push * Math.max(0, s) - g.strike * Math.max(0, -s)],
   });
 }
 const WALK = {
+  push: 15,
+  strike: 8,
   sway: 0.035,
   twist: 6,
   stride: 0.22,
@@ -53,6 +59,8 @@ const WALK = {
   carry: 0.02,
 };
 const RUN = {
+  push: 30,
+  strike: 10,
   sway: 0.02,
   twist: 9,
   stride: 0.32,
@@ -66,6 +74,8 @@ const RUN = {
   carry: 0.12,
 };
 const SPRINT = {
+  push: 40,
+  strike: 6,
   sway: 0.012,
   twist: 12,
   stride: 0.55,
@@ -89,6 +99,12 @@ const POSES = {
     pose({
       pelvis: [0, 0.52, 0],
       pitch: 28,
+      look: [0, -12],
+      // Gloves open to the ball, fingers forward and down.
+      fingers: [
+        [0, -0.3, 1, 0.6],
+        [0, -0.3, 1, 0.6],
+      ],
       feet: [
         [-0.32, 0, 0.04],
         [0.32, 0, 0.04],
@@ -104,6 +120,8 @@ const POSES = {
     pose({
       pelvis: [0, 0.82, 0],
       pitch: 30,
+      // Bent over, but his eyes up on the batter.
+      look: [0, -15],
       feet: [
         [-0.28, 0, 0],
         [0.28, 0, 0],
@@ -185,6 +203,8 @@ const POSES = {
     pose({
       pelvis: [0, 0.32, 0],
       pitch: 80,
+      toes: [45, 45],
+      look: [0, -30],
       feet: [
         [-0.15, 0.04, -0.92],
         [0.15, 0.1, -0.88],
@@ -216,17 +236,21 @@ export function figureSpec(name, phase = 0) {
 
 /** The spec mirrored left for right: a dive to his left, say. */
 function mirrorSpec(s) {
-  const flip = ([r, up, fwd]) => [-r, up, fwd];
+  const flip = ([r, ...rest]) => [-r, ...rest];
   return {
     ...s,
     pelvis: flip(s.pelvis),
     hips: -s.hips,
     shoulders: -s.shoulders,
     roll: -s.roll,
+    hipRoll: -s.hipRoll,
     feet: [flip(s.feet[1]), flip(s.feet[0])],
     hands: [flip(s.hands[1]), flip(s.hands[0])],
     elbows: [flip(s.elbows[1]), flip(s.elbows[0])],
     bat: s.bat && flip(s.bat),
+    look: [-s.look[0], s.look[1]],
+    toes: [s.toes[1], s.toes[0]],
+    fingers: [flip(s.fingers[1]), flip(s.fingers[0])],
   };
 }
 
@@ -249,13 +273,19 @@ export function figureSkeleton(name, phase, body, facing = 0, side = 1) {
     ],
     body,
   );
-  const t = trunk({ pelvis, hips: spec.hips, shoulders: spec.shoulders, pitch: spec.pitch, roll: spec.roll }, body);
+  const t = trunk({ ...spec, pelvis }, body);
   const legs = {
-    left: leg(t, t.hipL, foot(spec.feet[0]), -1, body),
-    right: leg(t, t.hipR, foot(spec.feet[1]), 1, body),
+    left: leg(t, t.hipL, foot(spec.feet[0]), -1, body, spec.toes[0]),
+    right: leg(t, t.hipR, foot(spec.feet[1]), 1, body, spec.toes[1]),
   };
-  const reach = (shoulder, i) => arm(shoulder, at(spec.hands[i]), add3(shoulder, at(spec.elbows[i])), body);
-  const arms = { left: reach(t.shoulderL, 0), right: reach(t.shoulderR, 1) };
+  // Each shoulder rides on its collarbone towards where its hand goes; the arm reaches from there.
+  const fingers = ([x, y, z, w]) => [x, y, -z, w];
+  const reach = (side, i) => {
+    const target = at(spec.hands[i]);
+    const shoulder = shoulderFor(t, side, target, body);
+    return arm(shoulder, target, add3(shoulder, at(spec.elbows[i])), body, fingers(spec.fingers[i]));
+  };
+  const arms = { left: reach(-1, 0), right: reach(1, 1) };
   const s = skeletonOf(t, legs, arms);
   s.bat = spec.bat ? at(spec.bat) : v3(0, -1, -0.18);
   return turned(s, facing);

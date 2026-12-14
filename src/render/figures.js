@@ -4,6 +4,8 @@ import { drawRigFigure } from "./rig/figure-draw.js";
 
 // The wide view's tiny figures live in tiny-figures.js; older callers import them from here.
 export { drawTinyFigure, fielderPose } from "./tiny-figures.js";
+// The scene sets the sun's side for every figure's shading (rig/figure-light.js).
+export { setFigureLight } from "./rig/figure-light.js";
 
 /** Everyone but the striker: keeper, fielders, umpires, the non-striker and runners, close up and zoomed in. */
 

@@ -68,6 +68,13 @@ function keysOf(id) {
     lhr: [0.05, 0.22, -0.02, -0.05, -0.12, -0.08, 0.02, 0, 0],
     lhu: [-0.3, 0.02, 0.48, 0.38, -0.42, -0.5, -0.55, -0.58, -0.58],
     lhf: [0.15, 0.28, 0.42, 0.5, 0.02, -0.12, 0.05, 0.05, 0.05],
+    // The back's own bend (degrees, minus arches): arched back as he loads at back-foot contact, rounding
+    // over his front leg as he releases and follows through.
+    curl: [2, 0, -10, -8, 6, 16, 12, 6, 3],
+    // How far each foot points its toes: off the ground at take-off, and the back foot dragging on its toes
+    // through the release.
+    lToe: [0, 25, 15, 0, 0, 0, 10, 0, 0],
+    rToe: [30, 20, 0, 0, 45, 55, 10, 0, 0],
   };
   cache.set(id, keys);
   return keys;
@@ -86,6 +93,9 @@ function keyed(keys, tr) {
     shoulders: v("shoulders"),
     pitch: v("pitch"),
     roll: v("roll"),
+    curl: v("curl"),
+    lToe: v("lToe"),
+    rToe: v("rToe"),
     left: { x: v("lfx"), y: v("lfy"), z: v("lfz") },
     right: { x: v("rfx"), y: v("rfy"), z: v("rfz") },
     frontHand: { r: v("lhr"), up: v("lhu"), fwd: v("lhf") },
@@ -127,6 +137,10 @@ function gait(id, keys, tau, runTime) {
     shoulders: -5 * Math.sin(phase),
     pitch: lean,
     roll: 0,
+    curl: lean * 0.4,
+    // Pushing off his toes as each foot leaves the ground.
+    lToe: 30 * Math.min(1, left.y / 0.05),
+    rToe: 30 * Math.min(1, right.y / 0.05),
     left: { x: -0.09, y: left.y, z: left.z },
     right: { x: 0.09, y: right.y, z: right.z },
     // Elbows bent, the hands driving forward and back past his hips, the ball in the bowling hand.
@@ -152,6 +166,9 @@ function standing(x, z, angle) {
     shoulders: 0,
     pitch: 3,
     roll: 0,
+    curl: 1.2,
+    lToe: 0,
+    rToe: 0,
     left: { x: x - 0.12, y: 0, z },
     right: { x: x + 0.12, y: 0, z },
     frontHand: { r: 0.02, up: -0.55, fwd: 0.06 },

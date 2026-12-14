@@ -39,7 +39,7 @@ import {
 } from "./match-positions.js";
 import { drawWide } from "./match-wide.js";
 import { gradeFrame } from "../render/lighting.js";
-import { castShadows, closeStreak } from "./match-shadows.js";
+import { castShadows, closeStreak, lightFigures } from "./match-shadows.js";
 import { showingWide, SPEED_GUN_MAX_H, drawPanels, drawFeedback } from "./match-panels.js";
 import { drawWeatherTile, ICON } from "../render/weather-icon.js";
 import { statusLine } from "./match-test.js";
@@ -70,6 +70,7 @@ export function drawPicture(scene) {
   setShadowStretch(scene.light.shadow.stretch);
   // The sim's positions are in the striker's frame; the camera mirrors them back for a left-hander.
   setFacing(scene.facing);
+  lightFigures(scene, showingWide(scene));
   if (showingWide(scene)) drawWide(scene);
   else {
     // Without cast silhouettes (SIMPLE effects) the close figures' shadows streak away from the sun too.

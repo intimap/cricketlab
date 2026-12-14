@@ -104,20 +104,32 @@ export function drawChartsPage(inn, x, y, w, h, title, filter) {
   line("LEG SIDE", s.leg);
   sy += 8;
   // The two keys side by side.
-  legend("WAGON WHEEL", sx, sy, [
-    ["1 RUN", "#a9c7a0"],
-    ["2 OR 3", COLORS.white],
-    ["FOUR", COLORS.gold],
-    ["SIX", "#ff7ad9"],
-    ["WICKET", COLORS.red],
-  ], true);
-  legend("PITCH MAP", sx + 84, sy, [
-    ["DOT", "#7cd67c"],
-    ["RUNS", COLORS.cream],
-    ["BOUNDARY", COLORS.gold],
-    ["BEATEN", "#6cb6ff"],
-    ["WICKET", COLORS.red],
-  ], false);
+  legend(
+    "WAGON WHEEL",
+    sx,
+    sy,
+    [
+      ["1 RUN", "#a9c7a0"],
+      ["2 OR 3", COLORS.white],
+      ["FOUR", COLORS.gold],
+      ["SIX", "#ff7ad9"],
+      ["WICKET", COLORS.red],
+    ],
+    true,
+  );
+  legend(
+    "PITCH MAP",
+    sx + 84,
+    sy,
+    [
+      ["DOT", COLORS.mint],
+      ["RUNS", COLORS.cream],
+      ["BOUNDARY", COLORS.gold],
+      ["BEATEN", COLORS.blue],
+      ["WICKET", COLORS.red],
+    ],
+    false,
+  );
 }
 
 function legend(title, x, y, rows, lines) {

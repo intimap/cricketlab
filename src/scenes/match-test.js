@@ -104,7 +104,7 @@ export function updateDeclareKey(scene) {
     act(scene, { type: "declare" });
   } else {
     scene.declareArmed = scene.now;
-    scene.flash("PRESS C AGAIN TO DECLARE", COLORS.gold);
+    scene.flash("C AGAIN = DECLARE", COLORS.gold);
   }
   return true;
 }

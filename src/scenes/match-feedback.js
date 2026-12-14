@@ -1,3 +1,4 @@
+import { COLORS } from "../engine/screen.js";
 import { clamp } from "../math.js";
 import { footworkWord } from "../sim/footwork-words.js";
 
@@ -23,7 +24,7 @@ const EASE = 5;
 const NOTICEABLE = 0.01;
 
 const WORDS = {
-  timed: ["WELL TIMED", "#ffe066"],
+  timed: ["WELL TIMED", COLORS.yellow],
   lofted: ["LOFTED", "#f4ecd0"],
   edged: ["EDGED", "#f08a24"],
   missed: ["MISSED", "#e0283c"],
@@ -129,7 +130,7 @@ function shotWord(res, shot) {
 }
 
 /** The footwork word's colours: good feet gold, the rest the timing meter's late crimson. */
-const FEET_GOOD = "#ffe066";
+const FEET_GOOD = COLORS.yellow;
 const FEET_BAD = "#e0283c";
 
 /**
@@ -158,7 +159,7 @@ export function onBallDone(fb, now, eye, pressure) {
       fb,
       now,
       pressure.after > pressure.before ? "+PRESSURE" : "-PRESSURE",
-      pressure.after > pressure.before ? "#e0283c" : "#7ec8ff",
+      pressure.after > pressure.before ? "#e0283c" : COLORS.blue,
       "pressure",
     );
 }

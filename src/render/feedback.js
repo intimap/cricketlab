@@ -7,8 +7,8 @@ import { drawText } from "../engine/text.js";
  * to show and when is decided in scenes/match-feedback.js.
  */
 
-const PERFECT_GOLD = "#ffe066";
-const EARLY_CYAN = "#5fe0ff";
+const PERFECT_GOLD = COLORS.yellow;
+const EARLY_CYAN = COLORS.blue;
 const LATE_CRIMSON = "#e0283c";
 /** The timing meter spans this many windows either side of perfect (beyond 2.4 is a clean miss). */
 const SPAN = 2.4;
@@ -40,7 +40,7 @@ export function drawTimingMeter(x, y, timing, fade) {
   const mark = toX(timing);
   fillRect(mark - 1, y - 3, 3, 11, COLORS.white);
   const call = timingCallout(timing);
-  drawText(call.text, x, y - 12, { align: "center", color: call.color, outline: "rgba(0,0,0,0.8)", font: "field" });
+  drawText(call.text, x, y - 12, { align: "center", color: call.color, outline: COLORS.shade, font: "field" });
   ctx.restore();
 }
 
@@ -48,7 +48,7 @@ export function drawTimingMeter(x, y, timing, fade) {
 export function drawFloat(text, x, y, color, age, rise = 18) {
   ctx.save();
   ctx.globalAlpha = Math.max(0, 1 - age * age);
-  drawText(text, x, Math.round(y - rise * age), { align: "center", color, outline: "rgba(0,0,0,0.8)", font: "field" });
+  drawText(text, x, Math.round(y - rise * age), { align: "center", color, outline: COLORS.shade, font: "field" });
   ctx.restore();
 }
 

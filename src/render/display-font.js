@@ -22,7 +22,22 @@ export const DISPLAY_PALETTES = {
   lbw: { top: "#ffffff", line: "#b9c4d4", low: "#e9eef5", base: "#a7b3c4", edge: "#141a24" },
   // Greens, for a decision that goes the batter's way.
   notOut: { top: "#a6f2bc", line: "#e6ffee", low: "#2fb35a", base: "#1a7a3a", edge: "#08240f" },
+  // Golds, for the game's own calls (FREE HIT, DECLARED, STUMPS).
+  gold: { top: "#ffe066", line: "#fff6c4", low: "#e8a420", base: "#a8661a", edge: "#2a1a05" },
+  // Creams, for neutral news (END OF OVER, the replay tag).
+  cream: { top: "#fffaf0", line: "#d8cfb4", low: "#f0e4c0", base: "#c2b48c", edge: "#1f1a10" },
 };
+
+/** The palette for a banner's text colour (engine/screen.js COLORS), so a banner keeps its colour in this font. */
+const PALETTE_OF = {
+  "#e8b931": "gold",
+  "#c8302e": "out",
+  "#f4ecd0": "cream",
+  "#ffffff": "lbw",
+  "#66d890": "notOut",
+  "#9fd0ff": "four",
+};
+export const bannerPalette = (color) => PALETTE_OF[color] ?? "cream";
 
 /** The rows where the fill changes: the line across the letters (at the top of this row), and the base row. */
 const LINE_ROW = 3;

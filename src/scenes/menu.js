@@ -271,7 +271,7 @@ export class Menu {
       this.page === "screen"
         ? screenBlurb(selectedKey)
         : this.page === "setup" && selectedKey === "screen"
-          ? "LEFT/RIGHT: A PRESET.  ENTER: ADJUST THE CRT PART BY PART"
+          ? "LEFT/RIGHT = PRESET  ENTER = ADJUST EACH PART"
           : this.page === "setup"
             ? PITCH_TYPES[cfg.pitch].blurb
             : cfg.format === "classic"

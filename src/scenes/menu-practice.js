@@ -81,7 +81,7 @@ export function drawPractice(menu) {
   wrapText(note, 46).forEach((line, i) =>
     drawText(line, x + PANEL_W / 2, TOP + SHEET.h - 26 + i * 10, { align: "center", color: COLORS.dim }),
   );
-  drawText("UP/DOWN = CHOOSE    LEFT/RIGHT = CHANGE    ENTER = NEXT    ESC = BACK", WIDTH / 2, TOP + SHEET.h + 10, {
+  drawText("UP/DOWN = CHOOSE  LEFT/RIGHT = CHANGE  ENTER = NEXT  ESC = BACK", WIDTH / 2, TOP + SHEET.h + 10, {
     align: "center",
     color: COLORS.dim,
   });

@@ -215,7 +215,7 @@ export function completeBall(scene) {
   if (scene.human === "bat") scene.flashEye(done.rec.eye);
   // Bowling: how he read it, in a word (sim/plans.js).
   const read = scene.human === "bowl" ? readWord(done.rec, scene.inn.bat[done.rec.striker].weaknessShown) : null;
-  if (read) scene.banner(read, read === "HE'S LINED IT UP" ? COLORS.red : "#9fd0ff", 1.8, 2, 132, scene.now + 0.5);
+  if (read) scene.banner(read, read === "HE'S LINED IT UP" ? COLORS.red : COLORS.blue, 1.8, 2, 132, scene.now + 0.5);
   // Bowling, and he's given his weakness away: say so on screen too (the box says it in words).
   if (scene.human === "bowl" && done.rec.scout?.tag)
     scene.banner(`WEAKNESS: ${done.rec.scout.tag}`, COLORS.gold, 2.2, 2, 150, scene.now + 0.6);

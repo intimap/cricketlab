@@ -33,5 +33,5 @@ export function drawScreenPage(menu, now) {
   const x = (WIDTH - w) / 2;
   const sel = menu.srow ?? 0;
   drawPracticePanel(x, 40, w, h, { title: "SCREEN: THE CRT LOOK", rows, sel, now });
-  drawText(screenBlurb(rows[sel][0]), WIDTH / 2, 46 + h, { align: "center", color: COLORS.cream, outline: "rgba(0,0,0,0.8)" });
+  drawText(screenBlurb(rows[sel][0]), WIDTH / 2, 46 + h, { align: "center", color: COLORS.cream, outline: COLORS.shade });
 }

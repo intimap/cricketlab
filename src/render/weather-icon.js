@@ -1,4 +1,4 @@
-import { fillRect, drawPanel } from "../engine/screen.js";
+import { fillRect, drawPanel, COLORS } from "../engine/screen.js";
 
 /** The weather icon's size in pixels at scale 1 (sim/weather.js ids). */
 export const ICON = { w: 16, h: 12 };
@@ -9,7 +9,7 @@ const CLOUD = "#e8ece6";
 const CLOUD_SHADE = "#a9b3ad";
 const RAIN_CLOUD = "#8c98a2";
 const RAIN_SHADE = "#5f6b76";
-const DROP = "#6cb6ff";
+const DROP = COLORS.blue;
 const HAZE = "#f2e6c0";
 
 /** A pixel weather icon (sunny, overcast, humid, hot, rain) with its top left at x, y, `px` screen pixels a dot. */

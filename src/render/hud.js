@@ -4,7 +4,8 @@ import { clamp } from "../math.js";
 export { PRESSURE_BAR } from "./batter-meters.js";
 import { MID_PITCH, BOUNDARY, distFromCentre } from "../sim/geometry.js";
 import { viewFacing } from "./camera.js";
-import { drawDisplayText, displaySize } from "./display-font.js";
+import { drawDisplayText, displaySize, displayHas, bannerPalette } from "./display-font.js";
+import { SKIP_HINT } from "./replay-overlay.js";
 
 /** The announcements' size in the display font (px a cell): letters as tall as the captions' were. */
 const ANNOUNCE_SCALE = 3;
@@ -24,12 +25,12 @@ export function drawScoreBox(inn) {
     color: COLORS.white,
     scale: 2,
     align: "center",
-    outline: "rgba(0,0,0,0.5)",
+    outline: COLORS.shade,
   });
   drawText(`OV ${inn.oversText}`, x + SCORE_BOX.w / 2, y + 22, {
     color: COLORS.gold,
     align: "center",
-    outline: "rgba(0,0,0,0.5)",
+    outline: COLORS.shade,
   });
 }
 
@@ -53,7 +54,7 @@ export function drawMiniMap(left, top, fielders, runners, ball, keeper) {
   }
   for (const r of runners) {
     const p = toMap(r);
-    fillRect(p.x - 1, p.y - 1, 2, 2, "#7ec8ff");
+    fillRect(p.x - 1, p.y - 1, 2, 2, COLORS.blue);
   }
   if (ball && distFromCentre(ball.x, ball.z) < 70) {
     const p = toMap(ball);
@@ -74,20 +75,22 @@ export function drawBanners(banners, now) {
     const y = b.y ?? 110;
     const fade = age > b.dur - 0.25 ? (b.dur - age) / 0.25 : 1;
     if (fade <= 0.05) continue;
-    // The words only, outlined: no strip behind them to hide the play. An announcement (b.display, a palette)
-    // is in the display font.
-    if (b.display) {
-      drawDisplayText(b.text, WIDTH / 2, y - scale, { scale, palette: b.display, align: "center" });
+    // The words only, outlined: no strip behind them to hide the play. An announcement (b.display, a palette) and
+    // a big banner, callout or flash notice (b.big, its colour's palette) are in the display font, when it has every letter.
+    const palette = b.display ?? (b.big && displayHas(b.text) ? bannerPalette(b.color) : null);
+    if (palette) {
+      const fit = Math.max(2, Math.min(scale, Math.floor(584 / displaySize(b.text, 1).w)));
+      drawDisplayText(b.text, WIDTH / 2, y - fit, { scale: fit, palette, align: "center" });
       if (b.sub)
-        drawText(b.sub, WIDTH / 2, y + displaySize(b.text, scale).h + 2, {
+        drawText(b.sub, WIDTH / 2, y + displaySize(b.text, fit).h + 2, {
           align: "center",
           color: COLORS.cream,
-          outline: COLORS.black,
+          outline: COLORS.shade,
         });
       continue;
     }
     drawText(b.text, WIDTH / 2, y, { scale, color: b.color, outline: COLORS.black, align: "center", bevel: true });
-    if (b.sub) drawText(b.sub, WIDTH / 2, y + 7 * scale + 10, { align: "center", color: COLORS.cream, outline: COLORS.black });
+    if (b.sub) drawText(b.sub, WIDTH / 2, y + 7 * scale + 10, { align: "center", color: COLORS.cream, outline: COLORS.shade });
   }
 }
 
@@ -208,9 +211,8 @@ export function drawDisplayBanner(title, palette, sub, pop = 1, skippable = fals
   const y = 40 + Math.round((1 - pop) * 8);
   drawDisplayText(title, WIDTH / 2, y, { scale, palette, align: "center" });
   const below = y + displaySize(title, scale).h + 3;
-  if (sub) drawText(sub, WIDTH / 2, below, { align: "center", color: COLORS.cream, outline: COLORS.black });
-  if (skippable)
-    drawText("SPACE / ENTER / TAP TO SKIP", WIDTH / 2, below + 12, { align: "center", color: COLORS.dim, outline: COLORS.black });
+  if (sub) drawText(sub, WIDTH / 2, below, { align: "center", color: COLORS.cream, outline: COLORS.shade });
+  if (skippable) drawText(SKIP_HINT, WIDTH / 2, below + 12, { align: "center", color: COLORS.dim, outline: COLORS.shade });
 }
 
 /**
@@ -219,14 +221,16 @@ export function drawDisplayBanner(title, palette, sub, pop = 1, skippable = fals
  * `skippable` adds the skip hint under them.
  */
 export function drawBroadcastBanner(title, color, sub, pop = 1, skippable = false) {
+  // In the display font, in its colour's palette, like the announcements; the text font only for what it lacks.
+  if (displayHas(title)) return drawDisplayBanner(title, bannerPalette(color), sub, pop, skippable);
   const scale = Math.min(3, Math.max(1, Math.floor(584 / Math.max(1, textWidth(title, 1)))));
   const y = 46 + Math.round((1 - pop) * 8);
   drawText(title, WIDTH / 2, y, { scale, align: "center", color, outline: COLORS.black });
-  if (sub) drawText(sub, WIDTH / 2, y + 7 * scale + 6, { align: "center", color: COLORS.cream, outline: COLORS.black });
+  if (sub) drawText(sub, WIDTH / 2, y + 7 * scale + 6, { align: "center", color: COLORS.cream, outline: COLORS.shade });
   if (skippable)
-    drawText("SPACE / ENTER / TAP TO SKIP", WIDTH / 2, y + 7 * scale + 18, {
+    drawText(SKIP_HINT, WIDTH / 2, y + 7 * scale + 18, {
       align: "center",
       color: COLORS.dim,
-      outline: COLORS.black,
+      outline: COLORS.shade,
     });
 }

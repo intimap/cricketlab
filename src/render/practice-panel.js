@@ -15,9 +15,9 @@ const VALUE_X = 84;
 
 export function drawPracticePanel(x, y, w, h, { title, rows, sel, now, step = PRACTICE_PANEL_STEP }) {
   drawPanel(x, y, w, h, "#0d2318");
-  drawText(title, x + w / 2, y + 7, { align: "center", color: COLORS.gold });
-  fillRect(x + 8, y + 18, w - 16, 1, "#2c6b45");
-  const top = y + 26;
+  drawText(title, x + w / 2, y + 5, { align: "center", color: COLORS.gold, scale: 2 });
+  fillRect(x + 8, y + 21, w - 16, 1, "#2c6b45");
+  const top = y + 28;
   rows.forEach(([, label, value], i) => {
     const ry = top + i * step;
     const selected = sel === i;

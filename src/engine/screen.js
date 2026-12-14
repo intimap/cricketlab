@@ -13,8 +13,17 @@ export const COLORS = {
   red: "#c8302e",
   white: "#ffffff",
   black: "#0a0a0a",
-  grey: "#8a8f86",
+  // Unavailable or disabled: darker than dim, so it never reads as plain secondary text.
+  grey: "#6a7068",
   dim: "#9fb39b",
+  // Reads and advice, and the cool side of a meter.
+  blue: "#9fd0ff",
+  // A decision or a mark that goes the batter's (or the player's) way.
+  mint: "#66d890",
+  // PERFECT timing and the brightest highlights.
+  yellow: "#ffe066",
+  // The outline under small words over the play (banners use plain black).
+  shade: "rgba(0,0,0,0.8)",
 };
 
 /** 2D context of the offscreen frame buffer. Every draw call goes here. */

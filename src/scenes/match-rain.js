@@ -48,6 +48,6 @@ function rainReport(scene, rain) {
     else lines.push(`NOW ${rain.overs} OVERS A SIDE`);
   }
   if (inn.isOver) lines.push("THAT'S THE END OF THE INNINGS");
-  const prompt = rain.dayOver ? "SPACE FOR TOMORROW" : inn.isOver ? "SPACE TO CONTINUE" : "SPACE WHEN THE RAIN STOPS";
+  const prompt = rain.dayOver ? "SPACE = TOMORROW" : inn.isOver ? "SPACE = CONTINUE" : "SPACE = PLAY ON WHEN IT STOPS";
   return { lines, prompt };
 }

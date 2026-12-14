@@ -128,7 +128,27 @@ function rigPose(scene, cur, stroke, t, reach, fromBowler) {
       (stroke.type === "leave" ? 0 : reach) * (rel < 0 ? clamp((rel + stroke.window) / stroke.window) : clamp(1 - rel / 0.2));
     return reachPose(motion, reachNow, stroke.frontFoot);
   };
-  return strokeTimeline(stroke.name, t - stroke.contactAt, stroke.window, readyPose(scene, cur, start), sample);
+  return strokeTimeline(
+    stroke.name,
+    t - stroke.contactAt,
+    stroke.window,
+    startPose(scene, cur, stroke, start, t, fromBowler),
+    sample,
+  );
+}
+
+/**
+ * The pose a stroke eases in from. Waiting for the player's shot, the striker starts lifting his bat out of the
+ * way (the leave, rigStroke with no shot); a stroke chosen after that fades in from the lift rather than from his
+ * stance, so the bat doesn't drop and come up again (very plain in the slow-motion replay).
+ */
+function startPose(scene, cur, stroke, start, t, fromBowler) {
+  const ready = readyPose(scene, cur, start);
+  if (scene.human !== "bat" || stroke.type === "leave") return ready;
+  const wait = { name: "leave", type: "leave", contactAt: scene.arrival("drive"), window: LEAVE_LIFT, frontFoot: false };
+  if (start <= wait.contactAt - wait.window) return ready;
+  // The lift as it carries on (at t), so the stroke fades in from a moving bat rather than one stopped dead.
+  return rigPose(scene, cur, wait, t, 0, fromBowler);
 }
 
 /** Where the striker is drawn from the batter's end (screen x). */

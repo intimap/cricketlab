@@ -21,36 +21,6 @@ function loadImage(url) {
   });
 }
 
-/**
- * Cut the striker's stumps out of the close-view background so they can be
- * drawn again over the batter. Keeps the three stumps and bails, drops the grass.
- */
-function cutOutStumps(background) {
-  const sx = 296;
-  const sy = 270;
-  const w = 48;
-  const h = 70;
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const c = canvas.getContext("2d");
-  c.drawImage(background, sx, sy, w, h, 0, 0, w, h);
-  const img = c.getImageData(0, 0, w, h);
-  for (let i = 0; i < img.data.length; i += 4) {
-    const r = img.data[i];
-    const g = img.data[i + 1];
-    const b = img.data[i + 2];
-    const row = Math.floor(i / 4 / w);
-    const col = (i / 4) % w;
-    const grass = g > r + 6 && g > b;
-    const stump = (col >= 3 && col <= 13) || (col >= 18 && col <= 27) || (col >= 34 && col <= 43);
-    const bails = row < 10 && col >= 3 && col <= 43;
-    if (grass || (!stump && !bails) || row > 63) img.data[i + 3] = 0;
-  }
-  c.putImageData(img, 0, 0);
-  return canvas;
-}
-
 class Game {
   scene = null;
   images = null;
@@ -66,7 +36,7 @@ class Game {
 
     const assets = await loadAssets(loadImage);
     const close = assets["ground-close"];
-    this.images = { ...assets, close, wide: assets["ground-wide"], stumps: cutOutStumps(close) };
+    this.images = { ...assets, close, wide: assets["ground-wide"] };
     this.menu = new Menu(this);
     warmScores();
     this.scene = this.menu;

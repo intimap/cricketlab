@@ -2,7 +2,6 @@ import { playBroadcast } from "./match-audio.js";
 import { act } from "./player-actions.js";
 import * as beats from "./booth-beats.js";
 import { ON_FIELD_TIME } from "../render/match-broadcast.js";
-import { COLORS } from "../engine/screen.js";
 import { keys } from "../engine/input.js";
 import { sfx } from "../engine/audio.js";
 
@@ -19,8 +18,8 @@ export function appeal(scene) {
   const cur = scene.cur;
   if (!cur?.play || !cur.contactDone || cur.appealed) return;
   cur.appealed = true;
+  // Only the shout: HOWZAT? is shown once, as the ball hits the pad (scenes/match-flight.js).
   sfx.appeal();
-  scene.banner("HOWZAT?", COLORS.cream, 0.9, 3, 60);
   const res = cur.play.res;
   if (!res.padHit || res.touchedBat) {
     scene.inn.irritation += 0.6;
@@ -38,6 +37,8 @@ export function decideLbw(scene) {
   const out = scene.match.umpireLbw(cur.play);
   if (scene.human === "bowl" && !res.lbw && res.lbwNote !== "umpire's call, not out") scene.inn.irritation += 1;
   cur.onField = out;
+  // Nothing left over the decision: a HOWZAT? from the pad hit goes as the umpire gives it.
+  scene.banners = scene.banners.filter((b) => b.text !== "HOWZAT?");
   beats.onDecision(scene, out);
   // The broadcast overlay presents the on-field decision.
   if (out) sfx.cheer(0.8);

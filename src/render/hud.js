@@ -86,7 +86,7 @@ export function drawBanners(banners, now) {
         });
       continue;
     }
-    drawText(b.text, WIDTH / 2, y, { scale, color: b.color, outline: COLORS.black, align: "center" });
+    drawText(b.text, WIDTH / 2, y, { scale, color: b.color, outline: COLORS.black, align: "center", bevel: true });
     if (b.sub) drawText(b.sub, WIDTH / 2, y + 7 * scale + 10, { align: "center", color: COLORS.cream, outline: COLORS.black });
   }
 }

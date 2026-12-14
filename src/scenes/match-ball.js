@@ -194,9 +194,9 @@ export function ballDead(scene) {
       else scene.setPhase("appeal");
     } else {
       // The computer's fielders always go up.
+      // HOWZAT? was shown as the ball hit the pad; the decision comes straight up.
       cur.appealed = true;
       sfx.appeal();
-      scene.banner("HOWZAT?", COLORS.cream, 0.9, 3, 60);
       scene.decideLbw();
     }
     return;

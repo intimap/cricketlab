@@ -264,6 +264,7 @@ src/
     grounds.js        grounds as data: stripe layout, colours, pitch looks, which paintings to use
     ground.js         the layer compositor: builds each view's background from a ground's data
     ground-paint.js   the compositor's kit: pitch sizes, colour helpers, noise, scenery layers, cracks
+    near-stumps.js    the stumps behind the batter in the close view, upright or broken, drawn through the close camera
     stadium-ground.js a ground built round a stadium image (the MCG's wide view)
     venue/            grounds built from a map of the ground, drawn through the game's cameras (Parklands, the City Bowl, Bayside Oval)
       venue-map.js      the map's format: its frame, bearings, the ends turning with the bowling, fingerprints

@@ -2,6 +2,7 @@ import { fillCircle, fillEllipse, fillPolygon, fillRect } from "../../engine/scr
 import { drawText } from "../../engine/text.js";
 import { BAT_FACE, BAT_EDGE, BOOT, HAIR, PAD, PAD_SHADE, groundShadow, darken, lighten, drawFacialHair } from "../kit.js";
 import { BUILDS } from "../skins.js";
+import { drawLimbChain } from "./limb-chain.js";
 
 /**
  * Any figure on the shared skeleton (rig/skeleton.js JOINTS), drawn in the close view's pixel style: limbs as
@@ -19,8 +20,10 @@ import { BUILDS } from "../skins.js";
 /** How far up the screen a metre further from the camera lifts a point (the close camera looks down a little). */
 const DEPTH_RISE = 0.22;
 
-/** Limb thickness (m) at each end. */
-const R = { thigh: [0.085, 0.065], shin: [0.06, 0.045], upper: [0.05, 0.043], fore: [0.043, 0.036], spine: 0.15 };
+/** Limb thickness (m) at each end; the knee and elbow the same either side, so the bend is smooth. */
+const R = { thigh: [0.085, 0.062], shin: [0.062, 0.045], upper: [0.05, 0.043], fore: [0.043, 0.036], spine: 0.15 };
+/** The round of each shoulder over the torso's corner (m). */
+const SHOULDER = 0.052;
 
 const UMPIRE = { shirt: "#f4f4f0", shade: "#d8d8d0", pants: "#2a2d36", pantsShade: "#1c1e25" };
 const KEEPER_GLOVE = "#f0b030";
@@ -42,22 +45,15 @@ export function drawRigFigure(skeleton, kit, view, opts = {}) {
 
   // Thicker or thinner limbs for his build, as the batter's (render/skins.js).
   const thick = BUILDS[kit.build] ?? 1;
-  const limb = (a, b, r0, r1, colour, shade) => {
-    r0 *= thick;
-    r1 *= thick;
-    const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y)) + 1;
-    for (const [c, trim, off] of shade
-      ? [
-          [shade, 0, 0],
-          [colour, 0.35, -0.35],
-        ]
-      : [[colour, 0, 0]]) {
-      for (let i = 0; i <= n; i++) {
-        const t = i / n;
-        fillCircle(a.x + (b.x - a.x) * t + off, a.y + (b.y - a.y) * t, Math.max(0.5, (r0 + (r1 - r0) * t) * ppm - trim), c);
-      }
-    }
-  };
+  // A limb through its joints in one piece (rig/limb-chain.js): radii in metres at each point.
+  const chain = (points, radii, colour, shade) =>
+    drawLimbChain(
+      points,
+      radii.map((r) => r * thick * ppm),
+      colour,
+      shade,
+    );
+  const limb = (a, b, r0, r1, colour, shade) => chain([a, b], [r0, r1], colour, shade);
   const umpire = !!opts.umpire;
   const shirt = umpire ? UMPIRE.shirt : kit.shirt;
   const shirtShade = umpire ? UMPIRE.shade : kit.shade;
@@ -95,9 +91,10 @@ export function drawRigFigure(skeleton, kit, view, opts = {}) {
   for (const part of parts) part.draw();
 
   function leg(hip, knee, ankle, ankle3) {
-    limb(hip, knee, R.thigh[0], R.thigh[1], pants, pantsShade);
-    if (padded) limb(mid(knee, hip, 0.18), ankle, 0.075, 0.065, PAD, PAD_SHADE);
-    else limb(knee, ankle, R.shin[0], R.shin[1], pants, pantsShade);
+    if (padded) {
+      limb(hip, knee, R.thigh[0], R.thigh[1], pants, pantsShade);
+      limb(mid(knee, hip, 0.18), ankle, 0.075, 0.065, PAD, PAD_SHADE);
+    } else chain([hip, knee, ankle], [R.thigh[0], R.thigh[1], R.shin[1]], pants, pantsShade);
     // The boot points the way his hips face, foreshortened by how much of that is towards the camera.
     const facing = skeleton.hipFacing;
     const toe = screen({ x: ankle3.x + facing.x * 0.2, y: ankle3.y - 0.05, z: ankle3.z + facing.z * 0.2 });
@@ -108,11 +105,11 @@ export function drawRigFigure(skeleton, kit, view, opts = {}) {
   function armOf(shoulder, elbow, hand, right) {
     // Short sleeves, but the umpire's coat comes down to his wrists.
     if (umpire) {
-      limb(shoulder, elbow, R.upper[0] + 0.006, R.upper[1] + 0.006, shirt, shirtShade);
-      limb(elbow, hand, R.fore[0] + 0.006, R.fore[1], shirt, shirtShade);
+      chain([shoulder, elbow, hand], [R.upper[0] + 0.006, R.upper[1] + 0.006, R.fore[1]], shirt, shirtShade);
     } else {
-      limb(shoulder, elbow, R.upper[0], R.upper[1], shirt, shirtShade);
-      limb(elbow, hand, R.fore[0], R.fore[1], skin, skinShade);
+      // The bare arm bends round the elbow in one piece; the sleeve over it stops short of the elbow.
+      chain([shoulder, elbow, hand], [R.upper[0], R.upper[1], R.fore[1]], skin, skinShade);
+      limb(shoulder, mid(shoulder, elbow, 0.78), R.upper[0] + 0.004, R.upper[1] + 0.004, shirt, shirtShade);
       if ((kit.extras ?? []).includes("sweatbands")) {
         const w = mid(elbow, hand, 0.8);
         fillCircle(w.x, w.y, Math.max(0.8, 0.048 * thick * ppm), kit.cap2 ?? kit.cap);
@@ -147,6 +144,8 @@ export function drawRigFigure(skeleton, kit, view, opts = {}) {
       ],
       shirt,
     );
+    // Round shoulders over the corners, rather than a box.
+    for (const sh of [S.shoulderL, S.shoulderR]) fillCircle(sh.x, sh.y, Math.max(1, SHOULDER * thick * ppm), shirt);
     if (!umpire) limb(S.hipL, S.hipR, 0.09, 0.09, pants, pantsShade);
     limb(neck, mid(neck, S.head, 0.55), 0.05, 0.05, skin);
     // The umpire's tie, seen from the front.

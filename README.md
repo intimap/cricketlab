@@ -324,6 +324,7 @@ src/
       figure-poses.js   fielders', keeper's, umpires' and runners' poses (stand, run, sprint, crouches, throw, dive, catch...)
       figure-moves.js   the standing pose and the moves with a phase (throw, dive, catch) as eased keyframes
       figure-draw.js    any skeleton drawn in pixel style: kit, face, cap, umpire's coat and hat, pads, helmet, gloves, bat
+      limb-chain.js     a limb drawn through its joints in one piece, so knees and elbows bend round (the batter's too)
     bowler/           the bowler
       bowler-styles.js  the five actions as data: timing, distances, angles from take-off to follow-through
       bowler-action.js  his pose through a ball: the run-up's gait, the keyed delivery, standing

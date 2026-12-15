@@ -1,7 +1,7 @@
-import { drawLine, fillCircle, fillPolygon } from "../../engine/screen.js";
+import { drawCut, drawLine, fillCircle, fillPolygon } from "../../engine/screen.js";
 import { drawText } from "../../engine/text.js";
 import { PAD, PAD_SHADE } from "../kit.js";
-import { drawLimbBands, drawLimbChain } from "./limb-chain.js";
+import { drawLimbBands, drawLimbChain, drawMergedBands } from "./limb-chain.js";
 import { limbBands, limbLight, shadedDisc, spriteStyle, toneFacing, tones } from "./figure-light.js";
 import { add3, cross3, dot3, length3, mix3, mul3, sub3, unit3, v3 } from "./vec3.js";
 
@@ -188,7 +188,8 @@ export function drawTrunk(pen) {
   if (!square) cap(shoulders[0]);
   // (Too small to see up under it, he goes without.)
   if (pen.ppm >= 20) for (const f of shirt.filter((f) => !near(f)).sort(back)) fill(f, pen.shirt.deep);
-  for (const f of pants.filter(near).sort(back)) fill(f, toneFacing(f.round, pen.light, pen.pants));
+  if (spriteStyle()) drawHips(pen);
+  else for (const f of pants.filter(near).sort(back)) fill(f, toneFacing(f.round, pen.light, pen.pants));
   for (const f of shirt.filter(near).sort(back)) fill(f, toneFacing(f.round, pen.light, pen.shirt));
   for (const p of square ? shoulders : shoulders.slice(1)) cap(p);
 
@@ -240,8 +241,7 @@ export function drawLeg(pen, side) {
   const ahead = unit3(sub3(ball, heel));
   const thighFront = squareTo(ahead, sub3(knee, hip));
   const shinFront = squareTo(ahead, sub3(ankle, knee));
-  const top = mix3(hip, s.pelvis, 0.2);
-  const thigh = add3(mix3(hip, knee, 0.4), mul3(thighFront, 0.006));
+  const { top, thigh } = thighTop(pen, side);
   if (pen.padded) {
     limb(pen, [top, thigh, knee], shapes().padThigh, pen.pants);
     drawPad(pen, hip, knee, ankle, shinFront);
@@ -251,6 +251,58 @@ export function drawLeg(pen, side) {
     crease(pen, hip, knee, ankle, add3(thighFront, shinFront));
   }
   drawBoot(pen, ankle, heel, ball, toe);
+}
+
+/** Where a thigh starts (up in the seat) and its swell partway down, as drawLeg draws it. */
+function thighTop(pen, side) {
+  const s = pen.skeleton;
+  const [hip, knee, ankle, heel, ball] = ["hip", "knee", "ankle", "heel", "ball"].map((j) => s[`${j}${side}`]);
+  const thighFront = squareTo(unit3(sub3(ball, heel)), sub3(knee, hip));
+  const top = mix3(hip, s.pelvis, 0.2);
+  return { top, thigh: add3(mix3(hip, knee, 0.4), mul3(thighFront, 0.006)), knee, ankle };
+}
+
+/**
+ * Sprite style: the seat and the tops of both thighs as one shape, shaded in one pass over the legs already
+ * drawn, so they grow out of his hips instead of sitting on them like two tubes. Each thigh is cut off square
+ * partway down, where it meets the same bands of the leg below.
+ */
+function drawHips(pen) {
+  const s = pen.skeleton;
+  const radii = pen.padded ? shapes().padThigh : shapes().leg;
+  const px = radii.map((r) => r * pen.thick * pen.ppm);
+  const bands = limbBands(Math.max(...px), pen.side, pen.pants);
+  const up = unit3(sub3(s.chest, s.pelvis));
+  const legs = ["L", "R"].map((side) => thighTop(pen, side));
+  const far = 400;
+  const cuts = [];
+  // The whole of each thigh, as the leg drew it, so either side of the cut they're the same pixels.
+  const pieces = legs.map(({ top, thigh, knee }) => {
+    const [a, c, k] = [top, thigh, knee].map(pen.screen);
+    const len = Math.hypot(k.x - a.x, k.y - a.y) || 1;
+    const d = { x: (k.x - a.x) / len, y: (k.y - a.y) / len };
+    const w = px[0] + 3;
+    const n = { x: -d.y * w, y: d.x * w };
+    // Cut off below a line across the thigh at its swell, only along this thigh.
+    cuts.push([
+      { x: c.x + n.x, y: c.y + n.y },
+      { x: c.x - n.x, y: c.y - n.y },
+      { x: c.x - n.x + d.x * far, y: c.y - n.y + d.y * far },
+      { x: c.x + n.x + d.x * far, y: c.y + n.y + d.y * far },
+    ]);
+    return { points: [a, c, k], radii: px.slice(0, 3) };
+  });
+  // The seat across from hip to hip, and again up at the belt under the shirt.
+  for (const lift of [0, 0.05]) {
+    const [l, r] = legs.map(({ top }) => pen.screen(add3(top, mul3(up, lift * pen.k))));
+    pieces.unshift({ points: [l, r], radii: [px[0], px[0]] });
+  }
+  const all = pieces.flatMap((p) => p.points);
+  const pad = px[0] + 3;
+  const box = { x: Math.min(...all.map((p) => p.x)) - pad, y: Math.min(...all.map((p) => p.y)) - pad };
+  box.w = Math.max(...all.map((p) => p.x)) + pad - box.x;
+  box.h = Math.max(...all.map((p) => p.y)) + pad - box.y;
+  drawCut(() => drawMergedBands(pieces, bands), box, cuts);
 }
 
 /** A fold of trouser in the crook of a bent knee, once he's big enough to show it. */

@@ -97,6 +97,40 @@ export function drawInto(target, draw) {
   }
 }
 
+let scratch = null;
+/**
+ * Run `draw` (within `box`, in screen pixels) on a scratch canvas, cut the polygons `cuts` out of what it drew,
+ * then lay the rest down. Cut once, the edge is soft by at most a pixel's coverage of one colour, where a
+ * clip round each of many layers would leave a seam.
+ */
+export function drawCut(draw, box, cuts) {
+  if (typeof document === "undefined") return draw();
+  const x = Math.floor(box.x);
+  const y = Math.floor(box.y);
+  const w = Math.ceil(box.x + box.w) - x;
+  const h = Math.ceil(box.y + box.h) - y;
+  if (w <= 0 || h <= 0) return;
+  if (!scratch || scratch.width < w || scratch.height < h) {
+    scratch = document.createElement("canvas");
+    scratch.width = Math.max(w, scratch?.width ?? 0);
+    scratch.height = Math.max(h, scratch?.height ?? 0);
+  }
+  const g = scratch.getContext("2d");
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, w, h);
+  g.translate(-x, -y);
+  drawInto(g, draw);
+  g.globalCompositeOperation = "destination-out";
+  for (const points of cuts) {
+    g.beginPath();
+    points.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
+    g.closePath();
+    g.fill();
+  }
+  g.globalCompositeOperation = "source-over";
+  ctx.drawImage(scratch, 0, 0, w, h, x, y, w, h);
+}
+
 /** Copy the frame buffer to the visible canvas (through the CRT, if it's on). */
 export function present() {
   const tube = crtShowing();

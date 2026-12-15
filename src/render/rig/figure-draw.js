@@ -112,10 +112,17 @@ export function figureParts(pen, opts = {}) {
   const s = pen.skeleton;
   const mean = (...ps) => ps.reduce((sum, p) => sum + pen.depth(p), 0) / ps.length;
   const hand = opts.hands ?? true;
+  const legs = [mean(s.kneeL, s.ankleL), mean(s.kneeR, s.ankleR)];
+  // Sprite style: the trousers' seat over the tops of his thighs (rig/figure-body.js drawHips), so the trunk
+  // goes after his legs, unless a leg is well in front of him (sitting, kneeling).
+  const pelvis = pen.depth(s.pelvis);
+  const trunk = spriteStyle()
+    ? Math.min(pelvis + 0.001, ...legs.filter((d) => d > pelvis - 0.3).map((d) => d - 0.001))
+    : pelvis + 0.001;
   return [
-    { d: mean(s.kneeL, s.ankleL), draw: () => drawLeg(pen, "L") },
-    { d: mean(s.kneeR, s.ankleR), draw: () => drawLeg(pen, "R") },
-    { d: pen.depth(s.pelvis) + 0.001, draw: () => drawTrunk(pen) },
+    { d: legs[0], draw: () => drawLeg(pen, "L") },
+    { d: legs[1], draw: () => drawLeg(pen, "R") },
+    { d: trunk, draw: () => drawTrunk(pen) },
     // The head always over his own shoulders and neck.
     {
       d: Math.min(pen.depth(s.head), pen.depth(s.pelvis)) - 0.005,

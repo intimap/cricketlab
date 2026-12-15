@@ -1,5 +1,4 @@
 import { drawLine, fillCircle, fillPolygon } from "../../engine/screen.js";
-import { drawText } from "../../engine/text.js";
 import { PAD, PAD_SHADE } from "../kit.js";
 import { drawLimbChain } from "./limb-chain.js";
 import { limbLight, shadedDisc, toneFacing, tones } from "./figure-light.js";
@@ -162,19 +161,6 @@ export function drawTrunk(pen) {
       tones(TIE),
       true,
     );
-  }
-  // From behind, his number across his back once he's big enough on screen to read it.
-  const kit = pen.kit;
-  if (kit.number && pen.ppm > 38 && toCamera < -0.5 && !pen.umpire) {
-    const back = pen.screen(add3(add3(s.chest, mul3(s.chestUp, 0.03)), mul3(s.facing, -0.09)));
-    // Twice the size once he's twice as big as the far-end figures.
-    const big = pen.ppm >= 78;
-    drawText(String(kit.number), back.x, back.y - (big ? 6 : 3), {
-      align: "center",
-      color: kit.numberColour ?? kit.cap ?? "#1d1d22",
-      shadow: null,
-      scale: big ? 2 : 1,
-    });
   }
 }
 

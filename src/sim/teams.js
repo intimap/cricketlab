@@ -188,6 +188,8 @@ export function makeTeam(name, abbr, colour, colour2, seed, roster) {
       look: p.look ?? DEFAULT_LOOK,
       // Batting hand: most are right-handers; sim/handedness.js turns the game round for the rest.
       hand: p.hand ?? "right",
+      // His first game (a squad marks it `debut: true`): tagged as he walks out (scenes/walk-out.js).
+      debut: !!p.debut,
     };
   });
   return { name, abbr, colour, colour2, players: players.slice(0, 11), reserves: players.slice(11) };

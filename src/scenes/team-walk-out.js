@@ -4,7 +4,7 @@ import { MID_PITCH } from "../sim/geometry.js";
 import { playerKit } from "../render/kit.js";
 import { clamp } from "../math.js";
 import { teamsWalk } from "./walkout-level.js";
-import { gateShot, pickStat, walkShot } from "./walk-out.js";
+import { cheerFor, gateShot, pickStat, walkShot } from "./walk-out.js";
 
 /**
  * The team walk-out at the start of each innings (scenes/walk-out.js plays it): the fielding side jogging out
@@ -59,12 +59,16 @@ export function startTeamWalk(scene) {
         time: FIELD_TIME,
         name: inn.bowlTeam.name.toUpperCase(),
         stat: pickStat(scene, teamContext(scene, "field"), TEAM_STATS),
+        cheer: cheerFor(scene, inn.bowlTeam),
+        call: { kase: scene.match.clock ? "teamTest" : "team", facts: { team: inn.bowlTeam.name } },
       },
       {
         kind: "batters",
         time: OPENERS_TIME,
         name: `${surname(striker)} & ${surname(nonStriker)}`,
         stat: pickStat(scene, teamContext(scene, "bat"), TEAM_STATS),
+        cheer: cheerFor(scene, inn.batTeam),
+        call: { kase: "openers", facts: { b: striker.short, team: inn.batTeam.name } },
         walkers: [
           { striker: true, kit: playerKit(scene.kitBat, striker) },
           { striker: false, kit: playerKit(scene.kitBat, nonStriker) },

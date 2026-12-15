@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, ctx, fillRect } from "../engine/screen.js";
+import { WIDTH, HEIGHT, COLORS, ctx, fillRect } from "../engine/screen.js";
 import { drawText, textWidth } from "../engine/text.js";
 import { drawDisplayText, displaySize, displayHas } from "./display-font.js";
 import { drawFigure } from "./figures.js";
@@ -17,7 +17,8 @@ const CAPTION_AT = 0.5;
 
 /**
  * The gate camera's picture with the batters walking out. Each walker: { x, z } on the map (m), `heading` (the
- * map bearing he's walking, degrees), `kit`, `phase` (strides). `cam`: the gate camera (a pinhole).
+ * map bearing he's walking, degrees), `kit`, and how he carries himself (render/walk-out-poses.js: `pose`,
+ * `phase`, `tweak`, `headwear`). `cam`: the gate camera (a pinhole).
  */
 export function drawGateWalk(picture, cam, walkers) {
   ctx.save();
@@ -33,8 +34,10 @@ export function drawGateWalk(picture, cam, walkers) {
     const height = w.kit.height ?? 1.82;
     drawFigure(feet.x * scale, feet.y * scale, ((height * cam.fx) / feet.depth) * scale, {
       kit: w.kit,
-      pose: "walk",
+      pose: w.pose,
       phase: w.phase,
+      tweak: w.tweak,
+      headwear: w.headwear,
       bat: true,
       facing: facingOnCamera(cam, w.heading),
     });
@@ -57,8 +60,9 @@ export function facingOnCamera(cam, heading) {
 /**
  * The caption: the name in the title font (the text font for a letter it lacks), the stat under it, and the
  * skip hint. Top left (the commentators have the bottom left), sliding in from the left `t` s into the walk-out.
+ * `tag`: a word on a gold chip under it (NIGHTWATCHMAN, DEBUT), or null.
  */
-export function drawWalkOutCaption(name, stat, t, skippable) {
+export function drawWalkOutCaption(name, stat, t, skippable, tag = null) {
   const k = Math.min(1, Math.max(0, (t - CAPTION_AT) / SLIDE));
   if (k <= 0) return;
   const ease = 1 - (1 - k) * (1 - k);
@@ -73,5 +77,9 @@ export function drawWalkOutCaption(name, stat, t, skippable) {
   if (display) drawDisplayText(name, x + 8, y + 4, { scale: 2, palette: "title" });
   else drawText(name, x + 8, y + 5, { scale: 2, ...TEXT.highlight });
   drawText(stat, x + 8, y + 26, { ...TEXT.body });
+  if (tag) {
+    fillRect(x, y + 38, textWidth(tag) + 12, 12, COLORS.gold);
+    drawText(tag, x + 6, y + 41, { color: COLORS.black });
+  }
   if (skippable && k >= 1) drawText(skipHint(), WIDTH - 8, HUD_Y - 12, { align: "right", ...TEXT.hint, ...TEXT.overPlay });
 }

@@ -199,6 +199,8 @@ src/
     eye.js            every batter's eye: built by well-timed shots, dented by misses and edges
     plans.js          the battle with the bowler: hidden weaknesses, memory of recent balls
     walkout-stats.js  the stat under a new batter's name as he walks out (and under a side's): a ranked list, best that applies wins
+    nightwatchman.js  a Test's nightwatchman: a tail-ender sent in late in the day ahead of the top order
+    booth-walkout-lines.js  the box on the walk-outs: a side taking the field, the openers, a new batter by how he comes in
     scouting.js       reading a batter's weakness from how he plays it: a hint, then given away
     ball-in-play.js   after the shot: the ball's flight, who fields it, boundaries, the outcome
     ball-roll.js      a free ball in the air and along the ground: drag, bounce (topspin skids on), friction
@@ -275,6 +277,7 @@ src/
     near-stumps.js    the stumps behind the batter in the close view, upright or broken, drawn through the close camera
     side-stumps.js    the stumps through the side-on replay camera, standing or knocked back
     walk-out.js       a batter walking out: through the gate camera, and the caption with his name and a stat
+    walk-out-poses.js the walk-outs' batters: gloves and helmet on as he walks, jogging in, the out batter's raised bat or bowed head
     stadium-ground.js a ground built round a stadium image (the MCG's wide view)
     venue/            grounds built from a map of the ground, drawn through the game's cameras (Parklands, the City Bowl,
                       Bayside Oval and the teams' home grounds)
@@ -429,7 +432,8 @@ src/
     bat-sound.js      bat on ball as synth layers: click, the blade's ring, knock, thump, the stands' slap back
     strike-presentation.js  full-pace launch after contact and the close-to-wide broadcast cut
     celebrations.js   skipping a wicket's or boundary's celebration
-    walk-out.js       a new batter walking out after a wicket: when, the stat, the walk (gate camera or close view), skip
+    walk-out.js       a new batter walking out after a wicket: when, the stat and tag, the walk (gate camera or close view)
+                      passing the out batter, the crowd and the box, skip
     team-walk-out.js  the start of an innings: the fielders jogging out on the wide view, then the openers walking out
     replay.js         replays: every ball taped as it's drawn, and a wicket, six, drop or near run-out shown again from another angle
     replay-side.js    the replays' side-on look for run-outs, stumpings, lbws and bowleds: which stretch, and the window on the crease or the ball

@@ -9,6 +9,7 @@ import { wrapUpCall } from "../sim/booth-wrap-lines.js";
 import { weatherCall, breakCall, declareCall, rainStopCall, rainCostCall } from "../sim/booth-weather-lines.js";
 import { leadOf } from "../sim/test-match.js";
 import { warningCall } from "../sim/booth-law-lines.js";
+import { walkOutCall } from "../sim/booth-walkout-lines.js";
 import { onFieldCall, reviewCall, trackingCall, verdictCall } from "../sim/booth-drs-lines.js";
 import { activeWicketSide } from "./bowling-side.js";
 import { boxAllows } from "./commentary-level.js";
@@ -147,6 +148,14 @@ export function onRain(scene, facts) {
     calls.filter((c) => c.text && fitsBox(c.text)),
     scene.now + 0.5,
   );
+}
+
+/** A walk-out (scenes/walk-out.js): one voice on who's coming out. `kase` and facts: sim/booth-walkout-lines.js. */
+export function onWalkOut(scene, kase, facts, delay = 0.6) {
+  if (scene.nets) return;
+  const who = boxVoice(scene, (lead(scene) + 1) % 3);
+  const text = walkOutCall(who, kase, facts, pick);
+  if (fitsBox(text)) queue(scene, [{ who, text, event: true }], scene.now + delay);
 }
 
 /** The umpire has warned the bowler for too many bouncers, or taken him off: the box says so after the ball. */

@@ -52,8 +52,8 @@ export function overStartSituations(inn, match, format) {
     if (match.followedOn && match.innings.length === 3 && inn.legal === 0)
       add("followOn", null, 80, { lead: Math.max(0, -leadOf(match, inn.batTeam)) });
     if (clock.today === 0 && clock.day > 1 && inn.legal > 0) add("firstOverOfDay", null, 70, { day: clock.day });
-    const tail = inn.bat.indexOf(striker) >= 7;
-    if (tail && striker.balls === 0 && inn.wkts <= 5 && clock.quota - clock.today <= 8) add("nightwatchman", null, 65);
+    // Sent in late in the day (sim/nightwatchman.js), and yet to face.
+    if (striker.nightwatchman && striker.balls === 0) add("nightwatchman", null, 65);
     if (match.innings.length === 3 && !inn.declared) {
       const lead = leadOf(match, inn.batTeam);
       if (lead >= 250) add("declarationPush", null, 55, { lead });

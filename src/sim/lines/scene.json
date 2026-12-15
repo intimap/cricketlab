@@ -1,5 +1,5 @@
 {
-  "about": "The ground, the pitch, the weather, the intervals, the rain, the umpire's warnings and the wrap-up at the end.",
+  "about": "The ground, the pitch, the weather, the intervals, the rain, the umpire's warnings and the wrap-up at the end, and the walk-outs.",
   "groups": [
     {
       "situation": "venue",
@@ -931,6 +931,196 @@
           "UMPIRE'S CALL: TOO CLOSE TO OVERTURN, SO THE REVIEW IS KEPT.",
           "UMPIRE'S CALL. THE MARGIN SITS WITH THE ON-FIELD DECISION.",
           "UMPIRE'S CALL. A FRACTION EITHER WAY."
+        ]
+      }
+    },
+    {
+      "situation": "walkOut",
+      "case": "team",
+      "kind": "match",
+      "lines": {
+        "bunnings": [
+          "{team} TAKE THE FIELD.",
+          "HERE COME {team}, ON TO THE FIELD.",
+          "{team} OUT TO FIELD. THE CROWD LIKES IT.",
+          "AND {team} JOG OUT. TWENTY OVERS TO BOWL."
+        ],
+        "lorry": [
+          "HERE THEY COME! {team} TAKE THE FIELD!",
+          "LISTEN TO THIS CROWD! {team} ARE OUT!",
+          "{team} RUN OUT! IT'S GAME TIME!",
+          "WHAT A NOISE! {team} ARE ON THE PARK!"
+        ],
+        "grog": [
+          "{team} OUT. THE FIRST SIX OVERS MATTER MOST.",
+          "{team} TAKE THE FIELD. THE NEW BALL IS THEIR BEST CHANCE.",
+          "{team} OUT. WATCH WHERE THE CAPTAIN PUTS HIS RING.",
+          "{team} TO FIELD. EARLY WICKETS WIN THESE GAMES."
+        ]
+      }
+    },
+    {
+      "situation": "walkOut",
+      "case": "teamTest",
+      "kind": "match",
+      "lines": {
+        "bunnings": [
+          "{team} TAKE THE FIELD.",
+          "OUT COME {team}, IN WHITES.",
+          "{team} WALK OUT. A LONG DAY AHEAD FOR SOMEONE.",
+          "AND {team} ARE OUT. THE SLIPS ARE LIMBERING UP."
+        ],
+        "lorry": [
+          "{team} TAKE THE FIELD! TEST CRICKET! THE REAL THING!",
+          "HERE COME {team}! FIVE DAYS OF THIS! WONDERFUL!",
+          "{team} ARE OUT! THE SLIPS ARE STRETCHING!",
+          "LISTEN TO THAT! {team} WALK OUT!"
+        ],
+        "grog": [
+          "{team} OUT. THE FIRST HOUR DECIDES A LOT.",
+          "{team} TAKE THE FIELD. THREE SLIPS, I'D THINK.",
+          "{team} OUT. IT'S ABOUT PATIENCE WITH THE NEW BALL.",
+          "{team} TO FIELD. BOWL TIGHT, AND LET THE PITCH WORK."
+        ]
+      }
+    },
+    {
+      "situation": "walkOut",
+      "case": "openers",
+      "kind": "match",
+      "lines": {
+        "bunnings": [
+          "AND HERE ARE THE OPENERS.",
+          "THE OPENERS WALK OUT TOGETHER.",
+          "OUT COME THE OPENERS. {b} TO TAKE STRIKE.",
+          "THE OPENING PAIR. {b} ON STRIKE."
+        ],
+        "lorry": [
+          "HERE COME THE OPENERS! {b} ON STRIKE!",
+          "THE OPENERS ARE OUT! LET'S GO!",
+          "OUT THEY COME! {b} TO FACE!",
+          "THE OPENERS! LISTEN TO THIS CROWD!"
+        ],
+        "grog": [
+          "THE OPENERS. SEE OFF THE NEW BALL, THEN CASH IN.",
+          "{b} TO FACE. HE LIKES A LOOK FIRST.",
+          "OPENERS OUT. THE FIRST TEN OVERS SET THIS UP.",
+          "THE OPENING PAIR. RUNNING BETWEEN THEM WILL MATTER."
+        ]
+      }
+    },
+    {
+      "situation": "walkOut",
+      "case": "batter",
+      "kind": "match",
+      "lines": {
+        "bunnings": ["{b} WALKS OUT.", "HERE'S {b}.", "IN COMES {b}.", "{b} ON HIS WAY TO THE MIDDLE."],
+        "lorry": [
+          "HERE COMES {b}!",
+          "IN COMES {b}! BIG CHEERS!",
+          "{b}'S ON HIS WAY! GO ON, SON!",
+          "OUT COMES {b}! LET'S SEE WHAT HE'S GOT!"
+        ],
+        "grog": [
+          "{b} IN. HE NEEDS A LOOK FIRST.",
+          "IN COMES {b}. A FULL BALL FIRST UP, I'D BOWL.",
+          "{b} WALKS IN. THE PARTNERSHIP STARTS AGAIN.",
+          "{b} NEXT. THE BOWLER WANTS HIM EARLY."
+        ]
+      }
+    },
+    {
+      "situation": "walkOut",
+      "case": "collapse",
+      "kind": "match",
+      "lines": {
+        "bunnings": [
+          "{b} WALKS IN AT {score}. NOT IDEAL.",
+          "{b} IN AT {score}. QUIET IN THE DRESSING ROOM.",
+          "IN COMES {b}, AT {score}.",
+          "{b} TO STOP THE ROT, AT {score}."
+        ],
+        "lorry": [
+          "{score}! IT'S UP TO {b} NOW!",
+          "IN COMES {b} AT {score}! RESCUE MISSION!",
+          "{b}! WE NEED YOU, MATE! {score}!",
+          "{score}! COME ON, {b}!"
+        ],
+        "grog": [
+          "{b} IN AT {score}. SURVIVE FIRST, RUNS LATER.",
+          "{score}. {b} HAS TO SOAK UP SOME BALLS.",
+          "{b} AT {score}. NO SHOTS IN THE AIR, PLEASE.",
+          "{b} IN AT {score}. A STAND OF FIFTY CHANGES IT."
+        ]
+      }
+    },
+    {
+      "situation": "walkOut",
+      "case": "chase",
+      "kind": "match",
+      "lines": {
+        "bunnings": [
+          "{b} WALKS IN. {need} NEEDED OFF {balls}.",
+          "IN COMES {b}, WITH {need} TO GET OFF {balls}.",
+          "{b} ON HIS WAY. {need} OFF {balls}.",
+          "{b} HURRIES IN. {need} FROM {balls}."
+        ],
+        "lorry": [
+          "{b} RUNS IN! {need} OFF {balls}! GAME ON!",
+          "{need} OFF {balls}! IT'S {b}'S TURN!",
+          "IN COMES {b}! {need} TO WIN! HERE WE GO!",
+          "{b}'S IN A HURRY! {need} OFF {balls}!"
+        ],
+        "grog": [
+          "{b} IN. {need} OFF {balls}. NO TIME FOR A LOOK.",
+          "{need} OFF {balls}. {b} HAS TO HIT FROM BALL ONE.",
+          "{b} IN WITH {need} TO GET. RUN THE ONES HARD.",
+          "{need} FROM {balls}. {b} WILL WANT THE STRIKE."
+        ]
+      }
+    },
+    {
+      "situation": "walkOut",
+      "case": "nightwatchman",
+      "kind": "match",
+      "lines": {
+        "bunnings": [
+          "A NIGHTWATCHMAN. {b} COMES IN.",
+          "{b} IS SENT IN TO SEE OUT THE DAY.",
+          "THE NIGHTWATCHMAN: {b}.",
+          "{b}, PADDED UP AND SENT IN AHEAD OF THE BATTERS."
+        ],
+        "lorry": [
+          "IT'S A NIGHTWATCHMAN! {b}! BRAVE MAN!",
+          "{b}'S COMING IN! THE NIGHTWATCHMAN!",
+          "NIGHTWATCHMAN! GO ON, {b}! BLOCK 'EM ALL!",
+          "{b}! JUST SEE OUT THE DAY, MATE!"
+        ],
+        "grog": [
+          "{b} AS NIGHTWATCHMAN. PROTECT THE TOP ORDER.",
+          "A NIGHTWATCHMAN. {b} JUST HAS TO BLOCK.",
+          "{b} IN AS NIGHTWATCHMAN. FULL AND STRAIGHT TO HIM.",
+          "NIGHTWATCHMAN {b}. SURVIVE TONIGHT, THAT'S THE JOB."
+        ]
+      }
+    },
+    {
+      "situation": "walkOut",
+      "case": "debut",
+      "kind": "match",
+      "lines": {
+        "bunnings": ["{b}, ON DEBUT.", "A FIRST INNINGS FOR {b}.", "{b} WALKS OUT ON DEBUT.", "HIS FIRST GAME. {b}."],
+        "lorry": [
+          "{b} ON DEBUT! WHAT A MOMENT!",
+          "HIS FIRST GAME! GO ON, {b}!",
+          "DEBUT FOR {b}! HE'LL REMEMBER THIS!",
+          "{b}! FIRST TIME OUT! ENJOY IT, SON!"
+        ],
+        "grog": [
+          "{b} ON DEBUT. GET OFF THE MARK AND HE'LL SETTLE.",
+          "DEBUT FOR {b}. THE BOWLER WILL TEST HIS NERVES.",
+          "{b} ON DEBUT. A SINGLE FIRST BALL HELPS.",
+          "{b} ON DEBUT. NO NEED TO SHOW OFF YET."
         ]
       }
     }

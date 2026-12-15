@@ -245,10 +245,9 @@ function drawClose(scene) {
       draw: () =>
         figure(at.x, at.z, nonStrikerKit.height, {
           kit: nonStrikerKit,
-          pose: walking ? "walk" : "stand",
-          phase: walking ? at.phase : 0,
+          pose: "stand",
           bat: true,
-          ...(walking ? { facing: fromBowler ? 180 : 0 } : {}),
+          ...(walking ? { ...walk.look, facing: fromBowler ? 180 : 0 } : {}),
         }),
     });
   }
@@ -273,8 +272,7 @@ function drawClose(scene) {
       draw: () =>
         figure(walkIn.x, walkIn.z, kit.height, {
           kit,
-          pose: "walk",
-          phase: walkIn.phase,
+          ...walking.look,
           bat: true,
           facing: fromBowler ? 0 : 180,
         }),

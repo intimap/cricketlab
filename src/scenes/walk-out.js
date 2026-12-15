@@ -5,7 +5,11 @@ import { gateOf } from "../render/venue/venue-map.js";
 import { gateCamera } from "../render/venue/venue-cameras.js";
 import { playerKit } from "../render/kit.js";
 import { drawGateWalk, drawWalkOutCaption } from "../render/walk-out.js";
+import { newBatterLook, outBatterLook, RAISE_BAT_FROM } from "../render/walk-out-poses.js";
+import { homeGroundOf } from "../render/home-grounds.js";
+import { sfx } from "../engine/audio.js";
 import { battersWalk } from "./walkout-level.js";
+import { onWalkOut } from "./booth-beats.js";
 
 /**
  * The walk-outs: after a wicket, the new batter walking out to the middle with his name and a stat on a
@@ -24,8 +28,15 @@ const PACE = 1.45;
 const CLOSE_FROM = { back: 7, aside: 2.6 };
 /** Strides a second, for the walk's legs (render/rig/figure-poses.js "walk" cycles). */
 const STRIDES = 0.95;
-/** Two batters walking out together, this far apart (m). */
+/** Two batters walking out together, this far apart (m); the one who's out passes a little wider. */
 const SIDE_BY_SIDE = 1.3;
+/** Passing in the gate's gap (3.2 m: render/venue/venue-parts.js), the new man on one side, the out one the other. */
+const PASSING = { in: -0.6, out: 0.9 };
+/** Hurrying in (a T20 chase, or its last overs), and how many overs from the end that starts. */
+const JOG_PACE = 3.2;
+const LAST_OVERS = 4;
+/** The crowd as someone walks out: louder for the home side. */
+const CHEER = { home: 0.75, away: 0.3, bigScore: 0.85 };
 
 /** The batter coming in after this ball's wicket: the striker if he's new (no ball faced), else the non-striker. */
 export function freshBatter(inn) {
@@ -86,12 +97,43 @@ export function gateShot(scene) {
   return { bearing: gate.bearing, fence: map.fence.radius, cam: gateCamera(gate, map.fence.radius) };
 }
 
-/** Start the walk-out for the batter coming in. */
+/** How loud the crowd greets `team` walking out: louder at its home ground. */
+export function cheerFor(scene, team) {
+  return homeGroundOf(team.abbr) === scene.cfg.ground ? CHEER.home : CHEER.away;
+}
+
+/** How he comes in, for the box (sim/booth-walkout-lines.js cases) and the tag on his caption. */
+function walkCase(entry, ctx) {
+  if (entry.nightwatchman) return "nightwatchman";
+  if (entry.p.debut) return "debut";
+  if (ctx.chase && ctx.chase.balls <= 60) return "chase";
+  if (ctx.score.wkts >= 3 && ctx.score.runs < 20 * ctx.score.wkts) return "collapse";
+  return "batter";
+}
+const TAGS = { nightwatchman: "NIGHTWATCHMAN", debut: "DEBUT" };
+
+/** A T20's new batter jogs in during a chase or its last few overs; a Test's always walks. */
+function jogsIn(scene, ctx) {
+  const inn = scene.inn;
+  return ctx.t20 && (!!ctx.chase || inn.oversLimit - inn.overNo <= LAST_OVERS);
+}
+
+/** Start the walk-out for the batter coming in, passing the one who's out. */
 export function startWalkOut(scene) {
   const inn = scene.inn;
   const idx = freshBatter(inn);
-  const p = inn.bat[idx].p;
-  const striker = idx === inn.striker;
+  const entry = inn.bat[idx];
+  const p = entry.p;
+  const ctx = statContext(scene, idx);
+  const kase = walkCase(entry, ctx);
+  const gone = inn.bat[scene.cur.done.rec.wicket.batter];
+  const facts = {
+    b: p.short,
+    team: inn.batTeam.name,
+    score: `${inn.runs}/${inn.wkts}`,
+    need: ctx.chase?.runs,
+    balls: ctx.chase?.balls,
+  };
   scene.walkOut = {
     then: "return",
     gate: gateShot(scene),
@@ -100,21 +142,32 @@ export function startWalkOut(scene) {
         kind: "batters",
         time: WALK_TIME,
         name: p.name.toUpperCase(),
-        stat: pickStat(scene, statContext(scene, idx)),
-        walkers: [{ striker, kit: playerKit(scene.kitBat, p) }],
+        stat: pickStat(scene, ctx),
+        tag: TAGS[kase] ?? null,
+        jog: jogsIn(scene, ctx),
+        walkers: [{ striker: idx === inn.striker, kit: playerKit(scene.kitBat, p) }],
+        passing: gone ? { kit: playerKit(scene.kitBat, gone.p), runs: gone.runs } : null,
+        cheer: Math.max(cheerFor(scene, inn.batTeam), gone?.runs >= RAISE_BAT_FROM ? CHEER.bigScore : 0),
+        call: { kase, facts },
       },
     ],
   };
   scene.setPhase("walkout");
 }
 
-/** The shot on now: { ...shot, t } with `t` s into it, or null once they're all done. */
+/** As each shot starts: the crowd, and a word from the box. */
+function shotStarts(scene, shot) {
+  if (shot.cheer) sfx.cheer(shot.cheer);
+  if (shot.call) onWalkOut(scene, shot.call.kase, shot.call.facts, 0.3);
+}
+
+/** The shot on now: { ...shot, t, index } with `t` s into it, or null once they're all done. */
 export function walkShot(scene) {
   const walk = scene.walkOut;
   if (!walk) return null;
   let t = scene.phaseT;
-  for (const shot of walk.shots) {
-    if (t < shot.time) return { ...shot, t };
+  for (const [index, shot] of walk.shots.entries()) {
+    if (t < shot.time) return { ...shot, t, index };
     t -= shot.time;
   }
   return null;
@@ -126,7 +179,14 @@ export const walkOnWide = (scene) => scene.phase === "walkout" && walkShot(scene
 /** A frame of it: on to the next ball once it's over or skipped. */
 export function updateWalkOut(scene) {
   const skip = scene.phaseT > SKIP_AFTER && (keys.pressed("Space") || keys.pressed("Enter") || mouse.pressed);
-  if (!skip && walkShot(scene)) return;
+  const shot = walkShot(scene);
+  if (!skip && shot) {
+    if (scene.walkOut.started !== shot.index) {
+      scene.walkOut.started = shot.index;
+      shotStarts(scene, shot);
+    }
+    return;
+  }
   const then = scene.walkOut?.then;
   scene.walkOut = null;
   if (then === "nextBall") scene.nextBall();
@@ -139,18 +199,30 @@ export function updateWalkOut(scene) {
  */
 export function gateWalkers(gate, shot) {
   const a = (gate.bearing * Math.PI) / 180;
-  const r = gate.fence + 1 - PACE * shot.t;
+  const pace = shot.jog ? JOG_PACE : PACE;
+  const r = gate.fence + 1 - pace * shot.t;
+  const k = shot.t / shot.time;
   const n = shot.walkers.length;
-  return shot.walkers.map((w, i) => {
-    const off = (i - (n - 1) / 2) * SIDE_BY_SIDE;
-    return {
-      x: Math.sin(a) * r + Math.cos(a) * off,
-      z: Math.cos(a) * r - Math.sin(a) * off,
-      heading: (gate.bearing + 180) % 360,
-      kit: w.kit,
-      phase: shot.t * STRIDES + i * 0.5,
-    };
-  });
+  // At `r` from the middle and `off` to the side of the line in from the gate.
+  const at = (r, off) => ({ x: Math.sin(a) * r + Math.cos(a) * off, z: Math.cos(a) * r - Math.sin(a) * off });
+  const walkers = shot.walkers.map((w, i) => ({
+    ...at(r, shot.passing ? PASSING.in : (i - (n - 1) / 2) * SIDE_BY_SIDE),
+    heading: (gate.bearing + 180) % 360,
+    kit: w.kit,
+    ...newBatterLook(k, shot.t + i * 0.5, shot.jog),
+  }));
+  // The one who's out walks off the other way, passing him halfway through.
+  if (shot.passing) {
+    const meet = shot.time / 2;
+    const rOut = gate.fence + 1 - pace * meet + PACE * (shot.t - meet);
+    walkers.push({
+      ...at(rOut, PASSING.out),
+      heading: gate.bearing,
+      kit: shot.passing.kit,
+      ...outBatterLook(k, shot.t, shot.passing.runs),
+    });
+  }
+  return walkers;
 }
 
 /**
@@ -181,7 +253,10 @@ function onGate(scene) {
   return walk.onGate;
 }
 
-/** Who's walking in on the close view just now: { striker, nonStriker, t, time } (which are new), or null. */
+/**
+ * Who's walking in on the close view just now: { striker, nonStriker, t, time, look } (which are new, and how
+ * they carry themselves: render/walk-out-poses.js), or null.
+ */
 export function closeWalking(scene) {
   if (scene.phase !== "walkout") return null;
   const shot = walkShot(scene);
@@ -191,6 +266,7 @@ export function closeWalking(scene) {
     nonStriker: shot.walkers.some((w) => !w.striker),
     t: shot.t,
     time: shot.time,
+    look: newBatterLook(shot.t / shot.time, shot.t, shot.jog),
   };
 }
 
@@ -208,5 +284,5 @@ export function drawWalkOutPicture(scene) {
 /** The caption over it, sliding in again for each shot. */
 export function drawWalkOutOverlay(scene) {
   const shot = walkShot(scene);
-  if (shot) drawWalkOutCaption(shot.name, shot.stat, shot.t, scene.phaseT > SKIP_AFTER);
+  if (shot) drawWalkOutCaption(shot.name, shot.stat, shot.t, scene.phaseT > SKIP_AFTER, shot.tag);
 }

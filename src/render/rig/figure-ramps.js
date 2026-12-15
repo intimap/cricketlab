@@ -41,8 +41,6 @@ export function setRampLight({ contrast = 1, warmth = 0 } = {}) {
   cache.clear();
 }
 
-export const rampLight = () => light;
-
 /** A colour as [r, g, b]: "#rgb", "#rrggbb" or "rgb(r, g, b)". */
 export function rgbOf(colour) {
   if (colour[0] === "#") {

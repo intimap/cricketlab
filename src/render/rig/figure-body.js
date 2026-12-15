@@ -1,7 +1,7 @@
 import { drawCut, drawLine, fillCircle, fillPolygon } from "../../engine/screen.js";
 import { PAD, PAD_SHADE } from "../kit.js";
-import { drawLimbBands, drawLimbChain, drawMergedBands } from "./limb-chain.js";
-import { limbBands, limbLight, shadedDisc, spriteStyle, toneFacing, tones } from "./figure-light.js";
+import { drawLimbBands, drawMergedBands } from "./limb-chain.js";
+import { limbBands, shadedDisc, toneFacing, tones } from "./figure-light.js";
 import { add3, cross3, dot3, length3, mix3, mul3, sub3, unit3, v3 } from "./vec3.js";
 
 /**
@@ -20,50 +20,29 @@ const SIDES = 10;
 const SOLE = "#d8d7cd";
 
 /**
- * Drawn as sprites (rig/figure-light.js), the shapes are a 16-bit sprite's: a chest broader than the waist
- * (a V from the shoulders), round deltoids, the biceps and forearm swelling either side of a lean elbow, the
- * thigh into a narrower knee and the calf below it, and the trousers loose enough to break over the boot.
- * Classic keeps the shapes they were.
+ * The body's proportions, a 16-bit sprite's: a chest broader than the waist (a V from the shoulders), round
+ * deltoids, the biceps and forearm swelling either side of a lean elbow, the thigh into a narrower knee and the
+ * calf below it, and the trousers loose enough to break over the boot. Radii and offsets in metres.
  */
-const SHAPES = {
-  classic: {
-    chest: 0.88,
-    chestDepth: 0.11,
-    waist: 0.025,
-    shoulder: 0.012,
-    hem: [0.05, 0.106],
-    deltoid: 0.056,
-    arm: [0.05, 0.047, 0.038, 0.043, 0.031],
-    sleeve: [0.058, 0.052],
-    leg: [0.08, 0.078, 0.058, 0.056, 0.042],
-    padThigh: [0.08, 0.078, 0.062],
-  },
-  sprite: {
-    chest: 1.06,
-    chestDepth: 0.118,
-    waist: -0.012,
-    shoulder: 0.006,
-    deltoid: 0.07,
-    hem: [0.064, 0.114],
-    arm: [0.054, 0.05, 0.034, 0.047, 0.028],
-    sleeve: [0.064, 0.057],
-    leg: [0.086, 0.081, 0.054, 0.06, 0.05],
-    padThigh: [0.086, 0.08, 0.06],
-  },
+const SHAPE = {
+  chest: 1.06,
+  chestDepth: 0.118,
+  waist: -0.012,
+  shoulder: 0.006,
+  deltoid: 0.07,
+  hem: [0.064, 0.114],
+  arm: [0.054, 0.05, 0.034, 0.047, 0.028],
+  sleeve: [0.064, 0.057],
+  leg: [0.086, 0.081, 0.054, 0.06, 0.05],
+  padThigh: [0.086, 0.08, 0.06],
 };
-const shapes = () => (spriteStyle() ? SHAPES.sprite : SHAPES.classic);
 const TIE = "#2a2d36";
 
 /** A limb through 3D points (rig/limb-chain.js), radii in metres at each, shaded unless `flat`. */
 export function limb(pen, points, radii, t, flat = false) {
   const px = radii.map((r) => r * pen.thick * pen.ppm);
-  if (spriteStyle()) {
-    const bands = flat ? [{ colour: t.base, off: 0, offY: 0, trim: 0 }] : limbBands(Math.max(...px), pen.side, t);
-    drawLimbBands(points.map(pen.screen), px, bands);
-    return;
-  }
-  const light = limbLight(Math.max(...px), pen.side);
-  drawLimbChain(points.map(pen.screen), px, t.base, flat ? null : t.shade, light);
+  const bands = flat ? [{ colour: t.base, off: 0, offY: 0, trim: 0 }] : limbBands(Math.max(...px), pen.side, t);
+  drawLimbBands(points.map(pen.screen), px, bands);
 }
 
 /** The part of `dir` square to `bone`, as a unit vector (none if they line up). */
@@ -138,7 +117,7 @@ export function shell(rings, caps = {}) {
  * the hips' turn, the upper the shoulders', so he twists through the waist and bends with his back.
  */
 export function trunkShells(s, k, umpire = false) {
-  const shape = shapes();
+  const shape = SHAPE;
   const lowUp = unit3(sub3(s.chest, s.pelvis));
   const chestUp = s.chestUp ?? unit3(sub3(s.neck, s.chest));
   const hipAcross = unit3(sub3(s.hipR, s.hipL));
@@ -182,13 +161,13 @@ export function drawTrunk(pen) {
   const square = Math.abs(far(shoulders[0]) - far(shoulders[1])) < 0.05;
   const cap = (p) => {
     const at = pen.screen(p);
-    shadedDisc(at.x, at.y, Math.max(1, shapes().deltoid * pen.thick * pen.ppm), pen.shirt, pen.side);
+    shadedDisc(at.x, at.y, Math.max(1, SHAPE.deltoid * pen.thick * pen.ppm), pen.shirt, pen.side);
   };
   if (!square) cap(shoulders[0]);
   // (Too small to see up under it, he goes without.)
   if (pen.ppm >= 20) for (const f of shirt.filter((f) => !near(f)).sort(back)) fill(f, pen.shirt.deep);
   // Small, a limb is one flat band with no rim to hide, so the plain seat does.
-  const merged = spriteStyle() && shapes().leg[0] * pen.thick * pen.ppm >= 1.6;
+  const merged = SHAPE.leg[0] * pen.thick * pen.ppm >= 1.6;
   if (merged) drawHips(pen);
   else for (const f of pants.filter(near).sort(back)) fill(f, toneFacing(f.round, pen.light, pen.pants));
   for (const f of shirt.filter(near).sort(back)) fill(f, toneFacing(f.round, pen.light, pen.shirt));
@@ -231,11 +210,11 @@ export function drawLeg(pen, side) {
   const shinFront = squareTo(ahead, sub3(ankle, knee));
   const { top, thigh } = thighTop(pen, side);
   if (pen.padded) {
-    limb(pen, [top, thigh, knee], shapes().padThigh, pen.pants);
+    limb(pen, [top, thigh, knee], SHAPE.padThigh, pen.pants);
     drawPad(pen, hip, knee, ankle, shinFront);
   } else {
     const calf = add3(mix3(knee, ankle, 0.3), mul3(shinFront, -0.012));
-    limb(pen, [top, thigh, knee, calf, ankle], shapes().leg, pen.pants);
+    limb(pen, [top, thigh, knee, calf, ankle], SHAPE.leg, pen.pants);
     crease(pen, hip, knee, ankle, add3(thighFront, shinFront));
   }
   drawBoot(pen, ankle, heel, ball, toe);
@@ -251,13 +230,13 @@ function thighTop(pen, side) {
 }
 
 /**
- * Sprite style: the seat and the tops of both thighs as one shape, shaded in one pass over the legs already
+ * The seat and the tops of both thighs as one shape, shaded in one pass over the legs already
  * drawn, so they grow out of his hips instead of sitting on them like two tubes. Each thigh is cut off square
  * partway down, where it meets the same bands of the leg below.
  */
 function drawHips(pen) {
   const s = pen.skeleton;
-  const radii = pen.padded ? shapes().padThigh : shapes().leg;
+  const radii = pen.padded ? SHAPE.padThigh : SHAPE.leg;
   const px = radii.map((r) => r * pen.thick * pen.ppm);
   const bands = limbBands(Math.max(...px), pen.side, pen.pants);
   const up = unit3(sub3(s.chest, s.pelvis));
@@ -305,7 +284,7 @@ function crease(pen, hip, knee, ankle, kneecap) {
 
 /** A batting or keeping pad from above the knee to the boot: the knee roll standing proud, canes down its face. */
 function drawPad(pen, hip, knee, ankle, front) {
-  const pad = tones(PAD, PAD_SHADE);
+  const pad = tones(PAD);
   const roll = add3(knee, mul3(front, 0.02));
   limb(pen, [mix3(knee, hip, 0.2), roll, mix3(knee, ankle, 0.5), ankle], [0.07, 0.08, 0.072, 0.066], pad);
   const facing = dot3(front, pen.toCamera);
@@ -342,9 +321,9 @@ export function drawArm(pen, side, opts = {}) {
   else {
     const inner = squareTo(sub3(hand, elbow), sub3(elbow, shoulder));
     const biceps = add3(mix3(shoulder, elbow, 0.42), mul3(inner, 0.006));
-    limb(pen, [shoulder, biceps, elbow, mix3(elbow, hand, 0.28), hand], shapes().arm, pen.skin);
+    limb(pen, [shoulder, biceps, elbow, mix3(elbow, hand, 0.28), hand], SHAPE.arm, pen.skin);
     const hem = mix3(shoulder, elbow, 0.7);
-    const sleeve = shapes().sleeve;
+    const sleeve = SHAPE.sleeve;
     limb(pen, [shoulder, hem], sleeve, pen.shirt);
     if (pen.ppm >= 28) hemLine(pen, shoulder, hem, sleeve[1]);
     if ((pen.kit.extras ?? []).includes("sweatbands")) {

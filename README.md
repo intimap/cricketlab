@@ -335,10 +335,10 @@ src/
       figure-draw.js    any skeleton drawn in pixel style: the parts in depth order, the bat, the outline once he's big enough
       figure-body.js    the trunk as shaded rings round the bending spine, legs and arms through the muscles' swell,
                         the seat and thigh tops as one shape (drawHips), mitten hands with a thumb, boots with a sole,
-                        pads, collar, sleeve hems, knee creases; SHAPES holds the body's proportions per style
+                        pads, collar, sleeve hems, knee creases; SHAPE holds the body's proportions
       figure-head.js    the head: skull, face, jaw, ears and nose in depth order, eyes and hair, cap, helmet and grille, hat
-      figure-light.js   the sun's side of the screen (set by the scene), the drawing style (sprite, or the old
-                        "classic" for before/after sheets), each colour's tones, shaded discs and limbs in bands
+      figure-light.js   the sun's side of the screen (set by the scene), each colour's tones, shaded discs and
+                        limbs in bands
       figure-ramps.js   each colour's four sprite tones (lit, base, shade, deep) by rule: cooler shadows, warmer
                         light, golds shading orange-brown; OVERRIDES for hand-picked ramps; setRampLight (contrast, warmth)
       limb-chain.js     a limb drawn through its joints in one piece, so knees and elbows bend round (the batter's too);
@@ -467,7 +467,7 @@ src/
 netlify/
   functions/scores.mjs  the shared high-score service on Netlify (/api/scores)
   score-table.mjs       its tables: checks scores, keeps each table's best 200, safe against saves at once
-tools/                frame sheets (bowler-sheet.mjs, tools/sheets/figure-sheet.html for every figure pose, tools/sheets/batter-sheet.html for the striker's strokes, tools/sheets/text-sheet.html for every text style in groups, tools/sheets/kit-ramps.html for every kit's and skin's tones, tools/sheets/figure-art.html for the figures before and after the sprite style, ground-sheet.mjs for every view of a map-built ground, with tools/sheets/; ground-templates.mjs and fit-painted.mjs for painting over one), balance reports (sim-report.mjs; bowling-report.mjs for the player's bowling, batting-report.mjs for his batting, test-report.mjs for Tests, weather-report.mjs per weather), one-file build, art generators (tools/art/), tests (*.test.mjs), batter-snaps.mjs (animation jolts)
+tools/                frame sheets (bowler-sheet.mjs, tools/sheets/figure-sheet.html for every figure pose, tools/sheets/batter-sheet.html for the striker's strokes, tools/sheets/text-sheet.html for every text style in groups, tools/sheets/kit-ramps.html for every kit's and skin's tones, ground-sheet.mjs for every view of a map-built ground, with tools/sheets/; ground-templates.mjs and fit-painted.mjs for painting over one), balance reports (sim-report.mjs; bowling-report.mjs for the player's bowling, batting-report.mjs for his batting, test-report.mjs for Tests, weather-report.mjs per weather), one-file build, art generators (tools/art/), tests (*.test.mjs), batter-snaps.mjs (animation jolts)
 ```
 
 The rule of thumb: `sim/` knows nothing about the screen, `engine/` knows nothing about cricket, and

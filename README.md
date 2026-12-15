@@ -708,18 +708,8 @@ the bowling each over. To make another ground this way:
    takes it out again). Painted layers are relit with the rest; one painted before the map changed is left
    out until it's repainted. Keep them under 3 MB a ground (a fully painted ground, every view, is about 2 MB).
 
-### MCG wide-view prototype
+### The MCG (off the menu)
 
-The MCG wide view uses the afternoon stadium composition in
-`assets/theg/wide/afternoon-stadium.png`. `render/stadium-camera.js` defines an
-orthographic camera calibrated to its inner parapet; `render/stadium-ground.js`
-draws the circular field, 30 m ring, true-scale pitch and creases through that
-same projection. The generated image has a pale field placeholder, which the
-renderer replaces with opaque playable turf. Field editing uses the inverse
-camera. Other venues retain the original wide mapping; the close batting camera
-and its artwork remain separate. Selecting THE MCG defaults to AFTERNOON.
-
-For a visual test, select THE MCG, start a match and press C twice to lock WIDE
-(AUTO → CLOSE → WIDE). The true-scale pitch is deliberately smaller than the
-older exaggerated wide pitch. The artwork is an afternoon composition; changing
-the lighting option tints it but does not replace the baked sky or architecture.
+Its wide view is one stadium image (`assets/theg/wide/afternoon-stadium.png`) seen through a camera measured to it
+(`render/stadium-camera.js`), with the field, ring and pitch drawn through the same projection
+(`render/stadium-ground.js`). Add `theG` to `ON_MENU` in `render/grounds.js` to play it.

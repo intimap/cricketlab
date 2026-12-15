@@ -91,3 +91,49 @@ export function walkoutStat(ctx, used = new Set(), stats = WALKOUT_STATS) {
   const pick = fits.find((s) => !used.has(s.id)) ?? fits[0];
   return { id: pick.id, text: pick.text(ctx) };
 }
+
+/**
+ * The team walk-out's captions (an innings starting): a line under the fielding side's name, then under the
+ * openers'. Same rules as the batters' stats, with this ctx: {
+ *   side      "field" (the side taking the field) or "bat" (its openers)
+ *   rating    the side's BOWL rating fielding, BAT rating batting (sim/ratings.js teamRatings)
+ *   target    { runs, overs } the batting side's target (overs null in a Test), or null
+ *   lead      a Test's runs the batting side is ahead before this innings (behind if less than 0), or null
+ *   followOn  the batting side is following on
+ * }
+ */
+export const TEAM_STATS = [
+  {
+    id: "followOn",
+    rank: 90,
+    when: (c) => c.side === "bat" && c.followOn && c.lead < 0,
+    text: (c) => `FOLLOWING ON, ${-c.lead} BEHIND`,
+  },
+  {
+    id: "chaseTarget",
+    rank: 80,
+    when: (c) => c.side === "bat" && !!c.target,
+    text: (c) => (c.target.overs ? `NEED ${c.target.runs} OFF ${c.target.overs} OVERS` : `NEED ${c.target.runs} TO WIN`),
+  },
+  {
+    id: "defend",
+    rank: 80,
+    when: (c) => c.side === "field" && !!c.target,
+    text: (c) => `DEFENDING ${c.target.runs - 1}`,
+  },
+  {
+    id: "lead",
+    rank: 70,
+    when: (c) => c.lead !== null && c.lead !== 0 && !c.target,
+    text: (c) => {
+      const ahead = c.side === "bat" ? c.lead : -c.lead;
+      return ahead > 0 ? `${ahead} RUNS AHEAD` : `${-ahead} RUNS BEHIND`;
+    },
+  },
+  {
+    id: "sideRating",
+    rank: 0,
+    when: () => true,
+    text: (c) => `${c.side === "field" ? "BOWLING" : "BATTING"} RATING: ${c.rating}`,
+  },
+];

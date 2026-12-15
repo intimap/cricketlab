@@ -16,25 +16,29 @@ const SLIDE = 0.25;
 const CAPTION_AT = 0.5;
 
 /**
- * The gate camera's picture with the batter walking out. `walker`: { x, z } on the map (m), `heading` (map
- * bearing he's walking, degrees), `kit`, `phase` (strides). `cam`: the gate camera (a pinhole).
+ * The gate camera's picture with the batters walking out. Each walker: { x, z } on the map (m), `heading` (the
+ * map bearing he's walking, degrees), `kit`, `phase` (strides). `cam`: the gate camera (a pinhole).
  */
-export function drawGateWalk(picture, cam, walker) {
+export function drawGateWalk(picture, cam, walkers) {
   ctx.save();
   ctx.imageSmoothingEnabled = picture.width !== WIDTH;
   ctx.drawImage(picture, 0, 0, WIDTH, HEIGHT);
   ctx.restore();
-  const feet = cam.project({ x: walker.x, y: 0, z: walker.z });
-  if (!feet) return;
   const scale = WIDTH / cam.w;
-  const height = walker.kit.height ?? 1.82;
-  drawFigure(feet.x * scale, feet.y * scale, ((height * cam.fx) / feet.depth) * scale, {
-    kit: walker.kit,
-    pose: "walk",
-    phase: walker.phase,
-    bat: true,
-    facing: facingOnCamera(cam, walker.heading),
-  });
+  const placed = walkers
+    .map((w) => ({ w, feet: cam.project({ x: w.x, y: 0, z: w.z }) }))
+    .filter((p) => p.feet)
+    .sort((a, b) => b.feet.depth - a.feet.depth);
+  for (const { w, feet } of placed) {
+    const height = w.kit.height ?? 1.82;
+    drawFigure(feet.x * scale, feet.y * scale, ((height * cam.fx) / feet.depth) * scale, {
+      kit: w.kit,
+      pose: "walk",
+      phase: w.phase,
+      bat: true,
+      facing: facingOnCamera(cam, w.heading),
+    });
+  }
 }
 
 /**

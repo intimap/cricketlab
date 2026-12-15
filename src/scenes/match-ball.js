@@ -1,3 +1,4 @@
+import { teamWalkDue, startTeamWalk } from "./team-walk-out.js";
 import { activeWicketSide } from "./bowling-side.js";
 import { bowlingGeometry, armOf } from "../sim/bowling-side.js";
 import { playBroadcast } from "./match-audio.js";
@@ -68,6 +69,8 @@ export function nextBall(scene) {
   }
   // Before play, and each morning of a Test: the weather report.
   if (forecastDue(scene)) return openForecast(scene);
+  // Then the teams walk out (scenes/team-walk-out.js), before the bowler's picked.
+  if (teamWalkDue(scene)) return startTeamWalk(scene);
   if (scene.match.needOver) {
     if (scene.human === "bowl") {
       scene.toChooseBowler();

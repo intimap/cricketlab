@@ -79,6 +79,8 @@ export class MatchScene {
   /** The walk-out on now (scenes/walk-out.js), and the stats its captions have shown this match. */
   walkOut = null;
   walkStats = new Set();
+  /** The teams have walked out for this innings (scenes/team-walk-out.js). */
+  teamWalked = false;
   sledges = [];
   /** A close fielder's chirp after the bat is beaten: { text, t0 }. */
   chirp = null;

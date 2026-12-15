@@ -55,7 +55,7 @@ import { runBarOf } from "./run-bar.js";
 import { drawRunBar } from "../render/run-bar.js";
 import { drawNearStumps, drawBrokenStumps, nearStumpsCast } from "../render/near-stumps.js";
 import { replayScene, replayAngle } from "./replay.js";
-import { drawWalkOutPicture, drawWalkOutOverlay, closeWalker } from "./walk-out.js";
+import { drawWalkOutPicture, drawWalkOutOverlay, closeWalker, closeWalking } from "./walk-out.js";
 import { SIDE_CAMERA } from "./replay-side.js";
 import { drawReplayOverlay } from "../render/replay-overlay.js";
 
@@ -234,11 +234,11 @@ function drawClose(scene) {
     }
   } else {
     // A new non-striker walks in to his end (scenes/walk-out.js).
-    const walk = scene.phase === "walkout" && scene.walkOut && !scene.walkOut.striker ? scene.walkOut : null;
+    const walk = closeWalking(scene);
     const home = { x: nonStrikerX, z: nonStrikerDepth(scene) };
-    const at = walk ? closeWalker(walk, scene.phaseT, home) : home;
+    const at = walk?.nonStriker ? closeWalker(false, walk.t, home, walk.time) : home;
     const nonStrikerKit = playerKit(scene.kitBat, inn.bat[inn.nonStriker].p);
-    const walking = walk && !at.done;
+    const walking = walk?.nonStriker && !at.done;
     sprites.push({
       z: at.z,
       cast: { x: at.x, z: at.z, height: nonStrikerKit.height },
@@ -263,12 +263,10 @@ function drawClose(scene) {
         : figure(bowlerX, bowler.z, bowlerKit.height, { kit: bowlerKit, pose: bowler.pose, phase: bowler.phase }),
   });
   // A new striker walks in to his guard (scenes/walk-out.js), then takes it.
-  const walkIn =
-    scene.phase === "walkout" && scene.walkOut?.striker
-      ? closeWalker(scene.walkOut, scene.phaseT, { x: STRIKER_X * w, z: 1.25 })
-      : null;
+  const walking = closeWalking(scene);
+  const walkIn = walking?.striker ? closeWalker(true, walking.t, { x: STRIKER_X * w, z: 1.25 }, walking.time) : null;
   if (walkIn && !walkIn.done) {
-    const kit = scene.walkOut.kit;
+    const kit = playerKit(scene.kitBat, inn.bat[inn.striker].p);
     sprites.push({
       z: walkIn.z,
       cast: { x: walkIn.x, z: walkIn.z, height: kit.height },

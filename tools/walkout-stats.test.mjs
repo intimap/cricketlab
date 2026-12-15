@@ -2,7 +2,7 @@
 // interesting wins, and a stat already shown this match gives way to the next.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { WALKOUT_STATS, walkoutStat } from "../src/sim/walkout-stats.js";
+import { WALKOUT_STATS, TEAM_STATS, walkoutStat } from "../src/sim/walkout-stats.js";
 
 const base = { slot: 4, rating: 72, t20: false, score: { runs: 120, wkts: 2 }, chase: null, first: null, season: null };
 const SAMPLES = [
@@ -48,4 +48,37 @@ test("the most interesting stat wins, a used one gives way, and there's always a
   assert.equal(walkoutStat(busy, new Set([first.id])).text, "BEST THIS SEASON: 71");
   const all = new Set(WALKOUT_STATS.map((s) => s.id));
   assert.ok(walkoutStat(base, all).text.startsWith("RATING"));
+});
+
+const TEAM = { side: "field", rating: 78, target: null, lead: null, followOn: false };
+const TEAM_SAMPLES = [
+  TEAM,
+  { ...TEAM, side: "bat" },
+  { ...TEAM, target: { runs: 165, overs: 20 } },
+  { ...TEAM, side: "bat", target: { runs: 165, overs: 20 } },
+  { ...TEAM, side: "bat", target: { runs: 212, overs: null } },
+  { ...TEAM, side: "bat", lead: -230, followOn: true },
+  { ...TEAM, lead: 140 },
+];
+
+test("the team walk-out's lines: short, applied somewhere, and the chase or the follow-on comes first", () => {
+  for (const s of TEAM_STATS) {
+    assert.ok(
+      TEAM_SAMPLES.some((c) => s.when(c)),
+      `${s.id} never applies`,
+    );
+    for (const ctx of TEAM_SAMPLES) {
+      if (!s.when(ctx)) continue;
+      const line = s.text(ctx);
+      assert.match(line, /^[A-Z0-9 :,.'-]+$/, `${s.id}: ${line}`);
+      assert.ok(line.length <= 44 && !/NaN|undefined|Infinity/.test(line), `${s.id}: ${line}`);
+    }
+  }
+  const pick = (c) => walkoutStat(c, new Set(), TEAM_STATS).text;
+  assert.equal(pick(TEAM), "BOWLING RATING: 78");
+  assert.equal(pick(TEAM_SAMPLES[2]), "DEFENDING 164");
+  assert.equal(pick(TEAM_SAMPLES[3]), "NEED 165 OFF 20 OVERS");
+  assert.equal(pick(TEAM_SAMPLES[4]), "NEED 212 TO WIN");
+  assert.equal(pick(TEAM_SAMPLES[5]), "FOLLOWING ON, 230 BEHIND");
+  assert.equal(pick(TEAM_SAMPLES[6]), "140 RUNS BEHIND");
 });

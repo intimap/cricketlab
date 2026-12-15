@@ -5,6 +5,7 @@ import { keys, mouse } from "../engine/input.js";
 import { toggleMute, isMuted } from "../engine/audio.js";
 import { drawScorecardPages, scorecardPages, updateScorecardPages } from "./scorecard-pages.js";
 import { commentaryLevel, cycleCommentary } from "./commentary-level.js";
+import { walkoutLevel, cycleWalkouts } from "./walkout-level.js";
 import { CRT_PRESET_NAMES, crtPreset } from "../engine/crt-settings.js";
 import { CONTROL_NAMES, controlsSetting, cycleControls } from "./bat-stick.js";
 import { updatePracticeScreen, drawPracticeScreen } from "./practice-session.js";
@@ -18,6 +19,7 @@ const ITEMS = [
   "VIEW",
   "ASSIST",
   "COMMENTARY",
+  "WALK-OUTS",
   "CONTROLS",
   "SCREEN",
   "SOUND",
@@ -139,7 +141,10 @@ export class PauseMenu {
   open(practice = false, between = false) {
     this.sel = 0;
     this.screen = "menu";
-    const items = practice ? ITEMS.map((item) => (item === "SCORECARD" ? "PRACTICE" : item)) : [...ITEMS];
+    // The nets have no walk-outs to set.
+    const items = practice
+      ? ITEMS.filter((item) => item !== "WALK-OUTS").map((item) => (item === "SCORECARD" ? "PRACTICE" : item))
+      : [...ITEMS];
     if (between && !practice) items.splice(2, 0, "SET THE FIELD", "SIM AN OVER");
     this.items = items;
     this.lastMouse = { x: mouse.x, y: mouse.y };
@@ -219,6 +224,9 @@ export class PauseMenu {
       case "COMMENTARY":
         cycleCommentary();
         return null;
+      case "WALK-OUTS":
+        cycleWalkouts();
+        return null;
       case "SCREEN":
         this.screen = "crt";
         this.srow = 0;
@@ -277,11 +285,13 @@ export class PauseMenu {
               ? `ASSIST: ${assist}`
               : item === "COMMENTARY"
                 ? `COMMENTARY: ${commentaryLevel()}`
-                : item === "SCREEN"
-                  ? `SCREEN: ${CRT_PRESET_NAMES[crtPreset()]}`
-                  : item === "CONTROLS"
-                    ? `CONTROLS: ${CONTROL_NAMES[controlsSetting()]}`
-                    : item;
+                : item === "WALK-OUTS"
+                  ? `WALK-OUTS: ${walkoutLevel()}`
+                  : item === "SCREEN"
+                    ? `SCREEN: ${CRT_PRESET_NAMES[crtPreset()]}`
+                    : item === "CONTROLS"
+                      ? `CONTROLS: ${CONTROL_NAMES[controlsSetting()]}`
+                      : item;
       drawText(label, WIDTH / 2, y, { align: "center", color: selected ? COLORS.gold : COLORS.cream });
     });
   }

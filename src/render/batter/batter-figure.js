@@ -65,7 +65,7 @@ export function batterFigure(sk) {
   f.neckUp = unit3(sub3(f.head, neck), up);
   // Which way his trunk faces. His clips author depth for what covers what (his arms over his back seen
   // from behind), not for the way his chest points, so the turn is read with his shoulders' and hips' depth
-  // mirrored: in his guard he shows his back and number from behind and his chest from the bowler's end, and
+  // mirrored: in his guard he shows his back from behind and his chest from the bowler's end, and
   // a pull or a cut turns his chest to the leg side or the off side as it should.
   // (The trunk's rings still lie along his shoulders and hips as they are.)
   const facingOf = (left, right) => {

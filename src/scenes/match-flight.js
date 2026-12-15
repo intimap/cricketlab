@@ -45,7 +45,7 @@ export function updateFlight(scene, dt) {
       playContact(res.contact);
       if (kind === "middle" && play.shot.type !== "defend" && res.contact.quality > 0.25) {
         cur.strikeAt = scene.now;
-        scene.banner("STRIKE!", COLORS.gold, 0.9, 4, 70);
+        scene.banner("SHOT!", COLORS.gold, 0.9, 4, 70);
       } else if (play.shot.type === "defend" || kind !== "middle") {
         const exit = res.contact.exit;
         if (Math.hypot(exit.x, exit.z) > 9) cur.strikeAt = scene.now;

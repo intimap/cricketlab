@@ -1,8 +1,8 @@
 import { drawLine, fillCircle, fillPolygon } from "../../engine/screen.js";
 import { drawText } from "../../engine/text.js";
 import { PAD, PAD_SHADE } from "../kit.js";
-import { drawLimbChain } from "./limb-chain.js";
-import { limbLight, shadedDisc, toneFacing, tones } from "./figure-light.js";
+import { drawLimbBands, drawLimbChain } from "./limb-chain.js";
+import { limbBands, limbLight, shadedDisc, spriteStyle, toneFacing, tones } from "./figure-light.js";
 import { add3, cross3, dot3, length3, mix3, mul3, sub3, unit3, v3 } from "./vec3.js";
 
 /**
@@ -19,11 +19,50 @@ import { add3, cross3, dot3, length3, mix3, mul3, sub3, unit3, v3 } from "./vec3
 /** Sides to each ring round the trunk: enough to turn smoothly, few enough to shade in bands. */
 const SIDES = 10;
 const SOLE = "#d8d7cd";
+
+/**
+ * Drawn as sprites (rig/figure-light.js), the shapes are a 16-bit sprite's: a chest broader than the waist
+ * (a V from the shoulders), round deltoids, the biceps and forearm swelling either side of a lean elbow, the
+ * thigh into a narrower knee and the calf below it, and the trousers loose enough to break over the boot.
+ * Classic keeps the shapes they were.
+ */
+const SHAPES = {
+  classic: {
+    chest: 0.88,
+    chestDepth: 0.11,
+    waist: 0.025,
+    shoulder: 0.012,
+    hem: [0.05, 0.106],
+    deltoid: 0.056,
+    arm: [0.05, 0.047, 0.038, 0.043, 0.031],
+    sleeve: [0.058, 0.052],
+    leg: [0.08, 0.078, 0.058, 0.056, 0.042],
+    padThigh: [0.08, 0.078, 0.062],
+  },
+  sprite: {
+    chest: 1.06,
+    chestDepth: 0.118,
+    waist: -0.012,
+    shoulder: 0.006,
+    deltoid: 0.07,
+    hem: [0.064, 0.114],
+    arm: [0.054, 0.05, 0.034, 0.047, 0.028],
+    sleeve: [0.064, 0.057],
+    leg: [0.086, 0.081, 0.054, 0.06, 0.05],
+    padThigh: [0.086, 0.08, 0.06],
+  },
+};
+const shapes = () => (spriteStyle() ? SHAPES.sprite : SHAPES.classic);
 const TIE = "#2a2d36";
 
 /** A limb through 3D points (rig/limb-chain.js), radii in metres at each, shaded unless `flat`. */
 export function limb(pen, points, radii, t, flat = false) {
   const px = radii.map((r) => r * pen.thick * pen.ppm);
+  if (spriteStyle()) {
+    const bands = flat ? [{ colour: t.base, off: 0, offY: 0, trim: 0 }] : limbBands(Math.max(...px), pen.side, t);
+    drawLimbBands(points.map(pen.screen), px, bands);
+    return;
+  }
   const light = limbLight(Math.max(...px), pen.side);
   drawLimbChain(points.map(pen.screen), px, t.base, flat ? null : t.shade, light);
 }
@@ -100,6 +139,7 @@ export function shell(rings, caps = {}) {
  * the hips' turn, the upper the shoulders', so he twists through the waist and bends with his back.
  */
 export function trunkShells(s, k, umpire = false) {
+  const shape = shapes();
   const lowUp = unit3(sub3(s.chest, s.pelvis));
   const chestUp = s.chestUp ?? unit3(sub3(s.neck, s.chest));
   const hipAcross = unit3(sub3(s.hipR, s.hipL));
@@ -117,14 +157,14 @@ export function trunkShells(s, k, umpire = false) {
   ]);
   // The collar square to the chest like the shoulders under it (the neck rises from it at its own angle), and
   // above them even when his arms go up over his head and lift them round his neck.
-  const hem = umpire ? [-0.13, 0.06, 0.118] : [-0.01, 0.05, 0.106];
+  const hem = umpire ? [-0.13, 0.06, 0.118] : [-0.01, ...shape.hem];
   const shoulders = at(mix3(s.shoulderL, s.shoulderR, 0.5), chestUp, -0.035);
   const collar = add3(s.neck, mul3(chestUp, Math.max(0.025 * k, dot3(sub3(shoulders, s.neck), chestUp) + 0.02 * k)));
   const shirt = rings([
     [at(s.pelvis, lowUp, hem[0]), hipAcross, lowUp, hipHalf + hem[1] * k, hem[2] * k, hipsAhead],
-    [at(s.pelvis, lowUp, 0.16), add3(hipAcross, across), add3(lowUp, chestUp), hipHalf + 0.025 * k, 0.095 * k, s.facing],
-    [at(s.chest, chestUp, 0.05), across, chestUp, collarbone * 0.88, 0.11 * k, s.facing],
-    [shoulders, shoulderAcross, chestUp, span + 0.012 * k, 0.088 * k, s.facing, true],
+    [at(s.pelvis, lowUp, 0.16), add3(hipAcross, across), add3(lowUp, chestUp), hipHalf + shape.waist * k, 0.095 * k, s.facing],
+    [at(s.chest, chestUp, 0.05), across, chestUp, collarbone * shape.chest, shape.chestDepth * k, s.facing],
+    [shoulders, shoulderAcross, chestUp, span + shape.shoulder * k, 0.088 * k, s.facing, true],
     [collar, shoulderAcross, chestUp, 0.07 * k, 0.06 * k, s.facing],
   ]);
   return { pants: shell(pants, { bottom: true }), shirt: shell(shirt, { top: true }) };
@@ -143,7 +183,7 @@ export function drawTrunk(pen) {
   const square = Math.abs(far(shoulders[0]) - far(shoulders[1])) < 0.05;
   const cap = (p) => {
     const at = pen.screen(p);
-    shadedDisc(at.x, at.y, Math.max(1, 0.056 * pen.thick * pen.ppm), pen.shirt, pen.side);
+    shadedDisc(at.x, at.y, Math.max(1, shapes().deltoid * pen.thick * pen.ppm), pen.shirt, pen.side);
   };
   if (!square) cap(shoulders[0]);
   // (Too small to see up under it, he goes without.)
@@ -203,11 +243,11 @@ export function drawLeg(pen, side) {
   const top = mix3(hip, s.pelvis, 0.2);
   const thigh = add3(mix3(hip, knee, 0.4), mul3(thighFront, 0.006));
   if (pen.padded) {
-    limb(pen, [top, thigh, knee], [0.08, 0.078, 0.062], pen.pants);
+    limb(pen, [top, thigh, knee], shapes().padThigh, pen.pants);
     drawPad(pen, hip, knee, ankle, shinFront);
   } else {
     const calf = add3(mix3(knee, ankle, 0.3), mul3(shinFront, -0.012));
-    limb(pen, [top, thigh, knee, calf, ankle], [0.08, 0.078, 0.058, 0.056, 0.042], pen.pants);
+    limb(pen, [top, thigh, knee, calf, ankle], shapes().leg, pen.pants);
     crease(pen, hip, knee, ankle, add3(thighFront, shinFront));
   }
   drawBoot(pen, ankle, heel, ball, toe);
@@ -262,10 +302,11 @@ export function drawArm(pen, side, opts = {}) {
   else {
     const inner = squareTo(sub3(hand, elbow), sub3(elbow, shoulder));
     const biceps = add3(mix3(shoulder, elbow, 0.42), mul3(inner, 0.006));
-    limb(pen, [shoulder, biceps, elbow, mix3(elbow, hand, 0.28), hand], [0.05, 0.047, 0.038, 0.043, 0.031], pen.skin);
+    limb(pen, [shoulder, biceps, elbow, mix3(elbow, hand, 0.28), hand], shapes().arm, pen.skin);
     const hem = mix3(shoulder, elbow, 0.7);
-    limb(pen, [shoulder, hem], [0.058, 0.052], pen.shirt);
-    if (pen.ppm >= 28) hemLine(pen, shoulder, hem, 0.052);
+    const sleeve = shapes().sleeve;
+    limb(pen, [shoulder, hem], sleeve, pen.shirt);
+    if (pen.ppm >= 28) hemLine(pen, shoulder, hem, sleeve[1]);
     if ((pen.kit.extras ?? []).includes("sweatbands")) {
       const band = tones(pen.kit.cap2 ?? pen.kit.cap);
       limb(pen, [mix3(elbow, hand, 0.76), mix3(elbow, hand, 0.9)], [0.04, 0.038], band);

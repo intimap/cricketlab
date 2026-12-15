@@ -30,3 +30,23 @@ export function drawLimbChain(points, radii, colour, shade = null, light = { off
     }
   }
 }
+
+/**
+ * The same limb in bands (rig/figure-light.js limbBands): each { colour, off, offY, trim } laid along the whole
+ * chain in turn, so every band runs unbroken round the bends.
+ */
+export function drawLimbBands(points, radii, bands) {
+  for (const { colour, off, offY, trim } of bands) {
+    for (let s = 0; s < points.length - 1; s++) {
+      const a = points[s];
+      const b = points[s + 1];
+      const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y)) + 1;
+      for (let i = s === 0 ? 0 : 1; i <= n; i++) {
+        const t = i / n;
+        const r = radii[s] + (radii[s + 1] - radii[s]) * t;
+        if (r - trim < 0.5 && trim > 0) continue;
+        fillCircle(a.x + (b.x - a.x) * t + off, a.y + (b.y - a.y) * t + offY, Math.max(0.5, r - trim), colour);
+      }
+    }
+  }
+}

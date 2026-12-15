@@ -4,7 +4,7 @@ import { BUILDS } from "../skins.js";
 import { BODY } from "./body.js";
 import { drawArm, drawLeg, drawTrunk, limb } from "./figure-body.js";
 import { drawHead } from "./figure-head.js";
-import { lightingFor, tones } from "./figure-light.js";
+import { lightingFor, spriteStyle, tones } from "./figure-light.js";
 import { JOINTS } from "./skeleton.js";
 import { length3, mix3, sub3 } from "./vec3.js";
 
@@ -34,6 +34,8 @@ const BAT_LENGTH = 0.86;
 const OUTLINED_FROM = 18;
 /** How much darker than the kit beside it the outline is (engine/outline.js). */
 const OUTLINE_SHADE = 0.62;
+/** Drawn as sprites: how much darker on the lit side (and the top), and on the shadow side. */
+const SELECTIVE = { lit: 0.34, dark: 0.72 };
 
 export function drawRigFigure(skeleton, kit, view, opts = {}) {
   const pen = figurePen(skeleton, kit, view, opts);
@@ -93,7 +95,7 @@ export function figurePen(skeleton, kit, view, opts = {}) {
     keeper: !!opts.keeper,
     shirt: tones(umpire ? UMPIRE.shirt : kit.shirt, umpire ? UMPIRE.shade : kit.shade),
     pants: tones(umpire ? UMPIRE.pants : kit.pants, umpire ? UMPIRE.pantsShade : (kit.pantsShade ?? kit.shade)),
-    skin: tones(kit.skin, darken(kit.skin, 30)),
+    skin: tones(kit.skin, darken(kit.skin, 30), true),
     boot: tones(BOOT),
     glove: opts.keeper ? tones(KEEPER_GLOVE) : opts.bat ? tones(BATTING_GLOVE, "#c9c9c0") : null,
     // The collar and sleeve hems in the team's second colour, and a batting glove's cuff.
@@ -141,5 +143,6 @@ export function drawFigureParts(pen, parts, points) {
   const box = { x: Math.min(...xs) - pad, y: Math.min(...ys) - pad, w: 0, h: 0 };
   box.w = Math.max(...xs) + pad - box.x;
   box.h = Math.max(...ys) + pad - box.y;
-  drawOutlined(drawParts, box, OUTLINE_SHADE);
+  // As sprites, a selective outline: darker on his shadow side, lighter on the sun's side and over the top.
+  drawOutlined(drawParts, box, OUTLINE_SHADE, spriteStyle() ? { side: pen.side, ...SELECTIVE } : null);
 }

@@ -12,7 +12,7 @@ import { BOWLER_STYLES } from "../src/render/bowler/bowler-styles.js";
 import { FIGURE_POSES, figureSkeleton } from "../src/render/rig/figure-poses.js";
 import { bodyFor } from "../src/render/rig/body.js";
 import { trunkShells } from "../src/render/rig/figure-body.js";
-import { lightingFor, mixColour, setFigureLight, toneFacing, tones } from "../src/render/rig/figure-light.js";
+import { lightingFor, mixColour, setFigureLight, setFigureStyle, toneFacing, tones } from "../src/render/rig/figure-light.js";
 import { darken } from "../src/render/kit.js";
 import { dot3, length3, mix3, sub3 } from "../src/render/rig/vec3.js";
 
@@ -155,8 +155,13 @@ test("each colour's tones run lit, as it is, shade, deep shade; and a surface's 
   const t = tones("#2a64c4");
   const light = { x: 0, y: 1, z: 0 };
   assert.equal(toneFacing({ x: 0, y: 1, z: 0 }, light, t), t.lit);
-  assert.equal(toneFacing({ x: 1, y: 0, z: 0 }, light, t), t.base);
+  assert.equal(toneFacing({ x: 0.7, y: 0.3, z: 0 }, light, t), t.base);
   assert.equal(toneFacing({ x: 0, y: -1, z: 0 }, light, t), t.deep);
+  // In sprite style a face side-on to the light is in shade; drawn the old way it kept its colour.
+  assert.equal(toneFacing({ x: 1, y: 0, z: 0 }, light, t), t.shade);
+  setFigureStyle("classic");
+  assert.equal(toneFacing({ x: 1, y: 0, z: 0 }, light, tones("#2a64c4")), tones("#2a64c4").base);
+  setFigureStyle("sprite");
 });
 
 import { drawBatter } from "../src/render/batter/batter-rig.js";

@@ -22,8 +22,10 @@ function pad(slot, w, h) {
 /**
  * Draw `draw` (painting at screen coordinates, within `box`) with a 1px outline round it: all in `colour`, or
  * given a number, each outline pixel the colour beside it darkened by that much (a selective outline).
+ * `lit` ({ side: -1 or 1, lit, dark }): with a number, the outline on that side of the screen and over the top
+ * darkened by `lit`, the rest by `dark`, as a sprite lit from that side is outlined.
  */
-export function drawOutlined(draw, box, colour) {
+export function drawOutlined(draw, box, colour, lit = null) {
   // Kept to whatever is being drawn into: the frame buffer, or a bigger sheet (drawInto).
   const x = Math.max(0, Math.floor(box.x) - 1);
   const y = Math.max(0, Math.floor(box.y) - 1);
@@ -32,7 +34,8 @@ export function drawOutlined(draw, box, colour) {
   if (w <= 0 || h <= 0) return draw();
   const sprite = pad(0, w, h);
   const edge = pad(1, w, h);
-  for (const { g, canvas } of [sprite, edge]) {
+  const litEdge = lit ? pad(2, w, h) : null;
+  for (const { g, canvas } of [sprite, edge, ...(litEdge ? [litEdge] : [])]) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, canvas.width, canvas.height);
   }
@@ -40,19 +43,31 @@ export function drawOutlined(draw, box, colour) {
   drawInto(sprite.g, draw);
   sprite.g.setTransform(1, 0, 0, 1, 0, 0);
   // The outline: the sprite's shape in one colour, laid one pixel out each way, under the sprite.
-  edge.g.drawImage(sprite.canvas, 0, 0);
   const shade = typeof colour === "number";
-  edge.g.globalCompositeOperation = shade ? "source-atop" : "source-in";
-  edge.g.fillStyle = shade ? `rgba(0,0,0,${colour})` : colour;
-  edge.g.fillRect(0, 0, w, h);
-  edge.g.globalCompositeOperation = "source-over";
+  const tint = (pad, amount) => {
+    pad.g.drawImage(sprite.canvas, 0, 0);
+    pad.g.globalCompositeOperation = shade ? "source-atop" : "source-in";
+    pad.g.fillStyle = shade ? `rgba(0,0,0,${amount})` : colour;
+    pad.g.fillRect(0, 0, w, h);
+    pad.g.globalCompositeOperation = "source-over";
+  };
+  tint(edge, lit && shade ? lit.dark : colour);
+  if (litEdge) tint(litEdge, lit.lit);
   for (const [dx, dy] of [
     [-1, 0],
     [1, 0],
     [0, -1],
     [0, 1],
   ]) {
-    ctx.drawImage(edge.canvas, 0, 0, w, h, x + dx, y + dy, w, h);
+    // Laid out to the left (dx -1) puts the outline on his left: the lit side when the sun's on the left.
+    const onLit = litEdge && (dx === lit.side || dy === -1);
+    if (!onLit) ctx.drawImage(edge.canvas, 0, 0, w, h, x + dx, y + dy, w, h);
   }
+  if (litEdge)
+    for (const [dx, dy] of [
+      [lit.side, 0],
+      [0, -1],
+    ])
+      ctx.drawImage(litEdge.canvas, 0, 0, w, h, x + dx, y + dy, w, h);
   ctx.drawImage(sprite.canvas, 0, 0, w, h, x, y, w, h);
 }

@@ -252,11 +252,10 @@ src/
     booth-depth.js    the deeper reads over several balls: a set-up paying off, a boundary against the field, a
                       batter's favourite side, the quickest ball, a first innings against par, amends, a let-off out
     booth-asides.js   the running jokes that build through a match, and the other voice's quick answer to a remark
-    booth-stories.js  personality-specific analysis, reactions and banter
     booth-chat.js     between-balls chat topics for the box
     booth-policy.js   final HPD duplication and booth line validation
     booth-beats.js    the caller's words for the start of the over, the run-up, the delivery and shot at the bat
-    booth-moment-lines.js  lines for moments.js's ducks, maidens, big overs, jaffas, the equation...
+    booth-moment-lines.js  how much each smaller moment (ducks, maidens, big overs, jaffas, the equation) is worth saying
     booth-drs-lines.js  the LBW decision and the review in stages: given, reviewed, tracking, verdict
     booth-venue-lines.js  scene-setting: each ground, and the pitch report at the start
     booth-law-lines.js the umpire's bouncer warnings and a bowler taken off
@@ -266,7 +265,7 @@ src/
     broadcast-context.js  broadcast pressure and tactics stories from the ball and the narrative
     field-chatter.js  fielders' send-offs and chirps, in each side's own voice
     pack-voice.js     picks commentary-pack lines that are true of the ball, fresh each time
-    commentary-pack/  the commentary pack (v1): its lines as JSON, with its own README, checks and integration notes
+    commentary-pack/  the commentary pack's factual ball calls (v1/ball_calls.json)
   render/             drawing, no game rules in here
     camera.js         projections for the close (either end) and wide views
     stadium-camera.js the MCG stadium image's measured wide projection

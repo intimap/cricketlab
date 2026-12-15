@@ -3,12 +3,14 @@ import assert from "node:assert/strict";
 import { BoothEditor } from "../src/sim/booth-editor.js";
 import { boothContext } from "../src/sim/booth-context.js";
 import { repeatsHpd, safeBoothCalls } from "../src/sim/booth-policy.js";
-import { BOOTH_STORIES } from "../src/sim/booth-stories.js";
+import { storiesIn } from "../src/sim/lines.js";
 import { fitsBox } from "../src/render/booth.js";
 import { Match } from "../src/sim/match.js";
 import { Rng } from "../src/sim/rng.js";
 import { australia, england } from "../src/sim/teams.js";
 
+// The box's stories after the ball (sim/lines/stories.json).
+const BOOTH_STORIES = storiesIn("stories");
 const rng = { random: () => 0, chance: () => false };
 const names = { batter: "HEARN", bowler: "WOAKESLEY" };
 const ball = (extra = {}) => ({

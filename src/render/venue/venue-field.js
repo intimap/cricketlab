@@ -116,16 +116,16 @@ export function groundShade(map, pitch, { field = true } = {}) {
         const a = (d.bearing * Math.PI) / 180;
         const along = x * Math.sin(a) + z * Math.cos(a);
         const across = x * Math.cos(a) - z * Math.sin(a);
-        if (along > d.r0 && along < d.r1 && Math.abs(across) < d.width / 2) return (grain(out, path, px, py, 8), true);
+        if (along > d.r0 && along < d.r1 && Math.abs(across) < d.width / 2) return grain(out, path, px, py, 8), true;
         continue;
       }
       if (r < d.r0 || r > d.r1 || !withinBearings(b, d.from, d.to)) continue;
-      if (d.kind === "path") return (grain(out, path, px, py, 8), true);
-      if (d.kind === "nets") return (grain(out, concrete, px, py, 6), true);
+      if (d.kind === "path") return grain(out, path, px, py, 8), true;
+      if (d.kind === "nets") return grain(out, concrete, px, py, 6), true;
       // The car park: tarmac, white lines between the bays.
       const bay = ((b - d.from + 360) % 360) * ((Math.PI * r) / 180);
       const painted = bay % 2.6 < 0.12 && (r - d.r0) % 6 > 1 && (r - d.r0) % 6 < 5.2;
-      return (grain(out, painted ? line : tarmac, px, py, 6), true);
+      return grain(out, painted ? line : tarmac, px, py, 6), true;
     }
     return false;
   };
@@ -135,7 +135,7 @@ export function groundShade(map, pitch, { field = true } = {}) {
     if (r > map.fence.radius) {
       out[3] = FLAG.shadowed;
       out[4] = LAYER.ground;
-      if (r < map.fence.radius + 3.2) return (grain(out, r < map.fence.radius + 0.4 ? verge : path, px, py, 8), true);
+      if (r < map.fence.radius + 3.2) return grain(out, r < map.fence.radius + 0.4 ? verge : path, px, py, 8), true;
       if (onDecal(x, z, r, out, px, py)) return true;
       // Mown and rough patches of grass (the trees' own shadows fall on it from the sun: venue-light.js).
       // Paved round a stadium: one colour, no patches.

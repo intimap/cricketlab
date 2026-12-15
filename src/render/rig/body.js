@@ -27,10 +27,6 @@ export const BODY = {
 export const CHEST_SHARE = 0.55;
 /** The striker's height when his kit gives none: his 37 strokes are drawn for a 1.8 m player. */
 export const BATTER_REF_HEIGHT = 1.8;
-/** The same body at the striker's reference height (older callers). */
-export const BATTER_BODY = Object.fromEntries(
-  Object.entries(BODY).map(([name, m]) => [name, (m * BATTER_REF_HEIGHT) / REF_HEIGHT]),
-);
 const DEFAULT_HEIGHT = { bowler: REF_HEIGHT, batter: BATTER_REF_HEIGHT };
 
 /** How much of a build's limb thickness goes into the width of his hips and shoulders. */

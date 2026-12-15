@@ -1,4 +1,4 @@
-import { ctx, fillRect, drawBar, COLORS } from "../engine/screen.js";
+import { ctx, fillRect, COLORS } from "../engine/screen.js";
 import { TEXT } from "./text-styles.js";
 import { drawText } from "../engine/text.js";
 
@@ -51,15 +51,4 @@ export function drawFloat(text, x, y, color, age, rise = 18) {
   ctx.globalAlpha = Math.max(0, 1 - age * age);
   drawText(text, x, Math.round(y - rise * age), { align: "center", color, ...TEXT.overPlay, font: "field" });
   ctx.restore();
-}
-
-/**
- * A bar easing towards its value: drawn at `shown`, with a white flash over the part it is still
- * rising into (up to `target`).
- */
-export function drawEasedBar(x, y, w, h, shown, target, color, background) {
-  if (target > shown) {
-    drawBar(x, y, w, h, target, COLORS.white, background);
-    fillRect(x, y, Math.max(0, Math.min(1, shown)) * w, h, color);
-  } else drawBar(x, y, w, h, shown, color, background);
 }

@@ -12,7 +12,15 @@ function scene(rec, secs, deadAt) {
     frames.push({ now: t, phase, view: "close", cur: { contactDone: t > 1.6, play: { live: { dead: t >= deadAt } } } });
   }
   let phase = "after";
-  return { cur, view: "close", tape: { cur, frames }, setPhase: (p) => (phase = p), get phase() { return phase; } };
+  return {
+    cur,
+    view: "close",
+    tape: { cur, frames },
+    setPhase: (p) => (phase = p),
+    get phase() {
+      return phase;
+    },
+  };
 }
 
 test("wickets, sixes, drops and near run-outs are replayed; a single isn't", () => {

@@ -29,7 +29,22 @@ import { SITUATIONS } from "./situations.js";
  * { "turns": [...], "formats": [...] } to narrow one to a format.
  */
 
-export const LINE_FILES = { calls, results, overs, stories, moments, colour, scene, reads, finishes, banter, memory, depth, jokes, replies };
+export const LINE_FILES = {
+  calls,
+  results,
+  overs,
+  stories,
+  moments,
+  colour,
+  scene,
+  reads,
+  finishes,
+  banter,
+  memory,
+  depth,
+  jokes,
+  replies,
+};
 export const VOICES = ["bunnings", "lorry", "grog"];
 export const KINDS = ["call", "shot", "bowling", "match", "players", "banter"];
 export const FORMATS = ["t20", "odi", "test"];

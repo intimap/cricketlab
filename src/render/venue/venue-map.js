@@ -32,9 +32,6 @@ export function worldToMap(x, z, end) {
   return end === 0 ? { x, z: z - MID_PITCH } : { x: -x, z: MID_PITCH - z };
 }
 
-/** A direction (x, z) in the map turned into the world (or back: turning round is its own inverse). */
-export const turnDirection = (x, z, end) => (end === 0 ? { x, z } : { x: -x, z: -z });
-
 /** The map point at `bearing` degrees and `radius` metres from the centre. */
 export function polar(bearing, radius) {
   const a = (bearing * Math.PI) / 180;

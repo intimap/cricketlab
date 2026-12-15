@@ -97,14 +97,6 @@ export function makeKit(cap, cap2, skin = "#d8a27a") {
   return { cap, cap2, shirt: "#f7f2e2", shade: "#cdc4a5", pants: "#eee6cf", skin };
 }
 
-export function lighten(hex) {
-  const n = parseInt(hex.slice(1), 16);
-  const r = Math.min(255, ((n >> 16) & 255) + 50);
-  const g = Math.min(255, ((n >> 8) & 255) + 50);
-  const b = Math.min(255, (n & 255) + 50);
-  return `rgb(${r},${g},${b})`;
-}
-
 export function darken(hex, amount = 40) {
   const n = parseInt(hex.slice(1), 16);
   const r = Math.max(0, ((n >> 16) & 255) - amount);

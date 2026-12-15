@@ -134,14 +134,9 @@ export const PLAN_READS = Object.fromEntries(
   Object.entries(PLAN_TAGS).map(([plan, tag]) => [plan, { tag, lines: anyLines("planRead", plan) }]),
 );
 
-/** `plan`: the computer bowler's plan to read out (or null, as when the player is bowling). */
-export function overIntroCall(who, inn, field, pick, plan = null) {
-  const { head, extra } = overIntroParts(who, inn, field, pick, plan);
-  return [head, extra].filter(Boolean).join(" ");
-}
-
 /**
- * The start of the over in two parts: `head` (who's bowling and his figures, the caller's) and `extra` (why
+ * The start of the over in two parts (`plan`: the computer bowler's plan to read out, or null, as when the
+ * player is bowling): `head` (who's bowling and his figures, the caller's) and `extra` (why
  * he's on, the new ball, the phase, the field or his plan: a remark for the box), or null.
  */
 export function overIntroParts(who, inn, field, pick, plan = null) {

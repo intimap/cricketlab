@@ -104,11 +104,6 @@ export function drawPortrait(id, x, y, mouth) {
   ctx.restore();
 }
 
-/** How long a call stays up, in seconds, including the slides in and out. */
-export function boothDuration(text) {
-  return SLIDE + text.length / TALK_RATE + HOLD + SLIDE;
-}
-
 /**
  * How long a scheduled call stays up. A call can carry on one already on screen (`cont`: no slide in,
  * and `from` characters already said), or stay `open`, held until the rest of the sentence arrives.

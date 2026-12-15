@@ -1,12 +1,7 @@
-import { storiesIn } from "./lines.js";
-
 /**
- * The box's lines for moments (sim/moments.js) beyond the big ones in booth-stories.js: ducks, maidens,
- * big overs, the chase equation, jaffas and the like. Voice order: dry Bunnings, excitable Lorry,
- * tactical Grog. {b} batter, {w} bowler, {n} and {k} the moment's numbers. The words are in sim/lines/moments.json.
+ * How much each smaller moment (sim/moments.js: ducks, maidens, the chase equation, jaffas and the like) is
+ * worth saying, against the others. Their words are in sim/lines/moments.json.
  */
-export const MOMENT_STORIES = storiesIn("moments");
-
 export const MOMENT_PRIORITY = {
   goldenDuck: 96,
   longDuck: 92,

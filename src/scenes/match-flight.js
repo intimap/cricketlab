@@ -114,11 +114,16 @@ export function runDirection(scene, live) {
 /** Up = run towards the bowler's end, down = towards the striker's end. */
 export function runCommand(scene, live, end) {
   const r = live.runners[0];
+  // How many runs they're going for: the one under way and any called after it.
+  const going = () => {
+    const n = live.runsAttempted + (live.queuedRuns ?? 0);
+    scene.flash(`${n} RUN${n === 1 ? "" : "S"}`, COLORS.gold);
+  };
   if (r.target === null) {
-    if (r.from !== end && live.requestRun()) scene.flash("YES! RUN!", COLORS.gold);
+    if (r.from !== end && live.requestRun()) going();
   } else if (r.target === end) {
     // Already going that way: keep running, another straight after this one.
-    if (live.queueRun()) scene.flash(live.queuedRuns > 1 ? `AND ${live.queuedRuns} MORE!` : "AND ANOTHER!", COLORS.gold);
+    if (live.queueRun()) going();
   } else if (live.recall()) {
     scene.flash("NO! GET BACK!", COLORS.gold);
   }

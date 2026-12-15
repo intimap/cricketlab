@@ -3,6 +3,7 @@ import { canDive } from "../sim/running.js";
 import { act } from "./player-actions.js";
 import { playContact, playBroadcast } from "./match-audio.js";
 import { COLORS } from "../engine/screen.js";
+import { RUN_BAR } from "../render/run-bar.js";
 import * as beats from "./booth-beats.js";
 import { keys } from "../engine/input.js";
 import { sfx } from "../engine/audio.js";
@@ -114,10 +115,11 @@ export function runDirection(scene, live) {
 /** Up = run towards the bowler's end, down = towards the striker's end. */
 export function runCommand(scene, live, end) {
   const r = live.runners[0];
-  // How many runs they're going for: the one under way and any called after it.
+  // The calls sit just above the run bar. How many runs they're going for: the one under way and any after it.
+  const at = { x: RUN_BAR.x + RUN_BAR.w / 2, y: RUN_BAR.y - 17 };
   const going = () => {
     const n = live.runsAttempted + (live.queuedRuns ?? 0);
-    scene.flash(`${n} RUN${n === 1 ? "" : "S"}`, COLORS.gold);
+    scene.flash(`${n} RUN${n === 1 ? "" : "S"}`, COLORS.gold, at);
   };
   if (r.target === null) {
     if (r.from !== end && live.requestRun()) going();
@@ -125,7 +127,7 @@ export function runCommand(scene, live, end) {
     // Already going that way: keep running, another straight after this one.
     if (live.queueRun()) going();
   } else if (live.recall()) {
-    scene.flash("NO! GET BACK!", COLORS.gold);
+    scene.flash("NO! GET BACK!", COLORS.gold, at);
   }
 }
 

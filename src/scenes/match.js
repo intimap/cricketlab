@@ -249,9 +249,10 @@ export class MatchScene {
     this.banners.push({ text, color, t0, dur, scale, y, big });
   }
 
-  /** Small notice near the top of the screen. */
-  flash(text, color = COLORS.cream) {
-    this.banner(text, color, 1, 2, 40, this.now, true);
+  /** Small notice near the top of the screen, or at `at` ({ x, y }: its centre and top line). */
+  flash(text, color = COLORS.cream, at = null) {
+    this.banner(text, color, 1, 2, at?.y ?? 40, this.now, true);
+    if (at) this.banners[this.banners.length - 1].x = at.x;
   }
 
   /** Big centre-screen announcement. */

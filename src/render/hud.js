@@ -62,7 +62,7 @@ export function drawMiniMap(left, top, fielders, runners, ball, keeper) {
 }
 
 /**
- * Banner messages ("FOUR!", "OUT!"...). Each: { text, sub?, color, t0, dur, scale?, y? }.
+ * Banner messages ("FOUR!", "OUT!"...). Each: { text, sub?, color, t0, dur, scale?, x? (its centre), y? }.
  * They pop in over the first 0.15s and vanish in the last 0.25s.
  */
 export function drawBanners(banners, now) {
@@ -72,6 +72,7 @@ export function drawBanners(banners, now) {
     const grow = age < 0.15 ? 0.6 + (age / 0.15) * 0.4 : 1;
     const scale = Math.max(2, Math.round((b.scale ?? 5) * grow));
     const y = b.y ?? 110;
+    const x = b.x ?? WIDTH / 2;
     const fade = age > b.dur - 0.25 ? (b.dur - age) / 0.25 : 1;
     if (fade <= 0.05) continue;
     // The words only, outlined: no strip behind them to hide the play. An announcement (b.display, a palette) and
@@ -79,17 +80,17 @@ export function drawBanners(banners, now) {
     const palette = b.display ?? (b.big && displayHas(b.text) ? bannerPalette(b.color) : null);
     if (palette) {
       const fit = Math.max(2, Math.min(scale, Math.floor(584 / displaySize(b.text, 1).w)));
-      drawDisplayText(b.text, WIDTH / 2, y - fit, { scale: fit, palette, align: "center" });
+      drawDisplayText(b.text, x, y - fit, { scale: fit, palette, align: "center" });
       if (b.sub)
-        drawText(b.sub, WIDTH / 2, y + displaySize(b.text, fit).h + 2, {
+        drawText(b.sub, x, y + displaySize(b.text, fit).h + 2, {
           align: "center",
           ...TEXT.body,
           ...TEXT.overPlay,
         });
       continue;
     }
-    drawText(b.text, WIDTH / 2, y, { scale, color: b.color, outline: COLORS.black, align: "center", bevel: true });
-    if (b.sub) drawText(b.sub, WIDTH / 2, y + 7 * scale + 10, { align: "center", ...TEXT.body, ...TEXT.overPlay });
+    drawText(b.text, x, y, { scale, color: b.color, outline: COLORS.black, align: "center", bevel: true });
+    if (b.sub) drawText(b.sub, x, y + 7 * scale + 10, { align: "center", ...TEXT.body, ...TEXT.overPlay });
   }
 }
 

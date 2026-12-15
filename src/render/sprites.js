@@ -1,4 +1,4 @@
-import { fillCircle, plot } from "../engine/screen.js";
+import { fillCircle, fillRect, plot } from "../engine/screen.js";
 import { groundShadow } from "./kit.js";
 
 // Players are drawn in kit.js, batter-rig.js and figures.js; re-exported so older imports keep working.
@@ -19,6 +19,12 @@ const BALLS = {
 export function drawBall(x, y, radius, shine, kind = "red") {
   const ball = BALLS[kind] ?? BALLS.red;
   const face = ball.faces[shine > 0.5 ? 0 : shine > 0.2 ? 1 : 2];
+  // Too small for a circle (the wide view): a 2 px square, its lower edge in the rim's shade.
+  if (radius < 1.25) {
+    fillRect(Math.round(x - 1), Math.round(y - 1), 2, 2, face);
+    plot(Math.round(x), Math.round(y), ball.rim);
+    return;
+  }
   fillCircle(x, y, radius, ball.rim);
   fillCircle(x, y, Math.max(0.5, radius - 0.6), face);
   if (radius >= 2) plot(x - radius * 0.35, y - radius * 0.35, ball.glint);

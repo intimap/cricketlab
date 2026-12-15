@@ -309,8 +309,8 @@ function drawClose(scene) {
           const trail = ballTrail(scene);
           if (trail.length) drawBallTrail(trail, scene.spinner);
           drawBall(p.x, p.y, radius, inn.ball.shine, scene.ballKind);
-          // The ring: length and movement, as read or as it is (scenes/ball-ring.js).
-          const ring = cur?.ring;
+          // The ring: length and movement, as read or as it is (scenes/ball-ring.js). Not in a replay.
+          const ring = scene.replaying ? null : cur?.ring;
           if (ring && cur.t >= ring.showAt && cur.t < ring.hideAt + 0.15) {
             drawBallRing(p.x, p.y, radius, ring, cur.t > ring.hideAt ? 1 - (cur.t - ring.hideAt) / 0.15 : 1);
           }

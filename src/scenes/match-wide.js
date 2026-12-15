@@ -156,8 +156,8 @@ export function drawWide(scene) {
       );
     }
     const ball = live.ball;
-    // Zoomed in, the ball and its shadow grow a little (so it can still be followed).
-    const ballR = 1.5 * Math.max(1, wideViewNow().zoom * 0.6);
+    // Half the size it was (a 2 px square), growing a little zoomed in so it can still be followed.
+    const ballR = 0.75 * Math.max(1, wideViewNow().zoom * 0.6);
     if (ball.throwing) {
       const th = ball.throwing;
       const { ground, ball: p } = projectWideThrow(th.from, th.to, clamp((live.t - th.t0) / (th.t1 - th.t0)), ball.pos.y);

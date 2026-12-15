@@ -175,6 +175,8 @@ export function replayScene(scene) {
     sledges: [],
     chirp: null,
     walkOff: null,
+    // The ball's ring is for reading it live: a replay goes without (scenes/match-view.js).
+    replaying: true,
   });
   Object.defineProperty(shown, "closeEnd", { value: scene.closeEnd === "bat" ? "bowl" : "bat" });
   const side = r.parts[r.part]?.[2];

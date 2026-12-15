@@ -104,7 +104,7 @@ const BOWLING_STYLES = {
 };
 
 /** Skin tones and hair colours for player looks (render colours, kept here with the squads). */
-const SKIN = {
+export const SKIN = {
   fair: "#efc3a0",
   light: "#e2ab85",
   olive: "#c99068",

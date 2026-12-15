@@ -149,7 +149,7 @@ src/
   math.js             clamp, easing, angle helpers
   version.js          the last merge's date, for the menu's LAST VERSION (the build fills it in from git)
   engine/             browser plumbing, no cricket in here
-    screen.js         640x360 pixel frame buffer, scaling, drawing primitives
+    screen.js         640x360 pixel frame buffer, scaling, drawing primitives; drawCut (a drawing with shapes cut out once)
     analog.js         a second analog stick (a pad's right stick, the touch swing stick), read as how far, not keys
     crt.js            the old-CRT look over the whole picture (WebGL): curved glass, scanlines, phosphor, glow
     crt-settings.js   the CRT look's settings: SHARP/SUBTLE/CLASSIC/STRONG presets or each part LOW/MED/HIGH (CUSTOM)
@@ -157,8 +157,8 @@ src/
     font-glyphs.js    the text font's letters: bold serif capitals and figures, seven pixels tall, each its own width
     font-field.js     the field font: wide, thin capitals for words that pop up over the play
     silhouette.js     cast shadows: a sprite's shape sheared onto the ground, all of a frame's in one layer
-    outline.js        a sprite drawn with a 1px outline round its whole shape: one colour (the striker), or each edge
-                      a shade darker than the kit it borders (the other figures)
+    outline.js        a sprite drawn with a 1px outline round its whole shape: one colour, or each edge a shade
+                      darker than the kit it borders, darker still on the shadow side (the figures)
     input.js          keyboard and mouse state, polled per frame
     touch.js          on-screen controls for phones (the sticks, MENU, REVIEW/APPEAL when offered), pressing the same keys
     gamepad.js        the browser's gamepads: stick and d-pad as arrows, buttons as each screen's keys
@@ -334,11 +334,15 @@ src/
       figure-moves.js   the standing pose and the moves with a phase (throw, dive, catch) as eased keyframes
       figure-draw.js    any skeleton drawn in pixel style: the parts in depth order, the bat, the outline once he's big enough
       figure-body.js    the trunk as shaded rings round the bending spine, legs and arms through the muscles' swell,
-                        mitten hands with a thumb, boots with a sole, pads, collar, sleeve hems, knee creases
+                        the seat and thigh tops as one shape (drawHips), mitten hands with a thumb, boots with a sole,
+                        pads, collar, sleeve hems, knee creases; SHAPES holds the body's proportions per style
       figure-head.js    the head: skull, face, jaw, ears and nose in depth order, eyes and hair, cap, helmet and grille, hat
-      figure-light.js   the sun's side of the screen (set by the scene), each colour's lit/base/shade/deep tones,
-                        shaded discs and limbs
-      limb-chain.js     a limb drawn through its joints in one piece, so knees and elbows bend round (the batter's too)
+      figure-light.js   the sun's side of the screen (set by the scene), the drawing style (sprite, or the old
+                        "classic" for before/after sheets), each colour's tones, shaded discs and limbs in bands
+      figure-ramps.js   each colour's four sprite tones (lit, base, shade, deep) by rule: cooler shadows, warmer
+                        light, golds shading orange-brown; OVERRIDES for hand-picked ramps; setRampLight (contrast, warmth)
+      limb-chain.js     a limb drawn through its joints in one piece, so knees and elbows bend round (the batter's too);
+                        in sprite style in bands, and several chains as one shape (drawMergedBands)
     bowler/           the bowler
       bowler-styles.js  the five actions as data: timing, distances, angles from take-off to follow-through
       bowler-action.js  his pose through a ball: the run-up's gait, the keyed delivery, standing
@@ -463,7 +467,7 @@ src/
 netlify/
   functions/scores.mjs  the shared high-score service on Netlify (/api/scores)
   score-table.mjs       its tables: checks scores, keeps each table's best 200, safe against saves at once
-tools/                frame sheets (bowler-sheet.mjs, tools/sheets/figure-sheet.html for every figure pose, tools/sheets/batter-sheet.html for the striker's strokes, tools/sheets/text-sheet.html for every text style in groups, ground-sheet.mjs for every view of a map-built ground, with tools/sheets/; ground-templates.mjs and fit-painted.mjs for painting over one), balance reports (sim-report.mjs; bowling-report.mjs for the player's bowling, batting-report.mjs for his batting, test-report.mjs for Tests, weather-report.mjs per weather), one-file build, art generators (tools/art/), tests (*.test.mjs), batter-snaps.mjs (animation jolts)
+tools/                frame sheets (bowler-sheet.mjs, tools/sheets/figure-sheet.html for every figure pose, tools/sheets/batter-sheet.html for the striker's strokes, tools/sheets/text-sheet.html for every text style in groups, tools/sheets/kit-ramps.html for every kit's and skin's tones, tools/sheets/figure-art.html for the figures before and after the sprite style, ground-sheet.mjs for every view of a map-built ground, with tools/sheets/; ground-templates.mjs and fit-painted.mjs for painting over one), balance reports (sim-report.mjs; bowling-report.mjs for the player's bowling, batting-report.mjs for his batting, test-report.mjs for Tests, weather-report.mjs per weather), one-file build, art generators (tools/art/), tests (*.test.mjs), batter-snaps.mjs (animation jolts)
 ```
 
 The rule of thumb: `sim/` knows nothing about the screen, `engine/` knows nothing about cricket, and
@@ -508,7 +512,8 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   `render/rig/figure-moves.js` (metres, [right, up, forward] for a figure facing the batter's end); which pose a
   fielder's state shows zoomed in is `closeMove` in `scenes/match-wide.js`. Review them on
   `tools/sheets/figure-sheet.html` (with a local server running; `?rows=THROW,DIVE&px=150`). How they're drawn (the
-  shapes, kit and shading) is `render/rig/figure-body.js` and `figure-head.js`; `tools/figure-draw.test.mjs` draws
+  shapes, kit and shading) is `render/rig/figure-body.js` and `figure-head.js`; each colour's tones are
+  `render/rig/figure-ramps.js` (review every kit on `tools/sheets/kit-ramps.html`); `tools/figure-draw.test.mjs` draws
   every pose at every size.
 - **Batter animation:** which pose or stroke when, in `scenes/batter-pose.js`; the poses, skeleton and drawing in
   `render/batter/batter-poses.js`, `render/batter/batter-skeleton.js` and `render/batter/batter-rig.js`;

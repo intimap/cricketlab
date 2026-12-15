@@ -27,6 +27,9 @@ export const OVERRIDES = {
   "#f2c230": { lit: "#fde27a", shade: "#c98a1c", deep: "#8a5216" },
   "#f0b030": { lit: "#fbd46a", shade: "#c47e1a", deep: "#844c14" },
   "#f4c430": { lit: "#fde07a", shade: "#c98a1c", deep: "#8a5216" },
+  // Near-black kit: a cool grey sheen in the light, and shade and deep a clear step darker each.
+  "#1b1b1b": { lit: "#4a4d58", shade: "#101114", deep: "#060608" },
+  "#141414": { lit: "#44474f", shade: "#0b0c0e", deep: "#040405" },
 };
 
 /** The day's light on the ramps: `contrast` (1 full sun, less overcast) and `warmth` (-1..1: cool..warm). */
@@ -73,8 +76,20 @@ function shadeOf(c, target, t) {
 
 /** Brightened (keeping its hue, a step up) and then warmed, so a light colour isn't greyed or a dark one washed out. */
 function litOf(c, warm, amount, k) {
-  const bright = c.map((v) => v * (1 + amount.bright * k) + 18 * k);
+  // Each channel up by a share of itself, but no more than part of the way to full, so bright colours don't clip.
+  const bright = c.map((v) => v + Math.min(v * amount.bright + 18, (255 - v) * 0.6) * k);
   return mix(bright, warm, amount.lit * k);
+}
+
+/** Warm yellows and golds (hue about 35-65 degrees, strong): towards blue they'd go olive, so they shade orange-brown. */
+const GOLD_COOL = [160, 72, 24];
+const GOLD_DEEP = [92, 40, 18];
+function golden([r, g, b]) {
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  if (max < 120 || max - min < max * 0.5 || max !== r) return false;
+  const hue = (60 * (g - b)) / (max - min);
+  return hue >= 35 && hue <= 65;
 }
 
 const cache = new Map();
@@ -90,8 +105,9 @@ export function ramp(colour, skin = false) {
   const k = light.contrast;
   // Evening warms the light and the shadows' cool fades; a cold day the other way.
   const warm = mix(skin ? SKIN_WARM : WARM, light.warmth > 0 ? [255, 200, 140] : [230, 240, 255], Math.abs(light.warmth) * 0.6);
-  const cool = skin ? SKIN_COOL : COOL;
-  const deep = skin ? SKIN_DEEP : DEEP;
+  const gold = !skin && golden(base);
+  const cool = skin ? SKIN_COOL : gold ? GOLD_COOL : COOL;
+  const deep = skin ? SKIN_DEEP : gold ? GOLD_DEEP : DEEP;
   r = over
     ? { lit: over.lit, base: colour, shade: over.shade, deep: over.deep }
     : {

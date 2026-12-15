@@ -187,7 +187,9 @@ export function drawTrunk(pen) {
   if (!square) cap(shoulders[0]);
   // (Too small to see up under it, he goes without.)
   if (pen.ppm >= 20) for (const f of shirt.filter((f) => !near(f)).sort(back)) fill(f, pen.shirt.deep);
-  if (spriteStyle()) drawHips(pen);
+  // Small, a limb is one flat band with no rim to hide, so the plain seat does.
+  const merged = spriteStyle() && shapes().leg[0] * pen.thick * pen.ppm >= 1.6;
+  if (merged) drawHips(pen);
   else for (const f of pants.filter(near).sort(back)) fill(f, toneFacing(f.round, pen.light, pen.pants));
   for (const f of shirt.filter(near).sort(back)) fill(f, toneFacing(f.round, pen.light, pen.shirt));
   for (const p of square ? shoulders : shoulders.slice(1)) cap(p);

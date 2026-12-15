@@ -17,7 +17,8 @@ const SIDE_ON = new Set(["sprint"]);
  * camera unless `back` (seen from behind) or a side-on pose.
  * opts: { kit, pose (render/rig/figure-poses.js), phase (a gait's cycles, or 0..1 through a move), umpire?,
  *         bat? (a batter: pads, helmet, his bat), keeper?, back?, flip? (a side-on pose facing left),
- *         side? (-1: a dive to his left), lookAt? (a screen point his eyes follow) }
+ *         side? (-1: a dive to his left), lookAt? (a screen point his eyes follow), facing? (degrees: 0 to the
+ *         camera, 180 away, -90 facing right on screen; the walk-outs) }
  */
 export function drawFigure(x, y, height, opts) {
   const kit = opts.kit;
@@ -27,7 +28,7 @@ export function drawFigure(x, y, height, opts) {
   // Side-on he faces right on screen (-90), or left when flipped; seen from behind it's the other way.
   // A batter diving along the pitch is turned a little, so he isn't all foreshortened.
   const turn = opts.pose === "dive" ? 35 : 0;
-  const facing = SIDE_ON.has(opts.pose) ? (back !== !!opts.flip ? 90 : -90) : back ? 180 - turn : turn;
+  const facing = opts.facing ?? (SIDE_ON.has(opts.pose) ? (back !== !!opts.flip ? 90 : -90) : back ? 180 - turn : turn);
   const skeleton = figureSkeleton(opts.pose, opts.phase ?? 0, body, facing, opts.side ?? 1);
   drawRigFigure(
     skeleton,

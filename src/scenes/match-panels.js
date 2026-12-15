@@ -40,7 +40,9 @@ const GAUGE_AT = { x: 232, y: 200 };
 const PANEL_TEXT = { align: "center", ...TEXT.overPlay };
 /** Is the wide view on screen (rather than the close one)? DRS and appeals always use the close view. */
 export function showingWide(scene) {
-  const tracking = scene.phase === "review" || scene.phase === "appeal" || scene.phase === "decision";
+  // (A walk-out draws its own picture, or the close view's walk-in: scenes/walk-out.js.)
+  const tracking =
+    scene.phase === "review" || scene.phase === "appeal" || scene.phase === "decision" || scene.phase === "walkout";
   return (scene.view === "wide" || scene.phase === "fieldEdit") && !tracking;
 }
 

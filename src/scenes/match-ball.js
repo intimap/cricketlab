@@ -50,8 +50,8 @@ export function lengthCue(scene) {
 
 /** The pitch is redrawn each time its wear moves on by 1/GROUND_WEAR_STEPS. */
 export const GROUND_WEAR_STEPS = 40;
-/** How long the scene lingers after a wicket. */
-const WICKET_PAUSE = 6.5;
+/** How long the scene lingers after a wicket (then its replay, then the new batter's walk-out: scenes/walk-out.js). */
+const WICKET_PAUSE = 5;
 const MAX_SLEDGES = 3;
 const SLEDGE_GAP = 1.5;
 
@@ -267,12 +267,6 @@ export function completeBall(scene) {
       .slice(0, MAX_SLEDGES);
     const lines = pickSledges(scene.inn.bowlTeam.abbr, batter.short, talkers.length);
     scene.sledges = talkers.map((f, i) => ({ fielder: f.idx, text: lines[i], t0: scene.now + 1.1 + i * SLEDGE_GAP }));
-
-    if (!done.applied.inningsOver && scene.inn.wkts < 10) {
-      const inn = scene.inn;
-      const fresh = inn.bat[inn.striker].balls === 0 && inn.bat[inn.striker].batted ? inn.striker : inn.nonStriker;
-      scene.banner(`NEW BATTER: ${inn.bat[fresh].p.name.toUpperCase()}`, COLORS.cream, 2.2, 2, 160, scene.now + WICKET_PAUSE - 2);
-    }
   }
   for (const m of done.applied.milestones) scene.banner(m, COLORS.gold, 2.2, 2, 150, scene.now + 0.4);
   // Too many bouncers (Law 41.6): the umpire's warning, or the bowler taken off.

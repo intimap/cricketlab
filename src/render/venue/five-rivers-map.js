@@ -10,7 +10,10 @@ export const FIVE_RIVERS_MAP = {
   boundary: 66,
   fence: { radius: 72, height: 1.05, style: "boards" },
   grass: { light: "#6ea23c", dark: "#5c8e32", stripe: 4.8, beyond: "#c8b890", path: "#bca880", paved: true },
+  // The players come out of the tunnel (the walk-outs: venue-map.js gateOf).
+  gate: { bearing: 195 },
   parts: [
+    { kind: "tunnel", bearing: 195, radius: 75, width: 6, depth: 4, height: 3.4 },
     // The gate end: the old enclosure's arcade.
     {
       kind: "arcade",

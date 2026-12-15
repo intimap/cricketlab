@@ -184,3 +184,34 @@ export function sideWideCamera() {
     },
   };
 }
+
+/**
+ * The walk-outs' gate camera (scenes/walk-out.js): low on the grass inside the fence, a little to one side of
+ * the gate the players come through, looking back at it and the pavilion (or stand) behind. It's fixed to the
+ * ground, so it's the same whichever end is bowling. `gate`: { bearing } from venue-map.js gateOf.
+ */
+export const GATE = Object.freeze({ out: 15, aside: 9, height: 1.5, aim: 2.6, focal: 600, cx: 320, cy: 180 });
+
+/** The gate camera in the map's own frame for a ground whose fence is `fence` m out, at `scale` times the detail. */
+export function gateCamera(gate, fence, scale = 1) {
+  const rad = (b) => (b * Math.PI) / 180;
+  const at = (bearing, radius, y) => v3(Math.sin(rad(bearing)) * radius, y, Math.cos(rad(bearing)) * radius);
+  const eye = at(gate.bearing + GATE.aside, fence - GATE.out, GATE.height);
+  const target = at(gate.bearing, fence, GATE.aim);
+  const d = v3(target.x - eye.x, target.y - eye.y, target.z - eye.z);
+  const len = Math.hypot(d.x, d.y, d.z);
+  const forward = v3(d.x / len, d.y / len, d.z / len);
+  const flat = Math.hypot(forward.x, forward.z);
+  const right = v3(forward.z / flat, 0, -forward.x / flat);
+  return pinhole({
+    eye,
+    forward,
+    right,
+    fx: GATE.focal * scale,
+    fy: GATE.focal * scale,
+    cx: GATE.cx * scale,
+    cy: GATE.cy * scale,
+    w: 640 * scale,
+    h: 360 * scale,
+  });
+}

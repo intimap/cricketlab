@@ -55,6 +55,7 @@ import { runBarOf } from "./run-bar.js";
 import { drawRunBar } from "../render/run-bar.js";
 import { drawNearStumps, drawBrokenStumps, nearStumpsCast } from "../render/near-stumps.js";
 import { replayScene, replayAngle } from "./replay.js";
+import { drawWalkOutPicture, drawWalkOutOverlay, closeWalker } from "./walk-out.js";
 import { SIDE_CAMERA } from "./replay-side.js";
 import { drawReplayOverlay } from "../render/replay-overlay.js";
 
@@ -63,7 +64,11 @@ const SCORE_BOX_LEFT = WIDTH - 4 - 132;
 /** The close view's mini-map, on the right just above where the speed gun pops up. */
 const MINI_MAP = { left: 552, top: HUD_Y - 3 - SPEED_GUN_MAX_H - 66 };
 const miniMapShown = (scene) =>
-  !showingWide(scene) && scene.phase !== "setup" && scene.phase !== "chooseBowler" && scene.phase !== "rain";
+  !showingWide(scene) &&
+  scene.phase !== "setup" &&
+  scene.phase !== "chooseBowler" &&
+  scene.phase !== "rain" &&
+  scene.phase !== "walkout";
 
 /** The picture of the field, close or wide, without the scoreboard and panels (a replay draws this too). */
 export function drawPicture(scene) {
@@ -71,6 +76,8 @@ export function drawPicture(scene) {
   // The sim's positions are in the striker's frame; the camera mirrors them back for a left-hander.
   setFacing(scene.facing);
   lightFigures(scene, showingWide(scene));
+  // A walk-out through the gate camera draws its own picture (scenes/walk-out.js).
+  if (scene.phase === "walkout" && drawWalkOutPicture(scene)) return;
   if (showingWide(scene)) drawWide(scene);
   else {
     // Without cast silhouettes (SIMPLE effects) the close figures' shadows streak away from the sun too.
@@ -137,6 +144,7 @@ export function drawMatch(scene) {
   const over = scene.phase === "inningsEnd" || scene.phase === "forecast" || scene.phase === "rain";
   if (booth && !over) drawBooth(scene.booth, scene.now, scene.commentary);
   drawBanners(scene.banners, scene.now);
+  if (scene.phase === "walkout") drawWalkOutOverlay(scene);
   drawPanels(scene);
   // Where the batters are along the pitch while the ball's in play.
   const runBar = runBarOf(scene);
@@ -225,16 +233,22 @@ function drawClose(scene) {
       });
     }
   } else {
-    const nonStrikerZ = nonStrikerDepth(scene);
+    // A new non-striker walks in to his end (scenes/walk-out.js).
+    const walk = scene.phase === "walkout" && scene.walkOut && !scene.walkOut.striker ? scene.walkOut : null;
+    const home = { x: nonStrikerX, z: nonStrikerDepth(scene) };
+    const at = walk ? closeWalker(walk, scene.phaseT, home) : home;
     const nonStrikerKit = playerKit(scene.kitBat, inn.bat[inn.nonStriker].p);
+    const walking = walk && !at.done;
     sprites.push({
-      z: nonStrikerZ,
-      cast: { x: nonStrikerX, z: nonStrikerZ, height: nonStrikerKit.height },
+      z: at.z,
+      cast: { x: at.x, z: at.z, height: nonStrikerKit.height },
       draw: () =>
-        figure(nonStrikerX, nonStrikerZ, nonStrikerKit.height, {
+        figure(at.x, at.z, nonStrikerKit.height, {
           kit: nonStrikerKit,
-          pose: "stand",
+          pose: walking ? "walk" : "stand",
+          phase: walking ? at.phase : 0,
           bat: true,
+          ...(walking ? { facing: fromBowler ? 180 : 0 } : {}),
         }),
     });
   }
@@ -248,7 +262,26 @@ function drawClose(scene) {
         ? drawBowler(scene, bowler, bowlerKit, w)
         : figure(bowlerX, bowler.z, bowlerKit.height, { kit: bowlerKit, pose: bowler.pose, phase: bowler.phase }),
   });
-  sprites.push({ z: 1.25, cast: { striker: true }, draw: () => drawStriker(scene) });
+  // A new striker walks in to his guard (scenes/walk-out.js), then takes it.
+  const walkIn =
+    scene.phase === "walkout" && scene.walkOut?.striker
+      ? closeWalker(scene.walkOut, scene.phaseT, { x: STRIKER_X * w, z: 1.25 })
+      : null;
+  if (walkIn && !walkIn.done) {
+    const kit = scene.walkOut.kit;
+    sprites.push({
+      z: walkIn.z,
+      cast: { x: walkIn.x, z: walkIn.z, height: kit.height },
+      draw: () =>
+        figure(walkIn.x, walkIn.z, kit.height, {
+          kit,
+          pose: "walk",
+          phase: walkIn.phase,
+          bat: true,
+          facing: fromBowler ? 0 : 180,
+        }),
+    });
+  } else sprites.push({ z: 1.25, cast: { striker: true }, draw: () => drawStriker(scene) });
   // The near stumps: the striker's, or the bowler's end when the camera is there.
   const nearEnd = fromBowler ? 1 : 0;
   const nearZ = fromBowler ? PITCH_LENGTH - 0.02 : 0.02;

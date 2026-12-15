@@ -76,6 +76,9 @@ export class MatchScene {
   /** Flying bails and stump splinters. */
   particles = [];
   walkOff = null;
+  /** The walk-out on now (scenes/walk-out.js), and the stats its captions have shown this match. */
+  walkOut = null;
+  walkStats = new Set();
   sledges = [];
   /** A close fielder's chirp after the bat is beaten: { text, t0 }. */
   chirp = null;

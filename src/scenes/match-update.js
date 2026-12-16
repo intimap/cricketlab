@@ -9,6 +9,7 @@ import { updateRain } from "./match-rain.js";
 import { ASSISTS, setAssist } from "./assists.js";
 import { updateScorecardPages } from "./scorecard-pages.js";
 import { tapeFrame, replayOrReturn, updateReplay } from "./replay.js";
+import { updateWalkOut } from "./walk-out.js";
 
 /** How long the over's summary stays up while bowling, unless Space moves on (s). */
 const OVER_SUMMARY_TIME = 8;
@@ -100,6 +101,9 @@ export function updateMatch(scene, dt) {
     }
     case "replay":
       updateReplay(scene, dt);
+      break;
+    case "walkout":
+      updateWalkOut(scene);
       break;
     case "return":
       scene.updateReturn(dt);

@@ -1,5 +1,6 @@
 import { COLORS, fillRect } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
+import { TEXT } from "./text-styles.js";
 
 export const FLAG_SIZE = { w: 36, h: 20 };
 
@@ -21,7 +22,7 @@ export function drawTeamFlag(team, x, y) {
   const canton = team.abbr === "AUS" || team.abbr === "NZ";
   fillRect(x, y, w, h, team.abbr === "AUS" ? "#172a50" : team.abbr === "NZ" ? "#14306e" : team.colour);
   if (!canton) {
-    drawText(team.abbr, x + w / 2, y + 6, { align: "center", color: COLORS.cream });
+    drawText(team.abbr, x + w / 2, y + 6, { align: "center", ...TEXT.body });
     return;
   }
   unionCanton(x, y);

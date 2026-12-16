@@ -1,12 +1,5 @@
-import { BROADCAST_STORIES } from "./broadcast-context.js";
 import { getOverSummary } from "./commentary-narrative.js";
 import { safeBoothCalls } from "./booth-policy.js";
-
-export const CHAT_TOPICS = {
-  overSummary: { mood: "recap" },
-  fieldPlan: BROADCAST_STORIES.fieldPlan,
-  nervousNineties: BROADCAST_STORIES.nervousNineties,
-};
 
 // Match the renderer's four rows without importing browser/render code into simulation.
 const fitsPanel = (text) => {

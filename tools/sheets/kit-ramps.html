@@ -1,0 +1,94 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Kit ramps</title>
+    <style>
+      body {
+        margin: 0;
+        background: #0d2318;
+      }
+      canvas {
+        image-rendering: pixelated;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="sheet"></canvas>
+    <script type="module">
+      // Every team's kit colours and every skin tone as the figures' four tones (render/rig/figure-ramps.js):
+      // lit, as it is, shade, deep. Each team row ends with a fielder in its coloured kit and one in whites.
+      // ?light=overcast shows them in overcast light.
+      import { drawInto } from "../../src/engine/screen.js";
+      import { drawText } from "../../src/engine/text.js";
+      import { drawFigure } from "../../src/render/figures.js";
+      import { ramp, setRampLight } from "../../src/render/rig/figure-ramps.js";
+      import { teamKit } from "../../src/render/skins.js";
+      import { SKIN } from "../../src/sim/teams.js";
+      import { TEAMS } from "../../src/sim/team-list.js";
+
+      const params = new URLSearchParams(location.search);
+      if (params.get("light") === "overcast") setRampLight({ contrast: 0.7 });
+      const SW = 9;
+      const ROW = 64;
+      const teams = Object.values(TEAMS).map((make) => make());
+      const sheet = document.getElementById("sheet");
+      sheet.width = 640;
+      sheet.height = ROW * (teams.length + 1) + 8;
+      const g = sheet.getContext("2d");
+      g.imageSmoothingEnabled = false;
+      const swatches = (x, y, colour, skin = false) => {
+        const t = ramp(colour, skin);
+        ["lit", "base", "shade", "deep"].forEach((k, i) => {
+          g.fillStyle = t[k];
+          g.fillRect(x + i * SW, y, SW, 14);
+        });
+      };
+      g.fillStyle = "#1f4a2c";
+      g.fillRect(0, 0, sheet.width, sheet.height);
+      drawInto(g, () => {
+        teams.forEach((team, row) => {
+          const y = 4 + row * ROW;
+          g.fillStyle = row % 2 ? "#2f6b3e" : "#2a6238";
+          g.fillRect(0, y - 4, 640, ROW);
+          drawText(team.abbr, 4, y + 2, { color: "#e8b931" });
+          const odi = teamKit(team, true);
+          const whites = teamKit(team, false);
+          const colours = [
+            ["SHIRT", odi.shirt],
+            ["PANTS", odi.pants],
+            ["CAP", odi.cap],
+            ["TRIM", odi.cap2],
+            ["GRIP", odi.grip],
+          ];
+          colours.forEach(([label, c], i) => {
+            const x = 40 + (i % 3) * 80;
+            const yy = y + Math.floor(i / 3) * 28;
+            drawText(label, x, yy, { color: "#f4f4f0" });
+            if (c) swatches(x, yy + 9, c);
+          });
+          const kit = { ...odi, skin: "#c99068", hair: "#1c1714", number: 0, height: 1.82 };
+          drawFigure(470, y + ROW - 8, 56, { kit, pose: "stand", phase: 0, headwear: "cap" });
+          drawFigure(560, y + ROW - 8, 56, {
+            kit: { ...whites, skin: "#efc3a0", hair: "#5a3d26", height: 1.82 },
+            pose: "run",
+            phase: 0.3,
+            headwear: "cap",
+          });
+        });
+        const y = 4 + teams.length * ROW;
+        drawText("SKIN AND WHITES", 4, y + 2, { color: "#e8b931" });
+        Object.entries(SKIN).forEach(([name, c], i) => {
+          const x = 4 + i * 70;
+          drawText(name.toUpperCase(), x, y + 14, { color: "#f4f4f0" });
+          swatches(x, y + 23, c, true);
+        });
+        drawText("WHITES", 430, y + 14, { color: "#f4f4f0" });
+        swatches(430, y + 23, "#f7f2e2");
+        swatches(470, y + 23, "#eee6cf");
+      });
+      document.title = "ready";
+    </script>
+  </body>
+</html>

@@ -1,3 +1,4 @@
+import { walkOnWide } from "./walk-out.js";
 import { selectedWicketSide } from "./bowling-side.js";
 import { drawSetupPanel } from "../render/bowling-setup.js";
 import { drawBatterMeters, meterAnchors } from "../render/batter-meters.js";
@@ -26,6 +27,7 @@ import { overReview } from "../sim/over-review.js";
 import { drawOverSummary } from "../render/over-summary.js";
 import { swingGauge } from "./bat-stick.js";
 import { drawSwingGauge } from "../render/swing-gauge.js";
+import { TEXT, hint } from "../render/text-styles.js";
 
 /** Where the swing gauge sits: to the left of the striker, clear of his swing and the timing meter. */
 const GAUGE_AT = { x: 232, y: 200 };
@@ -36,9 +38,12 @@ const GAUGE_AT = { x: 232, y: 200 };
  * feedback (timing meter, floating words). Drawing only; scenes/match-view.js calls drawPanels.
  */
 
-const PANEL_TEXT = { align: "center", outline: COLORS.shade };
+const PANEL_TEXT = { align: "center", ...TEXT.overPlay };
 /** Is the wide view on screen (rather than the close one)? DRS and appeals always use the close view. */
 export function showingWide(scene) {
+  // A walk-out draws its own picture, or the close view's walk-in, but the fielders jog out on the wide view
+  // (scenes/walk-out.js).
+  if (scene.phase === "walkout") return walkOnWide(scene);
   const tracking = scene.phase === "review" || scene.phase === "appeal" || scene.phase === "decision";
   return (scene.view === "wide" || scene.phase === "fieldEdit") && !tracking;
 }
@@ -53,7 +58,10 @@ export function drawPanels(scene) {
 
   if (scene.phase === "ready" && scene.human === "bat") {
     if (declareAdvice(scene)) {
-      drawText("THE DRESSING ROOM SAYS DECLARE  C TWICE = DECLARE", WIDTH / 2, 36, { ...PANEL_TEXT, color: COLORS.gold });
+      drawText(`THE DRESSING ROOM SAYS DECLARE  ${hint(["C TWICE", "DECLARE", null])}`, WIDTH / 2, 36, {
+        ...PANEL_TEXT,
+        ...TEXT.cta,
+      });
     }
   }
   if (scene.phase === "forecast" && scene.report) drawWeatherReport(scene.report, scene.now);
@@ -68,10 +76,15 @@ export function drawPanels(scene) {
   }
 
   if (scene.phase === "runup" && scene.human === "bowl" && scene.cur && scene.cur.tRun < 0.6) {
-    drawText("SPACE = HIS LAST TWO STRIDES, THEN THE DELIVERY STRIDE  HOLD LEFT/RIGHT = AFTERTOUCH", WIDTH / 2, 6, {
-      ...PANEL_TEXT,
-      color: COLORS.gold,
-    });
+    drawText(
+      hint(["SPACE", "HIS LAST TWO STRIDES, THEN THE DELIVERY STRIDE"], ["HOLD LEFT/RIGHT", "AFTERTOUCH", "HOLD LEFT/RIGHT"]),
+      WIDTH / 2,
+      6,
+      {
+        ...PANEL_TEXT,
+        ...TEXT.cta,
+      },
+    );
   }
   // Batting on the stick: the swing gauge beside him (EASY and NORMAL).
   const gauge = swingGauge(scene);
@@ -86,44 +99,44 @@ export function drawPanels(scene) {
   const res = cur?.play?.res;
   const blink = Math.floor(scene.now * 3) % 2 === 0;
   if (scene.human === "bowl" && scene.phase === "flight" && cur?.contactDone && res?.padHit && !cur.appealed && blink) {
-    drawText("H = APPEAL!", WIDTH / 2, 6, { ...PANEL_TEXT, color: COLORS.gold, scale: 2 });
+    drawText(hint(["H", "APPEAL!"]), WIDTH / 2, 6, { ...PANEL_TEXT, ...TEXT.cta, scale: 2 });
   }
-  if (scene.phase === "appeal" && blink) drawText("H = APPEAL!", WIDTH / 2, 6, { ...PANEL_TEXT, color: COLORS.gold, scale: 2 });
+  if (scene.phase === "appeal" && blink) drawText(hint(["H", "APPEAL!"]), WIDTH / 2, 6, { ...PANEL_TEXT, ...TEXT.cta, scale: 2 });
 
   if (scene.phase === "chooseBowler") {
     drawPanel(150, 60, 340, 40 + inn.bowl.length * 22);
     const title = inn.midOver ? `FINISH OVER ${inn.overNo + 1}` : `OVER ${inn.overNo + 1}: YOUR BOWLER`;
-    drawText(title, WIDTH / 2, 65, { align: "center", color: COLORS.gold, scale: 2 });
+    drawText(title, WIDTH / 2, 65, { align: "center", ...TEXT.panelTitle });
     inn.bowl.forEach((b, i) => {
       const y = 84 + i * 22;
       const available = inn.canBowl(i);
       if (i === scene.selBowler) fillRect(156, y - 3, 328, 20, "#24563a");
       drawText(`${i + 1}. ${b.p.name.toUpperCase()}`, 162, y, { color: available ? COLORS.cream : COLORS.grey });
       drawText(`${styleName(b.p.bowl)}  ${inn.bowlerOvers(b)}-${b.maidens}-${b.runs}-${b.wkts}`, 162, y + 9, {
-        color: COLORS.dim,
+        ...TEXT.secondary,
       });
       drawBar(400, y + 2, 60, 5, b.stamina, staminaColor(b.stamina));
-      if (b.suspended) drawText("TAKEN OFF", 400, y + 10, { color: COLORS.red });
-      else if (!available) drawText("BOWLED LAST OVER", 400, y + 10, { color: COLORS.grey });
-      else if (b.bouncerWarnings) drawText("WARNED: BOUNCERS", 400, y + 10, { color: COLORS.gold });
-      else if (b.spell >= 5) drawText(`SPELL ${b.spell} OV`, 400, y + 10, { color: COLORS.dim });
+      if (b.suspended) drawText("TAKEN OFF", 400, y + 10, { ...TEXT.bad });
+      else if (!available) drawText("BOWLED LAST OVER", 400, y + 10, { ...TEXT.unavailable });
+      else if (b.bouncerWarnings) drawText("WARNED: BOUNCERS", 400, y + 10, { ...TEXT.highlight });
+      else if (b.spell >= 5) drawText(`SPELL ${b.spell} OV`, 400, y + 10, { ...TEXT.secondary });
     });
     drawText(
-      `ARROWS/1-${inn.bowl.length} = CHOOSE  ENTER = BOWL  STAMINA RECOVERS WHEN RESTED`,
+      `${hint([`ARROWS/1-${inn.bowl.length}`, "CHOOSE", "ARROWS"], ["ENTER", "BOWL"])}  STAMINA RECOVERS WHEN RESTED`,
       WIDTH / 2,
       92 + inn.bowl.length * 22,
       {
         align: "center",
-        color: COLORS.dim,
+        ...TEXT.hint,
       },
     );
   }
 
   if (scene.phase === "simSummary") {
     drawPanel(70, 40, 500, 250);
-    drawText("SIMULATION", WIDTH / 2, 48, { align: "center", color: COLORS.gold, scale: 2 });
+    drawText("SIMULATION", WIDTH / 2, 48, { align: "center", ...TEXT.panelTitle });
     const lines = scene.simLines.slice(-18);
-    if (!lines.length) drawText("QUIET PASSAGE OF PLAY. NOTHING TO REPORT.", 82, 74, { color: COLORS.cream });
+    if (!lines.length) drawText("QUIET PASSAGE OF PLAY. NOTHING TO REPORT.", 82, 74, { ...TEXT.body });
     lines.forEach((line, i) =>
       drawText(line.length > 80 ? line.slice(0, 80) : line, 82, 70 + i * 11, {
         color: line.includes("OUT") ? COLORS.red : line.includes("!") ? COLORS.gold : COLORS.cream,
@@ -131,18 +144,23 @@ export function drawPanels(scene) {
     );
     drawText(`${inn.batTeam.abbr} ${inn.runs}/${inn.wkts} (${inn.oversText} OV)  BALL: ${inn.ball.label}`, WIDTH / 2, 272, {
       align: "center",
-      color: COLORS.white,
+      ...TEXT.value,
     });
-    drawText("SPACE = CONTINUE", WIDTH / 2, 282, { align: "center", color: COLORS.gold });
+    drawText(hint(["SPACE", "CONTINUE"]), WIDTH / 2, 282, { align: "center", ...TEXT.cta });
   }
 
   if (scene.phase === "fieldEdit") {
     drawPanel(4, 4, 250, 34, "#0d2318");
-    drawText(scene.human === "bowl" ? "MOUSE = DRAG A FIELDER  F = PRESET" : "THE OPPOSITION FIELD", 10, 10, {
-      color: COLORS.dim,
-    });
-    drawText(`FIELD: ${inn.customField ? "CUSTOM" : PRESET_LABELS[inn.preset]}  V/ENTER = DONE`, 10, 22, {
-      color: COLORS.gold,
+    drawText(
+      scene.human === "bowl" ? hint(["MOUSE", "DRAG A FIELDER", "DRAG"], ["F", "PRESET"]) : "THE OPPOSITION FIELD",
+      10,
+      10,
+      {
+        ...TEXT.secondary,
+      },
+    );
+    drawText(`FIELD: ${inn.customField ? "CUSTOM" : PRESET_LABELS[inn.preset]}  ${hint(["V/ENTER", "DONE", "OK"])}`, 10, 22, {
+      ...TEXT.cta,
     });
   }
 
@@ -154,17 +172,17 @@ export function drawPanels(scene) {
   if (scene.phase === "inningsEnd") {
     const ending = scene.ending;
     drawScorecardPages(scene.cardPages, inn, 20, 18, 600, 290, ending.title);
-    drawText(ending.sub, WIDTH / 2, 284, { align: "center", color: COLORS.cream });
+    drawText(ending.sub, WIDTH / 2, 284, { align: "center", ...TEXT.body });
     if (ending.followOn) drawFollowOnChoice(scene.followOn.enforce, 296);
     else {
       const prompt =
         ending.prompt ??
         (scene.cfg.format === "season"
-          ? "ENTER = BACK TO THE SEASON"
+          ? hint(["ENTER", "BACK TO THE SEASON"])
           : scene.hasScoreboard
-            ? "ENTER = HIGH SCORES"
-            : "ENTER = MENU");
-      drawText(prompt, WIDTH / 2, 296, { align: "center", color: COLORS.gold });
+            ? hint(["ENTER", "HIGH SCORES"])
+            : hint(["ENTER", "MENU"]));
+      drawText(prompt, WIDTH / 2, 296, { align: "center", ...TEXT.highlight });
     }
   }
 }
@@ -194,8 +212,8 @@ function drawSpeedGun(scene) {
   const x = WIDTH - w - 4;
   const y = HUD_Y - h - 3;
   drawPanel(x, y, w, h, "rgba(10,28,18,0.88)", COLORS.gold2);
-  drawText(`${Math.round(d.speed * 3.6)} KM/H`, x + w / 2, y + 5, { align: "center", color: COLORS.gold, scale: 2 });
-  shown.forEach((line, i) => drawText(line, x + w / 2, y + 21 + i * 9, { align: "center", color: COLORS.cream }));
+  drawText(`${Math.round(d.speed * 3.6)} KM/H`, x + w / 2, y + 5, { align: "center", ...TEXT.highlight, scale: 2 });
+  shown.forEach((line, i) => drawText(line, x + w / 2, y + 21 + i * 9, { align: "center", ...TEXT.body }));
 }
 
 const METER_PHASES = new Set(["ready", "runup", "flight", "after", "return", "appeal", "decision", "review"]);
@@ -229,13 +247,13 @@ function drawCoachCard(scene) {
   drawPanel(x, y, 420, h, "rgba(10,28,18,0.92)", accent);
   const tally = scene.netsTally;
   drawText("COACH", x + 8, y + 5, { color: accent, scale: 2 });
-  drawText(`BALL ${tally.balls}  GOOD ${tally.good}`, x + 412, y + 9, { color: COLORS.dim, align: "right" });
+  drawText(`BALL ${tally.balls}  GOOD ${tally.good}`, x + 412, y + 9, { ...TEXT.secondary, align: "right" });
   drawText(fb.title, x + 8, y + 23, { color: accent });
   lines.forEach((line, i) =>
     drawText(line, x + 8, y + 33 + i * 10, { color: line.startsWith("COACH:") ? COLORS.gold : COLORS.cream }),
   );
   if (scene.phase === "after" && scene.phaseT > 0.6) {
-    drawText("SPACE = NEXT BALL", x + 210, y + h - 9, { align: "center", color: COLORS.gold });
+    drawText(hint(["SPACE", "NEXT BALL"]), x + 210, y + h - 9, { align: "center", ...TEXT.cta });
   }
 }
 
@@ -308,6 +326,6 @@ function drawReleaseMeter(scene) {
   if (touch) {
     const mid = x0 + w / 2;
     fillRect(touch > 0 ? mid : mid + touch * 60, y + 10, Math.abs(touch) * 60, 3, COLORS.gold);
-    drawText(scene.spinner ? "EXTRA SPIN" : "EXTRA SWING", mid, y + 15, { ...PANEL_TEXT, color: COLORS.gold });
+    drawText(scene.spinner ? "EXTRA SPIN" : "EXTRA SWING", mid, y + 15, { ...PANEL_TEXT, ...TEXT.highlight });
   }
 }

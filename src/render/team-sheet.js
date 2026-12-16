@@ -4,6 +4,7 @@ import { drawTeamFlag, FLAG_SIZE } from "./team-flag.js";
 import { styleName } from "../sim/teams.js";
 import { bladeLabel } from "../sim/bats.js";
 import { playerRating, teamRatings } from "../sim/ratings.js";
+import { TEXT } from "./text-styles.js";
 
 /** A team sheet's size on the team-selection screen (scenes/menu-teams.js). */
 export const SHEET = { w: 316, h: 216 };
@@ -33,12 +34,12 @@ export function drawTeamSheet(team, x, y, { label, active, now, marks = {} }) {
   drawPanel(x, y, w, h, active ? "#12321f" : "#0d2318", active ? COLORS.gold : COLORS.gold2);
   drawText(label, x + w / 2, y + 7, { align: "center", color: active ? COLORS.gold : COLORS.dim });
   drawTeamFlag(team, x + 14, y + 20);
-  drawText(team.name.toUpperCase(), x + 14 + FLAG_SIZE.w + 10, y + 24, { color: COLORS.white, scale: 2 });
+  drawText(team.name.toUpperCase(), x + 14 + FLAG_SIZE.w + 10, y + 24, { ...TEXT.bigValue });
   const r = teamRatings(team);
-  drawText(`BAT ${r.bat}  BOWL ${r.bowl}`, x + w - 16, y + 28, { align: "right", color: COLORS.cream });
+  drawText(`BAT ${r.bat}  BOWL ${r.bowl}`, x + w - 16, y + 28, { align: "right", ...TEXT.body });
   if (active && Math.floor(now * 2) % 2 === 0) {
-    drawText("<", x + 4, y + 26, { color: COLORS.gold });
-    drawText(">", x + w - 10, y + 26, { color: COLORS.gold });
+    drawText("<", x + 4, y + 26, { ...TEXT.highlight });
+    drawText(">", x + w - 10, y + 26, { ...TEXT.highlight });
   }
   const top = y + 50;
   fillRect(x + 8, top - 5, w - 16, 1, "#2c6b45");
@@ -46,12 +47,12 @@ export function drawTeamSheet(team, x, y, { label, active, now, marks = {} }) {
     const row = top + i * ROW;
     const left = p.hand === "left";
     if (marks[i]) fillRect(x + 6, row - 3, w - 12, ROW - 1, marks[i]);
-    drawText(String(i + 1), x + COLUMNS.number + 11, row, { align: "right", color: COLORS.dim });
-    drawText(p.name.toUpperCase(), x + COLUMNS.name, row, { color: COLORS.cream });
+    drawText(String(i + 1), x + COLUMNS.number + 11, row, { align: "right", ...TEXT.secondary });
+    drawText(p.name.toUpperCase(), x + COLUMNS.name, row, { ...TEXT.body });
     drawText(left ? "LH" : "RH", x + COLUMNS.hand, row, { color: left ? COLORS.gold : COLORS.dim });
     const rating = playerRating(p);
     drawText(String(rating), x + COLUMNS.rating, row, { color: ratingColour(rating) });
-    if (p.blade) drawText(bladeLabel(p.blade), x + COLUMNS.bat, row, { color: COLORS.cream });
+    if (p.blade) drawText(bladeLabel(p.blade), x + COLUMNS.bat, row, { ...TEXT.body });
     drawText(roleOf(p), x + COLUMNS.role, row, { color: p.keeper ? COLORS.gold : COLORS.dim });
   });
 }

@@ -1,5 +1,5 @@
 import { drawOutlined } from "../../engine/outline.js";
-import { BAT_EDGE, BAT_FACE, BOOT, darken, groundShadow } from "../kit.js";
+import { BAT_EDGE, BAT_FACE, BOOT, groundShadow } from "../kit.js";
 import { BUILDS } from "../skins.js";
 import { BODY } from "./body.js";
 import { drawArm, drawLeg, drawTrunk, limb } from "./figure-body.js";
@@ -26,7 +26,7 @@ import { length3, mix3, sub3 } from "./vec3.js";
 /** How far up the screen a metre further from the camera lifts a point (the close camera looks down a little). */
 const DEPTH_RISE = 0.22;
 
-const UMPIRE = { shirt: "#f4f4f0", shade: "#d8d8d0", pants: "#2a2d36", pantsShade: "#1c1e25" };
+const UMPIRE = { shirt: "#f4f4f0", pants: "#2a2d36" };
 const KEEPER_GLOVE = "#f0b030";
 const BATTING_GLOVE = "#f1f1f1";
 const BAT_LENGTH = 0.86;
@@ -34,6 +34,8 @@ const BAT_LENGTH = 0.86;
 const OUTLINED_FROM = 18;
 /** How much darker than the kit beside it the outline is (engine/outline.js). */
 const OUTLINE_SHADE = 0.62;
+/** Drawn as sprites: how much darker on the lit side (and the top), and on the shadow side. */
+const SELECTIVE = { lit: 0.34, dark: 0.72 };
 
 export function drawRigFigure(skeleton, kit, view, opts = {}) {
   const pen = figurePen(skeleton, kit, view, opts);
@@ -91,11 +93,11 @@ export function figurePen(skeleton, kit, view, opts = {}) {
     umpire,
     padded: !!(opts.bat || opts.keeper),
     keeper: !!opts.keeper,
-    shirt: tones(umpire ? UMPIRE.shirt : kit.shirt, umpire ? UMPIRE.shade : kit.shade),
-    pants: tones(umpire ? UMPIRE.pants : kit.pants, umpire ? UMPIRE.pantsShade : (kit.pantsShade ?? kit.shade)),
-    skin: tones(kit.skin, darken(kit.skin, 30)),
+    shirt: tones(umpire ? UMPIRE.shirt : kit.shirt),
+    pants: tones(umpire ? UMPIRE.pants : kit.pants),
+    skin: tones(kit.skin, true),
     boot: tones(BOOT),
-    glove: opts.keeper ? tones(KEEPER_GLOVE) : opts.bat ? tones(BATTING_GLOVE, "#c9c9c0") : null,
+    glove: opts.keeper ? tones(KEEPER_GLOVE) : opts.bat ? tones(BATTING_GLOVE) : null,
     // The collar and sleeve hems in the team's second colour, and a batting glove's cuff.
     trim: kit.cap2 ?? kit.cap ?? kit.shade,
     gloveTrim: kit.gloveTrim ?? kit.cap2 ?? kit.cap,
@@ -110,10 +112,15 @@ export function figureParts(pen, opts = {}) {
   const s = pen.skeleton;
   const mean = (...ps) => ps.reduce((sum, p) => sum + pen.depth(p), 0) / ps.length;
   const hand = opts.hands ?? true;
+  const legs = [mean(s.kneeL, s.ankleL), mean(s.kneeR, s.ankleR)];
+  // The trousers' seat goes over the tops of his thighs (rig/figure-body.js drawHips), so the trunk goes after
+  // his legs, unless a leg is well in front of him (sitting, kneeling).
+  const pelvis = pen.depth(s.pelvis);
+  const trunk = Math.min(pelvis + 0.001, ...legs.filter((d) => d > pelvis - 0.3).map((d) => d - 0.001));
   return [
-    { d: mean(s.kneeL, s.ankleL), draw: () => drawLeg(pen, "L") },
-    { d: mean(s.kneeR, s.ankleR), draw: () => drawLeg(pen, "R") },
-    { d: pen.depth(s.pelvis) + 0.001, draw: () => drawTrunk(pen) },
+    { d: legs[0], draw: () => drawLeg(pen, "L") },
+    { d: legs[1], draw: () => drawLeg(pen, "R") },
+    { d: trunk, draw: () => drawTrunk(pen) },
     // The head always over his own shoulders and neck.
     {
       d: Math.min(pen.depth(s.head), pen.depth(s.pelvis)) - 0.005,
@@ -141,5 +148,6 @@ export function drawFigureParts(pen, parts, points) {
   const box = { x: Math.min(...xs) - pad, y: Math.min(...ys) - pad, w: 0, h: 0 };
   box.w = Math.max(...xs) + pad - box.x;
   box.h = Math.max(...ys) + pad - box.y;
-  drawOutlined(drawParts, box, OUTLINE_SHADE);
+  // As sprites, a selective outline: darker on his shadow side, lighter on the sun's side and over the top.
+  drawOutlined(drawParts, box, OUTLINE_SHADE, { side: pen.side, ...SELECTIVE });
 }

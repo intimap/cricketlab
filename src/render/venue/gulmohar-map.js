@@ -10,7 +10,10 @@ export const GULMOHAR_MAP = {
   boundary: 66,
   fence: { radius: 72, height: 1.05, style: "boards" },
   grass: { light: "#78a840", dark: "#689636", stripe: 5, beyond: "#c4b28c", path: "#b8a27a", paved: true },
+  // The players come out of the tunnel (the walk-outs: venue-map.js gateOf).
+  gate: { bearing: 15 },
   parts: [
+    { kind: "tunnel", bearing: 15, radius: 75, width: 6, depth: 4, height: 3.4 },
     // The pavilion: an arcade under the members' seats.
     {
       kind: "arcade",

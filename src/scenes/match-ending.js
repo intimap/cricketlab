@@ -4,6 +4,7 @@ import { boardFor } from "../sim/leaderboard.js";
 import * as beats from "./booth-beats.js";
 import { followOnChoice, testBreakEnding } from "./match-test.js";
 import { scorecardPages } from "./scorecard-pages.js";
+import { hint } from "../render/text-styles.js";
 
 /**
  * The end of an innings in the match scene: the end screen's words, the box's wrap-up, a Classic Match
@@ -30,7 +31,7 @@ export function endingOf(scene) {
   if (match.hasNextInnings) {
     if (match.clock) return testBreakEnding(scene);
     const sub = `${inn.bowlTeam.name.toUpperCase()} NEED ${inn.runs + 1} TO WIN`;
-    return { title: "INNINGS BREAK", sub, next: true, prompt: "ENTER = START THE CHASE" };
+    return { title: "INNINGS BREAK", sub, next: true, prompt: hint(["ENTER", "START THE CHASE"]) };
   }
   const result = match.result;
   if (!result) return { title: inn.wkts >= 10 ? "ALL OUT" : "INNINGS OVER", sub: `${inn.runs}/${inn.wkts}` };

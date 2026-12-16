@@ -257,9 +257,11 @@ function mirrorSpec(s) {
 /**
  * A figure's joints (rig/skeleton.js JOINTS) for pose `name` at `phase`, for `body` (rig/body.js), turned to
  * face `facing` degrees (rig/skeleton.js: 0 towards the batter's end, 90 towards +x), mirrored if `side` is -1. Positions are from the ground under him; `bat` is the way a carried bat points.
+ * `tweak`: an optional change to the spec before it's built (a walk-out's hands to his helmet: render/walk-out-poses.js).
  */
-export function figureSkeleton(name, phase, body, facing = 0, side = 1) {
+export function figureSkeleton(name, phase, body, facing = 0, side = 1, tweak = null) {
   let spec = figureSpec(name, phase);
+  if (tweak) spec = tweak(spec);
   if (side < 0) spec = mirrorSpec(spec);
   const k = body.k;
   const at = ([r, up, fwd]) => v3(r * k, up * k, -fwd * k);

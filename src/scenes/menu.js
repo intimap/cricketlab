@@ -23,6 +23,7 @@ import { LAST_VERSION, BUILD_STAMP } from "../version.js";
 import { CLUB_IDS, CLUB_NAMES } from "../sim/season-clubs.js";
 import { createSeason } from "../sim/season.js";
 import { hasSeason, loadSeason } from "./season-store.js";
+import { TEXT, hint } from "../render/text-styles.js";
 
 const MODES = ["bat", "bowl"];
 const PITCHES = ["green", "dust", "cracked"];
@@ -243,10 +244,10 @@ export class Menu {
         setup: `${what}: WHERE AND WHEN`,
         screen: "SCREEN: THE CRT LOOK",
       }[this.page] ?? "";
-    if (heading) drawText(heading, WIDTH / 2, 78, { align: "center", color: COLORS.cream });
+    if (heading) drawText(heading, WIDTH / 2, 78, { align: "center", ...TEXT.body });
     // At the foot of every page: when this version was made (the last merge).
     const stamped = BUILD_STAMP ? `   BUILD ${BUILD_STAMP}` : "";
-    drawText(`LAST VERSION ${versionDate(LAST_VERSION)}${stamped}`, WIDTH / 2, 346, { align: "center", color: COLORS.dim });
+    drawText(`LAST VERSION ${versionDate(LAST_VERSION)}${stamped}`, WIDTH / 2, 346, { align: "center", ...TEXT.secondary });
     if (this.page === "teams") return this.practice ? drawPractice(this) : drawTeams(this);
 
     const rows = this.rows;
@@ -259,7 +260,7 @@ export class Menu {
       const y = top + i * step;
       const selected = this.sel === i;
       if (selected) fillRect(138, y - 4, 364, step - 1, "#24563a");
-      drawText(label, 150, y, { color: COLORS.dim });
+      drawText(label, 150, y, { ...TEXT.secondary });
       const color = selected ? COLORS.gold : COLORS.cream;
       // The SCREEN page's labels are longer (BRIGHTNESS).
       const valueX = this.page === "screen" ? 230 : 210;
@@ -271,14 +272,14 @@ export class Menu {
       this.page === "screen"
         ? screenBlurb(selectedKey)
         : this.page === "setup" && selectedKey === "screen"
-          ? "LEFT/RIGHT = PRESET  ENTER = ADJUST EACH PART"
+          ? hint(["LEFT/RIGHT", "PRESET"], ["ENTER", "ADJUST EACH PART"])
           : this.page === "setup"
             ? PITCH_TYPES[cfg.pitch].blurb
             : cfg.format === "classic"
               ? `${this.classic.blurb} YOU ${this.classic.human === "bat" ? "BAT" : "BOWL"}.`
               : FORMATS[cfg.format].blurb;
     wrapText(blurb, 60).forEach((line, i) =>
-      drawText(line, 320, top + rows.length * step + 3 + i * 10, { align: "center", color: COLORS.dim }),
+      drawText(line, 320, top + rows.length * step + 3 + i * 10, { align: "center", ...TEXT.secondary }),
     );
   }
 }

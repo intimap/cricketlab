@@ -5,6 +5,8 @@ import { COMMENTATORS } from "../sim/commentators.js";
 import { HUD_Y } from "./hud.js";
 import { LOOKS } from "./commentator-looks.js";
 import { sentenceCase } from "./commentary-case.js";
+import { TEXT } from "./text-styles.js";
+import { drawDisplayText, displayHas } from "./display-font.js";
 
 const BOX_W = 252;
 const BOX_H = 52;
@@ -102,11 +104,6 @@ export function drawPortrait(id, x, y, mouth) {
   ctx.restore();
 }
 
-/** How long a call stays up, in seconds, including the slides in and out. */
-export function boothDuration(text) {
-  return SLIDE + text.length / TALK_RATE + HOLD + SLIDE;
-}
-
 /**
  * How long a scheduled call stays up. A call can carry on one already on screen (`cont`: no slide in,
  * and `from` characters already said), or stay `open`, held until the rest of the sentence arrives.
@@ -136,7 +133,9 @@ function drawCall(call, now) {
   const mouth = !talking || (!call.cont && t < SLIDE) ? 0 : flap > 0.6 ? 2 : flap > -0.4 ? 1 : 0;
   drawPortrait(voice.id, x + 6, y + 6, mouth);
 
-  drawText(voice.name, x + 52, y + 5, { color: COLORS.gold });
+  // The name as a badge in the title font, like the broadcast captions.
+  if (displayHas(voice.name)) drawDisplayText(voice.name, x + 52, y + 5, { scale: 1, palette: "title" });
+  else drawText(voice.name, x + 52, y + 5, { ...TEXT.highlight });
   // Wrap the whole line first so words don't jump about as they're revealed.
   let left = spoken;
   wrapText(sentenceCase(call.text), LINE_CHARS, true)
@@ -144,7 +143,7 @@ function drawCall(call, now) {
     .forEach((line, i) => {
       const shown = line.slice(0, Math.max(0, left));
       left -= line.length + 1;
-      if (shown) drawText(shown, x + 52, y + 15 + i * 9, { color: COLORS.cream, cased: true });
+      if (shown) drawText(shown, x + 52, y + 16 + i * 9, { ...TEXT.body, cased: true });
     });
 }
 

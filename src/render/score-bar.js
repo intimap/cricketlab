@@ -2,6 +2,7 @@ import { WIDTH, HEIGHT, COLORS, fillRect, drawBar } from "../engine/screen.js";
 import { drawText, textWidth } from "../engine/text.js";
 import { drawTeamFlag, FLAG_SIZE } from "./team-flag.js";
 import { overBallLayout, drawOverBalls } from "./over-balls.js";
+import { TEXT } from "./text-styles.js";
 
 export const HUD_Y = 320;
 export const staminaColor = (s) => (s > 0.6 ? COLORS.mint : s > 0.35 ? COLORS.gold : COLORS.red);
@@ -68,26 +69,26 @@ export function drawScoreBar(inn, commentary, deliveryLabel, status = null) {
   const playerSpace = battingRight - LEFT - textWidth(partnership) - 2 * GAP - 7;
   const strikerWidth = Math.floor((playerSpace + textWidth(strikerScore) - textWidth(otherScore)) / 2);
   const otherWidth = playerSpace - strikerWidth;
-  drawText("•", LEFT, y1, { color: COLORS.gold });
+  drawText("•", LEFT, y1, { ...TEXT.highlight });
   let x = LEFT + 7;
-  x += drawText(playerLabel(striker.p, strikerScore, strikerWidth), x, y1, { color: COLORS.cream }) + GAP;
-  x += drawText(playerLabel(other.p, otherScore, otherWidth), x, y1, { color: COLORS.dim }) + GAP;
-  drawText(partnership, x, y1, { color: COLORS.gold });
+  x += drawText(playerLabel(striker.p, strikerScore, strikerWidth), x, y1, { ...TEXT.body }) + GAP;
+  x += drawText(playerLabel(other.p, otherScore, otherWidth), x, y1, { ...TEXT.secondary }) + GAP;
+  drawText(partnership, x, y1, { ...TEXT.highlight });
   if (bowler) {
     const staminaX = RIGHT - staminaWidth;
     const bowlerRight = staminaX - GAP;
     const deliveryRight = bowlerRight - bowlerWidth - GAP;
     if (deliveryLabel) {
-      drawText(fit(deliveryLabel, bowlingContent - bowlerWidth), deliveryRight, y1, { align: "right", color: COLORS.gold });
+      drawText(fit(deliveryLabel, bowlingContent - bowlerWidth), deliveryRight, y1, { align: "right", ...TEXT.highlight });
     }
-    drawText(playerLabel(bowler.p, figures, bowlerWidth), bowlerRight, y1, { align: "right", color: COLORS.cream });
-    drawText("STA", staminaX, y1, { color: COLORS.dim });
+    drawText(playerLabel(bowler.p, figures, bowlerWidth), bowlerRight, y1, { align: "right", ...TEXT.body });
+    drawText("STA", staminaX, y1, { ...TEXT.secondary });
     drawBar(staminaX + textWidth("STA") + 3, y1 + 1, 28, 5, bowler.stamina, staminaColor(bowler.stamina));
   }
 
   // The lower line is reserved for the chase and the over's individual deliveries.
   drawOverBalls(overBallLayout(inn.overBalls), RIGHT, y2);
-  if (chase) drawText(chase, LEFT, y2, { color: COLORS.gold });
+  if (chase) drawText(chase, LEFT, y2, { ...TEXT.highlight });
 
-  drawText(fit(commentary, WIDTH - 8), WIDTH / 2, HUD_Y + 31, { align: "center", color: COLORS.cream });
+  drawText(fit(commentary, WIDTH - 8), WIDTH / 2, HUD_Y + 31, { align: "center", ...TEXT.body });
 }

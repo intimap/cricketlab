@@ -1,7 +1,7 @@
 import { WIDTH, HEIGHT, ctx, fillRect } from "../engine/screen.js";
 import { drawText, textWidth } from "../engine/text.js";
 import { wideViewNow } from "../render/camera.js";
-import { bowlingEndOf } from "../render/venue/venue-map.js";
+import { bowlingEndOf, gateOf } from "../render/venue/venue-map.js";
 import { HI_REGION, venueGround } from "../render/venue/venue-build.js";
 import { directWide } from "./wide-director.js";
 
@@ -41,7 +41,8 @@ export function closeFar(scene) {
 
 /**
  * The views to draw ahead, most wanted first: what's on screen, then the other end's, then the 3x middle,
- * and last the replays' side-on picture (only ever shown once drawn).
+ * and last the replays' side-on picture and the walk-outs' gate camera (only ever shown once drawn; second
+ * during a walk-out).
  */
 export function venueWants(scene) {
   const end = bowlingEnd(scene);
@@ -51,7 +52,10 @@ export function venueWants(scene) {
     ["wide", end],
   ];
   if (scene.view === "wide") close.reverse();
-  return [...close, ["close", far ^ 1], ["wide", end ^ 1], ["near", end], ["near", end ^ 1], ["side", end]];
+  const gate = scene.ground?.venue && gateOf(scene.ground.venue) ? [["gate", 0]] : [];
+  // A walk-out wants its gate camera straight after what's on screen (its fielders' shot gives it the time).
+  if (scene.phase === "walkout") return [close[0], ...gate, close[1], ["close", far ^ 1], ["wide", end ^ 1]];
+  return [...close, ["close", far ^ 1], ["wide", end ^ 1], ["near", end], ["near", end ^ 1], ["side", end], ...gate];
 }
 
 /** The close view's background canvas (drawn 24 px up). */

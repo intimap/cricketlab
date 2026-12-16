@@ -76,6 +76,11 @@ export class MatchScene {
   /** Flying bails and stump splinters. */
   particles = [];
   walkOff = null;
+  /** The walk-out on now (scenes/walk-out.js), and the stats its captions have shown this match. */
+  walkOut = null;
+  walkStats = new Set();
+  /** The teams have walked out for this innings (scenes/team-walk-out.js). */
+  teamWalked = false;
   sledges = [];
   /** A close fielder's chirp after the bat is beaten: { text, t0 }. */
   chirp = null;
@@ -239,14 +244,15 @@ export class MatchScene {
     drawTimed(this, () => drawMatch(this));
   }
 
-  /** `big`: in the display font, as callouts (scale 3 and up), flash notices and big banners are. */
-  banner(text, color, dur, scale, y, t0 = this.now, big = scale >= 3) {
+  /** Every banner is in the display font when it has all the letters (`big: false` keeps the text font). */
+  banner(text, color, dur, scale, y, t0 = this.now, big = true) {
     this.banners.push({ text, color, t0, dur, scale, y, big });
   }
 
-  /** Small notice near the top of the screen. */
-  flash(text, color = COLORS.cream) {
-    this.banner(text, color, 1, 2, 40, this.now, true);
+  /** Small notice near the top of the screen, or at `at` ({ x, y }: its centre and top line). */
+  flash(text, color = COLORS.cream, at = null) {
+    this.banner(text, color, 1, 2, at?.y ?? 40, this.now, true);
+    if (at) this.banners[this.banners.length - 1].x = at.x;
   }
 
   /** Big centre-screen announcement. */

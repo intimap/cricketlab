@@ -218,8 +218,10 @@ export function stickShot(scene) {
   const track = swingTrack(cur);
   const { x, y } = secondStick();
   const read = stickPlus() ? readSwingPlus : readSwing;
+  const held = track.lift ?? 0;
   const shot = read(track, { x, y, t: scene.now }, !!cur.delivery);
-  cur.stickLift = track.lift ?? 0;
+  // Once the shot's played the lift is kept as it was: how high the bat was as it started down.
+  cur.stickLift = shot ? held : (track.lift ?? 0);
   cur.stickDepth = track.depth ?? 0;
   if (!shot) return null;
   track.played = { label: labelOf(shot.button, shot.side, scene), power: shot.power, aim: shot.aim ?? null, at: scene.now };

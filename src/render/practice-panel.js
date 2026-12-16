@@ -1,5 +1,6 @@
 import { COLORS, fillRect, drawPanel } from "../engine/screen.js";
 import { drawText, textWidth } from "../engine/text.js";
+import { TEXT } from "./text-styles.js";
 
 /**
  * A settings panel: practice's, on the menu's practice page (scenes/menu-practice.js) and in a session's Esc
@@ -15,7 +16,7 @@ const VALUE_X = 84;
 
 export function drawPracticePanel(x, y, w, h, { title, rows, sel, now, step = PRACTICE_PANEL_STEP }) {
   drawPanel(x, y, w, h, "#0d2318");
-  drawText(title, x + w / 2, y + 5, { align: "center", color: COLORS.gold, scale: 2 });
+  drawText(title, x + w / 2, y + 5, { align: "center", ...TEXT.panelTitle });
   fillRect(x + 8, y + 21, w - 16, 1, "#2c6b45");
   const top = y + 28;
   rows.forEach(([, label, value], i) => {
@@ -27,7 +28,7 @@ export function drawPracticePanel(x, y, w, h, { title, rows, sel, now, step = PR
       drawText(value, x + w / 2, ry, { align: "center", color });
       return;
     }
-    drawText(label, x + 10, ry, { color: COLORS.dim });
+    drawText(label, x + 10, ry, { ...TEXT.secondary });
     // Shown between arrows when chosen (blinking), as the menu's rows are.
     const arrows = selected && Math.floor(now * 2) % 2 === 0;
     drawText(arrows ? `< ${value} >` : `  ${value}`, x + VALUE_X, ry, { color });

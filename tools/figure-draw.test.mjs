@@ -13,7 +13,6 @@ import { FIGURE_POSES, figureSkeleton } from "../src/render/rig/figure-poses.js"
 import { bodyFor } from "../src/render/rig/body.js";
 import { trunkShells } from "../src/render/rig/figure-body.js";
 import { lightingFor, mixColour, setFigureLight, toneFacing, tones } from "../src/render/rig/figure-light.js";
-import { darken } from "../src/render/kit.js";
 import { dot3, length3, mix3, sub3 } from "../src/render/rig/vec3.js";
 
 const KIT = {
@@ -139,13 +138,14 @@ test("each colour's tones run lit, as it is, shade, deep shade; and a surface's 
     const n = parseInt(mixColour(colour, colour, 0).slice(1), 16);
     return 0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255);
   };
-  for (const [colour, shade] of [
-    ["#f7f2e2", "#cdc4a5"],
-    ["#2a64c4", null],
-    ["#d8a27a", darken("#d8a27a", 30)],
-    ["#1b1b1b", "#0b0b0b"],
+  for (const [colour, skin] of [
+    ["#f7f2e2", false],
+    ["#2a64c4", false],
+    ["#d8a27a", true],
+    ["#1b1b1b", false],
+    ["#f2b81c", false],
   ]) {
-    const t = tones(colour, shade);
+    const t = tones(colour, skin);
     assert.ok(luma(t.lit) >= luma(t.base), `${colour} lit`);
     assert.ok(luma(t.base) > luma(t.shade), `${colour} shade`);
     assert.ok(luma(t.shade) > luma(t.deep), `${colour} deep`);
@@ -155,8 +155,10 @@ test("each colour's tones run lit, as it is, shade, deep shade; and a surface's 
   const t = tones("#2a64c4");
   const light = { x: 0, y: 1, z: 0 };
   assert.equal(toneFacing({ x: 0, y: 1, z: 0 }, light, t), t.lit);
-  assert.equal(toneFacing({ x: 1, y: 0, z: 0 }, light, t), t.base);
+  assert.equal(toneFacing({ x: 0.7, y: 0.3, z: 0 }, light, t), t.base);
   assert.equal(toneFacing({ x: 0, y: -1, z: 0 }, light, t), t.deep);
+  // A face side-on to the light is in shade, so the shadow side reads as a block.
+  assert.equal(toneFacing({ x: 1, y: 0, z: 0 }, light, t), t.shade);
 });
 
 import { drawBatter } from "../src/render/batter/batter-rig.js";

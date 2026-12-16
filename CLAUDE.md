@@ -1,4 +1,4 @@
-# Cricket Lab
+# BitWicket (repo `cricketlab`)
 
 16-bit browser cricket game. Plain JS ES modules, no build step, no game dependencies
 (`package.json` is only for the Netlify score function).
@@ -40,8 +40,8 @@ from me narrows the checks to exactly that.
 - When extracting from a file, re-export from the original so existing callers and test scripts keep working.
 - Prefer pure functions (`lerpPose`, `blendRigs`) to class hierarchies.
 - `src/assets.js` keeps the exact `"id": new URL(...)` form: `tools/build-single.py` rewrites it.
-- Plain ES modules with no dependencies, so the code stays compatible with `tools/build-single.py`.
-- Prettier with `printWidth: 130`. Comments are short and plain-English, explaining why.
+- Prettier with `printWidth: 130`: `npx -y prettier@3.3.3 --write <files>` (it isn't a dependency). Comments are short
+  and plain-English, explaining why.
 
 ## Animation
 - Limbs respect anatomy: elbow hinge vectors and soft limits on extension, so nothing snaps, hyperextends or flips.
@@ -55,7 +55,9 @@ from me narrows the checks to exactly that.
 - **Play-test build** (every code change): `python3 tools/build-single.py /tmp/cricketlab.html --stamp --ref <branch>`,
   published to the claude.ai artifact "Cricket Lab (test)" (same artifact each time, keep the `db` capability).
   Put the link and the build stamp in your reply.
-- **Browser play-test** (`python3 -m http.server 8000` + Playwright screenshots): for visual changes, or when I ask.
+- **Visual changes:** check the matching sheet in `tools/sheets/` first (figures, batter, bowler, kit ramps, text,
+  grounds); a browser play-test (`python3 -m http.server 8000` + Playwright screenshots) only when a sheet can't
+  show it, or when I ask.
 
 ## Git workflow
 - Work on a branch. Commit for play-testing as `WIP (for testing, not merged): <feature>`.

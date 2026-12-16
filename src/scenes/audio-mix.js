@@ -2,6 +2,7 @@ import { getAudioLevels, setAudioLevels } from "../engine/audio.js";
 import { keys, mouse } from "../engine/input.js";
 import { COLORS, WIDTH, fillRect, drawPanel, drawBar } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
+import { TEXT, hint } from "../render/text-styles.js";
 
 const CHANNELS = [
   ["effects", "BALL / EFFECTS"],
@@ -38,7 +39,7 @@ export function updateAudioMix(menu) {
 
 export function drawAudioMix(menu) {
   drawPanel(155, 65, 330, 205, COLORS.green, COLORS.gold2);
-  drawText("AUDIO MIX", WIDTH / 2, 77, { align: "center", color: COLORS.gold, scale: 2 });
+  drawText("AUDIO MIX", WIDTH / 2, 77, { align: "center", ...TEXT.panelTitle });
   const levels = getAudioLevels();
   CHANNELS.forEach(([name, label], i) => {
     const y = 110 + i * 42;
@@ -46,9 +47,9 @@ export function drawAudioMix(menu) {
     if (selected) fillRect(164, y - 10, 312, 30, "#24563a");
     drawText(label, 170, y - 3, { color: selected ? COLORS.gold : COLORS.cream });
     drawBar(BAR_X, y + 9, BAR_W, 5, levels[name], COLORS.gold);
-    drawText(`${Math.round(levels[name] * 100)}%`, 467, y - 3, { align: "right", color: COLORS.cream });
+    drawText(`${Math.round(levels[name] * 100)}%`, 467, y - 3, { align: "right", ...TEXT.body });
   });
-  drawText("ARROWS OR TAP A BAR = ADJUST", WIDTH / 2, 226, { align: "center", color: COLORS.dim });
-  drawText("< BACK", 170, 251, { color: COLORS.gold });
-  drawText("M = MUTE ALL", 467, 251, { align: "right", color: COLORS.dim });
+  drawText(hint(["ARROWS OR TAP A BAR", "ADJUST", "TAP A BAR"]), WIDTH / 2, 226, { align: "center", ...TEXT.hint });
+  drawText("< BACK", 170, 251, { ...TEXT.highlight });
+  drawText(hint(["M", "MUTE ALL"]), 467, 251, { align: "right", ...TEXT.hint });
 }

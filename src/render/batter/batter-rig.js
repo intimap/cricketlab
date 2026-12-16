@@ -42,7 +42,7 @@ function bendOf(from, to, l1, l2) {
 }
 
 /**
- * The striker in the close view, feet at (x, y), with a shirt number. A
+ * The striker in the close view, feet at (x, y). (`number` is no longer drawn.) A
  * jointed skeleton (hips, knees, shoulders, elbows) is solved from the pose's
  * feet, hips and hands, then fleshed out with kit, pads, gloves and helmet.
  * Seen from behind, unless `front` (from the bowler's end): then mirrored, face on.
@@ -50,7 +50,7 @@ function bendOf(from, to, l1, l2) {
  */
 export function drawBatter(x, y, scale, pose, kit, number = 0, front = false, parts = "all") {
   // Face-on is mirrored; so is a left-hander, so a left-hander face-on isn't. Mirrored here, point by point,
-  // rather than by flipping the canvas, so his shading still comes from the sun's side and his number reads.
+  // rather than by flipping the canvas, so his shading still comes from the sun's side.
   const mx = front !== (kit.hand === "left") ? -1 : 1;
   const at = (p) => ({ x: x + p.x * scale * mx, y: y + p.y * scale });
   const rig = solveBatterRig({ ...pose, build: kit.build }, front);

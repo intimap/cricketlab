@@ -50,6 +50,7 @@
         ["WIDE: BOWLING FROM THE SCOREBOARD END", (a) => a.wideFor(1), 0],
         ["WIDE 3X ON THE SQUARE", (a) => a.nearFor(0), 0],
         ["SIDE ON (REPLAYS)", (a) => a.sideFor(0), 0],
+        ["GATE (WALK-OUTS)", (a) => a.gateFor(), 0],
       ];
       const W = 640;
       const H = 360;
@@ -66,7 +67,7 @@
         const art = venueGround(ground, images, pitch, look, { ballKind: ball });
         const t0 = performance.now();
         // Draw everything for this light (as the match does, a slice at a time, but all at once here).
-        art.work(1e6, [["close", 0], ["close", 1], ["wide", 0], ["wide", 1], ["near", 0], ["side", 0]]);
+        art.work(1e6, [["close", 0], ["close", 1], ["wide", 0], ["wide", 1], ["near", 0], ["side", 0], ["gate", 0]]);
         times[id] = Math.round(performance.now() - t0);
         cols.forEach(([name, get, up], col) => {
           const x = col * W;

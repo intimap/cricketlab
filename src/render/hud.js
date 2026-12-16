@@ -5,7 +5,7 @@ export { PRESSURE_BAR } from "./batter-meters.js";
 import { MID_PITCH, BOUNDARY, distFromCentre } from "../sim/geometry.js";
 import { viewFacing } from "./camera.js";
 import { drawDisplayText, displaySize, displayHas, bannerPalette } from "./display-font.js";
-import { SKIP_HINT } from "./replay-overlay.js";
+import { TEXT, skipHint } from "./text-styles.js";
 
 /** The announcements' size in the display font (px a cell): letters as tall as the captions' were. */
 const ANNOUNCE_SCALE = 3;
@@ -22,15 +22,14 @@ export function drawScoreBox(inn) {
   const y = 4;
   drawPanel(x, y, SCORE_BOX.w, SCORE_BOX.h, inn.batTeam.colour, COLORS.gold2);
   drawText(`${inn.batTeam.abbr} ${inn.runs}/${inn.wkts}`, x + SCORE_BOX.w / 2, y + 5, {
-    color: COLORS.white,
-    scale: 2,
+    ...TEXT.bigValue,
     align: "center",
-    outline: COLORS.shade,
+    ...TEXT.overPlay,
   });
   drawText(`OV ${inn.oversText}`, x + SCORE_BOX.w / 2, y + 22, {
-    color: COLORS.gold,
+    ...TEXT.highlight,
     align: "center",
-    outline: COLORS.shade,
+    ...TEXT.overPlay,
   });
 }
 
@@ -63,7 +62,7 @@ export function drawMiniMap(left, top, fielders, runners, ball, keeper) {
 }
 
 /**
- * Banner messages ("FOUR!", "OUT!"...). Each: { text, sub?, color, t0, dur, scale?, y? }.
+ * Banner messages ("FOUR!", "OUT!"...). Each: { text, sub?, color, t0, dur, scale?, x? (its centre), y? }.
  * They pop in over the first 0.15s and vanish in the last 0.25s.
  */
 export function drawBanners(banners, now) {
@@ -73,6 +72,7 @@ export function drawBanners(banners, now) {
     const grow = age < 0.15 ? 0.6 + (age / 0.15) * 0.4 : 1;
     const scale = Math.max(2, Math.round((b.scale ?? 5) * grow));
     const y = b.y ?? 110;
+    const x = b.x ?? WIDTH / 2;
     const fade = age > b.dur - 0.25 ? (b.dur - age) / 0.25 : 1;
     if (fade <= 0.05) continue;
     // The words only, outlined: no strip behind them to hide the play. An announcement (b.display, a palette) and
@@ -80,24 +80,24 @@ export function drawBanners(banners, now) {
     const palette = b.display ?? (b.big && displayHas(b.text) ? bannerPalette(b.color) : null);
     if (palette) {
       const fit = Math.max(2, Math.min(scale, Math.floor(584 / displaySize(b.text, 1).w)));
-      drawDisplayText(b.text, WIDTH / 2, y - fit, { scale: fit, palette, align: "center" });
+      drawDisplayText(b.text, x, y - fit, { scale: fit, palette, align: "center" });
       if (b.sub)
-        drawText(b.sub, WIDTH / 2, y + displaySize(b.text, fit).h + 2, {
+        drawText(b.sub, x, y + displaySize(b.text, fit).h + 2, {
           align: "center",
-          color: COLORS.cream,
-          outline: COLORS.shade,
+          ...TEXT.body,
+          ...TEXT.overPlay,
         });
       continue;
     }
-    drawText(b.text, WIDTH / 2, y, { scale, color: b.color, outline: COLORS.black, align: "center", bevel: true });
-    if (b.sub) drawText(b.sub, WIDTH / 2, y + 7 * scale + 10, { align: "center", color: COLORS.cream, outline: COLORS.shade });
+    drawText(b.text, x, y, { scale, color: b.color, outline: COLORS.black, align: "center", bevel: true });
+    if (b.sub) drawText(b.sub, x, y + 7 * scale + 10, { align: "center", ...TEXT.body, ...TEXT.overPlay });
   }
 }
 
 /** Full scorecard panel: batting card, bowling figures and conditions. */
 export function drawScorecard(inn, x, y, w, h, title) {
   drawPanel(x, y, w, h);
-  drawText(title, x + w / 2, y + 7, { align: "center", color: COLORS.gold, scale: 2 });
+  drawText(title, x + w / 2, y + 7, { align: "center", ...TEXT.panelTitle });
   let row = y + 26;
   const dec = inn.declared ? " DEC" : "";
   drawText(
@@ -105,7 +105,7 @@ export function drawScorecard(inn, x, y, w, h, title) {
     x + 10,
     row,
     {
-      color: COLORS.white,
+      ...TEXT.value,
     },
   );
   row += 12;
@@ -153,16 +153,16 @@ export function drawScorecard(inn, x, y, w, h, title) {
   by += 9;
   for (const b of inn.bowl) {
     if (!b.balls) continue;
-    drawText(b.p.short.toUpperCase(), bx, by, { color: COLORS.cream });
-    drawText(inn.bowlerOvers(b), bx + 130, by, { color: COLORS.cream, align: "right" });
+    drawText(b.p.short.toUpperCase(), bx, by, { ...TEXT.body });
+    drawText(inn.bowlerOvers(b), bx + 130, by, { ...TEXT.body, align: "right" });
     drawText(String(b.maidens), bx + 148, by, dimRight);
-    drawText(String(b.runs), bx + 172, by, { color: COLORS.cream, align: "right" });
-    drawText(String(b.wkts), bx + 190, by, { color: COLORS.gold, align: "right" });
+    drawText(String(b.runs), bx + 172, by, { ...TEXT.body, align: "right" });
+    drawText(String(b.wkts), bx + 190, by, { ...TEXT.highlight, align: "right" });
     by += 9;
   }
   by += 8;
   const ball = inn.ball;
-  drawText("CONDITIONS", bx, by, { color: COLORS.gold });
+  drawText("CONDITIONS", bx, by, { ...TEXT.section });
   by += 10;
   drawText(`PITCH: ${inn.pitch.type.name}`, bx, by, dim);
   by += 9;
@@ -199,7 +199,7 @@ export function drawSpeechBubble(text, x, y) {
   fillRect(tx, ty + 2, 1, 1, ink);
   fillRect(tx + 2, ty + 2, 1, 1, ink);
   fillRect(tx + 1, ty + 3, 1, 1, ink);
-  lines.forEach((line, i) => drawText(line, left + 4, top + 3 + i * 9, { color: "#151515", shadow: null, font: "field" }));
+  lines.forEach((line, i) => drawText(line, left + 4, top + 3 + i * 9, { color: COLORS.ink, shadow: null, font: "field" }));
 }
 
 /**
@@ -211,8 +211,8 @@ export function drawDisplayBanner(title, palette, sub, pop = 1, skippable = fals
   const y = 40 + Math.round((1 - pop) * 8);
   drawDisplayText(title, WIDTH / 2, y, { scale, palette, align: "center" });
   const below = y + displaySize(title, scale).h + 3;
-  if (sub) drawText(sub, WIDTH / 2, below, { align: "center", color: COLORS.cream, outline: COLORS.shade });
-  if (skippable) drawText(SKIP_HINT, WIDTH / 2, below + 12, { align: "center", color: COLORS.dim, outline: COLORS.shade });
+  if (sub) drawText(sub, WIDTH / 2, below, { align: "center", ...TEXT.body, ...TEXT.overPlay });
+  if (skippable) drawText(skipHint(), WIDTH / 2, below + 12, { align: "center", ...TEXT.hint, ...TEXT.overPlay });
 }
 
 /**
@@ -226,11 +226,6 @@ export function drawBroadcastBanner(title, color, sub, pop = 1, skippable = fals
   const scale = Math.min(3, Math.max(1, Math.floor(584 / Math.max(1, textWidth(title, 1)))));
   const y = 46 + Math.round((1 - pop) * 8);
   drawText(title, WIDTH / 2, y, { scale, align: "center", color, outline: COLORS.black });
-  if (sub) drawText(sub, WIDTH / 2, y + 7 * scale + 6, { align: "center", color: COLORS.cream, outline: COLORS.shade });
-  if (skippable)
-    drawText(SKIP_HINT, WIDTH / 2, y + 7 * scale + 18, {
-      align: "center",
-      color: COLORS.dim,
-      outline: COLORS.shade,
-    });
+  if (sub) drawText(sub, WIDTH / 2, y + 7 * scale + 6, { align: "center", ...TEXT.body, ...TEXT.overPlay });
+  if (skippable) drawText(skipHint(), WIDTH / 2, y + 7 * scale + 18, { align: "center", ...TEXT.hint, ...TEXT.overPlay });
 }

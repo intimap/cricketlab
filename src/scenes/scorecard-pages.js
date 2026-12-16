@@ -4,6 +4,7 @@ import { drawText } from "../engine/text.js";
 import { drawScorecard } from "../render/hud.js";
 import { drawChartsPage } from "../render/innings-charts.js";
 import { chartFilters } from "../sim/innings-charts.js";
+import { TEXT, hint } from "../render/text-styles.js";
 
 /**
  * The scorecard's two pages, the card and the CHARTS (wagon wheel and pitch map): TAB or C flips them,
@@ -27,10 +28,10 @@ export function drawScorecardPages(pages, inn, x, y, w, h, title) {
   if (pages.page === "charts") {
     const filters = chartFilters(inn);
     drawChartsPage(inn, x, y, w, h, title, filters[pages.filter % filters.length]);
-    drawText("TAB = CARD", x + w - 8, y + 8, { align: "right", color: COLORS.dim });
-    drawText("LEFT / RIGHT = WHOSE", x + 8, y + 8, { color: COLORS.dim });
+    drawText(hint(["TAB", "CARD", null]), x + w - 8, y + 8, { align: "right", ...TEXT.hint });
+    drawText(hint(["LEFT / RIGHT", "WHOSE"]), x + 8, y + 8, { ...TEXT.hint });
   } else {
     drawScorecard(inn, x, y, w, h, title);
-    drawText("TAB = CHARTS", x + w - 8, y + 8, { align: "right", color: COLORS.dim });
+    drawText(hint(["TAB", "CHARTS", null]), x + w - 8, y + 8, { align: "right", ...TEXT.hint });
   }
 }

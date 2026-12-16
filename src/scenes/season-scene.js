@@ -18,6 +18,7 @@ import {
   FINALISTS,
 } from "../sim/season.js";
 import { saveSeason } from "./season-store.js";
+import { TEXT, hint } from "../render/text-styles.js";
 
 /**
  * The season's own screen, between matches: the ladder, the round and the player's next match (play it, or
@@ -121,51 +122,51 @@ export class SeasonScene {
     drawPanel(x, y, 300, 186, "#0d2318");
     const title =
       s.round === 0 ? "THE LADDER" : s.round <= s.rounds.length ? `LADDER AFTER ${roundName(s, s.round - 1)}` : "FINAL LADDER";
-    drawText(title, x + 150, y + 5, { align: "center", color: COLORS.gold, scale: 2 });
+    drawText(title, x + 150, y + 5, { align: "center", ...TEXT.panelTitle });
     const cols = { club: x + 26, p: x + 188, w: x + 210, l: x + 232, pts: x + 258, nrr: x + 292 };
     const head = y + 24;
     for (const [k, label] of Object.entries({ p: "P", w: "W", l: "L", pts: "PTS", nrr: "NRR" }))
-      drawText(label, cols[k], head, { align: "right", color: COLORS.dim });
+      drawText(label, cols[k], head, { align: "right", ...TEXT.header });
     ladder(s).forEach((r, i) => {
       const ry = head + 14 + i * 18;
       if (r.club === s.club) fillRect(x + 6, ry - 4, 288, 16, "#24563a");
       if (i === FINALISTS - 1) fillRect(x + 8, ry + 13, 284, 1, "#2c6b45");
       const color = r.club === s.club ? COLORS.gold : COLORS.cream;
-      drawText(String(i + 1), x + 16, ry, { align: "right", color: COLORS.dim });
+      drawText(String(i + 1), x + 16, ry, { align: "right", ...TEXT.secondary });
       drawText(short(r.club), cols.club, ry, { color });
       drawText(String(r.p), cols.p, ry, { align: "right", color });
       drawText(String(r.w), cols.w, ry, { align: "right", color });
       drawText(String(r.l), cols.l, ry, { align: "right", color });
       drawText(String(r.pts), cols.pts, ry, { align: "right", color });
-      drawText((r.nrr >= 0 ? "+" : "") + r.nrr.toFixed(2), cols.nrr, ry, { align: "right", color: COLORS.dim });
+      drawText((r.nrr >= 0 ? "+" : "") + r.nrr.toFixed(2), cols.nrr, ry, { align: "right", ...TEXT.secondary });
     });
-    drawText(`TOP ${FINALISTS} PLAY THE FINALS`, x + 150, y + 177, { align: "center", color: COLORS.dim });
+    drawText(`TOP ${FINALISTS} PLAY THE FINALS`, x + 150, y + 177, { align: "center", ...TEXT.secondary });
   }
 
   drawNext(x, y) {
     const s = this.season;
     drawPanel(x, y, 280, 186, "#0d2318");
-    drawText(`YOU: ${short(s.club)}`, x + 140, y + 5, { align: "center", color: COLORS.gold, scale: 2 });
+    drawText(`YOU: ${short(s.club)}`, x + 140, y + 5, { align: "center", ...TEXT.highlight, scale: 2 });
     const fixture = playerFixture(s);
     let line = y + 26;
     if (s.champion) {
-      drawText("CHAMPIONS", x + 140, line, { align: "center", color: COLORS.dim });
+      drawText("CHAMPIONS", x + 140, line, { align: "center", ...TEXT.secondary });
       drawText(name(s.champion), x + 140, line + 14, {
         align: "center",
         color: s.champion === s.club ? COLORS.gold : COLORS.cream,
       });
       drawText(s.champion === s.club ? "WHAT A SEASON!" : "THERE'S ALWAYS NEXT SEASON", x + 140, line + 30, {
         align: "center",
-        color: COLORS.cream,
+        ...TEXT.body,
       });
     } else if (fixture) {
-      drawText(roundName(s), x + 140, line, { align: "center", color: COLORS.cream });
+      drawText(roundName(s), x + 140, line, { align: "center", ...TEXT.body });
       const home = fixture.home === s.club;
-      drawText(`${short(fixture.home)} V ${short(fixture.away)}`, x + 140, line + 14, { align: "center", color: COLORS.white });
+      drawText(`${short(fixture.home)} V ${short(fixture.away)}`, x + 140, line + 14, { align: "center", ...TEXT.value });
       const bats = battingFirst(s, fixture) === s.club;
       drawText(`${home ? "AT HOME" : "AWAY"}  -  YOU ${bats ? "BAT" : "BOWL"} FIRST (20 OVERS)`, x + 140, line + 28, {
         align: "center",
-        color: COLORS.dim,
+        ...TEXT.secondary,
       });
     }
     const top = y + 90;
@@ -175,7 +176,7 @@ export class SeasonScene {
       if (selected) fillRect(x + 20, by - 4, 240, 15, "#24563a");
       drawText(label, x + 140, by, { align: "center", color: selected ? COLORS.gold : COLORS.cream });
     });
-    drawText("ARROWS = CHOOSE  ENTER = PICK  ESC = MENU", WIDTH / 2, 262, { align: "center", color: COLORS.dim });
+    drawText(hint(["ARROWS", "CHOOSE"], ["ENTER", "PICK"], ["ESC", "MENU"]), WIDTH / 2, 262, { align: "center", ...TEXT.hint });
   }
 
   /** The last round played: each match, its scores and its best players. */
@@ -185,10 +186,10 @@ export class SeasonScene {
     const last = [...all].reverse().find((round) => round.every((f) => s.results[f.id]));
     drawPanel(20, 62, 600, 200, "#0d2318");
     if (!last) {
-      drawText("NO RESULTS YET", WIDTH / 2, 150, { align: "center", color: COLORS.dim });
+      drawText("NO RESULTS YET", WIDTH / 2, 150, { align: "center", ...TEXT.secondary });
       return this.drawBack();
     }
-    drawText(roundName(s, last[0].round), WIDTH / 2, 67, { align: "center", color: COLORS.gold, scale: 2 });
+    drawText(roundName(s, last[0].round), WIDTH / 2, 67, { align: "center", ...TEXT.highlight, scale: 2 });
     last.forEach((f, i) => {
       const r = s.results[f.id];
       const y = 88 + i * 42;
@@ -198,10 +199,10 @@ export class SeasonScene {
         align: "center",
         color: mine ? COLORS.gold : COLORS.white,
       });
-      drawText(r.text.toUpperCase(), WIDTH / 2, y + 11, { align: "center", color: COLORS.cream });
+      drawText(r.text.toUpperCase(), WIDTH / 2, y + 11, { align: "center", ...TEXT.body });
       const bat = r.top?.bat ? `${r.top.bat.name.toUpperCase()} ${r.top.bat.runs}${r.top.bat.out ? "" : "*"}` : "";
       const bowl = r.top?.bowl ? `${r.top.bowl.name.toUpperCase()} ${r.top.bowl.wkts}/${r.top.bowl.runs}` : "";
-      drawText(`${bat}    ${bowl}`, WIDTH / 2, y + 22, { align: "center", color: COLORS.dim });
+      drawText(`${bat}    ${bowl}`, WIDTH / 2, y + 22, { align: "center", ...TEXT.secondary });
     });
     this.drawBack();
   }
@@ -210,26 +211,26 @@ export class SeasonScene {
   drawStats() {
     const { bat, bowl } = leaders(this.season);
     drawPanel(20, 62, 600, 200, "#0d2318");
-    drawText("MOST RUNS", 170, 72, { align: "center", color: COLORS.gold });
-    drawText("MOST WICKETS", 470, 72, { align: "center", color: COLORS.gold });
+    drawText("MOST RUNS", 170, 72, { align: "center", ...TEXT.section });
+    drawText("MOST WICKETS", 470, 72, { align: "center", ...TEXT.section });
     const row = (i) => 92 + i * 30;
     bat.forEach((b, i) => {
-      drawText(`${i + 1}. ${b.name.toUpperCase()}`, 34, row(i), { color: COLORS.cream });
-      drawText(String(b.runs), 306, row(i), { align: "right", color: COLORS.white });
+      drawText(`${i + 1}. ${b.name.toUpperCase()}`, 34, row(i), { ...TEXT.body });
+      drawText(String(b.runs), 306, row(i), { align: "right", ...TEXT.value });
       const avg = b.outs ? (b.runs / b.outs).toFixed(1) : "-";
-      drawText(`${short(b.club)}   HS ${b.best}   AVE ${avg}`, 48, row(i) + 11, { color: COLORS.dim });
+      drawText(`${short(b.club)}   HS ${b.best}   AVE ${avg}`, 48, row(i) + 11, { ...TEXT.secondary });
     });
     bowl.forEach((b, i) => {
-      drawText(`${i + 1}. ${b.name.toUpperCase()}`, 334, row(i), { color: COLORS.cream });
-      drawText(String(b.wkts), 606, row(i), { align: "right", color: COLORS.white });
+      drawText(`${i + 1}. ${b.name.toUpperCase()}`, 334, row(i), { ...TEXT.body });
+      drawText(String(b.wkts), 606, row(i), { align: "right", ...TEXT.value });
       const econ = b.balls ? ((b.runs * 6) / b.balls).toFixed(2) : "-";
-      drawText(`${short(b.club)}   ECON ${econ}`, 348, row(i) + 11, { color: COLORS.dim });
+      drawText(`${short(b.club)}   ECON ${econ}`, 348, row(i) + 11, { ...TEXT.secondary });
     });
-    if (!bat.length) drawText("NO MATCHES PLAYED YET", WIDTH / 2, 150, { align: "center", color: COLORS.dim });
+    if (!bat.length) drawText("NO MATCHES PLAYED YET", WIDTH / 2, 150, { align: "center", ...TEXT.secondary });
     this.drawBack();
   }
 
   drawBack() {
-    drawText("ENTER / ESC = BACK", WIDTH / 2, 270, { align: "center", color: COLORS.dim });
+    drawText(hint(["ENTER / ESC", "BACK"]), WIDTH / 2, 270, { align: "center", ...TEXT.hint });
   }
 }

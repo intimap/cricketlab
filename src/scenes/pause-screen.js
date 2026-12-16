@@ -4,6 +4,7 @@ import { keys } from "../engine/input.js";
 import { sfx } from "../engine/audio.js";
 import { drawPracticePanel, practicePanelWidth, PRACTICE_PANEL_STEP } from "../render/practice-panel.js";
 import { screenRows, stepScreenRow, screenBlurb } from "./menu-screen.js";
+import { TEXT } from "../render/text-styles.js";
 
 /**
  * The Esc menu's SCREEN page: the same CRT preset and parts as the menu's (scenes/menu-screen.js), in the
@@ -33,5 +34,5 @@ export function drawScreenPage(menu, now) {
   const x = (WIDTH - w) / 2;
   const sel = menu.srow ?? 0;
   drawPracticePanel(x, 40, w, h, { title: "SCREEN: THE CRT LOOK", rows, sel, now });
-  drawText(screenBlurb(rows[sel][0]), WIDTH / 2, 46 + h, { align: "center", color: COLORS.cream, outline: COLORS.shade });
+  drawText(screenBlurb(rows[sel][0]), WIDTH / 2, 46 + h, { align: "center", ...TEXT.body, ...TEXT.overPlay });
 }

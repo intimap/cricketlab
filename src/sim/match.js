@@ -1,3 +1,4 @@
+import { sendNightwatchman } from "./nightwatchman.js";
 import { bowlerFieldingHome, armOf } from "./bowling-side.js";
 import { noteFeet } from "./styles.js";
 import { facingOf, mirrorDelivery, toStriker } from "./handedness.js";
@@ -390,6 +391,8 @@ export class Match {
     inn.settleStrike(out.strikerEnd === 1);
     rec.call = plainCall(rec, delivery, this.spinner);
     const applied = inn.apply(rec);
+    // Late in a Test day, a nightwatchman comes in instead (sim/nightwatchman.js).
+    if (applied.wicket && this.clock) sendNightwatchman(this, inn);
     this.comm.remember(rec, inn);
     if (applied.overEnded) this.needOver = true;
     if (this.practice) keepPractice(this);

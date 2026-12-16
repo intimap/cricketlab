@@ -5,10 +5,12 @@ import { keys, mouse } from "../engine/input.js";
 import { toggleMute, isMuted } from "../engine/audio.js";
 import { drawScorecardPages, scorecardPages, updateScorecardPages } from "./scorecard-pages.js";
 import { commentaryLevel, cycleCommentary } from "./commentary-level.js";
+import { walkoutLevel, cycleWalkouts } from "./walkout-level.js";
 import { CRT_PRESET_NAMES, crtPreset } from "../engine/crt-settings.js";
 import { CONTROL_NAMES, controlsSetting, cycleControls } from "./bat-stick.js";
 import { updatePracticeScreen, drawPracticeScreen } from "./practice-session.js";
 import { updateScreenPage, drawScreenPage } from "./pause-screen.js";
+import { TEXT, hint } from "../render/text-styles.js";
 
 const ITEMS = [
   "RESUME",
@@ -17,6 +19,7 @@ const ITEMS = [
   "VIEW",
   "ASSIST",
   "COMMENTARY",
+  "WALK-OUTS",
   "CONTROLS",
   "SCREEN",
   "SOUND",
@@ -138,7 +141,10 @@ export class PauseMenu {
   open(practice = false, between = false) {
     this.sel = 0;
     this.screen = "menu";
-    const items = practice ? ITEMS.map((item) => (item === "SCORECARD" ? "PRACTICE" : item)) : [...ITEMS];
+    // The nets have no walk-outs to set.
+    const items = practice
+      ? ITEMS.filter((item) => item !== "WALK-OUTS").map((item) => (item === "SCORECARD" ? "PRACTICE" : item))
+      : [...ITEMS];
     if (between && !practice) items.splice(2, 0, "SET THE FIELD", "SIM AN OVER");
     this.items = items;
     this.lastMouse = { x: mouse.x, y: mouse.y };
@@ -218,6 +224,9 @@ export class PauseMenu {
       case "COMMENTARY":
         cycleCommentary();
         return null;
+      case "WALK-OUTS":
+        cycleWalkouts();
+        return null;
       case "SCREEN":
         this.screen = "crt";
         this.srow = 0;
@@ -252,7 +261,7 @@ export class PauseMenu {
     }
     if (this.screen === "card") {
       drawScorecardPages(this.cardPages, inn, 20, 18, 600, 290, "SCORECARD");
-      drawText("ESC / CLICK = BACK", WIDTH / 2, 296, { align: "center", color: COLORS.dim });
+      drawText(hint(["ESC / CLICK", "BACK"]), WIDTH / 2, 296, { align: "center", ...TEXT.hint });
       return;
     }
     if (this.screen === "help") {
@@ -262,7 +271,7 @@ export class PauseMenu {
     fillRect(0, 0, WIDTH, 360, "rgba(0,0,0,0.45)");
     const top = menuTop(this.items);
     drawPanel(MENU_X, top, MENU_W, 22 + this.items.length * ROW_H + 6, "#0d2318");
-    drawText("PAUSED", WIDTH / 2, top + 7, { align: "center", color: COLORS.gold });
+    drawText("PAUSED", WIDTH / 2, top + 7, { align: "center", ...TEXT.highlight });
     this.items.forEach((item, i) => {
       const y = top + 22 + i * ROW_H;
       const selected = i === this.sel;
@@ -276,11 +285,13 @@ export class PauseMenu {
               ? `ASSIST: ${assist}`
               : item === "COMMENTARY"
                 ? `COMMENTARY: ${commentaryLevel()}`
-                : item === "SCREEN"
-                  ? `SCREEN: ${CRT_PRESET_NAMES[crtPreset()]}`
-                  : item === "CONTROLS"
-                    ? `CONTROLS: ${CONTROL_NAMES[controlsSetting()]}`
-                    : item;
+                : item === "WALK-OUTS"
+                  ? `WALK-OUTS: ${walkoutLevel()}`
+                  : item === "SCREEN"
+                    ? `SCREEN: ${CRT_PRESET_NAMES[crtPreset()]}`
+                    : item === "CONTROLS"
+                      ? `CONTROLS: ${CONTROL_NAMES[controlsSetting()]}`
+                      : item;
       drawText(label, WIDTH / 2, y, { align: "center", color: selected ? COLORS.gold : COLORS.cream });
     });
   }
@@ -295,10 +306,10 @@ export class PauseMenu {
     });
     PAGES[this.page].rows.forEach(([key, what], i) => {
       const y = 52 + i * 18;
-      drawText(key, 200, y, { align: "right", color: COLORS.gold });
-      drawText(what, 216, y, { color: COLORS.cream });
+      drawText(key, 200, y, { align: "right", ...TEXT.highlight });
+      drawText(what, 216, y, { ...TEXT.body });
     });
-    drawText("< BACK", 30, 299, { color: COLORS.gold });
-    drawText("LEFT/RIGHT OR CLICK = TAB  ESC = BACK", WIDTH / 2 + 30, 299, { align: "center", color: COLORS.dim });
+    drawText("< BACK", 30, 299, { ...TEXT.highlight });
+    drawText(hint(["LEFT/RIGHT OR CLICK", "TAB"], ["ESC", "BACK"]), WIDTH / 2 + 30, 299, { align: "center", ...TEXT.hint });
   }
 }

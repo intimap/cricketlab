@@ -32,13 +32,28 @@ export function worldToMap(x, z, end) {
   return end === 0 ? { x, z: z - MID_PITCH } : { x: -x, z: MID_PITCH - z };
 }
 
-/** A direction (x, z) in the map turned into the world (or back: turning round is its own inverse). */
-export const turnDirection = (x, z, end) => (end === 0 ? { x, z } : { x: -x, z: -z });
-
 /** The map point at `bearing` degrees and `radius` metres from the centre. */
 export function polar(bearing, radius) {
   const a = (bearing * Math.PI) / 180;
   return { x: Math.sin(a) * radius, z: Math.cos(a) * radius };
+}
+
+/** How far round (degrees) from the pavilion's middle the players' gate is. */
+const GATE_ASIDE = 15;
+
+/**
+ * Where the players come out onto the field (the walk-outs): the map's own `gate` ({ bearing }), else beside
+ * its pavilion, else beside the middle of its members' stand. Null for a ground with none of them.
+ */
+export function gateOf(map) {
+  if (map.gate) return map.gate;
+  const pavilion = map.parts.find((p) => p.kind === "pavilion");
+  // Beside the pavilion's middle, clear of the sightscreen in front of it.
+  if (pavilion) return { bearing: (pavilion.bearing + GATE_ASIDE) % 360 };
+  const members = map.parts.find((p) => p.kind === "bowl" && p.members);
+  if (!members) return null;
+  const span = (members.to - members.from + 360) % 360;
+  return { bearing: (members.from + span / 2 + GATE_ASIDE) % 360 };
 }
 
 /** The bearing (degrees, 0..360) of map point (x, z). */

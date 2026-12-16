@@ -3,6 +3,7 @@ import { drawText } from "../engine/text.js";
 import { BOUNDARY, MID_PITCH, PITCH_LENGTH } from "../sim/geometry.js";
 import { chartBalls, wagonShots, sideSplit, insideRope } from "../sim/innings-charts.js";
 import { drawPitchMap } from "./pitch-map.js";
+import { TEXT } from "./text-styles.js";
 
 /**
  * The scorecard's CHARTS page: the wagon wheel (where the runs went) and the pitch map (where the balls
@@ -72,15 +73,15 @@ function filterTitle(filter) {
 /** The CHARTS page in the scorecard's box (x, y, w, h), for one filter (sim/innings-charts.js chartFilters). */
 export function drawChartsPage(inn, x, y, w, h, title, filter) {
   drawPanel(x, y, w, h);
-  drawText(title, x + w / 2, y + 7, { align: "center", color: COLORS.gold, scale: 2 });
-  drawText(`< ${filterTitle(filter)} >`, x + w / 2, y + 26, { align: "center", color: COLORS.white });
+  drawText(title, x + w / 2, y + 7, { align: "center", ...TEXT.panelTitle });
+  drawText(`< ${filterTitle(filter)} >`, x + w / 2, y + 26, { align: "center", ...TEXT.value });
 
   const balls = chartBalls(inn, filter);
   const r = 102;
   const cx = x + 150;
   const cy = y + 52 + r;
   drawWagonWheel(cx, cy, r, wagonShots(balls));
-  drawText("WAGON WHEEL", cx, y + 40, { align: "center", color: COLORS.dim });
+  drawText("WAGON WHEEL", cx, y + 40, { align: "center", ...TEXT.secondary });
 
   drawPitchMap(x + 300, y + 40, 120, h - 78, pitchDots(balls), { title: "PITCH MAP" });
 
@@ -89,7 +90,7 @@ export function drawChartsPage(inn, x, y, w, h, title, filter) {
   const sx = x + 436;
   let sy = y + 44;
   const line = (label, value, color = COLORS.cream) => {
-    drawText(label, sx, sy, { color: COLORS.dim });
+    drawText(label, sx, sy, { ...TEXT.secondary });
     drawText(String(value), sx + 150, sy, { color, align: "right" });
     sy += 11;
   };
@@ -133,11 +134,11 @@ export function drawChartsPage(inn, x, y, w, h, title, filter) {
 }
 
 function legend(title, x, y, rows, lines) {
-  drawText(title, x, y, { color: COLORS.gold });
+  drawText(title, x, y, { ...TEXT.section });
   for (const [i, [label, colour]] of rows.entries()) {
     const ry = y + 11 + i * 9;
     if (lines) fillRect(x, ry + 3, 10, 1, colour);
     else fillRect(x + 3, ry + 1, 4, 4, colour);
-    drawText(label, x + 14, ry, { color: COLORS.dim });
+    drawText(label, x + 14, ry, { ...TEXT.secondary });
   }
 }

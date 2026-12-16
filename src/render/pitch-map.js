@@ -1,5 +1,6 @@
 import { COLORS, fillRect, drawPanel } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
+import { TEXT } from "./text-styles.js";
 
 /**
  * A pitch map: where balls pitched (sim/innings.js notes each), seen as the close camera sees the pitch,
@@ -27,7 +28,7 @@ export function pitchDotColour(dot) {
 /** The map in a box at (x, y), w by h, with a title; `facing` turns a left-hander's map round. */
 export function drawPitchMap(x, y, w, h, dots, { title = "PITCH MAP", facing = 1 } = {}) {
   drawPanel(x, y, w, h, "rgba(13,35,24,0.92)", COLORS.gold2);
-  drawText(title, x + w / 2, y + 4, { align: "center", color: COLORS.dim });
+  drawText(title, x + w / 2, y + 4, { align: "center", ...TEXT.secondary });
   const top = y + 14;
   const bottom = y + h - 6;
   const left = x + 6;

@@ -27,7 +27,7 @@ const WORDS = {
   timed: ["WELL TIMED", COLORS.yellow],
   lofted: ["LOFTED", "#f4ecd0"],
   edged: ["EDGED", "#f08a24"],
-  missed: ["MISSED", "#e0283c"],
+  missed: ["MISSED", COLORS.red],
 };
 
 /** A kick's shake: how many px at its start, and how long (s) it takes to die away, by size (1 to 3). */
@@ -131,7 +131,7 @@ function shotWord(res, shot) {
 
 /** The footwork word's colours: good feet gold, the rest the timing meter's late crimson. */
 const FEET_GOOD = COLORS.yellow;
-const FEET_BAD = "#e0283c";
+const FEET_BAD = COLORS.red;
 
 /**
  * The ball has reached the bat (or gone past it): a word over the striker, the player's timing meter with
@@ -159,7 +159,7 @@ export function onBallDone(fb, now, eye, pressure) {
       fb,
       now,
       pressure.after > pressure.before ? "+PRESSURE" : "-PRESSURE",
-      pressure.after > pressure.before ? "#e0283c" : COLORS.blue,
+      pressure.after > pressure.before ? COLORS.red : COLORS.blue,
       "pressure",
     );
 }

@@ -2,6 +2,7 @@ import { keys, mouse } from "../engine/input.js";
 import { setWideView, viewFacing, wideViewNow } from "../render/camera.js";
 import { bowlingEnd } from "./venue-view.js";
 import { sidePart, sideWindow, sideBroken } from "./replay-side.js";
+import { toReturn } from "./walk-out.js";
 
 /**
  * Replays. Every frame of a ball (the run-up's end, the flight, the moment after) is taped as what's drawn:
@@ -103,13 +104,13 @@ function stretches(frames) {
   ];
 }
 
-/** After the ball (its celebration over or skipped): the replay if it's worth one, else on as before. */
+/** After the ball (its celebration over or skipped): the replay if it's worth one, else on (a walk-out, or back). */
 export function replayOrReturn(scene) {
   const frames = scene.tape?.cur === scene.cur ? scene.tape.frames : null;
   const rec = scene.cur?.done?.rec;
   const parts = frames && replayWorthy(rec) ? stretches(frames) : null;
   if (!parts) {
-    scene.setPhase("return");
+    toReturn(scene);
     return;
   }
   // The side-on look after the rest, once that picture's been drawn for this end.
@@ -139,7 +140,7 @@ export function updateReplay(scene, dt) {
 function endReplay(scene) {
   scene.view = scene.replay.view;
   scene.replay = null;
-  scene.setPhase("return");
+  toReturn(scene);
 }
 
 /** The taped frame at the replay's clock. */
@@ -174,6 +175,8 @@ export function replayScene(scene) {
     sledges: [],
     chirp: null,
     walkOff: null,
+    // The ball's ring is for reading it live: a replay goes without (scenes/match-view.js).
+    replaying: true,
   });
   Object.defineProperty(shown, "closeEnd", { value: scene.closeEnd === "bat" ? "bowl" : "bat" });
   const side = r.parts[r.part]?.[2];

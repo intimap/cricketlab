@@ -9,6 +9,7 @@ import { load, save } from "../engine/storage.js";
 import { addScore, readScores } from "../engine/scores.js";
 import { NAME_MAX, NAME_CHARS, cleanName, boardFor, sortEntries, validEntry } from "../sim/leaderboard.js";
 import { CLASSICS } from "../sim/formats.js";
+import { TEXT, hint } from "../render/text-styles.js";
 
 /** A gamepad while typing a name: A to finish, B to take a letter back. */
 const ENTRY_PAD = Object.freeze({ 0: "Enter", 1: "ArrowLeft", 9: "Enter" });
@@ -177,10 +178,10 @@ export class ScoreboardScene {
     ctx.drawImage(this.game.images.wide, 0, 0, WIDTH, HEIGHT);
     fillRect(0, 0, WIDTH, HEIGHT, "rgba(6,18,10,0.72)");
     drawDisplayText("HIGH SCORES", WIDTH / 2, 8, { scale: 4, palette: "title", align: "center" });
-    drawText(boardTitle(this.cfg), WIDTH / 2, 50, { align: "center", color: COLORS.cream });
+    drawText(boardTitle(this.cfg), WIDTH / 2, 50, { align: "center", ...TEXT.body });
     if (this.phase === "entry") this.drawEntry();
     else if (this.phase === "table") this.drawTable();
-    else drawText(this.phase === "saving" ? "SAVING..." : "LOADING...", WIDTH / 2, 170, { align: "center", color: COLORS.dim });
+    else drawText(this.phase === "saving" ? "SAVING..." : "LOADING...", WIDTH / 2, 170, { align: "center", ...TEXT.secondary });
   }
 
   drawEntry() {
@@ -198,10 +199,10 @@ export class ScoreboardScene {
         color,
       },
     );
-    drawText(e.text, WIDTH / 2, 112, { align: "center", color: COLORS.cream });
+    drawText(e.text, WIDTH / 2, 112, { align: "center", ...TEXT.body });
     const played = e.assist && e.assist !== "normal" ? `   (${e.assist.toUpperCase()})` : "";
-    drawText(`${e.score}${played}`, WIDTH / 2, 124, { align: "center", color: COLORS.dim });
-    drawText("ENTER YOUR NAME", WIDTH / 2, 146, { align: "center", color: COLORS.gold });
+    drawText(`${e.score}${played}`, WIDTH / 2, 124, { align: "center", ...TEXT.secondary });
+    drawText("ENTER YOUR NAME", WIDTH / 2, 146, { align: "center", ...TEXT.highlight });
 
     // One box per letter, arcade style, with a blinking cursor on the next one.
     const box = 20;
@@ -211,31 +212,34 @@ export class ScoreboardScene {
       const cursor = i === Math.min(this.name.length, NAME_MAX - 1) && Math.floor(this.t * 3) % 2 === 0;
       fillRect(x + 2, 160, box - 4, 24, cursor ? "#24563a" : "#14301f");
       fillRect(x + 2, 182, box - 4, 2, i < this.name.length ? COLORS.gold : "#2c6b45");
-      if (this.name[i]) drawText(this.name[i], x + box / 2, 165, { scale: 2, align: "center", color: COLORS.cream });
+      if (this.name[i]) drawText(this.name[i], x + box / 2, 165, { scale: 2, align: "center", ...TEXT.body });
     }
     const touch = matchMedia("(pointer: coarse)").matches;
     const help = touch
       ? ["KEYBOARD = TYPE IT  UP/DOWN = LETTER  RIGHT = NEXT  LEFT = BACK", "OK = SAVE"]
-      : ["KEYS = TYPE IT  UP/DOWN = LETTER  RIGHT = NEXT  LEFT = BACK", "ENTER = SAVE  ESC = DON'T SAVE"];
-    help.forEach((line, i) => drawText(line, WIDTH / 2, 204 + i * 12, { align: "center", color: COLORS.dim }));
-    drawText(`UP TO ${NAME_MAX} LETTERS`, WIDTH / 2, 248, { align: "center", color: COLORS.dim });
+      : [
+          hint(["KEYS", "TYPE IT"], ["UP/DOWN", "LETTER"], ["RIGHT", "NEXT"], ["LEFT", "BACK"]),
+          hint(["ENTER", "SAVE"], ["ESC", "DON'T SAVE"]),
+        ];
+    help.forEach((line, i) => drawText(line, WIDTH / 2, 204 + i * 12, { align: "center", ...TEXT.secondary }));
+    drawText(`UP TO ${NAME_MAX} LETTERS`, WIDTH / 2, 248, { align: "center", ...TEXT.secondary });
   }
 
   drawTable() {
     drawPanel(40, 64, 560, 258, "#0d2318");
     const cols = { rank: 76, name: 92, result: 210, score: 470 };
     const head = 74;
-    drawText("#", cols.rank, head, { align: "right", color: COLORS.dim });
-    drawText("NAME", cols.name, head, { color: COLORS.dim });
-    drawText("RESULT", cols.result, head, { color: COLORS.dim });
-    drawText("SCORE", cols.score, head, { color: COLORS.dim });
+    drawText("#", cols.rank, head, { align: "right", ...TEXT.header });
+    drawText("NAME", cols.name, head, { ...TEXT.header });
+    drawText("RESULT", cols.result, head, { ...TEXT.header });
+    drawText("SCORE", cols.score, head, { ...TEXT.header });
 
     const rows = this.rows;
     const mine = rows.findIndex((r) => r.id === this.mineId);
     // The top of the table, and the player's own row at the foot if it's further down.
     let shown = rows.slice(0, SHOWN).map((r, i) => [r, i]);
     if (mine >= SHOWN) shown = [...shown.slice(0, SHOWN - 1), [rows[mine], mine]];
-    if (!rows.length) drawText("NO SCORES YET. BE THE FIRST!", WIDTH / 2, 150, { align: "center", color: COLORS.cream });
+    if (!rows.length) drawText("NO SCORES YET. BE THE FIRST!", WIDTH / 2, 150, { align: "center", ...TEXT.body });
     shown.forEach(([r, i], n) => {
       const y = head + 16 + n * ROW_H;
       const me = i === mine;
@@ -245,7 +249,7 @@ export class ScoreboardScene {
       const w = drawText(r.name, cols.name, y, { color });
       // Played on EASY or HARD: a tag after the name (NORMAL has none).
       if (r.assist === "easy" || r.assist === "hard")
-        drawText(r.assist.toUpperCase(), cols.name + w + 4, y, { color: COLORS.dim });
+        drawText(r.assist.toUpperCase(), cols.name + w + 4, y, { ...TEXT.secondary });
       drawText(r.text, cols.result, y, { color });
       drawText(r.score, cols.score, y, { color });
     });
@@ -256,7 +260,7 @@ export class ScoreboardScene {
         : this.shared
           ? "SHARED SCOREBOARD: EVERYONE PLAYING THIS GAME SEES THESE"
           : "SCORES ON THIS DEVICE ONLY";
-    drawText(note, WIDTH / 2, 300, { align: "center", color: COLORS.dim });
-    drawText("ENTER = MENU", WIDTH / 2, 334, { align: "center", color: COLORS.gold });
+    drawText(note, WIDTH / 2, 300, { align: "center", ...TEXT.secondary });
+    drawText(hint(["ENTER", "MENU"]), WIDTH / 2, 334, { align: "center", ...TEXT.cta });
   }
 }

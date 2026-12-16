@@ -1,6 +1,6 @@
 import { drawSprite, drawFace, LAYER, FLAG } from "./venue-raster.js";
 import { V, face, wall, slope, frame, box, pitchedRoof, pyramidRoof, arc } from "./venue-geometry.js";
-import { polar } from "./venue-map.js";
+import { polar, gateOf } from "./venue-map.js";
 import {
   PAL,
   hash,
@@ -43,6 +43,7 @@ import { LANDMARKS } from "./venue-landmarks.js";
  *   bowl         a stadium's tiers and roof round the arc, and its video screen (venue-stadium.js)
  *   shore, pier, yachts, bathingBoxes   a ground by the water (venue-bay.js)
  *   ridge, spire, rampart, arcade, lighthouse   landmarks that give a home ground its look (venue-landmarks.js)
+ *   tunnel       { bearing, radius, width, depth, height } the players' tunnel out of a stand (the walk-outs' gate)
  */
 
 const front = (bearing) => (bearing + 180) % 360;
@@ -272,8 +273,24 @@ function* trees(pic, p) {
 function fence(pic, map) {
   const r = map.fence.radius;
   const pk = map.fence.style === "boards" ? adBoards(map.fence.height) : pickets(map.fence.height);
-  arc(0, 360, r, r, (a, b, _a1, _b1, u0) => wall(pic, a, b, 0, map.fence.height, pk, LAYER.fence, { twoSided: true, u0 }), 2.5);
+  const run = (from, to) =>
+    arc(
+      from,
+      to,
+      r,
+      r,
+      (a, b, _a1, _b1, u0) => wall(pic, a, b, 0, map.fence.height, pk, LAYER.fence, { twoSided: true, u0 }),
+      2.5,
+    );
+  // A gap where the players come out (the walk-outs), else all the way round.
+  const gate = gateOf(map);
+  if (!gate) return run(0, 360);
+  const half = ((GATE_GAP / 2) * 180) / (Math.PI * r);
+  run((gate.bearing + half) % 360, (gate.bearing - half + 360) % 360);
 }
+
+/** The gap (m) in the fence or boards at the players' gate. */
+const GATE_GAP = 3.2;
 
 /** Parked cars in rows across the car park's arc, noses to the ground; seeded colours, some bays empty. */
 function* carpark(pic, p) {
@@ -365,6 +382,34 @@ function shed(pic, p) {
   );
 }
 
+/**
+ * The players' tunnel: a concrete portal standing out from the front of a stand, dark inside, with a team
+ * colour band over the mouth. The walk-outs come out of it (venue-map.js gateOf, the map's `gate`).
+ */
+function tunnel(pic, p) {
+  const c = polar(p.bearing, p.radius);
+  const w = p.width ?? 6;
+  const h = p.height ?? 3.4;
+  const mouth = { half: w / 2 - 1, top: h - 1 };
+  const band = flat([40, 86, 62], 5, 40);
+  const portal = (u, v, ppm, x, y) => {
+    if (Math.abs(u - w / 2) < mouth.half && v < mouth.top) return PAL.shadowIn;
+    if (v > h - 0.55) return band(u, v, ppm, x, y);
+    return concrete(u, v, ppm, x, y);
+  };
+  box(
+    pic,
+    c,
+    front(p.bearing),
+    w,
+    p.depth ?? 4,
+    0,
+    h,
+    { front: portal, sides: concrete, back: concrete, top: concrete },
+    LAYER.buildings,
+  );
+}
+
 /** A path is only marked on the ground (venue-field.js). */
 const path = () => {};
 
@@ -381,6 +426,7 @@ const KINDS = {
   carpark,
   nets,
   shed,
+  tunnel,
   path,
   bowl,
   shore,

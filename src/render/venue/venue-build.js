@@ -1,9 +1,9 @@
 import { makePicture, drawGround, putPixel, FLAG, LAYER } from "./venue-raster.js";
-import { closeCamera, tvCamera, sideCamera, TV, SIDE, HI_REGION } from "./venue-cameras.js";
+import { closeCamera, tvCamera, sideCamera, gateCamera, TV, SIDE, HI_REGION } from "./venue-cameras.js";
 import { partsWork } from "./venue-parts.js";
 import { groundShade, closeOutfield, drawStumps } from "./venue-field.js";
 import { relight, castersOf, shadowTest, sunOf, lightingFor } from "./venue-light.js";
-import { polar } from "./venue-map.js";
+import { polar, gateOf } from "./venue-map.js";
 import { frame } from "./venue-geometry.js";
 import { paintCloseField } from "../ground.js";
 import { CLOSE_CAMERA, closeRowDepth } from "../camera.js";
@@ -18,6 +18,7 @@ import { skyPixels, paintLampGlow } from "./venue-sky.js";
  *   wide    the TV camera's whole-ground frame at 2x the detail, for the bowling end
  *   near    the middle of that frame at 3x, for zooming in on the square (HI_REGION)
  *   side    the side-on camera square of the pitch at 2x, for the replays (its stumps are drawn live)
+ *   gate    the walk-outs' camera by the gate the players come through (fixed to the ground: end 0 only)
  *
  * Drawing is in two steps: the scenery (parts and the ground past the fence) once per view and end, then
  * the field (which wears) painted in; and each light relights a copy. All of it can be done a slice at a
@@ -38,27 +39,32 @@ const warmed = new WeakSet();
 const SLICE = 24000;
 const rowsOf = (w) => Math.max(8, Math.floor(SLICE / w));
 
-const cameraFor = (view, end) =>
-  view === "close"
-    ? closeCamera(end)
-    : view === "wide"
-      ? tvCamera(end, 2)
-      : view === "side"
-        ? sideCamera(end, 2)
-        : tvCamera(end, 3, HI_REGION);
+const cameraFor = (view, end, map) =>
+  view === "gate"
+    ? gateCamera(gateOf(map), map.fence.radius)
+    : view === "close"
+      ? closeCamera(end)
+      : view === "wide"
+        ? tvCamera(end, 2)
+        : view === "side"
+          ? sideCamera(end, 2)
+          : tvCamera(end, 3, HI_REGION);
 
 /** Where the sky meets the ground in each view's picture (the sky's gradient runs down to it). */
 const horizonOf = (view, pic) =>
-  view === "close"
-    ? Math.round(CLOSE_CAMERA.horizonY)
-    : view === "side"
-      ? Math.round(pic.cam.cy - pic.cam.fy * Math.tan(Math.atan2(SIDE.height, SIDE.distance)))
-      : Math.round(pic.h * 0.1);
+  view === "gate"
+    ? Math.round(pic.cam.cy + (pic.cam.fy * pic.cam.forward.y) / Math.hypot(pic.cam.forward.x, pic.cam.forward.z))
+    : view === "close"
+      ? Math.round(CLOSE_CAMERA.horizonY)
+      : view === "side"
+        ? Math.round(pic.cam.cy - pic.cam.fy * Math.tan(Math.atan2(SIDE.height, SIDE.distance)))
+        : Math.round(pic.h * 0.1);
 
 /** Far things fade a little towards the sky: past the fence for the close view, the far side for the others. */
 const HAZE = {
   close: { from: 95, per: 1 / 420, most: 0.32 },
   side: { from: 80, per: 1 / 500, most: 0.32 },
+  gate: { from: 60, per: 1 / 500, most: 0.32 },
   tv: { from: TV.distance, per: 1 / 700, most: 0.32 },
 };
 
@@ -66,7 +72,7 @@ const HAZE = {
 function scenery(map, view, end, ballKind, images = null) {
   const key = `${map.name}:${view}:${end}:${ballKind}`;
   if (!pictures.has(key)) {
-    const pic = makePicture(cameraFor(view, end));
+    const pic = makePicture(cameraFor(view, end, map));
     pic.pitchKey = null;
     const entry = { pic, done: false };
     entry.work = (function* () {
@@ -249,7 +255,7 @@ function step(key, start, until) {
  */
 function boardRect(map, view, end) {
   const part = map.parts.find((p) => p.kind === "scoreboard");
-  if (!part || view === "side") return null;
+  if (!part || view === "side" || view === "gate") return null;
   const cam = view === "close" ? closeCamera(end) : tvCamera(end, 1);
   const c = polar(part.bearing, part.radius);
   const f = frame(c, (part.bearing + 180) % 360);
@@ -277,6 +283,7 @@ function boardRect(map, view, end) {
  *   wideFor(end)         the TV camera's whole-ground frame at 2x, for the bowling end
  *   nearFor(end)         the middle of it at 3x (HI_REGION), or null until it's been drawn
  *   sideFor(end)         the side-on camera's frame at 2x, or null until it's been drawn
+ *   gateFor()            the walk-outs' gate camera's frame, or null until drawn (or with no gate)
  *   work(ms, wants)      draw a slice of the views in `wants` ([view, end] pairs, most wanted first)
  *   board(view, end)     the scoreboard's face for the live score, or null
  * A view asked for before it's drawn for this light and pitch shows the last one drawn, or (the very first
@@ -300,6 +307,7 @@ export function venueGround(ground, images, pitch, look, { ballKind = "white" } 
     wideFor: (end) => get("wide", end),
     nearFor: (end) => get("near", end, false),
     sideFor: (end) => get("side", end, false),
+    gateFor: () => (gateOf(map) ? get("gate", 0, false) : null),
     work(ms, wants) {
       const until = performance.now() + ms;
       for (const [view, end] of wants) {

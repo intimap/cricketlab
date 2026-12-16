@@ -3,6 +3,7 @@ import { canDive } from "../sim/running.js";
 import { act } from "./player-actions.js";
 import { playContact, playBroadcast } from "./match-audio.js";
 import { COLORS } from "../engine/screen.js";
+import { RUN_BAR } from "../render/run-bar.js";
 import * as beats from "./booth-beats.js";
 import { keys } from "../engine/input.js";
 import { sfx } from "../engine/audio.js";
@@ -45,7 +46,7 @@ export function updateFlight(scene, dt) {
       playContact(res.contact);
       if (kind === "middle" && play.shot.type !== "defend" && res.contact.quality > 0.25) {
         cur.strikeAt = scene.now;
-        scene.banner("STRIKE!", COLORS.gold, 0.9, 4, 70);
+        scene.banner("SHOT!", COLORS.gold, 0.9, 4, 70);
       } else if (play.shot.type === "defend" || kind !== "middle") {
         const exit = res.contact.exit;
         if (Math.hypot(exit.x, exit.z) > 9) cur.strikeAt = scene.now;
@@ -114,13 +115,19 @@ export function runDirection(scene, live) {
 /** Up = run towards the bowler's end, down = towards the striker's end. */
 export function runCommand(scene, live, end) {
   const r = live.runners[0];
+  // The calls sit just above the run bar. How many runs they're going for: the one under way and any after it.
+  const at = { x: RUN_BAR.x + RUN_BAR.w / 2, y: RUN_BAR.y - 17 };
+  const going = () => {
+    const n = live.runsAttempted + (live.queuedRuns ?? 0);
+    scene.flash(`${n} RUN${n === 1 ? "" : "S"}`, COLORS.gold, at);
+  };
   if (r.target === null) {
-    if (r.from !== end && live.requestRun()) scene.flash("YES! RUN!", COLORS.gold);
+    if (r.from !== end && live.requestRun()) going();
   } else if (r.target === end) {
     // Already going that way: keep running, another straight after this one.
-    if (live.queueRun()) scene.flash(live.queuedRuns > 1 ? `AND ${live.queuedRuns} MORE!` : "AND ANOTHER!", COLORS.gold);
+    if (live.queueRun()) going();
   } else if (live.recall()) {
-    scene.flash("NO! GET BACK!", COLORS.gold);
+    scene.flash("NO! GET BACK!", COLORS.gold, at);
   }
 }
 

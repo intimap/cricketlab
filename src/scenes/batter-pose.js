@@ -128,7 +128,42 @@ function rigPose(scene, cur, stroke, t, reach, fromBowler) {
       (stroke.type === "leave" ? 0 : reach) * (rel < 0 ? clamp((rel + stroke.window) / stroke.window) : clamp(1 - rel / 0.2));
     return reachPose(motion, reachNow, stroke.frontFoot);
   };
-  return strokeTimeline(stroke.name, t - stroke.contactAt, stroke.window, readyPose(scene, cur, start), sample);
+  const pose = strokeTimeline(
+    stroke.name,
+    t - stroke.contactAt,
+    stroke.window,
+    startPose(scene, cur, stroke, start, t, fromBowler),
+    sample,
+  );
+  // Swung from the stick, the bat was already up as it started down: the stroke fades in from there.
+  const since = t - cur.swingAt;
+  if (!(cur.stickLift > 0) || stroke.type === "leave" || stroke.type === "defend" || !(since < STICK_FADE)) return pose;
+  const k = 1 - Math.max(0, since) / STICK_FADE;
+  return { ...pose, from: stickPose(readyPose(scene, cur, t), cur), fromK: k * k * (3 - 2 * k) };
+}
+
+/** How long a stroke swung from the stick takes to fade in from the bat held up (s). */
+const STICK_FADE = 0.1;
+
+/** The bat on a stick (scenes/bat-stick.js): the backlift follows the thumb, part way or right up. */
+function stickPose(ready, cur) {
+  const high = clamp(((cur.stickDepth ?? 0) - 0.3) / 0.6);
+  return lerpPose(ready, lerpPose(BATTER_POSES.lift0, BATTER_POSES.lift1, high), cur.stickLift);
+}
+
+/**
+ * The pose a stroke eases in from. Waiting for the player's shot, the striker starts lifting his bat out of the
+ * way (the leave, rigStroke with no shot); a stroke chosen after that fades in from the lift rather than from his
+ * stance, so the bat doesn't drop and come up again (very plain in the slow-motion replay).
+ */
+function startPose(scene, cur, stroke, start, t, fromBowler) {
+  const ready = readyPose(scene, cur, start);
+  // (Held up on the stick, the lift out of the way never showed: rigStroke.)
+  if (scene.human !== "bat" || stroke.type === "leave" || cur.stickLift > 0) return ready;
+  const wait = { name: "leave", type: "leave", contactAt: scene.arrival("drive"), window: LEAVE_LIFT, frontFoot: false };
+  if (start <= wait.contactAt - wait.window) return ready;
+  // The lift as it carries on (at t), so the stroke fades in from a moving bat rather than one stopped dead.
+  return rigPose(scene, cur, wait, t, 0, fromBowler);
 }
 
 /** Where the striker is drawn from the batter's end (screen x). */
@@ -217,9 +252,7 @@ export function strikerStroke(scene, cur, t, fromBowler) {
   } else if (cur.leaveAt !== null && t >= cur.leaveAt) {
     pose = lerpPose(ready, BATTER_POSES.leave, (t - cur.leaveAt) / 0.18);
   } else if (!cur.shot && cur.stickLift > 0) {
-    // The bat on a stick (scenes/bat-stick.js): the backlift follows the thumb, part way or right up.
-    const high = clamp(((cur.stickDepth ?? 0) - 0.3) / 0.6);
-    pose = lerpPose(ready, lerpPose(BATTER_POSES.lift0, BATTER_POSES.lift1, high), cur.stickLift);
+    pose = stickPose(ready, cur);
   } else if (scene.human === "bat" && cur.delivery && !cur.shot && t > arrive - LEAVE_LIFT) {
     // No shot chosen yet: start lifting the bat out of the way.
     pose = lerpPose(ready, BATTER_POSES.leave, (t - (arrive - LEAVE_LIFT)) / 0.18);

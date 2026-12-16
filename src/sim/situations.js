@@ -239,6 +239,10 @@ export const SITUATIONS = {
   rainCost: { facts: ["lost", "target", "overs"], cases: ["lost", "dayOver", "target", "overs"] },
   wrapUp: { facts: ["team", "score", "chasers", "need", "result"], cases: ["break", "result", "finish"] },
   warning: { cases: ["warning", "suspended"] },
+  walkOut: {
+    facts: ["team", "score", "need", "balls"],
+    cases: ["team", "teamTest", "openers", "batter", "collapse", "chase", "nightwatchman", "debut"],
+  },
   review: { cases: ["bat", "bowl"] },
   verdict: { cases: ["overturnedOut", "overturnedNotOut", "stands", "umpiresCall"] },
 

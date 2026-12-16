@@ -3,6 +3,7 @@ import { drawText, textWidth } from "../engine/text.js";
 import { COMMENTATORS } from "../sim/commentators.js";
 import { LOOKS } from "./commentator-looks.js";
 import { sentenceCase } from "./commentary-case.js";
+import { TEXT } from "./text-styles.js";
 
 /**
  * The HUD's bottom line: the over's caller calling the ball as it happens (scenes/booth-beats.js), with his
@@ -43,7 +44,7 @@ function drawHead(id, x, y, talking, now) {
     r(2, 2, 6, 1, L.band);
   } else {
     r(2, 1, 6, 2, L.hair);
-    if (id === "bunnings") (r(1, 2, 1, 2, L.hair), r(8, 2, 1, 2, L.hair));
+    if (id === "bunnings") r(1, 2, 1, 2, L.hair), r(8, 2, 1, 2, L.hair);
   }
   r(3, 4, 1, 1, "#1d1d22");
   r(6, 4, 1, 1, "#1d1d22");
@@ -55,6 +56,6 @@ function drawHead(id, x, y, talking, now) {
 export function drawCallLine(call, now, y) {
   const shown = shownOf(call, now);
   drawHead(COMMENTATORS[call.who].id, X, y - 2, shown < call.text.length, now);
-  drawText(surnameOf(call.who), X + HEAD + 4, y, { color: COLORS.gold });
-  drawText(sentenceCase(call.text).slice(0, shown), textX(call.who), y, { color: COLORS.cream, cased: true });
+  drawText(surnameOf(call.who), X + HEAD + 4, y, { ...TEXT.highlight });
+  drawText(sentenceCase(call.text).slice(0, shown), textX(call.who), y, { ...TEXT.body, cased: true });
 }

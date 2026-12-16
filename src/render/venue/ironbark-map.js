@@ -10,7 +10,10 @@ export const IRONBARK_MAP = {
   boundary: 66,
   fence: { radius: 72, height: 1.05, style: "boards" },
   grass: { light: "#6aa83c", dark: "#579236", stripe: 4.2, beyond: "#8c9a5a", path: "#c8b48a" },
+  // The players come out of the tunnel (the walk-outs: venue-map.js gateOf).
+  gate: { bearing: 15 },
   parts: [
+    { kind: "tunnel", bearing: 15, radius: 75, width: 6, depth: 4, height: 3.4 },
     // The members' end and the bowl round the right.
     { kind: "bowl", from: 336, to: 24, r0: 76, members: true, full: 0.8, seed: 101 },
     { kind: "bowl", from: 24, to: 122, r0: 76, full: 0.88, seat: "#2a6a52", seed: 102 },

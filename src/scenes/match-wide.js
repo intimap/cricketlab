@@ -15,6 +15,8 @@ import { setShadowCast } from "../render/sprites.js";
 import { shadowSlope } from "../render/lighting.js";
 import { drawWideArt, drawWideBoard, drawGroundScoreboard } from "./venue-view.js";
 import { drawSideStumps } from "../render/side-stumps.js";
+import { TEXT } from "../render/text-styles.js";
+import { fieldJog } from "./team-walk-out.js";
 
 /** The wide view: the whole ground from the stands, with everyone on it as small figures. */
 
@@ -154,8 +156,8 @@ export function drawWide(scene) {
       );
     }
     const ball = live.ball;
-    // Zoomed in, the ball and its shadow grow a little (so it can still be followed).
-    const ballR = 1.5 * Math.max(1, wideViewNow().zoom * 0.6);
+    // Half the size it was (a 2 px square), growing a little zoomed in so it can still be followed.
+    const ballR = 0.75 * Math.max(1, wideViewNow().zoom * 0.6);
     if (ball.throwing) {
       const th = ball.throwing;
       const { ground, ball: p } = projectWideThrow(th.from, th.to, clamp((live.t - th.t0) / (th.t1 - th.t0)), ball.pos.y);
@@ -167,14 +169,41 @@ export function drawWide(scene) {
       sprites.push({ y: p.y + ball.pos.y * 3 + 0.5, draw: () => drawBall(p.x, p.y - 1, ballR, 1, scene.ballKind) });
     }
   } else {
+    // The fielding side jogging out at the start of an innings (scenes/team-walk-out.js), the batters not out yet.
+    const jog = fieldJog(scene);
+    const jogging = (spot, i, set) => {
+      const at = jog(spot, i);
+      add(at.x, 0, at.z, (x, y, s) =>
+        at.running
+          ? wideFigure(
+              x,
+              y,
+              s,
+              "run",
+              cap,
+              scene.now * 2.2 + i * 0.37,
+              { ...field, heading: screenHeading({ pos: at, heading: at.heading }) },
+              scene.kitBowl,
+            )
+          : set(x, y, s),
+      );
+    };
     const keeper = keeperSpot(scene.spinner);
-    add(keeper.x, 0, keeper.z, (x, y, s) => wideFigure(x, y, s, "keeper", cap, 0, { ...field, keeper: true }, scene.kitBowl));
+    const keeperSet = (x, y, s) => wideFigure(x, y, s, "keeper", cap, 0, { ...field, keeper: true }, scene.kitBowl);
+    if (jog) jogging(keeper, 0, keeperSet);
+    else add(keeper.x, 0, keeper.z, keeperSet);
     const bowler = bowlerState(scene);
     const bowlerKit = playerKit(scene.kitBowl, inn.bowler?.p);
-    add(bowler.x * w, 0, bowler.z, (x, y, s) => wideFigure(x, y, s, bowler.pose, cap, bowler.phase, field, bowlerKit));
+    const bowlerSet = (x, y, s) => wideFigure(x, y, s, bowler.pose, cap, bowler.phase, field, bowlerKit);
+    if (jog) jogging({ x: bowler.x * w, z: bowler.z }, 1, bowlerSet);
+    else add(bowler.x * w, 0, bowler.z, bowlerSet);
     const walk = walkInShare(scene);
     inn.placements.forEach((place, i) => {
       const at = walkInSpot(place.pos, walk);
+      if (jog) {
+        jogging(at, i + 2, (x, y, s) => wideFigure(x, y, s, "idle", cap, 0, field, scene.kitBowl));
+        return;
+      }
       add(at.x, 0, at.z, (x, y, s) => {
         const set = walk >= 1 ? { close: "ready" } : null;
         wideFigure(
@@ -191,18 +220,20 @@ export function drawWide(scene) {
           drawText(place.name.toUpperCase(), x, y + 3, {
             align: "center",
             color: i === scene.dragIdx ? COLORS.gold : COLORS.cream,
-            shadow: "rgba(0,0,0,0.8)",
+            shadow: COLORS.shade,
             font: "field",
           });
         }
       });
     });
-    const striker = playerKit(scene.kitBat, inn.bat[inn.striker]?.p);
-    const nonStriker = playerKit(scene.kitBat, inn.bat[inn.nonStriker]?.p);
-    add(-0.6, 0, CREASE, (x, y, s) => wideFigure(x, y, s, "batter", scene.kitBat.cap, 0, batting, striker));
-    add(nonStrikerX, 0, nonStrikerDepth(scene), (x, y, s) =>
-      wideFigure(x, y, s, "batter", scene.kitBat.cap, 0, batting, nonStriker),
-    );
+    if (!jog) {
+      const striker = playerKit(scene.kitBat, inn.bat[inn.striker]?.p);
+      const nonStriker = playerKit(scene.kitBat, inn.bat[inn.nonStriker]?.p);
+      add(-0.6, 0, CREASE, (x, y, s) => wideFigure(x, y, s, "batter", scene.kitBat.cap, 0, batting, striker));
+      add(nonStrikerX, 0, nonStrikerDepth(scene), (x, y, s) =>
+        wideFigure(x, y, s, "batter", scene.kitBat.cap, 0, batting, nonStriker),
+      );
+    }
   }
 
   for (const bit of scene.particles) {
@@ -237,7 +268,7 @@ function drawInvolved(live) {
   if (!f || f.role === "bowler" || f.role === "keeper") return;
   const p = projectWide(f.pos.x, 0, f.pos.z);
   const name = f.player.name.split(" ").at(-1).toUpperCase();
-  drawText(name, p.x, p.y - 16 * p.s - 10, { align: "center", color: COLORS.cream, outline: COLORS.shade, font: "field" });
+  drawText(name, p.x, p.y - 16 * p.s - 10, { align: "center", ...TEXT.body, ...TEXT.overPlay, font: "field" });
 }
 
 /** How long the keeper's chirp at a beaten batter stays up (s). */

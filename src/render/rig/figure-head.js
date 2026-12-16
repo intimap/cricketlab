@@ -54,8 +54,12 @@ export function drawHead(pen, opts = {}) {
     { p: at(-0.005, -0.012, -0.1), r: 0.022, t: skin },
     { p: at(0.108, -0.028, 0), r: 0.017, t: skin },
   ];
+  // A squarer jaw with the chin forward, and bigger ears, so the profile reads at a glance.
+  Object.assign(pieces[2], { p: at(0.04, -0.068, 0), r: 0.064 });
+  pieces.splice(3, 0, { p: at(0.074, -0.088, 0), r: 0.032, t: pieces[2].t });
+  pieces[4].r = pieces[5].r = 0.027;
   // Ears and nose only once his head is big enough to show them.
-  if (R < 2.5) pieces.splice(3, 3);
+  if (R < 2.5) pieces.splice(pieces.length - 3, 3);
   if (style === "long" || (helmet && style === "curly")) pieces.push({ p: at(-0.055, -0.07, 0), r: 0.08, t: hair, nape: true });
   const peak = wear === "cap" ? capPeak(pen, at, kit) : helmet ? helmetPeak(pen, at, kit) : null;
   if (peak && toCamera <= 0) peak();
@@ -71,7 +75,7 @@ export function drawHead(pen, opts = {}) {
   }
   if (!helmet) face(pen, at, toCamera, R, opts.lookAt, kit);
 
-  if (wear === "cap") crown(pen, head, up, R * 1.06, 0.38, tones(kit.cap, darken(kit.cap)));
+  if (wear === "cap") crown(pen, head, up, R * 1.06, 0.38, tones(kit.cap));
   else if (wear === "hat") {
     const brim = [];
     for (let i = 0; i < 14; i++) {
@@ -137,7 +141,7 @@ function helmetHead(pen, pieces, at, toCamera, ball, kit) {
   const open = Math.max(0, Math.min(1, (toCamera + 0.15) / 0.75));
   const shell = () => {
     const shellAt = at(-0.012, 0.018, 0);
-    ball(shellAt, 0.13, tones(kit.cap, darken(kit.cap)));
+    ball(shellAt, 0.13, tones(kit.cap));
     const q = pen.screen(shellAt);
     const R = 0.13 * pen.ppm;
     if (R >= 3) fillCircle(q.x + pen.side * R * 0.35, q.y - R * 0.45, R * 0.28, mixColour(kit.cap, "#ffffff", 0.35));
@@ -188,6 +192,7 @@ function face(pen, at, toCamera, R, lookAt, kit, helmet = false) {
     fillRect(Math.min(a.x, b.x) - size, Math.min(a.y, b.y) - h / 2 - lift, Math.abs(b.x - a.x) + size * 2, h, "#15171c");
     if (R >= 4) fillRect(Math.min(a.x, b.x) - size + 1, Math.min(a.y, b.y) - h / 2 - lift, 1, 1, "#8fb8d8");
   } else for (const e of eyes) fillRect(e.x - size / 2 + across, e.y - size / 2 - lift, size, size, EYE);
+  if (!helmet && R >= 3) browAndNose(pen, at, eyes.length, R);
   if (toCamera < 0.45) return;
   if (!helmet && R >= 4.5 && kit.beard !== "full" && kit.beard !== "moustache") {
     const mouth = pen.screen(at(0.092, -0.06, 0));
@@ -201,4 +206,24 @@ function face(pen, at, toCamera, R, lookAt, kit, helmet = false) {
     rect(-1.4, 2.5, 2.8, 0.7, "#f6f6f0");
   }
   drawFacialHair(kit, { x: 0, y: 0 }, centre, k, helmet, rect);
+}
+
+/** A shadow band under the brow over the eyes, and one under the nose on its shaded side. */
+function browAndNose(pen, at, eyes, R) {
+  const shade = pen.skin.shade;
+  if (eyes) {
+    const a = pen.screen(at(0.088, 0.016, -0.05));
+    const b = pen.screen(at(0.098, 0.016, 0.05));
+    const tip = pen.screen(at(0.112, 0.014, 0));
+    const from = Math.abs(a.x - b.x) < 1 ? tip : a;
+    drawLine(Math.round(from.x), Math.round(from.y), Math.round(b.x), Math.round(b.y), 1, shade);
+  }
+  const nose = pen.screen(at(0.1, -0.044, 0));
+  fillRect(
+    Math.round(nose.x - pen.side * Math.max(1, R * 0.12)),
+    Math.round(nose.y),
+    Math.max(1, Math.round(R * 0.25)),
+    1,
+    shade,
+  );
 }

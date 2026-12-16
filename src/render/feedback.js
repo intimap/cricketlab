@@ -1,4 +1,5 @@
-import { ctx, fillRect, drawBar, COLORS } from "../engine/screen.js";
+import { ctx, fillRect, COLORS } from "../engine/screen.js";
+import { TEXT } from "./text-styles.js";
 import { drawText } from "../engine/text.js";
 
 /**
@@ -9,7 +10,7 @@ import { drawText } from "../engine/text.js";
 
 const PERFECT_GOLD = COLORS.yellow;
 const EARLY_CYAN = COLORS.blue;
-const LATE_CRIMSON = "#e0283c";
+const LATE_CRIMSON = COLORS.red;
 /** The timing meter spans this many windows either side of perfect (beyond 2.4 is a clean miss). */
 const SPAN = 2.4;
 /** Inside this (windows) is PERFECT; inside 1 is timed. Matches scenes/match-feedback.js. */
@@ -40,7 +41,7 @@ export function drawTimingMeter(x, y, timing, fade) {
   const mark = toX(timing);
   fillRect(mark - 1, y - 3, 3, 11, COLORS.white);
   const call = timingCallout(timing);
-  drawText(call.text, x, y - 12, { align: "center", color: call.color, outline: COLORS.shade, font: "field" });
+  drawText(call.text, x, y - 12, { align: "center", color: call.color, ...TEXT.overPlay, font: "field" });
   ctx.restore();
 }
 
@@ -48,17 +49,6 @@ export function drawTimingMeter(x, y, timing, fade) {
 export function drawFloat(text, x, y, color, age, rise = 18) {
   ctx.save();
   ctx.globalAlpha = Math.max(0, 1 - age * age);
-  drawText(text, x, Math.round(y - rise * age), { align: "center", color, outline: COLORS.shade, font: "field" });
+  drawText(text, x, Math.round(y - rise * age), { align: "center", color, ...TEXT.overPlay, font: "field" });
   ctx.restore();
-}
-
-/**
- * A bar easing towards its value: drawn at `shown`, with a white flash over the part it is still
- * rising into (up to `target`).
- */
-export function drawEasedBar(x, y, w, h, shown, target, color, background) {
-  if (target > shown) {
-    drawBar(x, y, w, h, target, COLORS.white, background);
-    fillRect(x, y, Math.max(0, Math.min(1, shown)) * w, h, color);
-  } else drawBar(x, y, w, h, shown, color, background);
 }

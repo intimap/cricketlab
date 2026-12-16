@@ -23,6 +23,7 @@
       import { drawInto, COLORS } from "../../src/engine/screen.js";
       import { drawText, textWidth } from "../../src/engine/text.js";
       import { drawDisplayText, displaySize } from "../../src/render/display-font.js";
+      import { TEXT, hint, skipHint } from "../../src/render/text-styles.js";
 
       const zoom = Number(new URLSearchParams(location.search).get("zoom") ?? 2);
       const W = 640;
@@ -125,7 +126,7 @@
                 run(
                   [
                     ["BALL TRACKING", { color: COLORS.cream, outline: OUT }],
-                    ["SPACE / ENTER / TAP = SKIP", { color: COLORS.dim, outline: OUT }],
+                    [skipHint(), { color: COLORS.dim, outline: OUT }],
                   ],
                   y + 68,
                 );
@@ -138,7 +139,7 @@
               (y) => {
                 drawDisplayText("REPLAY", X, y - 2, { scale: 2, palette: "cream" });
                 t("SIDE-ON", X + 92, y + 4, { color: COLORS.dim });
-                t("SPACE / ENTER / TAP = SKIP", X + 156, y + 4, { color: COLORS.dim });
+                t(skipHint(), X + 156, y + 4, { color: COLORS.dim });
               },
             ],
           ],
@@ -155,7 +156,7 @@
               (y) =>
                 run(
                   [
-                    ["STRIKE!", { scale: 4, palette: "gold" }],
+                    ["SHOT!", { scale: 4, palette: "gold" }],
                     ["DROPPED!", { scale: 3, palette: "out" }],
                     ["HOWZAT?", { scale: 3, palette: "cream" }],
                     ["EYE IN!", { scale: 3, palette: "gold" }],
@@ -172,7 +173,7 @@
               (y) =>
                 run(
                   [
-                    ["YES! RUN!", { scale: 2, palette: "gold" }],
+                    ["2 RUNS", { scale: 2, palette: "gold" }],
                     ["EYE LOST", { scale: 2, palette: "out" }],
                     ["SLOW MOTION", { scale: 2, palette: "cream" }],
                     ["THE KEEPER'S BALL", { scale: 2, palette: "four" }],
@@ -185,14 +186,17 @@
             [
               "2.3",
               "SMALL BANNER",
-              16,
+              48,
               (y) =>
                 run(
                   [
-                    ["NEW BATTER: J SMITH", { color: COLORS.cream, outline: COLORS.black, bevel: true }],
-                    ["HE'S LINED IT UP", { color: COLORS.red, outline: COLORS.black, bevel: true }],
+                    ["NEW BATTER: J SMITH", { scale: 2, palette: "cream" }],
+                    ["HE'S LINED IT UP", { scale: 2, palette: "out" }],
+                    ["LOOKING FOR THE INSWINGER", { scale: 2, palette: "four" }],
                   ],
                   y,
+                  14,
+                  24,
                 ),
             ],
             [
@@ -204,9 +208,9 @@
                   [
                     ["PERFECT", { color: COLORS.yellow, outline: OUT, font: "field" }],
                     ["EARLY", { color: COLORS.blue, outline: OUT, font: "field" }],
-                    ["LATE", { color: "#e0283c", outline: OUT, font: "field" }],
+                    ["LATE", { color: COLORS.red, outline: OUT, font: "field" }],
                     ["GOOD STRIDE", { color: COLORS.gold, outline: OUT, font: "field" }],
-                    ["SPACE = DIVE!", { color: COLORS.gold, outline: OUT, font: "field" }],
+                    [hint(["SPACE", "DIVE!"]), { color: COLORS.gold, outline: OUT, font: "field" }],
                     ["+2", { color: COLORS.gold, outline: OUT, font: "field" }],
                   ],
                   y,
@@ -329,8 +333,8 @@
               26,
               (y) => {
                 fill(X - 4, y - 3, 300, 24, "#0a1810");
-                t("THE ANALYST", X, y, { color: COLORS.gold });
-                t("He's bowled three there now. Watch the fourth.", X, y + 10, { color: COLORS.cream, cased: true });
+                drawDisplayText("RICHIE BUNNINGS", X, y, { scale: 1, palette: "title" });
+                t("He's bowled three there now. Watch the fourth.", X, y + 11, { color: COLORS.cream, cased: true });
               },
             ],
             [
@@ -356,9 +360,9 @@
               (y) =>
                 run(
                   [
-                    ["FIRST INNINGS", { scale: 2, color: COLORS.gold }],
-                    ["SIMULATION", { scale: 2, color: COLORS.gold }],
-                    ["AUDIO MIX", { scale: 2, color: COLORS.gold }],
+                    ["FIRST INNINGS", TEXT.panelTitle],
+                    ["SIMULATION", TEXT.panelTitle],
+                    ["AUDIO MIX", TEXT.panelTitle],
                   ],
                   y,
                 ),
@@ -370,9 +374,9 @@
               (y) =>
                 run(
                   [
-                    ["OVER 12: YOUR BOWLER", { scale: 2, color: COLORS.gold }],
-                    ["COACH", { scale: 2, color: COLORS.gold }],
-                    ["THE LADDER", { scale: 2, color: COLORS.gold }],
+                    ["OVER 12: YOUR BOWLER", TEXT.panelTitle],
+                    ["COACH", TEXT.panelTitle],
+                    ["THE LADDER", TEXT.panelTitle],
                   ],
                   y,
                 ),
@@ -384,9 +388,9 @@
               (y) =>
                 run(
                   [
-                    ["CONDITIONS", { color: COLORS.gold }],
-                    ["MOST RUNS", { color: COLORS.gold }],
-                    ["BALL TRACKING", { color: COLORS.gold }],
+                    ["CONDITIONS", TEXT.highlight],
+                    ["MOST RUNS", TEXT.highlight],
+                    ["BALL TRACKING", TEXT.highlight],
                   ],
                   y,
                 ),
@@ -398,9 +402,9 @@
               (y) =>
                 run(
                   [
-                    ["BATTER  R  B  4S  6S", { color: COLORS.dim }],
-                    ["#  NAME  RESULT  SCORE", { color: COLORS.dim }],
-                    ["WAGON WHEEL", { color: COLORS.dim }],
+                    ["BATTER  R  B  4S  6S", TEXT.secondary],
+                    ["#  NAME  RESULT  SCORE", TEXT.secondary],
+                    ["WAGON WHEEL", TEXT.secondary],
                   ],
                   y,
                   20,
@@ -413,13 +417,13 @@
               (y) =>
                 run(
                   [
-                    ["1.", { color: COLORS.dim }],
-                    ["J SMITH*", { color: COLORS.gold }],
-                    ["C JONES B BROWN", { color: COLORS.cream }],
-                    ["45", { color: COLORS.white }],
-                    ["38", { color: COLORS.cream }],
-                    ["+0.42", { color: COLORS.dim }],
-                    ["3", { color: COLORS.gold }],
+                    ["1.", TEXT.secondary],
+                    ["J SMITH*", TEXT.highlight],
+                    ["C JONES B BROWN", TEXT.body],
+                    ["45", TEXT.value],
+                    ["38", TEXT.body],
+                    ["+0.42", TEXT.secondary],
+                    ["3", TEXT.highlight],
                   ],
                   y,
                   10,
@@ -432,9 +436,9 @@
               (y) =>
                 run(
                   [
-                    ["142 KM/H", { scale: 2, color: COLORS.gold }],
-                    ["AUSTRALIA", { scale: 2, color: COLORS.white }],
-                    ["SUNNY", { scale: 2, color: COLORS.white }],
+                    ["142 KM/H", TEXT.panelTitle],
+                    ["AUSTRALIA", TEXT.bigValue],
+                    ["SUNNY", TEXT.bigValue],
                   ],
                   y,
                 ),
@@ -444,10 +448,10 @@
               "BODY LINE",
               26,
               (y) => {
-                t("SUNNY, 28C", X, y, { color: COLORS.cream });
-                t("- THE PITCH IS FLAT AND HARD", X, y + 10, { color: COLORS.cream });
-                t("COACH: WAIT FOR THE BALL", X + 230, y, { color: COLORS.gold });
-                t("SHOWERS LIKELY AFTER TEA", X + 230, y + 10, { color: COLORS.blue });
+                t("SUNNY, 28C", X, y, TEXT.body);
+                t("- THE PITCH IS FLAT AND HARD", X, y + 10, TEXT.body);
+                t("COACH: WAIT FOR THE BALL", X + 230, y, TEXT.highlight);
+                t("SHOWERS LIKELY AFTER TEA", X + 230, y + 10, TEXT.read);
               },
             ],
             [
@@ -457,10 +461,10 @@
               (y) =>
                 run(
                   [
-                    ["TAKEN OFF", { color: COLORS.red }],
-                    ["WARNED: BOUNCERS", { color: COLORS.gold }],
-                    ["BOWLED LAST OVER", { color: COLORS.grey }],
-                    ["SPELL 3 OV", { color: COLORS.dim }],
+                    ["TAKEN OFF", TEXT.bad],
+                    ["WARNED: BOUNCERS", TEXT.highlight],
+                    ["BOWLED LAST OVER", TEXT.unavailable],
+                    ["SPELL 3 OV", TEXT.secondary],
                   ],
                   y,
                 ),
@@ -472,8 +476,8 @@
               (y) =>
                 run(
                   [
-                    ["KEEPER: HE'S PLAYING ACROSS THE LINE", { color: COLORS.blue }],
-                    ["ENTER = YORKER, MIDDLE", { color: COLORS.cream }],
+                    ["KEEPER: HE'S PLAYING ACROSS THE LINE", TEXT.read],
+                    [hint(["ENTER", "YORKER, MIDDLE"]), TEXT.body],
                   ],
                   y,
                 ),
@@ -485,7 +489,7 @@
           name: "MENUS",
           bg: panel,
           rows: [
-            ["6.1", "MENU HEADING", 16, (y) => t("CHOOSE YOUR MATCH", X, y, { color: COLORS.cream })],
+            ["6.1", "MENU HEADING", 16, (y) => t("CHOOSE YOUR MATCH", X, y, TEXT.body)],
             [
               "6.2",
               "ROW LABEL + VALUE",
@@ -493,10 +497,10 @@
               (y) =>
                 run(
                   [
-                    ["FORMAT", { color: COLORS.dim }],
-                    ["< T20 >", { color: COLORS.gold }],
-                    ["OVERS", { color: COLORS.dim }],
-                    ["20", { color: COLORS.cream }],
+                    ["FORMAT", TEXT.secondary],
+                    ["< T20 >", TEXT.highlight],
+                    ["OVERS", TEXT.secondary],
+                    ["20", TEXT.body],
                   ],
                   y,
                 ),
@@ -508,10 +512,10 @@
               (y) =>
                 run(
                   [
-                    ["PLAY", { color: COLORS.gold }],
-                    ["SCREEN", { color: COLORS.cream }],
-                    ["1. J SMITH", { color: COLORS.cream }],
-                    ["2. A BROWN", { color: COLORS.grey }],
+                    ["PLAY", TEXT.highlight],
+                    ["SCREEN", TEXT.body],
+                    ["1. J SMITH", TEXT.body],
+                    ["2. A BROWN", TEXT.unavailable],
                   ],
                   y,
                 ),
@@ -523,14 +527,14 @@
               (y) =>
                 run(
                   [
-                    ["CONTROLS", { color: COLORS.gold }],
-                    ["SCREEN", { color: COLORS.dim }],
-                    ["AUDIO", { color: COLORS.dim }],
+                    ["CONTROLS", TEXT.highlight],
+                    ["SCREEN", TEXT.secondary],
+                    ["AUDIO", TEXT.secondary],
                   ],
                   y,
                 ),
             ],
-            ["6.5", "BACK", 16, (y) => t("< BACK", X, y, { color: COLORS.gold })],
+            ["6.5", "BACK", 16, (y) => t("< BACK", X, y, TEXT.highlight)],
             [
               "6.6",
               "TEAM SHEET",
@@ -538,17 +542,17 @@
               (y) => {
                 run(
                   [
-                    ["<", { color: COLORS.gold }],
-                    ["AUSTRALIA", { scale: 2, color: COLORS.white }],
-                    [">", { color: COLORS.gold }],
+                    ["<", TEXT.highlight],
+                    ["AUSTRALIA", TEXT.bigValue],
+                    [">", TEXT.highlight],
                   ],
                   y,
                   6,
                 );
-                t("BAT 84 BOWL 79", X + 200, y + 4, { color: COLORS.cream });
+                t("BAT 84 BOWL 79", X + 200, y + 4, TEXT.body);
               },
             ],
-            ["6.7", "SMALL PRINT", 16, (y) => t("LAST VERSION 14 DEC 2026", X, y, { color: COLORS.dim })],
+            ["6.7", "SMALL PRINT", 16, (y) => t("LAST VERSION 14 DEC 2026", X, y, TEXT.secondary)],
           ],
         },
         {
@@ -561,8 +565,8 @@
               "NAVIGATION HINT",
               26,
               (y) => {
-                t("UP/DOWN = SIDE  LEFT/RIGHT = TEAM  ENTER = NEXT  ESC = BACK", X, y, { color: COLORS.dim });
-                t("ARROWS OR TAP A BAR = ADJUST  M = MUTE ALL", X, y + 10, { color: COLORS.dim });
+                t(hint(["UP/DOWN", "SIDE"], ["LEFT/RIGHT", "TEAM"], ["ENTER", "NEXT"], ["ESC", "BACK"]), X, y, TEXT.secondary);
+                t(hint(["ARROWS OR TAP A BAR", "ADJUST"], ["M", "MUTE ALL"]), X, y + 10, TEXT.secondary);
               },
             ],
             [
@@ -572,13 +576,13 @@
               (y) => {
                 run(
                   [
-                    ["SPACE = PLAY", { color: COLORS.gold }],
-                    ["ENTER = MENU", { color: COLORS.gold }],
-                    ["SPACE = RUN IN  H = APPEAL", { color: COLORS.gold }],
+                    [hint(["SPACE", "PLAY"]), TEXT.highlight],
+                    [hint(["ENTER", "MENU"]), TEXT.highlight],
+                    [hint(["SPACE", "RUN IN"], ["H", "APPEAL"]), TEXT.highlight],
                   ],
                   y,
                 );
-                t("R = REVIEW  SPACE = ACCEPT", X, y + 10, { color: COLORS.gold });
+                t(hint(["R", "REVIEW"], ["SPACE", "ACCEPT"]), X, y + 10, TEXT.highlight);
               },
             ],
             [
@@ -586,8 +590,8 @@
               "PLAY PROMPT",
               30,
               (y) => {
-                t("H = APPEAL!", X, y, { scale: 2, color: COLORS.gold, outline: OUT });
-                t("THE DRESSING ROOM SAYS DECLARE  C TWICE = DECLARE", X, y + 20, { color: COLORS.gold, outline: OUT });
+                t(hint(["H", "APPEAL!"]), X, y, { scale: 2, color: COLORS.gold, outline: OUT });
+                t("THE DRESSING ROOM SAYS DECLARE  " + hint(["C TWICE", "DECLARE", null]), X, y + 20, { ...TEXT.cta, ...TEXT.overPlay });
               },
             ],
             [
@@ -597,13 +601,13 @@
               (y) =>
                 run(
                   [
-                    ["> ENFORCE THE FOLLOW-ON <", { color: COLORS.gold }],
-                    ["BAT AGAIN", { color: COLORS.dim }],
+                    ["> ENFORCE THE FOLLOW-ON <", TEXT.highlight],
+                    ["BAT AGAIN", TEXT.secondary],
                   ],
                   y,
                 ),
             ],
-            ["7.5", "WARNING ACTION", 16, (y) => t("N = TAKE THE NEW BALL", X, y, { color: COLORS.red, outline: OUT })],
+            ["7.5", "WARNING ACTION", 16, (y) => t(hint(["N", "TAKE THE NEW BALL"]), X, y, TEXT.warning)],
           ],
         },
         {
@@ -618,9 +622,9 @@
               (y) =>
                 run(
                   [
-                    ["LOADING...", { color: COLORS.dim }],
-                    ["SAVING...", { color: COLORS.dim }],
-                    ["CHECKING...", { color: COLORS.cream }],
+                    ["LOADING...", TEXT.secondary],
+                    ["SAVING...", TEXT.secondary],
+                    ["CHECKING...", TEXT.body],
                   ],
                   y,
                 ),
@@ -632,8 +636,8 @@
               (y) =>
                 run(
                   [
-                    ["NO SCORES YET. BE THE FIRST!", { color: COLORS.cream }],
-                    ["NO RESULTS YET", { color: COLORS.dim }],
+                    ["NO SCORES YET. BE THE FIRST!", TEXT.body],
+                    ["NO RESULTS YET", TEXT.secondary],
                   ],
                   y,
                 ),

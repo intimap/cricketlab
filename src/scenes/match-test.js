@@ -6,6 +6,7 @@ import { declareAdvised, followOnOption, aiEnforces, leadOf, testStatus } from "
 import * as beats from "./booth-beats.js";
 import { act } from "./player-actions.js";
 import { updateLight } from "./match-light.js";
+import { hint } from "../render/text-styles.js";
 
 /**
  * Test cricket and the weather in the match scene: the weather report before play (and each morning of a
@@ -104,7 +105,7 @@ export function updateDeclareKey(scene) {
     act(scene, { type: "declare" });
   } else {
     scene.declareArmed = scene.now;
-    scene.flash("C AGAIN = DECLARE", COLORS.gold);
+    scene.flash(hint(["C AGAIN", "DECLARE", null]), COLORS.gold);
   }
   return true;
 }
@@ -151,20 +152,20 @@ export function testBreakEnding(scene) {
   const n = match.innings.length;
   const title = inn.declared ? "DECLARED" : inn.wkts >= 10 ? "ALL OUT" : "INNINGS BREAK";
   const other = inn.bowlTeam.name.toUpperCase();
-  if (n === 1) return { title, sub: `${other} REPLY TO ${inn.runs}`, next: true, prompt: "ENTER = NEXT INNINGS" };
+  if (n === 1) return { title, sub: `${other} REPLY TO ${inn.runs}`, next: true, prompt: hint(["ENTER", "NEXT INNINGS"]) };
   if (n === 3) {
     const need = Math.max(1, -leadOf(match, inn.bowlTeam) + 1);
-    return { title, sub: `${other} NEED ${need} TO WIN`, next: true, prompt: "ENTER = START THE CHASE" };
+    return { title, sub: `${other} NEED ${need} TO WIN`, next: true, prompt: hint(["ENTER", "START THE CHASE"]) };
   }
   const first = match.innings[0].batTeam;
   const lead = leadOf(match, first);
   const choice = scene.followOn;
   const leads = lead >= 0 ? `${first.abbr} LEAD BY ${lead}` : `${first.abbr} TRAIL BY ${-lead}`;
-  if (!choice) return { title, sub: leads, next: true, prompt: "ENTER = NEXT INNINGS" };
+  if (!choice) return { title, sub: leads, next: true, prompt: hint(["ENTER", "NEXT INNINGS"]) };
   if (choice.mine) {
     const advice = choice.advice ? "ENFORCE IT" : "BAT AGAIN";
     return { title, sub: `${leads}. THE DRESSING ROOM SAYS: ${advice}`, next: true, followOn: true };
   }
   const call = choice.advice ? `${first.name.toUpperCase()} ENFORCE THE FOLLOW-ON` : `${first.name.toUpperCase()} WILL BAT AGAIN`;
-  return { title, sub: `${leads}. ${call}`, next: true, prompt: "ENTER = NEXT INNINGS" };
+  return { title, sub: `${leads}. ${call}`, next: true, prompt: hint(["ENTER", "NEXT INNINGS"]) };
 }

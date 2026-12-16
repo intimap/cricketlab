@@ -47,10 +47,10 @@ export function shoreGround(p) {
     if (along < inland) return false;
     out[3] = 0;
     out[4] = LAYER.ground;
-    if (along < edge - 1.6) return (grain(out, noise(px + 3, py + 7, 21) < 0.04 ? SAND_WET : SAND, px, py, 22), true);
-    if (along < edge) return (grain(out, SAND_WET, px, py, 23), true);
+    if (along < edge - 1.6) return grain(out, noise(px + 3, py + 7, 21) < 0.04 ? SAND_WET : SAND, px, py, 22), true;
+    if (along < edge) return grain(out, SAND_WET, px, py, 23), true;
     const depth = along - edge;
-    if (depth < 0.9) return (grain(out, FOAM, px, py, 24, 4), true);
+    if (depth < 0.9) return grain(out, FOAM, px, py, 24, 4), true;
     const k = Math.min(1, depth / 70);
     const base = [0, 1, 2].map((i) => SHALLOW[i] + (DEEP[i] - SHALLOW[i]) * k);
     // Streaks of light along the swell: runs of a few pixels on some rows, fewer far out.

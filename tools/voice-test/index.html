@@ -1,0 +1,548 @@
+<meta charset="utf-8" />
+<title>Commentary voice test</title>
+<meta
+  name="claude:search"
+  content="A listening test for BitWicket's commentary voices. Ten real commentary lines are played through three small neural voice models and the browser's own voice, with download size and the time each line took to make. It looks like a broadcast booth's control desk in green and gold."
+/>
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link
+  href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&display=swap"
+  rel="stylesheet"
+/>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0c2416;
+    --panel: #12321f;
+    --line: #2c6b45;
+    --ink: #f4ecd0;
+    --dim: #a9bfa6;
+    --gold: #e8b931;
+    --red: #ff6b5a;
+    --mint: #66d890;
+  }
+  * {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font:
+      16px/1.5 Archivo,
+      system-ui,
+      sans-serif;
+    overflow-x: clip;
+    margin: 0;
+  }
+  .band {
+    padding-block: clamp(20px, 3vw, 40px);
+    padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px));
+    padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px));
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+  h1 {
+    font:
+      800 clamp(30px, 5vw, 48px) / 1.05 Archivo,
+      system-ui,
+      sans-serif;
+    font-stretch: 112%;
+    margin: 0 0 10px;
+    color: var(--gold);
+  }
+  h2 {
+    font-size: 20px;
+    margin: 0 0 12px;
+  }
+  p {
+    margin: 0 0 10px;
+    max-width: 70ch;
+    color: var(--dim);
+  }
+  .engines {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--panel);
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card.ready {
+    border-color: var(--gold);
+  }
+  .card h3 {
+    margin: 0;
+    font-size: 18px;
+  }
+  .meta {
+    font-size: 13px;
+    color: var(--dim);
+  }
+  .bar {
+    height: 8px;
+    background: #0a1d12;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .bar i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--gold);
+  }
+  label {
+    font-size: 13px;
+    color: var(--dim);
+    display: grid;
+    grid-template-columns: 5.5em 1fr;
+    gap: 6px;
+    align-items: center;
+  }
+  select,
+  input,
+  button {
+    font: inherit;
+    font-size: 16px;
+    color: var(--ink);
+    background: #0a1d12;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    min-height: 40px;
+    padding: 6px 10px;
+  }
+  button {
+    cursor: pointer;
+    font-weight: 600;
+    background: var(--line);
+  }
+  button.go {
+    background: var(--gold);
+    color: #1f1a10;
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  button:focus-visible,
+  select:focus-visible,
+  input:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 1px;
+  }
+  .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .opts label {
+    display: flex;
+  }
+  .lines {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ln {
+    background: var(--panel);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .ln .who {
+    font-size: 12px;
+    color: var(--gold);
+    font-weight: 600;
+  }
+  .ln .ph {
+    font-size: 13px;
+    color: var(--dim);
+    overflow-wrap: anywhere;
+    font-family: ui-monospace, monospace;
+  }
+  .btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .btns button {
+    min-height: 36px;
+    padding: 4px 12px;
+    font-size: 14px;
+  }
+  .scroll {
+    overflow-x: auto;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 14px;
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  th {
+    color: var(--dim);
+    font-weight: 600;
+  }
+  td.n {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .ok {
+    color: var(--mint);
+  }
+  .slow {
+    color: var(--red);
+  }
+  #custom {
+    width: 100%;
+  }
+</style>
+
+<div class="band">
+  <h1>Commentary voice test</h1>
+  <p>
+    Ten real commentary lines, each played through three small voice models and your browser's own voice. Load an engine, press a
+    line's button to hear it, and compare. Each result shows how long the model took to make the line: under about 500 ms keeps up
+    with play.
+  </p>
+  <p id="status">Loading the phonemizer…</p>
+</div>
+
+<div class="band">
+  <h2>Engines</h2>
+  <div class="engines" id="engines"></div>
+</div>
+
+<div class="band">
+  <h2>Lines</h2>
+  <div class="opts">
+    <label for="phon"
+      >Phonemes
+      <select id="phon">
+        <option value="ours">Ours (CMUdict + rules)</option>
+        <option value="espeak">eSpeak (reference)</option>
+      </select></label
+    >
+    <span class="meta">eSpeak is how the models were trained; the gap between the two is our phonemizer's to close.</span>
+  </div>
+  <div class="lines" id="lines"></div>
+  <div class="ln" style="margin-top: 8px">
+    <div class="who">Your own line (said by Bunnings)</div>
+    <input
+      id="custom"
+      value="Headley pulls it away for four, and Australia are 52/2 after 7.4 overs."
+      aria-label="Your own line"
+    />
+    <div class="btns" data-line="custom"></div>
+  </div>
+</div>
+
+<div class="band">
+  <h2>Results</h2>
+  <div class="scroll">
+    <table class="stack">
+      <thead>
+        <tr>
+          <th>Engine</th>
+          <th>Voice</th>
+          <th>Line</th>
+          <th>Model time</th>
+          <th>Audio</th>
+          <th>Speed</th>
+        </tr>
+      </thead>
+      <tbody id="results"></tbody>
+    </table>
+  </div>
+</div>
+
+<script type="module">
+  {
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) =>
+      String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const WHO = { bunnings: "Richie Bunnings", lorry: "Bill Lorry", grog: "Tony Grog" };
+    const PACE = { bunnings: 1, lorry: 1.05, grog: 0.95 };
+
+    // Models are split into parts under models/ (see manifest.json); kept in the browser's cache once fetched.
+    let manifest = null;
+    async function cached(url) {
+      try {
+        const cache = await caches.open("voice-test-v1");
+        const hit = await cache.match(url);
+        if (hit) return hit.arrayBuffer();
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`${url}: ${res.status}`);
+        const body = await res.clone().arrayBuffer();
+        cache.put(url, res).catch(() => {});
+        return body;
+      } catch (err) {
+        if (String(err).includes(url)) throw err;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`${url}: ${res.status}`);
+        return res.arrayBuffer();
+      }
+    }
+    function fetcher(onBytes) {
+      return async (name) => {
+        const entry = manifest[name];
+        if (!entry) throw new Error(`no ${name} in the manifest`);
+        const parts = [];
+        for (const part of entry.parts) {
+          const buf = await cached(`models/${part}`);
+          parts.push(new Uint8Array(buf));
+          onBytes(buf.byteLength);
+        }
+        const all = new Uint8Array(entry.bytes);
+        let at = 0;
+        for (const p of parts) all.set(p, at), (at += p.length);
+        return all.buffer;
+      };
+    }
+
+    const ENGINES = [
+      {
+        id: "kitten",
+        name: "Kitten nano 0.8",
+        note: "Apache-2.0 · 8 American voices",
+        rate: 24000,
+        files: { model: "kitten.onnx", voices: "kitten-voices.bin", voicesIndex: "kitten-voices.json" },
+        defaults: { bunnings: "expr-voice-4-m", lorry: "expr-voice-2-m", grog: "expr-voice-3-m" },
+      },
+      {
+        id: "piper",
+        name: "Piper VCTK (British, 8-bit)",
+        note: "MIT code, CC BY 4.0 voices · 109 British speakers",
+        files: { model: "piper-vctk-int8.onnx", config: "piper-vctk.json" },
+        defaults: { bunnings: "p226", lorry: "p254", grog: "p270" },
+      },
+      {
+        id: "kokoro",
+        name: "Kokoro 82M (8-bit)",
+        note: "Apache-2.0 · British voices · the 100 MB step up",
+        files: {
+          model: "kokoro.onnx",
+          tokenizer: "kokoro-tokenizer.json",
+          voices: ["bm_george", "bm_lewis", "bm_daniel", "bm_fable", "bf_emma", "bf_isabella"].map((id) => ({
+            id,
+            file: `kokoro-${id}.bin`,
+          })),
+        },
+        defaults: { bunnings: "bm_george", lorry: "bm_lewis", grog: "bm_daniel" },
+      },
+      { id: "browser", name: "Your browser's voice", note: "No download · depends on your computer", defaults: {} },
+    ];
+    const bytesOf = (e) => {
+      if (!manifest || e.id === "browser") return 0;
+      const names = Object.values(e.files).flatMap((f) => (Array.isArray(f) ? f.map((v) => v.file) : [f]));
+      return names.reduce((n, f) => n + (manifest[f]?.bytes ?? 0), 0) + (manifest["ort-wasm-simd-threaded.wasm"]?.bytes ?? 0);
+    };
+    const mb = (n) => `${(n / 1e6).toFixed(1)} MB`;
+
+    const state = { engines: {}, choice: {} };
+    let lines = [],
+      refs = [],
+      dict = null,
+      ph = null,
+      eng = null,
+      audio = null;
+
+    function card(e) {
+      const total = bytesOf(e);
+      const who = Object.keys(WHO);
+      return `<div class="card" id="c-${e.id}">
+      <h3>${esc(e.name)}</h3>
+      <div class="meta">${esc(e.note)}${total ? ` · ${mb(total)} with the runtime` : ""}</div>
+      ${e.id === "browser" ? "" : `<div class="bar"><i id="b-${e.id}"></i></div>`}
+      <div class="meta" id="s-${e.id}">${e.id === "browser" ? "Ready" : "Not loaded"}</div>
+      ${e.id === "browser" ? "" : `<button class="go" id="l-${e.id}">Load ${total ? mb(total) : ""}</button>`}
+      ${who.map((w) => `<label for="v-${e.id}-${w}">${WHO[w].split(" ")[1]}<select id="v-${e.id}-${w}" disabled></select></label>`).join("")}
+    </div>`;
+    }
+
+    function fillVoices(e, list) {
+      for (const w of Object.keys(WHO)) {
+        const sel = $(`v-${e.id}-${w}`);
+        sel.innerHTML = list.map((v) => `<option>${esc(v)}</option>`).join("");
+        const want = e.defaults[w];
+        if (want && list.includes(want)) sel.value = want;
+        sel.disabled = false;
+      }
+    }
+
+    async function load(e) {
+      const btn = $(`l-${e.id}`);
+      btn.disabled = true;
+      const total = bytesOf(e);
+      let got = 0;
+      const t0 = performance.now();
+      const status = $(`s-${e.id}`);
+      const get = fetcher((n) => {
+        got += n;
+        $(`b-${e.id}`).style.width = `${Math.min(100, (got / total) * 100)}%`;
+        status.textContent = `Downloading ${mb(got)} of ${mb(total)}`;
+      });
+      try {
+        const ort = await ortReady(get);
+        const engine = eng[e.id](ort, { ...e.files, speedPriors: e.id === "kitten" ? kittenPriors : undefined });
+        await engine.load(get);
+        state.engines[e.id] = engine;
+        fillVoices(e, engine.voices());
+        status.textContent = `Ready · loaded in ${((performance.now() - t0) / 1000).toFixed(1)} s`;
+        $(`c-${e.id}`).classList.add("ready");
+        btn.hidden = true;
+        refreshButtons();
+      } catch (err) {
+        status.textContent = `Couldn't load: ${err.message ?? err}`;
+        btn.disabled = false;
+      }
+    }
+
+    let ortPromise = null;
+    let kittenPriors = {};
+    function ortReady(get) {
+      ortPromise ??= (async () => {
+        // The runtime's .wasm comes from the parts too: hand it over as bytes.
+        const wasm = await get("ort-wasm-simd-threaded.wasm");
+        const ort = await eng.loadOrt(new URL("models/", location.href).href);
+        ort.env.wasm.wasmBinary = wasm;
+        return ort;
+      })();
+      return ortPromise;
+    }
+
+    function phonemesFor(i, text, style) {
+      if ($("phon").value === "espeak" && i !== "custom") return style === "kokoro" ? ph.espeakToKokoro(refs[i]) : refs[i];
+      return ph.phonemize(text, dict, style);
+    }
+
+    async function play(engineId, i) {
+      const line = i === "custom" ? { who: "bunnings", text: $("custom").value } : lines[i];
+      const voice = $(`v-${engineId}-${line.who}`)?.value;
+      const shortText = line.text.length > 38 ? line.text.slice(0, 36) + "…" : line.text;
+      if (engineId === "browser") return speakBrowser(line, voice, shortText);
+      const engine = state.engines[engineId];
+      if (!engine) return;
+      const phonemes = phonemesFor(i, line.text, engineId === "kokoro" ? "kokoro" : "espeak");
+      const out = await engine.speak(phonemes, voice, PACE[line.who]);
+      playSamples(out.samples, out.rate);
+      addResult(engineId, voice, shortText, out.ms, out.samples.length / out.rate);
+    }
+
+    function playSamples(samples, rate) {
+      audio ??= new AudioContext();
+      audio.resume?.();
+      // Even out the loudness between engines.
+      let peak = 0;
+      for (const s of samples) peak = Math.max(peak, Math.abs(s));
+      const gain = peak > 0 ? 0.9 / peak : 1;
+      const buf = audio.createBuffer(1, samples.length, rate);
+      const ch = buf.getChannelData(0);
+      for (let k = 0; k < samples.length; k++) ch[k] = samples[k] * gain;
+      const src = audio.createBufferSource();
+      src.buffer = buf;
+      src.connect(audio.destination);
+      src.start();
+    }
+
+    function speakBrowser(line, voiceName, shortText) {
+      const say = new SpeechSynthesisUtterance(ph.normalise(line.text));
+      const v = speechSynthesis.getVoices().find((x) => x.name === voiceName);
+      if (v) say.voice = v;
+      say.rate = PACE[line.who];
+      const t0 = performance.now();
+      let started = 0;
+      say.onstart = () => (started = performance.now() - t0);
+      say.onend = () =>
+        addResult("browser", voiceName ?? "default", shortText, started, (performance.now() - t0 - started) / 1000);
+      speechSynthesis.cancel();
+      speechSynthesis.speak(say);
+    }
+
+    function addResult(engine, voice, text, ms, secs) {
+      const rtf = secs > 0 ? ms / 1000 / secs : 0;
+      const row = document.createElement("tr");
+      row.innerHTML = `<td>${esc(ENGINES.find((e) => e.id === engine).name)}</td><td>${esc(voice)}</td><td>${esc(text)}</td>
+      <td class="n ${ms < 500 ? "ok" : "slow"}">${Math.round(ms)} ms</td><td class="n">${secs.toFixed(1)} s</td>
+      <td class="n">${rtf ? (1 / rtf).toFixed(1) + "× real time" : ""}</td>`;
+      $("results").prepend(row);
+    }
+
+    function refreshButtons() {
+      document.querySelectorAll(".btns").forEach((box) => {
+        const i = box.dataset.line;
+        box.innerHTML = ENGINES.map(
+          (e) =>
+            `<button data-e="${e.id}" data-i="${i}" ${e.id !== "browser" && !state.engines[e.id] ? "disabled" : ""}>${esc(e.name.split(" ")[0])}</button>`,
+        ).join("");
+      });
+    }
+
+    function browserVoices() {
+      const list = speechSynthesis.getVoices().filter((v) => v.lang.startsWith("en"));
+      list.sort((a, b) => (b.lang === "en-GB") - (a.lang === "en-GB") || (b.lang === "en-AU") - (a.lang === "en-AU"));
+      if (list.length)
+        fillVoices(
+          ENGINES[3],
+          list.map((v) => v.name),
+        );
+    }
+
+    document.addEventListener("click", (ev) => {
+      const b = ev.target.closest("button[data-e]");
+      if (!b) return;
+      b.disabled = true;
+      play(b.dataset.e, b.dataset.i === "custom" ? "custom" : +b.dataset.i)
+        .catch((err) => ($("status").textContent = `Error: ${err.message ?? err}`))
+        .finally(() => (b.disabled = false));
+    });
+
+    (async () => {
+      try {
+        [ph, eng] = await Promise.all([import("./phonemize.js"), import("./engines.js")]);
+        [manifest, lines, refs] = await Promise.all(
+          ["models/manifest.json", "lines.json", "espeak-refs.json"].map((u) => fetch(u).then((r) => r.json())),
+        );
+        $("engines").innerHTML = ENGINES.map(card).join("");
+        ENGINES.forEach((e) => e.id !== "browser" && $(`l-${e.id}`).addEventListener("click", () => load(e)));
+        $("lines").innerHTML = lines
+          .map(
+            (l, i) =>
+              `<div class="ln"><div class="who">${esc(WHO[l.who])}</div><div>${esc(l.text)}</div><div class="ph" id="p-${i}"></div><div class="btns" data-line="${i}"></div></div>`,
+          )
+          .join("");
+        refreshButtons();
+        if ("speechSynthesis" in window) {
+          browserVoices();
+          speechSynthesis.onvoiceschanged = browserVoices;
+        }
+        $("status").textContent = "Loading the pronouncing dictionary…";
+        const text = new TextDecoder().decode(await fetcher(() => {})("cmudict.dict"));
+        dict = ph.parseCmudict(text);
+        kittenPriors = JSON.parse(new TextDecoder().decode(await fetcher(() => {})("kitten.json"))).speed_priors ?? {};
+        const showPh = () => lines.forEach((l, i) => ($(`p-${i}`).textContent = phonemesFor(i, l.text, "espeak")));
+        showPh();
+        $("phon").addEventListener("change", showPh);
+        $("status").textContent = `Ready: ${dict.size.toLocaleString()} words in the dictionary. Load an engine to start.`;
+      } catch (err) {
+        $("status").textContent = `Couldn't start: ${err.message ?? err}`;
+      }
+    })();
+  }
+</script>

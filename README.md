@@ -6,7 +6,9 @@ pitch, with a physics-based ball, wearing pitch and ageing ball, the weather, AI
 commentary.
 
 Plain JavaScript modules and some images: no build step, and the game itself has no dependencies (`package.json`
-is only for the Netlify score service).
+is only for the Netlify score service). The one planned exception is spoken commentary: the ONNX runtime and a
+voice model, pinned to exact versions and fetched only when a player turns voice on (being chosen in
+`tools/voice-test/`).
 
 ## Run it
 
@@ -469,7 +471,7 @@ src/
 netlify/
   functions/scores.mjs  the shared high-score service on Netlify (/api/scores)
   score-table.mjs       its tables: checks scores, keeps each table's best 200, safe against saves at once
-tools/                frame sheets (bowler-sheet.mjs, tools/sheets/figure-sheet.html for every figure pose, tools/sheets/batter-sheet.html for the striker's strokes, tools/sheets/text-sheet.html for every text style in groups, tools/sheets/kit-ramps.html for every kit's and skin's tones, ground-sheet.mjs for every view of a map-built ground, with tools/sheets/; ground-templates.mjs and fit-painted.mjs for painting over one), balance reports (sim-report.mjs; bowling-report.mjs for the player's bowling, batting-report.mjs for his batting, test-report.mjs for Tests, weather-report.mjs per weather), one-file build, art generators (tools/art/), tests (*.test.mjs), batter-snaps.mjs (animation jolts)
+tools/                frame sheets (bowler-sheet.mjs, tools/sheets/figure-sheet.html for every figure pose, tools/sheets/batter-sheet.html for the striker's strokes, tools/sheets/text-sheet.html for every text style in groups, tools/sheets/kit-ramps.html for every kit's and skin's tones, ground-sheet.mjs for every view of a map-built ground, with tools/sheets/; ground-templates.mjs and fit-painted.mjs for painting over one), balance reports (sim-report.mjs; bowling-report.mjs for the player's bowling, batting-report.mjs for his batting, test-report.mjs for Tests, weather-report.mjs per weather), one-file build, art generators (tools/art/), the commentary voice listening test (tools/voice-test/, models fetched by fetch-voices.sh), tests (*.test.mjs), batter-snaps.mjs (animation jolts)
 ```
 
 The rule of thumb: `sim/` knows nothing about the screen, `engine/` knows nothing about cricket, and
@@ -555,6 +557,11 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   preserved at its existing coordinates. The generator reuses the Lord's and SCG pavilion helpers.
   The camera uses the same ellipse for fielders, ball positions and inverse field-placement coordinates; the world
   boundary stays 66 m. A ground with `light` set picks that light on the menu when chosen.
+- **Commentary voices (listening test):** `tools/fetch-voices.sh` downloads Kitten, Piper (British) and Kokoro,
+  the CMU dictionary and onnxruntime-web into `tools/voice-test/models/` (not in git; needs python3 with onnx,
+  onnxruntime and numpy), then splits them into parts. `tools/voice-test/index.html` (served locally) plays ten
+  real lines through each engine and the browser's voice; `phonemize.js` is our own text-to-phoneme step
+  (CMUdict plus rules and a names table, British RP), `engines.js` runs the models.
 - **One-file builds:** `python3 tools/build-single.py out.html [--ref main] [--stamp]` bundles the game
   with its images inlined (needs esbuild).
 - **Tests:** `npm test` runs every `tools/*.test.mjs` (node's built-in runner; no packages needed).

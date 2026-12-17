@@ -67,7 +67,7 @@ test("a full line that duplicates HPD is replaced by another safe contextual voi
 });
 
 test("pressure is said by the voice it leans to, or by the other one in the box when he's calling the over", () => {
-  // Pressure is the match's state: Bunnings's, unless he's calling the over (on the HUD line), then Lorry's.
+  // Pressure is the match's state: Ashby's, unless he's calling the over (on the HUD line), then Bramley's.
   const outputs = [];
   for (let over = 0; over < 3; over++) {
     const editor = new BoothEditor();

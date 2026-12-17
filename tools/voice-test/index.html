@@ -243,7 +243,7 @@
   </div>
   <div class="lines" id="lines"></div>
   <div class="ln" style="margin-top: 8px">
-    <div class="who">Your own line (said by Bunnings)</div>
+    <div class="who">Your own line (said by Ashby)</div>
     <input
       id="custom"
       value="Headley pulls it away for four, and Australia are 52/2 after 7.4 overs."
@@ -277,8 +277,8 @@
     const $ = (id) => document.getElementById(id);
     const esc = (s) =>
       String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-    const WHO = { bunnings: "Richie Bunnings", lorry: "Bill Lorry", grog: "Tony Grog" };
-    const PACE = { bunnings: 1, lorry: 1.05, grog: 0.95 };
+    const WHO = { ashby: "Geoffrey Ashby", bramley: "Clive Bramley", hale: "Rupert Hale" };
+    const PACE = { ashby: 1, bramley: 1.05, hale: 0.95 };
 
     // Models are split into parts under models/ (see manifest.json); kept in the browser's cache once fetched.
     let manifest = null;
@@ -323,14 +323,14 @@
         note: "Apache-2.0 · 8 American voices",
         rate: 24000,
         files: { model: "kitten.onnx", voices: "kitten-voices.bin", voicesIndex: "kitten-voices.json" },
-        defaults: { bunnings: "expr-voice-4-m", lorry: "expr-voice-2-m", grog: "expr-voice-3-m" },
+        defaults: { ashby: "expr-voice-4-m", bramley: "expr-voice-2-m", hale: "expr-voice-3-m" },
       },
       {
         id: "piper",
         name: "Piper VCTK (British, 8-bit)",
         note: "MIT code, CC BY 4.0 voices · 109 British speakers",
         files: { model: "piper-vctk-int8.onnx", config: "piper-vctk.json" },
-        defaults: { bunnings: "p226", lorry: "p254", grog: "p270" },
+        defaults: { ashby: "p274", bramley: "p227", hale: "p302" },
       },
       {
         id: "kokoro",
@@ -344,7 +344,7 @@
             file: `kokoro-${id}.bin`,
           })),
         },
-        defaults: { bunnings: "bm_george", lorry: "bm_lewis", grog: "bm_daniel" },
+        defaults: { ashby: "bm_george", bramley: "bm_lewis", hale: "bm_daniel" },
       },
       { id: "browser", name: "Your browser's voice", note: "No download · depends on your computer", defaults: {} },
     ];
@@ -433,7 +433,7 @@
     }
 
     async function play(engineId, i) {
-      const line = i === "custom" ? { who: "bunnings", text: $("custom").value } : lines[i];
+      const line = i === "custom" ? { who: "ashby", text: $("custom").value } : lines[i];
       const voice = $(`v-${engineId}-${line.who}`)?.value;
       const shortText = line.text.length > 38 ? line.text.slice(0, 36) + "…" : line.text;
       if (engineId === "browser") return speakBrowser(line, voice, shortText);

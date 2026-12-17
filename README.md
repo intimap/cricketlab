@@ -579,7 +579,7 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   says what when; the pause menu's COMMENTARY setting (`scenes/commentary-level.js`) quietens the box to the
   notable moments, or leaves just the caller.
   **The words are data**, in `sim/lines/*.json`, read by `sim/lines.js`. Each file is a list of groups:
-  `{ "situation", "case", "kind", "formats", "lines": { "bunnings": [...], "lorry": [...], "grog": [...], "any": [...] } }`.
+  `{ "situation", "case", "kind", "formats", "lines": { "ashby": [...], "bramley": [...], "hale": [...], "any": [...] } }`.
   A line is a string, or `{ "text", "formats": ["t20"], "when": { "need": [5, 6] } }` to narrow it to a format
   (t20, odi, test) or to the facts it needs. `{b}` and `{w}` are the batter and bowler; each situation's other
   facts, its cases and how long it rests are in `sim/situations.js`. Kinds: call (the caller's), shot, bowling,
@@ -596,12 +596,12 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   **How the box chooses:** after each ball, every true situation is ranked (`sim/booth-context.js`: the big
   moments, `sim/match-situations.js`, the everyday reads in `sim/ball-reads.js` and the deeper reads over several
   balls in `sim/booth-depth.js`); the first that isn't
-  resting is said, by the voice its kind leans to (Grog the bowling, Lorry the shots, Bunnings the match, the
+  resting is said, by the voice its kind leans to (Hale the bowling, Bramley the shots, Ashby the match, the
   players and the quips), never by the caller. Everyday reads are said on most balls, not all; no kind gets
   more than two in a row unless it's notable; a written line isn't said twice in a match until its pool runs
   dry. Quiet passages and quiet overs' ends can bring an exchange between two voices, or
   the next stage of the match's running joke (`sim/booth-asides.js`); now and then the other voice answers a
-  remark (a dry word after Lorry's shouting over a boundary). The ball after a wicket breathes: only what's
+  remark (a dry word after Bramley's shouting over a boundary). The ball after a wicket breathes: only what's
   notable is said. As the bowler runs in,
   a pattern in the over so far (`sim/runup-reads.js`) gets a short word, once an over; at the start of an
   over, what's new (the powerplay, a Test's new day, the follow-on).

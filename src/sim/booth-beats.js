@@ -10,7 +10,7 @@ import { anyLines, byCase, voiceLines } from "./lines.js";
  * booth-editor.js. Wording only: everything here reads the innings and the ball, and decides nothing.
  *
  * `pick(list)` chooses a line (presentation randomness from the scene, never the match's rng).
- * Voice order throughout: dry Bunnings, excitable Lorry, tactical Grog.
+ * Voice order throughout: dry Ashby, excitable Bramley, tactical Hale.
  */
 
 const ORDINAL = ["FIRST", "SECOND", "THIRD", "FOURTH", "FIFTH", "SIXTH", "SEVENTH", "EIGHTH", "NINTH", "TENTH"];

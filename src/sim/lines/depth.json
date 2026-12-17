@@ -6,19 +6,19 @@
       "case": "swingBack",
       "kind": "bowling",
       "lines": {
-        "bunnings": [
+        "ashby": [
           "TWO AWAY, ONE BACK IN. OLDEST TRICK THERE IS.",
           "HE TAKES THEM AWAY, THEN BRINGS ONE BACK. {b} FELL FOR IT.",
           "OUT, OUT, IN. AND OUT.",
           "SET UP LIKE A DINNER PARTY. {b} NEVER SAW THE MAIN COURSE."
         ],
-        "lorry": [
+        "bramley": [
           "THE ONE THAT CAME BACK! {w} HAD THAT PLANNED ALL OVER!",
           "AWAY, AWAY, AND THEN BACK IN! WHAT A PIECE OF BOWLING!",
           "HE'S BEEN TEASING HIM OUTSIDE OFF AND THEN BANG! INTO THE STUMPS!",
           "THAT'S A SET-UP! THAT'S A PROPER SET-UP BY {w}!"
         ],
-        "grog": [
+        "hale": [
           "TWO OUTSWINGERS TO DRAG THE FRONT FOOT ACROSS. THEN THE INSWINGER. TEXTBOOK.",
           "{w} GOT {b} PLAYING FOR THE AWAY SWING. THE ONE BACK IN DID THE REST.",
           "WATCH THE FEET. {b} WAS COVERING OFF STUMP AND LEFT THE GATE OPEN.",
@@ -31,19 +31,19 @@
       "case": "swingAway",
       "kind": "bowling",
       "lines": {
-        "bunnings": [
+        "ashby": [
           "TWO IN, ONE AWAY. {b} WAS WAITING FOR THE WRONG ONE.",
           "IN, IN, AWAY. QUIETLY DEVASTATING.",
           "{w} CHANGED THE TUNE AND {b} KEPT DANCING TO THE OLD ONE.",
           "THE ONE THAT LEFT HIM. THEY USUALLY ARE."
         ],
-        "lorry": [
+        "bramley": [
           "HE BROUGHT TWO BACK IN AND THEN TOOK ONE AWAY! GENIUS!",
           "{b} WAS LOOKING FOR THE INSWINGER! IT NEVER CAME!",
           "WHAT A SET-UP BY {w}! THE ONE THAT HELD ITS LINE!",
           "HE'S BEEN PLAYING CHESS AND {b} WAS PLAYING SNAP!"
         ],
-        "grog": [
+        "hale": [
           "TWO INSWINGERS GET THE BAT COMING ACROSS. THEN ONE AWAY FOR THE EDGE.",
           "{b} WAS SHUTTING THE FACE FOR THE ONE COMING IN. THAT'S HOW YOU NICK OFF.",
           "THE INSWINGERS WERE BAIT. THE OUTSWINGER WAS THE HOOK.",
@@ -56,19 +56,19 @@
       "case": "shortThenFull",
       "kind": "bowling",
       "lines": {
-        "bunnings": [
+        "ashby": [
           "SHORT, SHORT, FULL. {b} WAS STILL ON THE BACK FOOT.",
           "TWO TO PUSH HIM BACK, ONE TO FINISH HIM.",
           "SOFTENED UP, THEN PITCHED UP. VERY TIDY.",
           "THE SHORT ONES WERE THE QUESTION. THAT WAS THE ANSWER."
         ],
-        "lorry": [
+        "bramley": [
           "HE PUSHED HIM BACK AND THEN WENT FULL! WHAT A PLAN!",
           "SHORT, SHORT, AND THEN THE FULL ONE! {b} WAS STUCK IN THE CREASE!",
           "THE BOUNCERS DID THE DAMAGE! THE FULL ONE JUST FINISHED IT!",
           "{w} HAS BEEN WORKING ON THAT FOR THREE BALLS! BRILLIANT!"
         ],
-        "grog": [
+        "hale": [
           "THE SHORT BALLS PIN {b} ON THE BACK FOOT. THEN THE FULL ONE, AND HE CAN'T GET FORWARD.",
           "WEIGHT GOING BACK FOR THE SHORT ONE. THE FULL BALL BEATS THE STRIDE.",
           "THAT'S WHY YOU BOWL THE BOUNCER. NOT FOR THE WICKET, FOR THE NEXT BALL.",
@@ -81,19 +81,19 @@
       "case": "wideThenStraight",
       "kind": "bowling",
       "lines": {
-        "bunnings": [
+        "ashby": [
           "WIDE, WIDE, STRAIGHT. {b} LEFT THE WRONG ONE ALONE, IN SPIRIT.",
           "OUTSIDE OFF TO LULL HIM. THEN THE STUMPS.",
           "TWO TO LEAVE, ONE NOT TO. {b} MISSED THE MEMO.",
           "{w} MOVED THE TARGET. {b} DIDN'T."
         ],
-        "lorry": [
+        "bramley": [
           "HE'S BEEN WIDE, WIDE, AND THEN STRAIGHT AT THE STUMPS!",
           "{b} THOUGHT IT WAS ANOTHER ONE TO LEAVE! IT WASN'T!",
           "THE LINE CHANGED AND {b} DIDN'T SEE IT COMING!",
           "OUTSIDE OFF, OUTSIDE OFF, AND THEN BANG! STUMPS!"
         ],
-        "grog": [
+        "hale": [
           "TWO WIDE ONES TO GET HIM LEAVING ON LINE. THEN ONE AT THE STUMPS.",
           "{b} WAS JUDGING ON LINE AND STOPPED WATCHING THE BALL. IT HAPPENS.",
           "YOU BOWL WIDE TO BUY THE STRAIGHT ONE. {w} SPENT WELL.",
@@ -106,19 +106,19 @@
       "case": "gap",
       "kind": "shot",
       "lines": {
-        "bunnings": [
+        "ashby": [
           "{where}, AND NOBODY OUT THERE. THERE STILL ISN'T.",
           "THE FIELD LEFT THAT SPACE EMPTY. {b} NOTICED.",
           "{where}, WHERE NOBODY WAS. SOMEONE MAY BE MOVED THERE SHORTLY.",
           "A GAP IN THE FIELD, AND {b} WENT THROUGH IT."
         ],
-        "lorry": [
+        "bramley": [
           "{where}! NOBODY THERE! THAT'S AN OPEN DOOR!",
           "{b} FOUND THE HOLE! NOBODY OUT THERE!",
           "WHERE WAS THE FIELDER?! NOBODY IN THE DEEP!",
           "ACRES OF SPACE! {b} SAW IT A MILE OFF!"
         ],
-        "grog": [
+        "hale": [
           "NO-ONE IN THE DEEP THERE. YOU CAN'T BOWL THAT LINE WITH THAT FIELD.",
           "{b} HAS READ THE FIELD. HE'LL KEEP AIMING {where}.",
           "BOWL TO YOUR FIELD OR MOVE IT. NOBODY OUT THERE.",
@@ -131,19 +131,19 @@
       "case": "pastFielder",
       "kind": "shot",
       "lines": {
-        "bunnings": [
+        "ashby": [
           "THEY HAD A MAN THERE. HE WAS A SPECTATOR.",
           "PAST THE MAN IN THE DEEP. HE'LL PRETEND HE WASN'T THERE.",
           "STRAIGHT AT THE MAN IN THE DEEP, AND STILL FOUR.",
           "THE FIELD WAS RIGHT. THE SHOT WAS BETTER."
         ],
-        "lorry": [
+        "bramley": [
           "THE FIELDER WAS RIGHT THERE AND IT STILL BEAT HIM!",
           "{where}, PAST THE MAN IN THE DEEP! SHEER POWER!",
           "TOO HARD FOR THE MAN IN THE DEEP! FOUR!",
           "THEY PUT A MAN THERE FOR THAT EXACT SHOT AND IT DIDN'T MATTER!"
         ],
-        "grog": [
+        "hale": [
           "THEY'VE GOT A MAN OUT THERE AND IT STILL GOES. NOTHING WRONG WITH THE PLAN.",
           "THE FIELD WAS SET FOR THAT. {b} JUST HIT IT TOO WELL.",
           "SWEEPER WAS THERE. WHEN IT'S HIT THAT HARD, YOU NEED TWO.",
@@ -156,19 +156,19 @@
       "case": "off",
       "kind": "players",
       "lines": {
-        "bunnings": [
+        "ashby": [
           "{pct} PER CENT OF {b}'S RUNS ON THE OFF SIDE. HE KNOWS WHERE HE LIKES IT.",
           "{b} HAS A FAVOURITE SIDE. IT IS THE OFF SIDE. IT IS ALMOST THE ONLY SIDE.",
           "THE OFF SIDE AGAIN. {b} ISN'T ONE FOR VARIETY.",
           "{pct} PER CENT THROUGH THE OFF SIDE. THE LEG SIDE FEELS NEGLECTED."
         ],
-        "lorry": [
+        "bramley": [
           "{b} LOVES THE OFF SIDE! {pct} PER CENT OF HIS RUNS!",
           "OFF SIDE AGAIN! IT'S HIS HAPPY PLACE!",
           "GIVE {b} WIDTH AND HE'LL PUNISH YOU! ALL OFF SIDE TODAY!",
           "THE COVER FIELDERS MUST BE SICK OF THE SIGHT OF HIM!"
         ],
-        "grog": [
+        "hale": [
           "{pct} PER CENT OF {b}'S RUNS ON THE OFF SIDE. BOWL STRAIGHTER AND MAKE HIM PLAY TO LEG.",
           "THE WAGON WHEEL SAYS OFF SIDE. STACK IT AND ATTACK THE PADS.",
           "{b} IS LIVING OFF WIDTH. TAKE IT AWAY AND SEE WHAT HE'S GOT.",
@@ -181,19 +181,19 @@
       "case": "leg",
       "kind": "players",
       "lines": {
-        "bunnings": [
+        "ashby": [
           "{pct} PER CENT OF {b}'S RUNS ON THE LEG SIDE. THE OFF SIDE IS DECORATIVE.",
           "{b} ON THE LEG SIDE AGAIN. A CREATURE OF HABIT.",
           "ANOTHER ONE TO LEG. {b} HAS FOUND A ROUTE AND SEES NO REASON TO CHANGE.",
           "{pct} PER CENT THROUGH THE LEG SIDE. THE COVER FIELDER IS ENJOYING A QUIET DAY."
         ],
-        "lorry": [
+        "bramley": [
           "{b} LOVES IT ON THE PADS! {pct} PER CENT OF HIS RUNS TO LEG!",
           "LEG SIDE AGAIN! STOP BOWLING THERE!",
           "DRIFT ONTO {b}'S PADS AND IT'S GONE! EVERY TIME!",
           "THE LEG SIDE IS HIS! HE OWNS IT!"
         ],
-        "grog": [
+        "hale": [
           "{pct} PER CENT OF {b}'S RUNS TO LEG. BOWL A FOURTH-STUMP LINE AND MAKE HIM DRIVE.",
           "THE WAGON WHEEL IS LOPSIDED. {b} WANTS IT ON THE PADS. DON'T GIVE IT TO HIM.",
           "EVERYTHING TO LEG. OFF-STUMP LINE, A STRONG LEG-SIDE FIELD, AND WAIT.",
@@ -205,19 +205,19 @@
       "situation": "quickest",
       "kind": "bowling",
       "lines": {
-        "bunnings": [
+        "ashby": [
           "{kph} KILOMETRES AN HOUR. THE QUICKEST OF THE MATCH.",
           "{kph} ON THE SPEED GUN. NOBODY HAS BOWLED FASTER TODAY.",
           "THAT WAS {kph}. {b} MAY HAVE HEARD IT MORE THAN SEEN IT.",
           "{kph}. THE QUICKEST YET. {w} SEEMS TO HAVE WOKEN UP."
         ],
-        "lorry": [
+        "bramley": [
           "{kph} K'S! THAT'S THE FASTEST BALL OF THE MATCH!",
           "WOW! {kph}! {w} IS STEAMING IN!",
           "{kph} ON THE GUN! THAT'S SERIOUS PACE!",
           "LOOK AT THAT NUMBER! {kph}! THE QUICKEST TODAY!"
         ],
-        "grog": [
+        "hale": [
           "{kph}, THE QUICKEST OF THE MATCH. {w} HAS FOUND SOMETHING EXTRA.",
           "{kph}. WHEN A BOWLER CRANKS IT UP LIKE THAT, THE CAPTAIN GIVES HIM ANOTHER OVER.",
           "THE QUICKEST BALL TODAY. {kph}. {b} HAS TO MOVE HIS TRIGGER EARLIER.",
@@ -230,19 +230,19 @@
       "case": "ahead",
       "kind": "match",
       "lines": {
-        "bunnings": [
+        "ashby": [
           "{score} AT HALFWAY. ON THIS GROUND, {par} WOULD DO. THEY'RE ON COURSE FOR {proj}.",
           "HALFWAY, AND THEY'RE GOING AT {proj}. PAR IS ABOUT {par}. COMFORTABLE.",
           "{score}. ON THIS RATE, {proj}. PAR IS {par}. THE BOWLERS WILL BE QUIETLY ALARMED.",
           "AHEAD OF THE CLOCK. {proj} ON THIS RATE, {par} IS PAR."
         ],
-        "lorry": [
+        "bramley": [
           "THEY'RE FLYING! ON COURSE FOR {proj}! PAR'S ONLY {par}!",
           "{score} AT HALFWAY! THIS COULD BE A MONSTER TOTAL!",
           "{proj} ON THIS RATE! THE BOWLERS NEED ANSWERS!",
           "WAY AHEAD OF PAR! {par} IS PAR AND THEY'RE GOING FOR {proj}!"
         ],
-        "grog": [
+        "hale": [
           "{score} AT HALFWAY. ON THIS RATE {proj}, PAR {par}. THE BOWLERS NEED WICKETS, NOT DOTS.",
           "THEY'RE AHEAD OF PAR. A COUPLE OF WICKETS NOW AND IT'S EVEN AGAIN.",
           "{proj} PROJECTED, {par} IS PAR. THE BACK END COULD TAKE THIS TO SOMETHING SILLY.",
@@ -255,19 +255,19 @@
       "case": "behind",
       "kind": "match",
       "lines": {
-        "bunnings": [
+        "ashby": [
           "{score} AT HALFWAY. PAR HERE IS {par}. THEY'RE ON COURSE FOR {proj}.",
           "BEHIND THE CLOCK. {proj} ON THIS RATE, AND {par} IS PAR.",
           "{score}. A LITTLE BEHIND. MORE THAN A LITTLE, IF WE'RE HONEST.",
           "{proj} ON THIS RATE. {par} WOULD BE PAR. SOME CATCHING UP TO DO."
         ],
-        "lorry": [
+        "bramley": [
           "THEY'RE BEHIND! ONLY {proj} ON THIS RATE! PAR'S {par}!",
           "{score} AT HALFWAY! THEY NEED TO GET A MOVE ON!",
           "COME ON! {par} IS PAR AND THEY'RE GOING AT {proj}!",
           "THEY'VE GOT TO FIND ANOTHER GEAR! {proj} WON'T BE ENOUGH!"
         ],
-        "grog": [
+        "hale": [
           "{score} AT HALFWAY. ON COURSE FOR {proj}, PAR {par}. THEY'VE BANKED WICKETS, SO THE BACK END HAS TO GO.",
           "BEHIND PAR. THE BATTERS HAVE TO TAKE ON THE FIFTH BOWLER.",
           "{proj} PROJECTED. THE BOWLERS HAVE WON THE FIRST HALF.",
@@ -280,19 +280,19 @@
       "case": "par",
       "kind": "match",
       "lines": {
-        "bunnings": [
+        "ashby": [
           "{score} AT HALFWAY. ON COURSE FOR {proj}. PAR IS ABOUT {par}. NEITHER SIDE CAN COMPLAIN.",
           "HALFWAY. RIGHT ON PAR. MOST UNDRAMATIC.",
           "{proj} ON THIS RATE. {par} IS PAR. BALANCED, FOR NOW.",
           "{score}. A PERFECTLY SENSIBLE SCORE. CRICKET'S EQUIVALENT OF A BEIGE CARDIGAN."
         ],
-        "lorry": [
+        "bramley": [
           "RIGHT ON PAR AT HALFWAY! THIS IS ANYBODY'S!",
           "{score}! ON COURSE FOR {proj}! IT'S A PROPER CONTEST!",
           "PAR IS {par} AND THEY'RE BANG ON IT! GAME ON!",
           "EVEN STEVENS AT HALFWAY! WHO BLINKS FIRST?!"
         ],
-        "grog": [
+        "hale": [
           "{score} AT HALFWAY, ON COURSE FOR {proj}. PAR IS {par}. THE NEXT FIVE OVERS DECIDE IT.",
           "ON PAR. THE SIDE THAT WINS THE MIDDLE OVERS WINS THIS.",
           "{proj} PROJECTED. WICKETS IN HAND WILL TURN THAT INTO SOMETHING MORE.",
@@ -304,19 +304,19 @@
       "situation": "redemption",
       "kind": "players",
       "lines": {
-        "bunnings": [
+        "ashby": [
           "{w} WENT FOR {n} IN AN OVER EARLIER. THAT WILL HELP HIM FORGET.",
           "AN OVER FOR {n} EARLIER. THE BOOKS ARE A LITTLE MORE BALANCED NOW.",
           "{w} HAD A BAD OVER. HE HAS A GOOD BALL TO SHOW FOR THE DAY NOW.",
           "THE SAME BOWLER WHO WENT FOR {n}. CRICKET IS FORGIVING, SOMETIMES."
         ],
-        "lorry": [
+        "bramley": [
           "{w} WENT FOR {n} EARLIER AND NOW HE'S GOT HIS REVENGE!",
           "WHAT A COMEBACK FROM {w}! FORGET THAT EXPENSIVE OVER!",
           "THAT'S REDEMPTION! {w} WAS HAMMERED EARLIER!",
           "FROM {n} IN AN OVER TO A WICKET! THAT'S CHARACTER!"
         ],
-        "grog": [
+        "hale": [
           "{w} WENT FOR {n} IN ONE OVER. THE CAPTAIN KEPT FAITH, AND THERE'S THE RETURN.",
           "AFTER A {n}-RUN OVER YOU EITHER HIDE OR KEEP HITTING YOUR LENGTH. {w} KEPT HITTING IT.",
           "GOOD BOWLERS GO FOR RUNS. GOOD BOWLERS COME BACK. {w} DID.",
@@ -328,19 +328,19 @@
       "situation": "letoffEnds",
       "kind": "players",
       "lines": {
-        "bunnings": [
+        "ashby": [
           "{b} WAS DROPPED EARLIER. THE LET-OFF COST {gained}.",
           "GONE AT LAST. {gained} RUNS AFTER THE CHANCE WENT DOWN.",
           "THE DROP COST {gained}. THE FIELDER MAY NOW SPEAK AGAIN.",
           "{gained} RUNS AFTER BEING DROPPED. A COSTLY GENEROSITY."
         ],
-        "lorry": [
+        "bramley": [
           "FINALLY! {b} WAS DROPPED AND MADE THEM PAY {gained}!",
           "THEY DROPPED HIM AND IT COST {gained}! BUT HE'S GONE NOW!",
           "THE ONE THAT GOT AWAY HAS GONE! {gained} AFTER THE DROP!",
           "{gained} RUNS AFTER THE DROP! SOMEBODY'S RELIEVED!"
         ],
-        "grog": [
+        "hale": [
           "{b} ADDED {gained} AFTER THE DROP. THAT'S THE PRICE OF A MISSED CHANCE.",
           "{gained} RUNS AFTER THE LET-OFF. CATCHES WIN MATCHES, AND THAT ONE NEARLY LOST IT.",
           "THE DROP COST {gained}. THE FIELDING COACH WILL HAVE A WORD.",

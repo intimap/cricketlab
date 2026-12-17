@@ -6,229 +6,229 @@
       "kind": "banter",
       "exchanges": [
         [
-          ["lorry", "THAT'S DRINKS, BY THE LOOK OF IT. I COULD MURDER A CUP OF TEA."],
-          ["bunnings", "YOU SAID THAT AN HOUR AGO, BILL. AND YOU HAD ONE."]
+          ["bramley", "THAT'S DRINKS, BY THE LOOK OF IT. I COULD MURDER A CUP OF TEA."],
+          ["ashby", "YOU SAID THAT AN HOUR AGO, CLIVE. AND YOU HAD ONE."]
         ],
         [
-          ["grog", "I'VE BEEN WATCHING THE FIELD SETTINGS. FASCINATING STUFF."],
-          ["lorry", "YOU'VE BEEN WATCHING THE PIE STAND, TONY."]
+          ["hale", "I'VE BEEN WATCHING THE FIELD SETTINGS. FASCINATING STUFF."],
+          ["bramley", "YOU'VE BEEN WATCHING THE PIE STAND, RUPERT."]
         ],
         [
-          ["bunnings", "A QUIET OVER. ONE OF THE GAME'S UNDERRATED PLEASURES."],
-          ["grog", "QUIET FOR YOU, RICHIE. BILL'S BEEN SHOUTING AT A PIGEON."]
+          ["ashby", "A QUIET OVER. ONE OF THE GAME'S UNDERRATED PLEASURES."],
+          ["hale", "QUIET FOR YOU, GEOFFREY. CLIVE'S BEEN SHOUTING AT A PIGEON."]
         ],
         [
-          ["lorry", "LOOK AT THE CROWD! THEY'RE DOING THE WAVE!"],
-          ["bunnings", "SO THEY ARE. IT'S COME ROUND TWICE AND MISSED US BOTH TIMES."]
+          ["bramley", "LOOK AT THE CROWD! THEY'RE DOING THE WAVE!"],
+          ["ashby", "SO THEY ARE. IT'S COME ROUND TWICE AND MISSED US BOTH TIMES."]
         ],
         [
-          ["grog", "IN MY DAY WE BOWLED TWENTY OVERS BEFORE LUNCH."],
-          ["lorry", "IN YOUR DAY THE BALL WAS STITCHED BY HAND, TONY!"]
+          ["hale", "IN MY DAY WE BOWLED TWENTY OVERS BEFORE LUNCH."],
+          ["bramley", "IN YOUR DAY THE BALL WAS STITCHED BY HAND, RUPERT!"]
         ],
         [
-          ["bunnings", "THE UMPIRE HAS CHANGED HIS HAT."],
-          ["lorry", "RICHIE, THAT'S THE MOST EXCITING THING YOU'VE SAID ALL DAY!"]
+          ["ashby", "THE UMPIRE HAS CHANGED HIS HAT."],
+          ["bramley", "GEOFFREY, THAT'S THE MOST EXCITING THING YOU'VE SAID ALL DAY!"]
         ],
         [
-          ["lorry", "I'VE GOT A GOOD FEELING ABOUT THE NEXT OVER!"],
-          ["grog", "YOU SAID THAT ABOUT THE LAST SIX, BILL."]
+          ["bramley", "I'VE GOT A GOOD FEELING ABOUT THE NEXT OVER!"],
+          ["hale", "YOU SAID THAT ABOUT THE LAST SIX, CLIVE."]
         ],
         [
-          ["grog", "THEY'LL BE CHECKING THE BALL. IT'S GONE A LITTLE SOFT."],
-          ["bunnings", "AS HAVE WE ALL, TONY."]
+          ["hale", "THEY'LL BE CHECKING THE BALL. IT'S GONE A LITTLE SOFT."],
+          ["ashby", "AS HAVE WE ALL, RUPERT."]
         ],
         {
           "formats": ["t20"],
           "turns": [
-            ["lorry", "THE MUSIC'S UP BETWEEN OVERS! I LOVE IT!"],
-            ["bunnings", "I'D LOVE IT TOO, BILL, IF I COULD HEAR MYSELF THINK."]
+            ["bramley", "THE MUSIC'S UP BETWEEN OVERS! I LOVE IT!"],
+            ["ashby", "I'D LOVE IT TOO, CLIVE, IF I COULD HEAR MYSELF THINK."]
           ]
         },
         {
           "formats": ["test"],
           "turns": [
-            ["bunnings", "A LOVELY DAY FOR IT. THE SHADOWS, THE QUIET."],
-            ["lorry", "THE QUIET! RICHIE, I'VE BEEN ASLEEP SINCE TEA!"]
+            ["ashby", "A LOVELY DAY FOR IT. THE SHADOWS, THE QUIET."],
+            ["bramley", "THE QUIET! GEOFFREY, I'VE BEEN ASLEEP SINCE TEA!"]
           ]
         },
         {
           "formats": ["test"],
           "turns": [
-            ["grog", "THE NEW BALL'S DUE SOON. THAT'LL CHANGE THINGS."],
-            ["lorry", "TONY, EVERY BALL CHANGES THINGS FOR YOU!"]
+            ["hale", "THE NEW BALL'S DUE SOON. THAT'LL CHANGE THINGS."],
+            ["bramley", "RUPERT, EVERY BALL CHANGES THINGS FOR YOU!"]
           ]
         },
         [
-          ["bunnings", "THE GROUNDSMAN HAS MOWED A NEW STRIPE, I SEE."],
-          ["grog", "DIAGONALLY, RICHIE. A BOLD MAN."]
+          ["ashby", "THE GROUNDSMAN HAS MOWED A NEW STRIPE, I SEE."],
+          ["hale", "DIAGONALLY, GEOFFREY. A BOLD MAN."]
         ],
         [
-          ["lorry", "DID YOU SEE THAT CATCH IN THE CROWD?! ONE HAND!"],
-          ["bunnings", "HE DROPPED HIS PIE TO TAKE IT, BILL. PRIORITIES."]
+          ["bramley", "DID YOU SEE THAT CATCH IN THE CROWD?! ONE HAND!"],
+          ["ashby", "HE DROPPED HIS PIE TO TAKE IT, CLIVE. PRIORITIES."]
         ],
         [
-          ["grog", "I'D HAVE A SHORT LEG IN FOR THIS BATTER."],
-          ["bunnings", "YOU'D HAVE A SHORT LEG IN FOR EVERYONE, TONY."]
+          ["hale", "I'D HAVE A SHORT LEG IN FOR THIS BATTER."],
+          ["ashby", "YOU'D HAVE A SHORT LEG IN FOR EVERYONE, RUPERT."]
         ],
         [
-          ["bunnings", "THE SCOREBOARD OPERATOR HAS HAD A BUSY OVER."],
-          ["lorry", "HE'S EARNED A CUP OF TEA, THAT FELLOW!"]
+          ["ashby", "THE SCOREBOARD OPERATOR HAS HAD A BUSY OVER."],
+          ["bramley", "HE'S EARNED A CUP OF TEA, THAT FELLOW!"]
         ],
         [
-          ["lorry", "I'VE BEEN TO A LOT OF GROUNDS, BUT THIS ONE'S SPECIAL!"],
-          ["grog", "YOU SAY THAT ABOUT EVERY GROUND, BILL."]
+          ["bramley", "I'VE BEEN TO A LOT OF GROUNDS, BUT THIS ONE'S SPECIAL!"],
+          ["hale", "YOU SAY THAT ABOUT EVERY GROUND, CLIVE."]
         ],
         [
-          ["grog", "THE CAPTAIN'S HAVING A WORD WITH HIS BOWLER. I'D LOVE TO HEAR IT."],
-          ["bunnings", "PROBABLY DISCUSSING DINNER, TONY."]
+          ["hale", "THE CAPTAIN'S HAVING A WORD WITH HIS BOWLER. I'D LOVE TO HEAR IT."],
+          ["ashby", "PROBABLY DISCUSSING DINNER, RUPERT."]
         ],
         [
-          ["bunnings", "A PERFECTLY ORDINARY OVER. THE GAME NEEDS THEM."],
-          ["lorry", "ORDINARY?! RICHIE, I WAS ON THE EDGE OF MY SEAT!"]
+          ["ashby", "A PERFECTLY ORDINARY OVER. THE GAME NEEDS THEM."],
+          ["bramley", "ORDINARY?! GEOFFREY, I WAS ON THE EDGE OF MY SEAT!"]
         ],
         [
-          ["lorry", "THE CROWD'S IN GREAT VOICE TODAY!"],
-          ["grog", "THEY'RE SINGING ABOUT YOUR HAT, BILL."],
-          ["lorry", "I KNEW IT WAS A GOOD HAT!"]
+          ["bramley", "THE CROWD'S IN GREAT VOICE TODAY!"],
+          ["hale", "THEY'RE SINGING ABOUT YOUR HAT, CLIVE."],
+          ["bramley", "I KNEW IT WAS A GOOD HAT!"]
         ],
         [
-          ["grog", "I PLAYED ON THIS GROUND YEARS AGO. IT WAS QUICKER THEN."],
-          ["bunnings", "SO WERE YOU, TONY."]
+          ["hale", "I PLAYED ON THIS GROUND YEARS AGO. IT WAS QUICKER THEN."],
+          ["ashby", "SO WERE YOU, RUPERT."]
         ],
         {
           "formats": ["t20"],
           "turns": [
-            ["lorry", "LOOK AT THE DANCERS! WHAT ENERGY!"],
-            ["bunnings", "THEY'VE DONE MORE RUNNING THAN THE BATTERS, BILL."]
+            ["bramley", "LOOK AT THE DANCERS! WHAT ENERGY!"],
+            ["ashby", "THEY'VE DONE MORE RUNNING THAN THE BATTERS, CLIVE."]
           ]
         },
         {
           "formats": ["t20"],
           "turns": [
-            ["grog", "THE MIDDLE OVERS ARE WHERE A T20 IS WON. NOBODY BELIEVES ME."],
-            ["lorry", "I BELIEVE YOU, TONY! I JUST PREFER THE SIXES!"]
+            ["hale", "THE MIDDLE OVERS ARE WHERE A T20 IS WON. NOBODY BELIEVES ME."],
+            ["bramley", "I BELIEVE YOU, RUPERT! I JUST PREFER THE SIXES!"]
           ]
         },
         {
           "formats": ["test"],
           "turns": [
-            ["bunnings", "TEA IS NOT FAR AWAY. ONE CAN SENSE IT."],
-            ["lorry", "I CAN SMELL THE SCONES FROM HERE!"]
+            ["ashby", "TEA IS NOT FAR AWAY. ONE CAN SENSE IT."],
+            ["bramley", "I CAN SMELL THE SCONES FROM HERE!"]
           ]
         },
         {
           "formats": ["test"],
           "turns": [
-            ["grog", "THIS IS PROPER CRICKET. FIVE DAYS, WHITE CLOTHES."],
-            ["lorry", "AND FIVE DAYS OF YOU TELLING US ABOUT IT, TONY!"]
+            ["hale", "THIS IS PROPER CRICKET. FIVE DAYS, WHITE CLOTHES."],
+            ["bramley", "AND FIVE DAYS OF YOU TELLING US ABOUT IT, RUPERT!"]
           ]
         },
         {
           "formats": ["odi"],
           "turns": [
-            ["lorry", "FIFTY OVERS! THE PERFECT LENGTH FOR A GAME!"],
-            ["bunnings", "AND FOR A LONG LUNCH, BILL. WHICH IS WHY YOU LIKE IT."]
+            ["bramley", "FIFTY OVERS! THE PERFECT LENGTH FOR A GAME!"],
+            ["ashby", "AND FOR A LONG LUNCH, CLIVE. WHICH IS WHY YOU LIKE IT."]
           ]
         },
         [
-          ["grog", "THAT OVER WAS ALL ABOUT THE FOURTH STUMP. VERY DISCIPLINED."],
-          ["lorry", "IT WAS ALL ABOUT NOTHING HAPPENING, TONY!"]
+          ["hale", "THAT OVER WAS ALL ABOUT THE FOURTH STUMP. VERY DISCIPLINED."],
+          ["bramley", "IT WAS ALL ABOUT NOTHING HAPPENING, RUPERT!"]
         ],
         [
-          ["bunnings", "TIDY CRICKET. THE SORT ONE ENJOYS WITH A BISCUIT."],
-          ["lorry", "RICHIE, YOU ENJOY EVERYTHING WITH A BISCUIT!"]
+          ["ashby", "TIDY CRICKET. THE SORT ONE ENJOYS WITH A BISCUIT."],
+          ["bramley", "GEOFFREY, YOU ENJOY EVERYTHING WITH A BISCUIT!"]
         ],
         [
-          ["lorry", "I THINK SOMETHING'S ABOUT TO HAPPEN!"],
-          ["bunnings", "SOMETHING USUALLY IS, BILL. THAT'S CRICKET."]
+          ["bramley", "I THINK SOMETHING'S ABOUT TO HAPPEN!"],
+          ["ashby", "SOMETHING USUALLY IS, CLIVE. THAT'S CRICKET."]
         ],
         [
-          ["grog", "THE CAPTAIN HAS MOVED MID-ON TWO YARDS."],
-          ["bunnings", "THE SCOREBOARD OPERATOR HAS BEEN INFORMED."]
+          ["hale", "THE CAPTAIN HAS MOVED MID-ON TWO YARDS."],
+          ["ashby", "THE SCOREBOARD OPERATOR HAS BEEN INFORMED."]
         ],
         [
-          ["bunnings", "THE GROUNDSMAN IS WATCHING FROM THE BOUNDARY. HE LOOKS PROUD."],
-          ["grog", "HE SHOULD. THAT PITCH HAS SOMETHING FOR EVERYONE."]
+          ["ashby", "THE GROUNDSMAN IS WATCHING FROM THE BOUNDARY. HE LOOKS PROUD."],
+          ["hale", "HE SHOULD. THAT PITCH HAS SOMETHING FOR EVERYONE."]
         ],
         [
-          ["lorry", "THE BOWLER LOOKS FURIOUS!"],
-          ["grog", "HE ALWAYS LOOKS LIKE THAT, BILL. IT'S HIS FACE."]
+          ["bramley", "THE BOWLER LOOKS FURIOUS!"],
+          ["hale", "HE ALWAYS LOOKS LIKE THAT, CLIVE. IT'S HIS FACE."]
         ],
         [
-          ["grog", "WATCH THE KEEPER. HE'S STANDING A YARD DEEPER NOW."],
-          ["lorry", "TONY, NOBODY BUT YOU IS WATCHING THE KEEPER!"]
+          ["hale", "WATCH THE KEEPER. HE'S STANDING A YARD DEEPER NOW."],
+          ["bramley", "RUPERT, NOBODY BUT YOU IS WATCHING THE KEEPER!"]
         ],
         [
-          ["bunnings", "THE BATTERS ARE HAVING A CHAT MID-PITCH."],
-          ["lorry", "PROBABLY ABOUT LUNCH, RICHIE!"],
-          ["bunnings", "THAT WOULD BE YOU, BILL."]
+          ["ashby", "THE BATTERS ARE HAVING A CHAT MID-PITCH."],
+          ["bramley", "PROBABLY ABOUT LUNCH, GEOFFREY!"],
+          ["ashby", "THAT WOULD BE YOU, CLIVE."]
         ],
         [
-          ["lorry", "WHAT A CROWD TODAY! THEY'RE LOVING IT!"],
-          ["bunnings", "THEY'RE LOVING THE SUNSHINE, BILL. THE CRICKET IS INCIDENTAL."]
+          ["bramley", "WHAT A CROWD TODAY! THEY'RE LOVING IT!"],
+          ["ashby", "THEY'RE LOVING THE SUNSHINE, CLIVE. THE CRICKET IS INCIDENTAL."]
         ],
         [
-          ["grog", "I'D HAVE A SHORT LEG IN FOR THIS BATTER."],
-          ["bunnings", "YOU'D HAVE A SHORT LEG IN FOR THE UMPIRE, TONY."]
+          ["hale", "I'D HAVE A SHORT LEG IN FOR THIS BATTER."],
+          ["ashby", "YOU'D HAVE A SHORT LEG IN FOR THE UMPIRE, RUPERT."]
         ],
         [
-          ["bunnings", "A QUIET OVER. I SHALL SAY NOTHING ABOUT IT."],
-          ["lorry", "YOU JUST DID, RICHIE!"]
+          ["ashby", "A QUIET OVER. I SHALL SAY NOTHING ABOUT IT."],
+          ["bramley", "YOU JUST DID, GEOFFREY!"]
         ],
         [
-          ["lorry", "THE SPEED GUN SAYS THAT WAS QUICK!"],
-          ["grog", "IT SAID SLOW, BILL. YOU'RE READING THE TEMPERATURE."]
+          ["bramley", "THE SPEED GUN SAYS THAT WAS QUICK!"],
+          ["hale", "IT SAID SLOW, CLIVE. YOU'RE READING THE TEMPERATURE."]
         ],
         [
-          ["grog", "THE BALL'S STARTING TO GO SOFT."],
-          ["lorry", "SO IS RICHIE!"],
-          ["bunnings", "I HEARD THAT, BILL."]
+          ["hale", "THE BALL'S STARTING TO GO SOFT."],
+          ["bramley", "SO IS GEOFFREY!"],
+          ["ashby", "I HEARD THAT, CLIVE."]
         ],
         [
-          ["bunnings", "THE UMPIRE HAS ADJUSTED HIS COLLAR. SOMETHING IS AFOOT."],
-          ["grog", "HE'S COLD, RICHIE."]
+          ["ashby", "THE UMPIRE HAS ADJUSTED HIS COLLAR. SOMETHING IS AFOOT."],
+          ["hale", "HE'S COLD, GEOFFREY."]
         ],
         [
-          ["lorry", "I'VE GOT A HUNCH ABOUT THE NEXT BALL!"],
-          ["bunnings", "YOUR HUNCHES ARE ROUGHLY AS RELIABLE AS THE WEATHER, BILL."]
+          ["bramley", "I'VE GOT A HUNCH ABOUT THE NEXT BALL!"],
+          ["ashby", "YOUR HUNCHES ARE ROUGHLY AS RELIABLE AS THE WEATHER, CLIVE."]
         ],
         [
-          ["grog", "TIDY STUFF. THE CAPTAIN WILL BE PLEASED."],
-          ["bunnings", "THE BATTERS WILL BE LESS SO."]
+          ["hale", "TIDY STUFF. THE CAPTAIN WILL BE PLEASED."],
+          ["ashby", "THE BATTERS WILL BE LESS SO."]
         ],
         {
           "formats": ["t20"],
           "turns": [
-            ["lorry", "THE DJ HAS PLAYED THAT SONG FOUR TIMES NOW!"],
-            ["bunnings", "FIVE, BILL. I'VE BEEN COUNTING. IT'S HELPED."]
+            ["bramley", "THE DJ HAS PLAYED THAT SONG FOUR TIMES NOW!"],
+            ["ashby", "FIVE, CLIVE. I'VE BEEN COUNTING. IT'S HELPED."]
           ]
         },
         {
           "formats": ["t20"],
           "turns": [
-            ["grog", "THE STRATEGIC TIMEOUT IS COMING UP."],
-            ["lorry", "MY FAVOURITE TIMEOUT! SNACKS!"]
+            ["hale", "THE STRATEGIC TIMEOUT IS COMING UP."],
+            ["bramley", "MY FAVOURITE TIMEOUT! SNACKS!"]
           ]
         },
         {
           "formats": ["test"],
           "turns": [
-            ["bunnings", "THE PIGEONS HAVE TAKEN UP RESIDENCE AT THIRD MAN."],
-            ["grog", "THEY'RE THE ONLY ONES WHO'VE STOOD STILL ALL DAY."]
+            ["ashby", "THE PIGEONS HAVE TAKEN UP RESIDENCE AT THIRD MAN."],
+            ["hale", "THEY'RE THE ONLY ONES WHO'VE STOOD STILL ALL DAY."]
           ]
         },
         {
           "formats": ["test"],
           "turns": [
-            ["grog", "SESSION BY SESSION. THAT'S HOW YOU WIN A TEST."],
-            ["lorry", "AND BISCUIT BY BISCUIT, TONY!"]
+            ["hale", "SESSION BY SESSION. THAT'S HOW YOU WIN A TEST."],
+            ["bramley", "AND BISCUIT BY BISCUIT, RUPERT!"]
           ]
         },
         {
           "formats": ["odi"],
           "turns": [
-            ["lorry", "WE'RE IN THE MIDDLE OVERS! MY FAVOURITE!"],
-            ["bunnings", "NOBODY'S FAVOURITE IS THE MIDDLE OVERS, BILL."]
+            ["bramley", "WE'RE IN THE MIDDLE OVERS! MY FAVOURITE!"],
+            ["ashby", "NOBODY'S FAVOURITE IS THE MIDDLE OVERS, CLIVE."]
           ]
         }
       ]
@@ -238,164 +238,164 @@
       "kind": "banter",
       "exchanges": [
         [
-          ["lorry", "NOT MUCH HAPPENING OUT THERE."],
-          ["grog", "THAT'S THE BOWLERS WINNING, BILL. QUIETLY."]
+          ["bramley", "NOT MUCH HAPPENING OUT THERE."],
+          ["hale", "THAT'S THE BOWLERS WINNING, CLIVE. QUIETLY."]
         ],
         [
-          ["bunnings", "THE PIGEONS AT FINE LEG HAVEN'T MOVED IN AN HOUR."],
-          ["lorry", "THEY'RE BETTER AT LEAVING THAN SOME BATTERS I KNOW!"]
+          ["ashby", "THE PIGEONS AT FINE LEG HAVEN'T MOVED IN AN HOUR."],
+          ["bramley", "THEY'RE BETTER AT LEAVING THAN SOME BATTERS I KNOW!"]
         ],
         [
-          ["grog", "DOT, DOT, DOT. SOMEONE HAS TO BREAK THIS."],
-          ["bunnings", "OR NOT. IT'S QUITE RESTFUL."]
+          ["hale", "DOT, DOT, DOT. SOMEONE HAS TO BREAK THIS."],
+          ["ashby", "OR NOT. IT'S QUITE RESTFUL."]
         ],
         [
-          ["lorry", "I'VE COUNTED THE SEAGULLS. FORTY-ONE."],
-          ["bunnings", "FORTY. ONE OF THEM IS A CRISP PACKET, BILL."]
+          ["bramley", "I'VE COUNTED THE SEAGULLS. FORTY-ONE."],
+          ["ashby", "FORTY. ONE OF THEM IS A CRISP PACKET, CLIVE."]
         ],
         {
           "formats": ["test"],
           "turns": [
-            ["bunnings", "TEST CRICKET. THE LONG GAME."],
-            ["grog", "SOME OF US ARE GETTING OLDER WATCHING IT."]
+            ["ashby", "TEST CRICKET. THE LONG GAME."],
+            ["hale", "SOME OF US ARE GETTING OLDER WATCHING IT."]
           ]
         },
         {
           "formats": ["t20"],
           "turns": [
-            ["lorry", "THREE DOTS IN A ROW IN A T20! THE CROWD'S RESTLESS!"],
-            ["grog", "SO IS THE BATTER. THAT'S WHEN THE MISTAKE COMES."]
+            ["bramley", "THREE DOTS IN A ROW IN A T20! THE CROWD'S RESTLESS!"],
+            ["hale", "SO IS THE BATTER. THAT'S WHEN THE MISTAKE COMES."]
           ]
         },
         [
-          ["grog", "THE BOWLERS ARE BUILDING SOMETHING. YOU HAVE TO BE PATIENT."],
-          ["lorry", "I'M PATIENT, TONY! I'M JUST PATIENT LOUDLY!"]
+          ["hale", "THE BOWLERS ARE BUILDING SOMETHING. YOU HAVE TO BE PATIENT."],
+          ["bramley", "I'M PATIENT, RUPERT! I'M JUST PATIENT LOUDLY!"]
         ],
         [
-          ["bunnings", "THE BATTERS SEEM CONTENT. THE BOWLERS SEEM CONTENT."],
-          ["grog", "AND THE CROWD SEEMS ASLEEP."]
+          ["ashby", "THE BATTERS SEEM CONTENT. THE BOWLERS SEEM CONTENT."],
+          ["hale", "AND THE CROWD SEEMS ASLEEP."]
         ],
         [
-          ["lorry", "I THINK THAT MAN IN THE CROWD IS ASLEEP!"],
-          ["bunnings", "HE'S WATCHING CLOSELY, BILL. WITH HIS EYES SHUT."]
+          ["bramley", "I THINK THAT MAN IN THE CROWD IS ASLEEP!"],
+          ["ashby", "HE'S WATCHING CLOSELY, CLIVE. WITH HIS EYES SHUT."]
         ],
         [
-          ["grog", "THIS IS A CHESS MATCH NOW."],
-          ["lorry", "I WAS NEVER ANY GOOD AT CHESS!"],
-          ["bunnings", "WE KNOW, BILL."]
+          ["hale", "THIS IS A CHESS MATCH NOW."],
+          ["bramley", "I WAS NEVER ANY GOOD AT CHESS!"],
+          ["ashby", "WE KNOW, CLIVE."]
         ],
         [
-          ["bunnings", "A LONG SPELL WITHOUT INCIDENT."],
-          ["lorry", "THE CALM BEFORE THE STORM, RICHIE! MARK MY WORDS!"]
+          ["ashby", "A LONG SPELL WITHOUT INCIDENT."],
+          ["bramley", "THE CALM BEFORE THE STORM, GEOFFREY! MARK MY WORDS!"]
         ],
         [
-          ["lorry", "WAKE ME UP WHEN SOMETHING HAPPENS!"],
-          ["grog", "SOMETHING IS HAPPENING, BILL. IT'S CALLED BOWLING."]
+          ["bramley", "WAKE ME UP WHEN SOMETHING HAPPENS!"],
+          ["hale", "SOMETHING IS HAPPENING, CLIVE. IT'S CALLED BOWLING."]
         ],
         {
           "formats": ["test"],
           "turns": [
-            ["grog", "THE BALL'S GONE SOFT. THE BATTERS ARE HAPPY TO WAIT FOR THE NEW ONE."],
-            ["bunnings", "AS ARE WE ALL."]
+            ["hale", "THE BALL'S GONE SOFT. THE BATTERS ARE HAPPY TO WAIT FOR THE NEW ONE."],
+            ["ashby", "AS ARE WE ALL."]
           ]
         },
         {
           "formats": ["t20"],
           "turns": [
-            ["bunnings", "QUIET, FOR A T20. ALMOST RESTFUL."],
-            ["lorry", "DON'T SAY THAT, RICHIE! YOU'LL JINX IT!"]
+            ["ashby", "QUIET, FOR A T20. ALMOST RESTFUL."],
+            ["bramley", "DON'T SAY THAT, GEOFFREY! YOU'LL JINX IT!"]
           ]
         },
         [
-          ["grog", "THEY'RE PLAYING FOR A DRINKS BREAK, I THINK."],
-          ["lorry", "SO AM I, TONY! SO AM I!"]
+          ["hale", "THEY'RE PLAYING FOR A DRINKS BREAK, I THINK."],
+          ["bramley", "SO AM I, RUPERT! SO AM I!"]
         ],
         [
-          ["bunnings", "IT'S GONE VERY QUIET OUT THERE."],
-          ["lorry", "THE CALM BEFORE THE STORM, RICHIE!"],
-          ["bunnings", "OR JUST THE CALM, BILL."]
+          ["ashby", "IT'S GONE VERY QUIET OUT THERE."],
+          ["bramley", "THE CALM BEFORE THE STORM, GEOFFREY!"],
+          ["ashby", "OR JUST THE CALM, CLIVE."]
         ],
         [
-          ["lorry", "COME ON! SOMEBODY DO SOMETHING!"],
-          ["grog", "THEY ARE DOING SOMETHING, BILL. IT'S CALLED BUILDING PRESSURE."]
+          ["bramley", "COME ON! SOMEBODY DO SOMETHING!"],
+          ["hale", "THEY ARE DOING SOMETHING, CLIVE. IT'S CALLED BUILDING PRESSURE."]
         ],
         [
-          ["grog", "THIS IS THE PART OF THE GAME NOBODY TALKS ABOUT, BUT IT DECIDES MATCHES."],
-          ["bunnings", "AND YET HERE YOU ARE, TALKING ABOUT IT."]
+          ["hale", "THIS IS THE PART OF THE GAME NOBODY TALKS ABOUT, BUT IT DECIDES MATCHES."],
+          ["ashby", "AND YET HERE YOU ARE, TALKING ABOUT IT."]
         ],
         [
-          ["bunnings", "I'VE SEEN LIVELIER CHURCH SERVICES."],
-          ["lorry", "AT LEAST THEY'VE GOT SINGING, RICHIE!"]
+          ["ashby", "I'VE SEEN LIVELIER CHURCH SERVICES."],
+          ["bramley", "AT LEAST THEY'VE GOT SINGING, GEOFFREY!"]
         ],
         [
-          ["lorry", "I'M GOING TO PREDICT A WICKET IN THE NEXT FIVE BALLS!"],
-          ["grog", "YOU SAID THAT TWENTY BALLS AGO, BILL."],
-          ["lorry", "AND I'LL KEEP SAYING IT!"]
+          ["bramley", "I'M GOING TO PREDICT A WICKET IN THE NEXT FIVE BALLS!"],
+          ["hale", "YOU SAID THAT TWENTY BALLS AGO, CLIVE."],
+          ["bramley", "AND I'LL KEEP SAYING IT!"]
         ],
         [
-          ["grog", "DOTS ARE DOING THE BOWLING SIDE'S WORK HERE."],
-          ["bunnings", "THE BATTERS APPEAR TO HAVE NO OBJECTION."]
+          ["hale", "DOTS ARE DOING THE BOWLING SIDE'S WORK HERE."],
+          ["ashby", "THE BATTERS APPEAR TO HAVE NO OBJECTION."]
         ],
         [
-          ["bunnings", "A SEAGULL HAS LANDED AT SHORT MIDWICKET."],
-          ["grog", "THAT'S A BETTER FIELD PLACING THAN THE CAPTAIN'S."]
+          ["ashby", "A SEAGULL HAS LANDED AT SHORT MIDWICKET."],
+          ["hale", "THAT'S A BETTER FIELD PLACING THAN THE CAPTAIN'S."]
         ],
         [
-          ["lorry", "THE BATTERS ARE REALLY DIGGING IN!"],
-          ["bunnings", "ANY DEEPER AND THEY'LL FIND OIL."]
+          ["bramley", "THE BATTERS ARE REALLY DIGGING IN!"],
+          ["ashby", "ANY DEEPER AND THEY'LL FIND OIL."]
         ],
         [
-          ["grog", "THE BOWLERS HAVE FOUND A RHYTHM. THE BATTERS HAVEN'T."],
-          ["lorry", "NOBODY'S FOUND A RHYTHM IN THIS COMMENTARY BOX!"]
+          ["hale", "THE BOWLERS HAVE FOUND A RHYTHM. THE BATTERS HAVEN'T."],
+          ["bramley", "NOBODY'S FOUND A RHYTHM IN THIS COMMENTARY BOX!"]
         ],
         [
-          ["bunnings", "THE CROWD HAS STARTED A MEXICAN WAVE."],
-          ["grog", "IT'S THE MOST MOVEMENT WE'VE SEEN IN HALF AN HOUR."]
+          ["ashby", "THE CROWD HAS STARTED A MEXICAN WAVE."],
+          ["hale", "IT'S THE MOST MOVEMENT WE'VE SEEN IN HALF AN HOUR."]
         ],
         [
-          ["lorry", "THIS IS PROPER, OLD-FASHIONED CRICKET!"],
-          ["bunnings", "IT IS CERTAINLY OLD-FASHIONED, BILL."]
+          ["bramley", "THIS IS PROPER, OLD-FASHIONED CRICKET!"],
+          ["ashby", "IT IS CERTAINLY OLD-FASHIONED, CLIVE."]
         ],
         [
-          ["grog", "THE NEXT BOUNDARY WILL RELEASE A LOT OF PRESSURE."],
-          ["bunnings", "THE NEXT BOUNDARY MAY BE SOME TIME AWAY."]
+          ["hale", "THE NEXT BOUNDARY WILL RELEASE A LOT OF PRESSURE."],
+          ["ashby", "THE NEXT BOUNDARY MAY BE SOME TIME AWAY."]
         ],
         [
-          ["bunnings", "I'M TOLD THERE'S A TRAFFIC JAM OUTSIDE THE GROUND."],
-          ["lorry", "THERE'S ONE IN THE MIDDLE TOO, RICHIE!"]
+          ["ashby", "I'M TOLD THERE'S A TRAFFIC JAM OUTSIDE THE GROUND."],
+          ["bramley", "THERE'S ONE IN THE MIDDLE TOO, GEOFFREY!"]
         ],
         [
-          ["lorry", "MY NOTES SAY THIS PAIR LOVE A QUICK SINGLE!"],
-          ["grog", "THEY HAVEN'T TAKEN ONE IN FOUR OVERS, BILL."],
-          ["lorry", "THEY'RE SAVING THEM UP!"]
+          ["bramley", "MY NOTES SAY THIS PAIR LOVE A QUICK SINGLE!"],
+          ["hale", "THEY HAVEN'T TAKEN ONE IN FOUR OVERS, CLIVE."],
+          ["bramley", "THEY'RE SAVING THEM UP!"]
         ],
         [
-          ["grog", "THE BOWLER IS WAITING. THE BATTER IS WAITING. SOMEONE HAS TO BLINK."],
-          ["bunnings", "I SHALL BLINK, TONY, IF IT HELPS."]
+          ["hale", "THE BOWLER IS WAITING. THE BATTER IS WAITING. SOMEONE HAS TO BLINK."],
+          ["ashby", "I SHALL BLINK, RUPERT, IF IT HELPS."]
         ],
         [
-          ["bunnings", "THE PLAYERS LOOK HOT. THE COMMENTATORS ARE WARM. THE BISCUITS ARE GONE."],
-          ["lorry", "WHO ATE THE BISCUITS?!"]
+          ["ashby", "THE PLAYERS LOOK HOT. THE COMMENTATORS ARE WARM. THE BISCUITS ARE GONE."],
+          ["bramley", "WHO ATE THE BISCUITS?!"]
         ],
         {
           "formats": ["test"],
           "turns": [
-            ["lorry", "IS THIS WHAT TEST CRICKET IS ALL ABOUT?"],
-            ["bunnings", "YES, BILL. AND I'VE NEVER BEEN HAPPIER."]
+            ["bramley", "IS THIS WHAT TEST CRICKET IS ALL ABOUT?"],
+            ["ashby", "YES, CLIVE. AND I'VE NEVER BEEN HAPPIER."]
           ]
         },
         {
           "formats": ["test"],
           "turns": [
-            ["grog", "THIS IS ATTRITIONAL. BOTH SIDES ARE WAITING FOR A MISTAKE."],
-            ["bunnings", "I MADE ONE THIS MORNING. I CAME TO WORK."]
+            ["hale", "THIS IS ATTRITIONAL. BOTH SIDES ARE WAITING FOR A MISTAKE."],
+            ["ashby", "I MADE ONE THIS MORNING. I CAME TO WORK."]
           ]
         },
         {
           "formats": ["t20", "odi"],
           "turns": [
-            ["lorry", "THE RUN RATE IS STALLING!"],
-            ["grog", "THE BOWLERS ARE BOWLING WELL, BILL. IT'S ALLOWED."]
+            ["bramley", "THE RUN RATE IS STALLING!"],
+            ["hale", "THE BOWLERS ARE BOWLING WELL, CLIVE. IT'S ALLOWED."]
           ]
         }
       ]

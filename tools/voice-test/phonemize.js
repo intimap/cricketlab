@@ -147,9 +147,6 @@ const WEAK = {
 
 /** Our own table: cricket words and names the dictionary gets wrong or lacks. ARPAbet. */
 export const NAMES = {
-  bunnings: "B AH1 N IH0 NG Z",
-  lorry: "L AO1 R IY0",
-  grog: "G R AA1 G",
   kilometres: "K IH1 L AH0 M IY2 T ER0 Z",
   kilometre: "K IH1 L AH0 M IY2 T ER0",
   yorker: "Y AO1 R K ER0",

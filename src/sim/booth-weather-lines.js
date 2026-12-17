@@ -1,8 +1,8 @@
 import { byCase, voiceLines } from "./lines.js";
 /**
  * The box on the weather (the report before play, and each morning of a Test), the intervals, and the
- * dressing room's call to declare. Voice order, as in the other banks: dry Bunnings, excitable Lorry,
- * tactical Grog. Lines are filled from facts and must fit the booth's box.
+ * dressing room's call to declare. Voice order, as in the other banks: dry Ashby, excitable Bramley,
+ * tactical Hale. Lines are filled from facts and must fit the booth's box.
  */
 
 const WEATHER = byCase("weather", voiceLines);

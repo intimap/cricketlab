@@ -1,6 +1,6 @@
 /** Each commentator's colours: the 40x40 portrait in the box (render/booth.js) and the HUD's little head (render/call-line.js). */
 export const LOOKS = {
-  bunnings: {
+  ashby: {
     bg: "#24425f",
     jacket: "#eee5cc",
     jacketShade: "#cbbf9f",
@@ -10,7 +10,7 @@ export const LOOKS = {
     hair: "#dadad4",
     brow: "#b9b9b2",
   },
-  lorry: {
+  bramley: {
     bg: "#4d2a26",
     jacket: "#1f5233",
     jacketShade: "#163c25",
@@ -20,7 +20,7 @@ export const LOOKS = {
     hair: "#2b2019",
     brow: "#2b2019",
   },
-  grog: {
+  hale: {
     bg: "#27414d",
     jacket: "#1f3672",
     jacketShade: "#172855",

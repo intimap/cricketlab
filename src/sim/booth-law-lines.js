@@ -1,8 +1,8 @@
 import { voiceLines } from "./lines.js";
 /**
  * The box on the umpire's warnings for too many bouncers (Law 41.6): the first and final warning, then the
- * bowler taken off for the innings. Voice order, as in the other banks: dry Bunnings, excitable Lorry,
- * tactical Grog.
+ * bowler taken off for the innings. Voice order, as in the other banks: dry Ashby, excitable Bramley,
+ * tactical Hale.
  */
 
 const WARNING = voiceLines("warning", "warning");

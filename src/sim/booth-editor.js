@@ -22,8 +22,8 @@ const QUIET_PASSAGE = 6;
 const calmly = (call) => ({ ...call, text: call.text.replace(/!+/g, ".").replace(/\.\./g, ".") });
 
 /**
- * Who picks up each kind of remark (VOICES order: dry Bunnings, excitable Lorry, tactical Grog): Grog the
- * bowling, Lorry the shots, Bunnings the match, the players and the deadpan quips. If the favourite is
+ * Who picks up each kind of remark (VOICES order: dry Ashby, excitable Bramley, tactical Hale): Hale the
+ * bowling, Bramley the shots, Ashby the match, the players and the deadpan quips. If the favourite is
  * calling the over, the other voice in the box takes it in his own style.
  */
 const LEAN = { bowling: 2, shot: 1, match: 0, players: 0, banter: 0 };

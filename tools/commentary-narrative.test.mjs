@@ -224,7 +224,7 @@ test("new authored lines fit and preserve the legacy facades", () => {
     rec = ball();
   comm.remember(rec, inn.bat[0], inn.bowl[0]);
   assert.equal(comm.narrative.dotPressure.batter, 1);
-  assert.equal(boothJoke([["bunnings", "QUIET IN THE BOX."]])[0].who, 0);
+  assert.equal(boothJoke([["ashby", "QUIET IN THE BOX."]])[0].who, 0);
 });
 
 test("live editor gives over recaps precedence and simulated passages keep narrative accurate", () => {

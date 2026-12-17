@@ -15,7 +15,7 @@ test("sentences start with a capital; names, grounds, ends and teams keep theirs
       "That's out, lbw! England are in trouble. Australia won't mind.".replace("lbw", "LBW"),
     "A LOVELY DAY AT PARKLANDS OVAL.": "A lovely day at Parklands Oval.",
     "BAYSIDE OVAL. THE WATER JUST OVER THE FENCE.": "Bayside Oval. The water just over the fence.",
-    "WELL, BILL, I THINK I'VE SEEN ENOUGH. 141 KM/H!": "Well, Bill, I think I've seen enough. 141 km/h!",
+    "WELL, CLIVE, I THINK I'VE SEEN ENOUGH. 141 KM/H!": "Well, Clive, I think I've seen enough. 141 km/h!",
     "DA SILVER'S GONE AND O'BRIEN IS NEXT FOR ST KILDA": "Da Silver's gone and O'Brien is next for St Kilda",
     "THE BALL WILL SWING AT THE END OF THE DAY": "The ball will swing at the end of the day",
     "NEW ZEALAND NEED 12. SOUTH AFRICA HAVE THE NEW BALL": "New Zealand need 12. South Africa have the new ball",

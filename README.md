@@ -6,9 +6,9 @@ pitch, with a physics-based ball, wearing pitch and ageing ball, the weather, AI
 commentary.
 
 Plain JavaScript modules and some images: no build step, and the game itself has no dependencies (`package.json`
-is only for the Netlify score service). The one planned exception is spoken commentary: the ONNX runtime and a
-voice model, pinned to exact versions and fetched only when a player turns voice on (being chosen in
-`tools/voice-test/`).
+is only for the Netlify score service). The one exception is spoken commentary: onnxruntime-web 1.20.1 and Piper's
+British VCTK voice (dataset CC BY 4.0), pinned and fetched only when a player turns VOICE on, from `voice/` beside
+the page (not in git: `tools/fetch-voices.sh` makes it).
 
 ## Run it
 
@@ -50,8 +50,12 @@ To publish it, turn on GitHub Pages (Settings → Pages → Deploy from branch �
 | Stick plus    | **CONTROLS: STICK PLUS** is STICK with two changes. Sweeps are a roll: out at one side, round through the bottom and up the other side; the ball goes the way the stick finishes (leg side round to off is the reverse sweep, off round to leg the sweep; the ramp off the back foot), played as it gets there; a fast roll is the slog-sweep or switch hit. And the follow-through aims: pulled straight back and pushed straight up is the shot's own line; move round to a corner first and push across through the middle, and it goes the way the stick travelled (up to 45 degrees, half that for a block; from the bottom-left to the top-right aims right). How far back counts only the straight-back part, so a corner doesn't make it a loft. Hitting across the line is riskier: an early or late bat finds an edge. The gauge adds an arrow for the aim                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
 Sound uses the built-in Web Audio engine: layered bat contact sounds, a stereo crowd and short broadcast
-cues. Esc → AUDIO MIX adjusts effects, crowd and broadcast volumes independently; arrows or tapping a bar
-change its level, and settings are kept on this device. M still mutes everything.
+cues. Esc → AUDIO MIX adjusts effects, crowd, broadcast and commentary voice volumes independently; arrows or tapping a bar
+change its level, and settings are kept on this device. M still mutes everything, voices included.
+
+**VOICE** (Esc menu, or the where-and-when page): TEXT ONLY (the default) or VOICE AND TEXT, the three commentators
+spoken. The first time, a box explains the one-off download (about 20 MB, kept by the browser, then offline) with
+DOWNLOAD and NOT NOW; REMOVE VOICES (Esc menu) forgets it. On a device that falls a ball behind, it goes back to text.
 
 ## High scores
 
@@ -168,7 +172,11 @@ src/
     audio.js          synthesised sound effects, stereo crowd and audio mix
     audio-synth.js    generic enveloped oscillator and noise voices, and a sharp click
     storage.js        small settings kept in this browser
+    speech.js         text to speech: the voice download (kept in Cache Storage), the worker, lines in priority order
     scores.js         high-score tables: the artifact's shared database, or this browser
+  speech/             the commentary voice's worker side (no cricket): worker.js (download, load, synthesise),
+                      piper.js (the Piper model on onnxruntime-web), phonemize.js and ear-text.js (our own text to RP phonemes:
+                      CMUdict, rules, a names table), paths.js (where the worker and voice/ are)
   sim/                the cricket model, no drawing in here
     geometry.js       pitch dimensions and the world coordinate system
     handedness.js     left-handers: the sim in the striker's frame, deliveries mirrored into it
@@ -389,6 +397,7 @@ src/
     ball-trail.js     the delivery's fading trail and the pitch-map landing reticle (close view)
     feedback.js       arcade feedback drawn: timing meter and callout, floating words, eased bars
     booth.js          commentator portraits and the commentary popup (the box's remarks)
+    voice-box.js      the box before the voice download: its size, DOWNLOAD / NOT NOW, progress, failure
     commentary-case.js  the commentary set in sentences: capitals to start, and on names, grounds and teams
     commentator-looks.js  each commentator's colours, for the portrait and the HUD's little head
     ball-ring.js      the ring round the ball in flight: length and movement
@@ -449,6 +458,8 @@ src/
     booth-beats.js    who says what when: the caller on the HUD line through each ball, the box's remarks around it
     commentary-level.js  the COMMENTARY setting: FULL, QUIET or CALLS ONLY
     walkout-level.js  the WALK-OUTS setting: ON, BATTERS ONLY or OFF
+    voice-setting.js  the VOICE setting (TEXT ONLY / VOICE AND TEXT), its download box's input, REMOVE VOICES
+    commentary-voice.js  the commentary spoken: each voice's speaker, big calls cut in, calls next, chat in gaps
     bowling-side.js   per-bowler side selection and setup controls
     batter-pose.js    the striker's pose through a ball: stance, trigger, backlift, strokes, follow-throughs
     batter-blend.js   how a stroke joins the stance either side of it, eased in and out
@@ -471,7 +482,7 @@ src/
 netlify/
   functions/scores.mjs  the shared high-score service on Netlify (/api/scores)
   score-table.mjs       its tables: checks scores, keeps each table's best 200, safe against saves at once
-tools/                frame sheets (bowler-sheet.mjs, tools/sheets/figure-sheet.html for every figure pose, tools/sheets/batter-sheet.html for the striker's strokes, tools/sheets/text-sheet.html for every text style in groups, tools/sheets/kit-ramps.html for every kit's and skin's tones, ground-sheet.mjs for every view of a map-built ground, with tools/sheets/; ground-templates.mjs and fit-painted.mjs for painting over one), balance reports (sim-report.mjs; bowling-report.mjs for the player's bowling, batting-report.mjs for his batting, test-report.mjs for Tests, weather-report.mjs per weather), one-file build, art generators (tools/art/), the commentary voice listening test (tools/voice-test/, models fetched by fetch-voices.sh), tests (*.test.mjs), batter-snaps.mjs (animation jolts)
+tools/                frame sheets (bowler-sheet.mjs, tools/sheets/figure-sheet.html for every figure pose, tools/sheets/batter-sheet.html for the striker's strokes, tools/sheets/text-sheet.html for every text style in groups, tools/sheets/kit-ramps.html for every kit's and skin's tones, ground-sheet.mjs for every view of a map-built ground, with tools/sheets/; ground-templates.mjs and fit-painted.mjs for painting over one), balance reports (sim-report.mjs; bowling-report.mjs for the player's bowling, batting-report.mjs for his batting, test-report.mjs for Tests, weather-report.mjs per weather), one-file build, art generators (tools/art/), the commentary voice listening test (tools/voice-test/, models fetched by fetch-voices.sh, the game's voice/ packed by pack-voice.py), tests (*.test.mjs), batter-snaps.mjs (animation jolts)
 ```
 
 The rule of thumb: `sim/` knows nothing about the screen, `engine/` knows nothing about cricket, and
@@ -557,11 +568,13 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   preserved at its existing coordinates. The generator reuses the Lord's and SCG pavilion helpers.
   The camera uses the same ellipse for fielders, ball positions and inverse field-placement coordinates; the world
   boundary stays 66 m. A ground with `light` set picks that light on the menu when chosen.
-- **Commentary voices (listening test):** `tools/fetch-voices.sh` downloads Kitten, Piper (British) and Kokoro,
-  the CMU dictionary and onnxruntime-web into `tools/voice-test/models/` (not in git; needs python3 with onnx,
-  onnxruntime and numpy), then splits them into parts. `tools/voice-test/index.html` (served locally) plays ten
-  real lines through each engine and the browser's voice; `phonemize.js` is our own text-to-phoneme step
-  (CMUdict plus rules and a names table, British RP), `engines.js` runs the models.
+- **Commentary voices:** `tools/fetch-voices.sh` downloads Kitten, Piper (British) and Kokoro, the CMU dictionary
+  and onnxruntime-web into `tools/voice-test/models/` (not in git; needs python3 with onnx, onnxruntime and numpy),
+  then `tools/pack-voice.py` gzips the game's set into `voice/` (Piper int8, about 20 MB in parts under 14 MB).
+  Serve `voice/` beside the page (and `speech-worker.js`, which the one-file build writes beside its output).
+  Who speaks in which voice, and the rules for cutting in: `scenes/commentary-voice.js`. A word said wrong: add it
+  to `NAMES` in `speech/phonemize.js` (ARPAbet, as in CMUdict). `tools/voice-test/index.html` (served locally)
+  is the listening test that chose Piper: ten real lines through each engine and the browser's voice.
 - **One-file builds:** `python3 tools/build-single.py out.html [--ref main] [--stamp]` bundles the game
   with its images inlined (needs esbuild).
 - **Tests:** `npm test` runs every `tools/*.test.mjs` (node's built-in runner; no packages needed).

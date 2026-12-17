@@ -14,7 +14,9 @@ let effectsBus;
 let cuesBus;
 let crowdBus;
 let crowdEffects;
-const levels = { effects: 0.8, crowd: 0.65, cues: 0.5 };
+let voiceBus;
+let crowdDuck;
+const levels = { effects: 0.8, crowd: 0.65, cues: 0.5, voice: 0.9 };
 const savedLevels = load("audioLevels", {});
 for (const name of Object.keys(levels)) {
   if (Number.isFinite(savedLevels?.[name])) levels[name] = Math.max(0, Math.min(1, savedLevels[name]));
@@ -62,9 +64,16 @@ export function unlockAudio() {
   effects = makeSynth(ac, noise, effectsBus);
   cues = makeSynth(ac, noise, cuesBus);
 
+  voiceBus = ac.createGain();
+  voiceBus.gain.value = levels.voice;
+  voiceBus.connect(master);
+
+  // The crowd dips while a commentator speaks (playSpeech), through its own gain so the mix level stays put.
+  crowdDuck = ac.createGain();
+  crowdDuck.connect(master);
   crowdBus = ac.createGain();
   crowdBus.gain.value = levels.crowd;
-  crowdBus.connect(master);
+  crowdBus.connect(crowdDuck);
   crowdEffects = makeSynth(ac, noise, crowdBus);
   // Two differently filtered stands, with independent loop positions and stereo space.
   crowd = ac.createGain();
@@ -106,7 +115,7 @@ export const getAudioLevels = () => ({ ...levels });
 
 /** Independent mix levels, retained alongside the existing mute setting. */
 export function setAudioLevels(next) {
-  for (const name of ["effects", "crowd", "cues"]) {
+  for (const name of Object.keys(levels)) {
     if (Number.isFinite(next[name])) levels[name] = Math.max(0, Math.min(1, next[name]));
   }
   save("audioLevels", levels);
@@ -115,6 +124,7 @@ export function setAudioLevels(next) {
     ["effects", effectsBus],
     ["crowd", crowdBus],
     ["cues", cuesBus],
+    ["voice", voiceBus],
   ]) {
     holdGain(bus.gain, ac.currentTime);
     bus.gain.linearRampToValueAtTime(levels[name], ac.currentTime + 0.03);
@@ -132,6 +142,54 @@ export function playSound({ tones = [], bursts = [], clicks = [], bus = "effects
   for (const layer of bursts) synth.burst(...layer);
   for (const layer of clicks) synth.click(...layer);
 }
+
+/** How far the crowd dips under a commentator's voice. */
+const DUCK = 0.7;
+let speaking = 0;
+
+function duck(on) {
+  speaking = Math.max(0, speaking + (on ? 1 : -1));
+  const t = ac.currentTime;
+  holdGain(crowdDuck.gain, t);
+  crowdDuck.gain.linearRampToValueAtTime(speaking ? DUCK : 1, t + (speaking ? 0.15 : 0.5));
+}
+
+/**
+ * Play a line of speech (mono samples at `rate`) on the voice channel, the crowd dipping under it. Returns
+ * { stop(), ends } (ends: seconds of audio-clock time), or null if there's no sound to play it on.
+ */
+export function playSpeech(samples, rate) {
+  if (!ac || ac.state === "suspended") return null;
+  const buffer = ac.createBuffer(1, samples.length, rate);
+  buffer.copyToChannel(samples, 0);
+  const src = ac.createBufferSource();
+  src.buffer = buffer;
+  src.connect(voiceBus);
+  let playing = true;
+  const end = () => {
+    if (!playing) return;
+    playing = false;
+    duck(false);
+  };
+  src.onended = end;
+  duck(true);
+  src.start();
+  return {
+    ends: ac.currentTime + buffer.duration,
+    stop() {
+      if (!playing) return;
+      try {
+        src.stop();
+      } catch {
+        // Already finished.
+      }
+      end();
+    },
+  };
+}
+
+/** The audio clock, in seconds (0 before sound starts). */
+export const audioTime = () => ac?.currentTime ?? 0;
 
 function noiseBurst(...args) {
   if (ac && !muted && ac.state !== "suspended") effects.burst(...args);

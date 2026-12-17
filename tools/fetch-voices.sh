@@ -53,3 +53,6 @@ PY
 
 # Split into 14 MB parts with a manifest, for the artifact's 15 MB file limit.
 python3 ../pack.py
+
+# The game's voice files (Piper, British), gzipped into voice/ beside index.html.
+python3 ../../pack-voice.py

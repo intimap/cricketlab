@@ -515,7 +515,7 @@
 
     (async () => {
       try {
-        [ph, eng] = await Promise.all([import("./phonemize.js"), import("./engines.js")]);
+        [ph, eng] = await Promise.all([import("../../src/speech/phonemize.js"), import("./engines.js")]);
         [manifest, lines, refs] = await Promise.all(
           ["models/manifest.json", "lines.json", "espeak-refs.json"].map((u) => fetch(u).then((r) => r.json())),
         );

@@ -14,6 +14,7 @@ import { battingFirst } from "./sim/season.js";
 import { BUILD_STAMP } from "./version.js";
 import { initBugReport, bugReportOpen } from "./engine/bug-report.js";
 import { bugContext } from "./scenes/bug-context.js";
+import { initVoice } from "./scenes/voice-setting.js";
 
 function loadImage(url) {
   return new Promise((resolve, reject) => {
@@ -42,6 +43,8 @@ class Game {
     this.images = { ...assets, close, wide: assets["ground-wide"] };
     this.menu = new Menu(this);
     warmScores();
+    // Voice left on last time: load it in the background (the files are kept by the browser).
+    initVoice();
     this.scene = this.menu;
     // Test builds only: F1 opens the bug-report box.
     if (BUILD_STAMP)

@@ -25,6 +25,9 @@ import { CLUB_IDS, CLUB_NAMES } from "../sim/season-clubs.js";
 import { createSeason } from "../sim/season.js";
 import { hasSeason, loadSeason } from "./season-store.js";
 import { TEXT, hint } from "../render/text-styles.js";
+import { voiceLabel, toggleVoice, voiceBox, updateVoiceBox, onPhone } from "./voice-setting.js";
+import { speechProgress } from "../engine/speech.js";
+import { drawVoiceBox } from "../render/voice-box.js";
 
 const MODES = ["bat", "bowl"];
 const PITCHES = ["green", "dust", "cracked"];
@@ -126,6 +129,7 @@ export class Menu {
         this.effectsRow,
         ["screen", "SCREEN", CRT_PRESET_NAMES[crtPreset()]],
         ["controls", "CONTROLS", CONTROL_NAMES[controlsSetting()]],
+        ["voice", "VOICE", voiceLabel()],
         ["start", "", "START  >"],
         ["back", "", "<  BACK"],
       ];
@@ -158,6 +162,7 @@ export class Menu {
     // A ground built from a map draws its scenery while you choose, so the match starts straight away.
     prepareVenue(GROUNDS[this.cfg.ground], ballKindFor(this.cfg), 4, this.game.images);
     if (this.page === "teams") return this.practice ? updatePractice(this) : updateTeams(this);
+    if (voiceBox()) return updateVoiceBox();
     const rows = this.rows;
     if (keys.pressed("ArrowUp")) {
       this.sel = (this.sel + rows.length - 1) % rows.length;
@@ -203,6 +208,7 @@ export class Menu {
       if (key === "screen") cycleCrtPreset(dir);
       if (this.page === "screen") stepScreenRow(key, dir);
       if (key === "controls") cycleControls(dir);
+      if (key === "voice") toggleVoice();
       if (key === "classic") cfg.classic = cycle(CLASSIC_IDS, cfg.classic, dir);
     }
     const go = keys.pressed("Enter") || keys.pressed("Space");
@@ -211,6 +217,7 @@ export class Menu {
     if (this.page === "screen" && (keys.pressed("Escape") || (go && key === "done"))) return this.turn("setup", "screen");
     if (this.page === "screen") return;
     if (go && key === "screen") return this.turn("screen", "crtPreset");
+    if (go && key === "voice") return void toggleVoice();
     if (!go) return;
     save("menu", cfg);
     sfx.click();
@@ -257,10 +264,26 @@ export class Menu {
     const setup = this.page === "setup";
     const panel = setup ? { x: 8, w: 296 } : { x: 130, w: 380 };
     if (setup) drawGroundPreview(cfg, this.game.images, this.t);
-    drawPanel(panel.x, 98, panel.w, 136);
     // Rows close up a little when there are more of them.
     const step = rows.length > 9 ? 11 : rows.length > 7 ? 12 : rows.length > 6 ? 14 : 16;
     const top = rows.length > 9 ? 106 : 110;
+    const selectedKey = rows[this.sel]?.[0];
+    const blurb =
+      this.page === "screen"
+        ? screenBlurb(selectedKey)
+        : this.page === "setup" && selectedKey === "screen"
+          ? hint(["LEFT/RIGHT", "PRESET"], ["ENTER", "ADJUST EACH PART"])
+          : this.page === "setup" && selectedKey === "voice"
+            ? "HEAR THE COMMENTATORS AS WELL AS READ THEM: A ONE-OFF DOWNLOAD, KEPT BY THIS BROWSER."
+            : this.page === "setup"
+              ? PITCH_TYPES[cfg.pitch].blurb
+              : cfg.format === "classic"
+                ? `${this.classic.blurb} YOU ${this.classic.human === "bat" ? "BAT" : "BOWL"}.`
+                : FORMATS[cfg.format].blurb;
+    const lines = wrapText(blurb, setup ? 46 : 60);
+    // The panel grows to keep the blurb inside it.
+    const blurbY = top + rows.length * step + 3;
+    drawPanel(panel.x, 98, panel.w, Math.max(136, blurbY + lines.length * 10 + 4 - 98));
     rows.forEach(([key, label, value], i) => {
       const y = top + i * step;
       const selected = this.sel === i;
@@ -272,20 +295,8 @@ export class Menu {
       if (!BUTTONS.has(key)) drawText(`< ${value} >`, valueX, y, { color, align: "left" });
       else drawText(value, panel.x + panel.w / 2, y, { color, align: "center" });
     });
-    const selectedKey = rows[this.sel]?.[0];
-    const blurb =
-      this.page === "screen"
-        ? screenBlurb(selectedKey)
-        : this.page === "setup" && selectedKey === "screen"
-          ? hint(["LEFT/RIGHT", "PRESET"], ["ENTER", "ADJUST EACH PART"])
-          : this.page === "setup"
-            ? PITCH_TYPES[cfg.pitch].blurb
-            : cfg.format === "classic"
-              ? `${this.classic.blurb} YOU ${this.classic.human === "bat" ? "BAT" : "BOWL"}.`
-              : FORMATS[cfg.format].blurb;
-    wrapText(blurb, setup ? 46 : 60).forEach((line, i) =>
-      drawText(line, panel.x + panel.w / 2, top + rows.length * step + 3 + i * 10, { align: "center", ...TEXT.secondary }),
-    );
+    lines.forEach((line, i) => drawText(line, panel.x + panel.w / 2, blurbY + i * 10, { align: "center", ...TEXT.secondary }));
+    if (voiceBox()) drawVoiceBox(voiceBox(), speechProgress(), onPhone(), this.t);
   }
 }
 

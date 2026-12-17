@@ -1,97 +1,17 @@
 /**
  * Our own phonemizer: commentary text in, phonemes out, in British (RP) sounds.
- *   1. normalise for the ear: numbers, scores ("4/1"), overs ("0.3"), acronyms (LBW), dashes as pauses;
+ *   1. normalise for the ear (ear-text.js): numbers, scores ("4/1"), overs, acronyms (LBW), dashes as pauses;
  *   2. look each word up in the CMU pronouncing dictionary (American, ARPAbet, with stress);
  *      a word it lacks (most players' names) is split into dictionary words, then letter rules for the rest;
  *   3. turn ARPAbet into RP: no r after a vowel, "lot" and "bath" vowels, centring diphthongs, weak forms;
  *   4. write it out in the symbol set a voice model was trained on: eSpeak's IPA (Piper, Kitten) or
  *      Kokoro's (single letters for the diphthongs).
- * Plain ES module with no imports, so the game, the tools and the tests can all use it.
+ * Plain ES modules with no other imports, so the game's speech worker, the tools and the tests can all use it.
  */
 
-// ---------- 1. Text for the ear ----------
+import { normalise } from "./ear-text.js";
 
-const ONES =
-  "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(
-    " ",
-  );
-const TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
-const ORDINAL = { one: "first", two: "second", three: "third", five: "fifth", eight: "eighth", nine: "ninth", twelve: "twelfth" };
-
-export function numberWords(n) {
-  if (n < 20) return ONES[n];
-  if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? " " + ONES[n % 10] : "");
-  if (n < 1000) return ONES[Math.floor(n / 100)] + " hundred" + (n % 100 ? " and " + numberWords(n % 100) : "");
-  if (n < 1e6)
-    return (
-      numberWords(Math.floor(n / 1000)) + " thousand" + (n % 1000 ? (n % 1000 < 100 ? " and " : " ") + numberWords(n % 1000) : "")
-    );
-  return String(n)
-    .split("")
-    .map((d) => ONES[+d])
-    .join(" ");
-}
-
-function ordinalWords(n) {
-  const words = numberWords(n).split(" ");
-  const last = words.pop();
-  const ord = ORDINAL[last] ?? (last.endsWith("y") ? last.slice(0, -1) + "ieth" : last + "th");
-  return [...words, ord].join(" ");
-}
-
-/** Said letter by letter (or as given). */
-const ACRONYMS = {
-  lbw: "L B W",
-  drs: "D R S",
-  odi: "O D I",
-  odis: "O D Is",
-  ipl: "I P L",
-  t20: "T twenty",
-  t20s: "T twenties",
-  kph: "kilometres an hour",
-  "km/h": "kilometres an hour",
-  vs: "versus",
-  ok: "okay",
-  mcg: "M C G",
-  scg: "S C G",
-  waca: "wacka",
-  aus: "Australia",
-  eng: "England",
-  ind: "India",
-  nz: "New Zealand",
-  sa: "South Africa",
-  pak: "Pakistan",
-  sl: "Sri Lanka",
-  wi: "West Indies",
-  ban: "Bangladesh",
-  afg: "Afghanistan",
-};
-
-/** Text as it should be heard: words, and , . ! ? for pauses. */
-export function normalise(text) {
-  let s = ` ${text} `
-    .replace(/[\u2018\u2019]/g, "'")
-    .replace(/[\u201c\u201d"]/g, "")
-    .replace(/\s*(--|—|–)\s*/g, ", ")
-    .replace(/\.{3}|…/g, ", ")
-    .replace(/\bkm\/h\b/gi, " km/h ")
-    .replace(/(\d+)\s*\/\s*(\d+)/g, (_, a, b) => `${numberWords(+a)} for ${numberWords(+b)}`)
-    .replace(
-      /(\d+)\.(\d+)/g,
-      (_, a, b) =>
-        `${+a === 0 ? "nought" : numberWords(+a)} point ${[...b].map((d) => (d === "0" ? "nought" : ONES[+d])).join(" ")}`,
-    )
-    .replace(/(\d+)(st|nd|rd|th)\b/gi, (_, n) => ordinalWords(+n))
-    .replace(/(\d+)%/g, (_, n) => `${numberWords(+n)} per cent`)
-    .replace(/\d+/g, (n) => ` ${numberWords(+n)} `)
-    .replace(/[()[\]{}]/g, ", ")
-    .replace(/[:;]/g, ",");
-  s = s.replace(/[A-Za-z][A-Za-z/']*/g, (w) => ACRONYMS[w.toLowerCase()] ?? w.toLowerCase());
-  return s
-    .replace(/\s*([,.!?])[\s,.!?]*/g, (m, p) => `${/[.!?]/.test(m) ? m.match(/[.!?]/)[0] : p} `)
-    .replace(/\s+/g, " ")
-    .trim();
-}
+export { normalise, numberWords } from "./ear-text.js";
 
 // ---------- 2. Words to ARPAbet ----------
 

@@ -196,3 +196,6 @@ export function fieldCall(inn, saidKeys) {
 
 // The box speaks in capitals, names included.
 const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (_, k) => String(facts[k] ?? `{${k}}`)).toUpperCase();
+
+/** Every short outcome call ("FOUR!", "THEY RUN TWO."): said often, so the voice renders them ahead of time. */
+export const STOCK_CALLS = [...new Set(Object.values(OUTCOME).flat())].filter((t) => typeof t === "string" && !t.includes("{"));

@@ -1,3 +1,4 @@
+import { updateVoice } from "./commentary-voice.js";
 import { keys } from "../engine/input.js";
 import { REVIEW_END } from "../render/match-broadcast.js";
 import { updateReviewAudio } from "./match-audio.js";
@@ -28,6 +29,7 @@ export function updateMatch(scene, dt) {
   stepFeedback(scene.juice, scene.now, dt, scene.human === "bat" && striker ? striker.eye : null, scene.inn.pressure);
   scene.phaseT += dt;
   scene.commT += dt;
+  updateVoice(scene);
 
   if (scene.phase === "pause") {
     const action = scene.pauseMenu.update(scene);

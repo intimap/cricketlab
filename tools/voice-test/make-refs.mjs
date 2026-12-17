@@ -2,7 +2,7 @@
 // beside our phonemizer. Needs espeak-ng on the PATH; only its output is kept, never eSpeak itself.
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { normalise } from "./phonemize.js";
+import { normalise } from "../../src/speech/phonemize.js";
 const here = new URL(".", import.meta.url).pathname;
 const lines = JSON.parse(readFileSync(here + "lines.json", "utf8"));
 const refs = lines.map(({ text }) =>

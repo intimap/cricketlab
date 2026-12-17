@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, COLORS, initScreen, present, toGameCoords, fillRect } from "./engine/screen.js";
+import { WIDTH, HEIGHT, COLORS, ctx, initScreen, present, toGameCoords, fillRect } from "./engine/screen.js";
 import { drawText } from "./engine/text.js";
 import { initInput, keys, endFrame } from "./engine/input.js";
 import { initTouch } from "./engine/touch.js";
@@ -11,6 +11,9 @@ import { ScoreboardScene } from "./scenes/scoreboard.js";
 import { warmScores } from "./engine/scores.js";
 import { SeasonScene } from "./scenes/season-scene.js";
 import { battingFirst } from "./sim/season.js";
+import { BUILD_STAMP } from "./version.js";
+import { initBugReport, bugReportOpen } from "./engine/bug-report.js";
+import { bugContext } from "./scenes/bug-context.js";
 
 function loadImage(url) {
   return new Promise((resolve, reject) => {
@@ -40,11 +43,19 @@ class Game {
     this.menu = new Menu(this);
     warmScores();
     this.scene = this.menu;
+    // Test builds only: F1 opens the bug-report box.
+    if (BUILD_STAMP)
+      initBugReport({ container, frame: () => ctx.canvas, context: () => bugContext(this.scene), stamp: BUILD_STAMP });
 
     let last = performance.now();
     const frame = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
+      // The game holds still while a bug report is being written.
+      if (bugReportOpen()) {
+        endFrame();
+        return requestAnimationFrame(frame);
+      }
       pollGamepads(this.scene.padBinding);
       if (keys.pressed("KeyM")) toggleMute();
       this.scene.update(dt);

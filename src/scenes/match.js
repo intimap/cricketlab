@@ -92,7 +92,10 @@ export class MatchScene {
   constructor(game, cfg, match = null) {
     this.game = game;
     this.cfg = cfg;
-    this.match = match ?? createMatch(cfg, new Rng());
+    // The seed of the match's dice, kept so a bug report can start the same match again (cfg.seed replays one).
+    this.seed = match?.seed ?? cfg.seed ?? (Math.random() * 2 ** 31) | 0;
+    this.match = match ?? createMatch(cfg, new Rng(this.seed));
+    this.match.seed = this.seed;
     this.human = this.match.human;
     /** How much help the player gets (scenes/assists.js); the match keeps the easiest level used. */
     this.assist = assistSetting();

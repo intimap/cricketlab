@@ -8,6 +8,7 @@ import { FORMATS, CLASSICS, OVERS_CHOICES } from "../sim/formats.js";
 import { boardFor } from "../sim/leaderboard.js";
 import { GROUNDS, GROUND_CHOICES, DEFAULT_GROUND } from "../render/grounds.js";
 import { prepareVenue } from "../render/venue/venue-build.js";
+import { drawGroundPreview } from "./ground-preview.js";
 import { ballKindFor } from "./match-light.js";
 import { LIGHTS } from "../render/light.js";
 import { updateTeams, drawTeams } from "./menu-teams.js";
@@ -117,9 +118,9 @@ export class Menu {
       // Practice chooses batting or bowling on its own page (scenes/menu-practice.js).
       const mode = ["mode", "YOU", cfg.mode === "bat" ? "BAT FIRST" : "BOWL FIRST"];
       return [
+        ["ground", "GROUND", GROUNDS[cfg.ground].name],
         ...(this.practice ? [] : [mode]),
         ["pitch", "PITCH", PITCH_TYPES[cfg.pitch].name],
-        ["ground", "GROUND", GROUNDS[cfg.ground].name],
         ["light", "TIME", time],
         ["assist", "ASSIST", ASSIST_NAMES[assistSetting()]],
         this.effectsRow,
@@ -252,20 +253,24 @@ export class Menu {
 
     const rows = this.rows;
     if (this.sel >= rows.length) this.sel = rows.length - 1;
-    drawPanel(130, 98, 380, 136);
+    // The setup page puts its rows on the left and the chosen ground's picture on the right.
+    const setup = this.page === "setup";
+    const panel = setup ? { x: 8, w: 296 } : { x: 130, w: 380 };
+    if (setup) drawGroundPreview(cfg, this.game.images, this.t);
+    drawPanel(panel.x, 98, panel.w, 136);
     // Rows close up a little when there are more of them.
     const step = rows.length > 9 ? 11 : rows.length > 7 ? 12 : rows.length > 6 ? 14 : 16;
     const top = rows.length > 9 ? 106 : 110;
     rows.forEach(([key, label, value], i) => {
       const y = top + i * step;
       const selected = this.sel === i;
-      if (selected) fillRect(138, y - 4, 364, step - 1, "#24563a");
-      drawText(label, 150, y, { ...TEXT.secondary });
+      if (selected) fillRect(panel.x + 8, y - 4, panel.w - 16, step - 1, "#24563a");
+      drawText(label, panel.x + 20, y, { ...TEXT.secondary });
       const color = selected ? COLORS.gold : COLORS.cream;
       // The SCREEN page's labels are longer (BRIGHTNESS).
-      const valueX = this.page === "screen" ? 230 : 210;
+      const valueX = panel.x + (this.page === "screen" ? 100 : 80);
       if (!BUTTONS.has(key)) drawText(`< ${value} >`, valueX, y, { color, align: "left" });
-      else drawText(value, 320, y, { color, align: "center" });
+      else drawText(value, panel.x + panel.w / 2, y, { color, align: "center" });
     });
     const selectedKey = rows[this.sel]?.[0];
     const blurb =
@@ -278,8 +283,8 @@ export class Menu {
             : cfg.format === "classic"
               ? `${this.classic.blurb} YOU ${this.classic.human === "bat" ? "BAT" : "BOWL"}.`
               : FORMATS[cfg.format].blurb;
-    wrapText(blurb, 60).forEach((line, i) =>
-      drawText(line, 320, top + rows.length * step + 3 + i * 10, { align: "center", ...TEXT.secondary }),
+    wrapText(blurb, setup ? 46 : 60).forEach((line, i) =>
+      drawText(line, panel.x + panel.w / 2, top + rows.length * step + 3 + i * 10, { align: "center", ...TEXT.secondary }),
     );
   }
 }

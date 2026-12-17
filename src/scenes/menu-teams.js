@@ -30,11 +30,13 @@ export function updateTeams(menu) {
   menu.side ??= 0;
   // Practice may have made your squad the computer's side: it takes the next one.
   if (cfg.opponent === cfg.team) cfg.opponent = TEAM_IDS[(TEAM_IDS.indexOf(cfg.team) + 1) % TEAM_IDS.length];
-  if (keys.pressed("ArrowUp") || keys.pressed("ArrowDown") || keys.pressed("Tab")) {
-    menu.side = 1 - menu.side;
+  // Left and right pick a side (yours on the left), as the panels sit; up and down change its team.
+  const side = keys.pressed("Tab") ? 1 - menu.side : keys.pressed("ArrowLeft") ? 0 : keys.pressed("ArrowRight") ? 1 : menu.side;
+  if (side !== menu.side) {
+    menu.side = side;
     sfx.click();
   }
-  const dir = keys.pressed("ArrowRight") ? 1 : keys.pressed("ArrowLeft") ? -1 : 0;
+  const dir = keys.pressed("ArrowDown") ? 1 : keys.pressed("ArrowUp") ? -1 : 0;
   if (dir) {
     const key = SIDES[menu.side];
     const other = cfg[SIDES[1 - menu.side]];
@@ -68,7 +70,7 @@ export function drawTeams(menu) {
   SIDES.forEach((key, i) =>
     drawTeamSheet(squad(cfg[key]), left + i * (SHEET.w + GAP), TOP, { label: labels[i], active: menu.side === i, now: menu.t }),
   );
-  drawText(hint(["UP/DOWN", "SIDE"], ["LEFT/RIGHT", "TEAM"], ["ENTER", "NEXT"], ["ESC", "BACK"]), WIDTH / 2, TOP + SHEET.h + 10, {
+  drawText(hint(["LEFT/RIGHT", "SIDE"], ["UP/DOWN", "TEAM"], ["ENTER", "NEXT"], ["ESC", "BACK"]), WIDTH / 2, TOP + SHEET.h + 10, {
     align: "center",
     ...TEXT.hint,
   });

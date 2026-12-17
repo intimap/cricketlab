@@ -1,4 +1,4 @@
-import { COLORS, fillRect, drawPanel } from "../engine/screen.js";
+import { COLORS, fillRect, fillPolygon, drawPanel } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { drawTeamFlag, FLAG_SIZE } from "./team-flag.js";
 import { styleName } from "../sim/teams.js";
@@ -38,8 +38,24 @@ export function drawTeamSheet(team, x, y, { label, active, now, marks = {} }) {
   const r = teamRatings(team);
   drawText(`BAT ${r.bat}  BOWL ${r.bowl}`, x + w - 16, y + 28, { align: "right", ...TEXT.body });
   if (active && Math.floor(now * 2) % 2 === 0) {
-    drawText("<", x + 4, y + 26, { ...TEXT.highlight });
-    drawText(">", x + w - 10, y + 26, { ...TEXT.highlight });
+    // Up and down change the team: a small arrow above and below, left of the flag.
+    const ax = x + 7;
+    fillPolygon(
+      [
+        { x: ax - 3, y: y + 25 },
+        { x: ax + 3, y: y + 25 },
+        { x: ax, y: y + 21 },
+      ],
+      TEXT.highlight.color,
+    );
+    fillPolygon(
+      [
+        { x: ax - 3, y: y + 30 },
+        { x: ax + 3, y: y + 30 },
+        { x: ax, y: y + 34 },
+      ],
+      TEXT.highlight.color,
+    );
   }
   const top = y + 50;
   fillRect(x + 8, top - 5, w - 16, 1, "#2c6b45");

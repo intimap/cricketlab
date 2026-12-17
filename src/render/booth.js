@@ -6,7 +6,6 @@ import { HUD_Y } from "./hud.js";
 import { LOOKS } from "./commentator-looks.js";
 import { sentenceCase } from "./commentary-case.js";
 import { TEXT } from "./text-styles.js";
-import { drawDisplayText, displayHas } from "./display-font.js";
 
 const BOX_W = 252;
 const BOX_H = 52;
@@ -133,9 +132,8 @@ function drawCall(call, now) {
   const mouth = !talking || (!call.cont && t < SLIDE) ? 0 : flap > 0.6 ? 2 : flap > -0.4 ? 1 : 0;
   drawPortrait(voice.id, x + 6, y + 6, mouth);
 
-  // The name as a badge in the title font, like the broadcast captions.
-  if (displayHas(voice.name)) drawDisplayText(voice.name, x + 52, y + 5, { scale: 1, palette: "title" });
-  else drawText(voice.name, x + 52, y + 5, { ...TEXT.highlight });
+  // The name in plain white, so the gold and green stay with the big calls.
+  drawText(voice.name, x + 52, y + 5, { ...TEXT.value });
   // Wrap the whole line first so words don't jump about as they're revealed.
   let left = spoken;
   wrapText(sentenceCase(call.text), LINE_CHARS, true)

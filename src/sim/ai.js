@@ -1,6 +1,6 @@
 import { clamp } from "../math.js";
 import { isSpinner, bowlingSpeed } from "./teams.js";
-import { simulateFlight, crossingAtZ } from "./delivery.js";
+import { simulateFlight, crossingAtZ, readOf } from "./delivery.js";
 import { reactionTime } from "./batting.js";
 import { computerFeet } from "./feet.js";
 import { battingStyle, styledCharge, deathOvers, deathBall, lengthAgainstFeet, TEST_FULLER } from "./styles.js";
@@ -291,17 +291,10 @@ export function pickShot(d, inn, rng) {
   const react = reactionTime(skills, state, spinner, d.speed);
 
   const readFrom = d.samples[Math.min(d.samples.length - 1, Math.floor((0.33 + react * 0.5) * 240 * (spinner ? 1.3 : 1)))];
-  const read = simulateFlight(
-    readFrom,
-    d.expectedSwingAcc,
-    0,
-    d.expectedSpinKick * (0.7 + 0.3 * skills.vsSpin),
-    d.expectedBounce,
-    d.paceKept,
-    [],
-    d.bounceIndex >= 0 && readFrom.t >= d.samples[d.bounceIndex].t,
-    -0.2,
-  );
+  const read = simulateFlight(readFrom, readOf(d, d.expectedSpinKick * (0.7 + 0.3 * skills.vsSpin)), {
+    bounced: d.bounceIndex >= 0 && readFrom.t >= d.samples[d.bounceIndex].t,
+    stopZ: -0.2,
+  });
   const misjudge = 0.07 * (1.25 - skills.technique) * (1.3 - 0.3 * state.settled) * (inn.test ? TEST.read : 1);
   const atBat = crossingAtZ(read.samples, 1.4) ?? readFrom;
   const line = atBat.x + rng.normal(0, misjudge);

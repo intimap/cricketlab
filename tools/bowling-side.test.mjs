@@ -46,7 +46,7 @@ test("around changes the release angle, keeping the aiming point, action and ran
     assert.equal(over.d.speed, around.d.speed);
     assert.equal(over.d.spinKick, around.d.spinKick);
     assert.equal(over.d.swingAcc, around.d.swingAcc);
-    assert.equal(over.d.pitchedAt.z, around.d.pitchedAt.z);
+    assert.ok(Math.abs(over.d.pitchedAt.z - around.d.pitchedAt.z) < 0.03);
     assert.ok(Math.abs(over.d.pitchedAt.x - around.d.pitchedAt.x) < 0.03);
     assert.ok(Math.abs(over.d.atCrease.x - around.d.atCrease.x) > 0.05);
     assert.equal(over.state, around.state);

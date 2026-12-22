@@ -189,7 +189,8 @@ src/
     weather.js        the five weathers, what each does to the pitch and outfield, each ground's climate
     rain.js           rain stopping play: when, the overs lost, the revised target
     bowling-side.js   over/around release geometry and follow-through position
-    delivery.js       bowling: release, swing, seam, spin, bounce, flight
+    delivery.js       bowling: what the bowler puts on it (release, swing, seam, spin, dip, bounce)
+    bowled-flight.js  its path from hand to keeper: slowed by the air, late swing, dip, the bounce
     runup.js          the player's run-up and release meter: rhythm, ramp, stride surges
     bat-impact.js     blade contact coordinates: where on the blade, how thick an edge, toe/splice rebound
     bat-ball.js       the ball off the bat as a collision: bat weight, bounce, face angle and tilt, edges, spin
@@ -497,7 +498,7 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
 
 ### Where to start for common changes
 
-- **Ball physics and difficulty:** `sim/delivery.js` (how balls are bowled) and `sim/batting.js` (timing
+- **Ball physics and difficulty:** `sim/delivery.js` (how balls are bowled; the path itself in `sim/bowled-flight.js`) and `sim/batting.js` (timing
   windows, edges, LBW); which shot suits a ball in `sim/shot-choice.js`, where it goes in `sim/shot-direction.js`,
   how it comes off the bat in `sim/bat-ball.js`, where and when the feet meet it in `sim/feet.js`.
 - **Player ratings and squads:** a squad in `sim/squads/<country>.js` (a player's `class` sets how good he is

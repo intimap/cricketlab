@@ -2,7 +2,7 @@ import { batImpact, bladeAngle } from "./bat-impact.js";
 import { strike, faceTilt, FACE_TURN } from "./bat-ball.js";
 import { clamp, toRad } from "../math.js";
 import { CREASE, STUMPS_HALF_WIDTH, BALL_RADIUS } from "./geometry.js";
-import { simulateFlight, crossingAtZ, sampleAtTime, hitsStumps, isWide } from "./delivery.js";
+import { simulateFlight, crossingAtZ, sampleAtTime, hitsStumps, isWide, readOf } from "./delivery.js";
 import { isSweep, playsBack, shotSuitability, backFootShot } from "./shot-choice.js";
 import { STRIDES, REACH, STANCE_X, feetOf, contactFor, batRange, padDepth, weightInto, batDescent } from "./feet.js";
 import { driveBearing, shotBearing, intoGap, aimOffset, aimWindow, aimCross, AIM_STRAY } from "./shot-direction.js";
@@ -73,7 +73,7 @@ const noContact = (missReason) => ({ kind: "none", quality: 0, missReason, shotN
  * How much later than he'd like the batter stops tracking the ball. With bowling at real speeds and swing
  * (sim/delivery.js) it's the late movement after this that beats the bat: edges and plays-and-misses.
  */
-const REACTION_SCALE = 1.23;
+const REACTION_SCALE = 1.19;
 
 /** How long before contact the batter stops tracking the ball (seconds). */
 export function reactionTime(bat, state, spinner, speed) {
@@ -93,17 +93,8 @@ function expectedAt(d, readTime, z, bat) {
   const from = sampleAtTime(d.samples, Math.max(0, readTime));
   const bounced = d.bounceIndex >= 0 && from.t >= d.samples[d.bounceIndex].t;
   const spinRead = d.expectedSpinKick * (0.45 + 0.45 * bat.vsSpin);
-  const flight = simulateFlight(
-    from,
-    bounced ? 0 : d.expectedSwingAcc,
-    0,
-    bounced ? 0 : spinRead,
-    d.expectedBounce,
-    d.paceKept,
-    [],
-    bounced,
-    z - 0.5,
-  );
+  const read = readOf(d, bounced ? 0 : spinRead);
+  const flight = simulateFlight(from, read, { bounced, stopZ: z - 0.5 });
   return crossingAtZ(flight.samples, z);
 }
 

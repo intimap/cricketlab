@@ -149,6 +149,7 @@ export function resolveDelivery(d, shot, bat, state, ball, spinner, rng, field =
       pos: { x: contact.at.x, y: contact.at.y, z: contact.at.z },
       vel: contact.exit,
       spin: contact.spin,
+      side: contact.side,
     };
     return res;
   }
@@ -322,6 +323,7 @@ function batContact(d, shot, bat, state, ball, spinner, meet, feet, pitchZ, rng,
   const struck = kind !== "padPop" && kind !== "gloved" && (kind !== "bottomEdge" || impact.horizontal);
   let exit;
   let spin = 0;
+  let side = 0;
   let bearing;
   if (struck) {
     // Mistimed, the bat meets the ball before or after its fastest point; a cramped hook slower still.
@@ -356,6 +358,7 @@ function batContact(d, shot, bat, state, ball, spinner, meet, feet, pitchZ, rng,
     });
     exit = hit.vel;
     spin = hit.spin;
+    side = hit.side;
     bearing = (Math.atan2(exit.x, exit.z) * 180) / Math.PI;
   } else {
     let speed, elevation;
@@ -400,7 +403,8 @@ function batContact(d, shot, bat, state, ball, spinner, meet, feet, pitchZ, rng,
     }),
     at,
     exit,
-    /** Off the bat (rad/s, + topspin), which the bounce feels. */
+    /** Off the bat (rad/s: + topspin, and sidespin): it bends in the air (sim/ball-flight.js). */
     spin,
+    side,
   };
 }

@@ -20,7 +20,7 @@ const NEAR_MISS = 0.35;
  * into sounds and banners.
  *
  * setup: { res, strikerIdx, nonStrikerIdx, striker, nonStriker, fielders,
- *          keeper, bowler, bowlerHome?, spinner, outfield, noBall, freeHit, wide, aiRunning,
+ *          keeper, bowler, bowlerHome?, spinner, outfield, wind? (m/s, striker's frame), noBall, freeHit, wide, aiRunning,
  *          aiAggression, aiRunRisk, pressure, deferLbw, rng }
  * deferLbw: don't give LBWs here; the scene handles the appeal (and DRS).
  */
@@ -62,8 +62,9 @@ export class BallInPlay {
     this.ball = {
       pos: { ...res.start.pos },
       vel: { ...res.start.vel },
-      /** Off the bat (rad/s, + topspin): the first bounce feels it. */
+      /** Off the bat (rad/s, + topspin, and sidespin): it bends in the air, and the first bounce feels it. */
       spin: res.start.spin ?? 0,
+      side: res.start.side ?? 0,
       bounced: !res.touchedBat,
       held: -1,
       atEnd: null,
@@ -207,12 +208,13 @@ export class BallInPlay {
 
   /** The free ball's path from now until it stops or crosses the boundary. */
   forecast() {
-    const b = { pos: { ...this.ball.pos }, vel: { ...this.ball.vel }, spin: this.ball.spin, bounced: this.ball.bounced };
+    const { pos, vel, spin, side, bounced } = this.ball;
+    const b = { pos: { ...pos }, vel: { ...vel }, spin, side, bounced };
     const path = [];
     const dt = 0.02;
     let t = this.t;
     for (let i = 0; i < 500; i++) {
-      stepBall(b, dt, this.setup.outfield);
+      stepBall(b, dt, this.setup.outfield, this.setup.wind);
       t += dt;
       const speed = Math.hypot(b.vel.x, b.vel.z);
       const out = distFromCentre(b.pos.x, b.pos.z) > BOUNDARY_SCORES;
@@ -243,7 +245,7 @@ export class BallInPlay {
       }
     } else if (b.held < 0) {
       const wasBounced = b.bounced;
-      stepBall(b, dt, this.setup.outfield);
+      stepBall(b, dt, this.setup.outfield, this.setup.wind);
       // A catch is no longer on once it lands.
       if (!wasBounced && b.bounced && this.plan?.kind === "catch" && this.plan.t > this.t + 0.05) this.replan();
       if (!this.crossedBoundary && distFromCentre(b.pos.x, b.pos.z) > BOUNDARY_SCORES) {

@@ -214,6 +214,7 @@ src/
     booth-walkout-lines.js  the box on the walk-outs: a side taking the field, the openers, a new batter by how he comes in
     scouting.js       reading a batter's weakness from how he plays it: a hint, then given away
     ball-in-play.js   after the shot: the ball's flight, who fields it, boundaries, the outcome
+    ball-flight.js    the air's push on the ball: drag, the bend from its spin, the wind
     ball-roll.js      a free ball in the air and along the ground: drag, bounce (topspin skids on), friction
     running.js        the batters' running: calling and abandoning runs, who's at risk, the computer's calls
     fielder-motion.js how fielders move: accelerating, turning, easing up, set, dive/get up, walking in

@@ -83,7 +83,11 @@ test("a ball sliding down the face gets topspin, up it backspin; moving apart th
   const bat = { x: 0, y: 0, z: 15 };
   assert.ok(collide({ x: 0, y: -4, z: -30 }, bat, n, 1, 0.5).spin > 20);
   assert.ok(collide({ x: 0, y: 4, z: -30 }, bat, n, 1, 0.5).spin < -20);
-  assert.deepEqual(collide({ x: 0, y: 0, z: 5 }, { x: 0, y: 0, z: 0 }, n, 1, 0.5), { vel: { x: 0, y: 0, z: 5 }, spin: 0 });
+  assert.deepEqual(collide({ x: 0, y: 0, z: 5 }, { x: 0, y: 0, z: 0 }, n, 1, 0.5), {
+    vel: { x: 0, y: 0, z: 5 },
+    spin: 0,
+    side: 0,
+  });
 });
 
 test("only a clearly early shot lifts the face, and a loft lifts it more with power", () => {

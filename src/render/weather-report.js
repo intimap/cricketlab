@@ -7,7 +7,7 @@ const PANEL = { x: 150, y: 34, w: 340, h: 196 };
 
 /**
  * The weather report before play (and each morning of a Test), clear of the commentators' box in the bottom
- * left. report: { title, ground, id, name, sky, temp, effects: [..], rain (or ""), status (or "") }.
+ * left. report: { title, ground, id, name, sky, temp, wind, effects: [..], rain (or ""), status (or "") }.
  */
 export function drawWeatherReport(report, now) {
   const { x, y, w, h } = PANEL;
@@ -19,7 +19,8 @@ export function drawWeatherReport(report, now) {
   drawWeatherIcon(report.id, x + 22, y + 44, 3);
   const tx = x + 22 + ICON.w * 3 + 16;
   drawText(report.name, tx, y + 46, { ...TEXT.bigValue });
-  drawText(`${report.sky}, ${report.temp}C`, tx, y + 64, { ...TEXT.body });
+  drawText(`${report.sky}, ${report.temp}C`, tx, y + 62, { ...TEXT.body });
+  drawText(report.wind, tx, y + 73, { ...TEXT.body });
   let row = y + 92;
   drawText("CONDITIONS", x + 22, row, { ...TEXT.section });
   for (const line of report.effects) {

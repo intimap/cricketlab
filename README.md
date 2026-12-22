@@ -92,6 +92,10 @@ leaves a damp, seaming pitch and a slow outfield, and costs overs (a limited-ove
 start, down to no fewer than 5 overs a side). Each ground has its own climate, and a day's weather often carries
 into the next. Cloud greys the light and fills the sky, humidity hazes it, heat sharpens it, and rain darkens it.
 
+There's a wind too, blowing one way all day: the arrow and number (km/h) by the weather icon. It carries lofted
+shots or holds them up, and as the bowling changes ends each over, so does which side it helps. Below 5 km/h
+there's no arrow. The nets and Classic Matches are still.
+
 Rain can also stop play. The covers come on, a panel says what it cost, and Space carries on. In a Test the overs
 come off the day, and a long enough stoppage ends it. In a limited-overs game both sides' overs are cut and the
 side chasing gets a revised target, in proportion to the batting each side had left to use (the game's own rule
@@ -186,6 +190,7 @@ src/
     team-list.js      every team the menu offers (Australia, England, New Zealand, South Africa, India, Pakistan, Sri Lanka, West Indies)
     squads/           every country's squad as last named (December 2026), one file each
     conditions.js     pitch types, pitch wear, ball wear (swing, reverse, grip)
+    wind.js           the day's wind: how hard at each ground, turning round with the ends
     weather.js        the five weathers, what each does to the pitch and outfield, each ground's climate
     rain.js           rain stopping play: when, the overs lost, the revised target
     bowling-side.js   over/around release geometry and follow-through position
@@ -409,6 +414,7 @@ src/
     innings-charts.js the scorecard's CHARTS page: the wagon wheel (where the runs went) and the innings' pitch map
     over-summary.js   the end-of-over summary while the player bowls
     weather-icon.js   pixel weather icons (the HUD's beside the score box, and the report's)
+    wind-tile.js      the wind beside the weather icon: an arrow that turns with the camera, and km/h
     weather-report.js the weather report panel before play and each Test morning, and the rain stoppage's
     weather-look.js   the weather laid over a time of day: tint, sky, clouds, shadows, haze
     rain.js           rain falling, and the covers on the pitch

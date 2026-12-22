@@ -42,6 +42,8 @@ import { gradeFrame } from "../render/lighting.js";
 import { castShadows, closeStreak, lightFigures } from "./match-shadows.js";
 import { showingWide, SPEED_GUN_MAX_H, drawPanels, drawFeedback } from "./match-panels.js";
 import { drawWeatherTile, ICON } from "../render/weather-icon.js";
+import { drawWindTile, WIND_TILE } from "../render/wind-tile.js";
+import { windInOver, windKmh, isCalm } from "../sim/wind.js";
 import { statusLine } from "./match-test.js";
 import { raining } from "./match-light.js";
 import { drawRain, drawCovers } from "../render/rain.js";
@@ -138,7 +140,12 @@ export function drawMatch(scene) {
   // The score in the corner (and the weather beside it), except over the full scorecard and the pause menu.
   if (!scene.nets && scene.phase !== "pause" && scene.phase !== "inningsEnd") {
     drawScoreBox(scene.inn);
-    if (scene.match.weather) drawWeatherTile(scene.match.weather.id, SCORE_BOX_LEFT - ICON.w - 8, 4);
+    if (scene.match.weather) {
+      const left = SCORE_BOX_LEFT - ICON.w - 8;
+      drawWeatherTile(scene.match.weather.id, left, 4);
+      const wind = windInOver(scene.match.weather, scene.inn.overNo);
+      if (wind && !isCalm(wind)) drawWindTile(wind, windKmh(wind), scene.view, left - WIND_TILE.w - 2, 4);
+    }
   }
   // At the end of an innings (and over the weather report) the commentators sit on top, so they can be seen.
   const over = scene.phase === "inningsEnd" || scene.phase === "forecast" || scene.phase === "rain";

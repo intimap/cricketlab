@@ -230,6 +230,23 @@ export function projectWide(strikerX, y, z) {
 }
 
 /**
+ * Which way (x, z) over the ground points in the picture: { right, up }, true to the ground's own angles rather
+ * than squashed by the view. `x` is in the world, not the striker's frame.
+ */
+export function groundDirection(view, x, z) {
+  if (view === "close") return fromBowlerEnd ? { right: -x, up: -z } : { right: x, up: z };
+  const at = (px, pz) => projectWide(px * facing, 0, pz);
+  const along = (a, b) => {
+    const [dx, dy] = [b.x - a.x, a.y - b.y];
+    const d = Math.hypot(dx, dy) || 1;
+    return { right: dx / d, up: dy / d };
+  };
+  const ax = along(at(-9, MID_PITCH), at(9, MID_PITCH));
+  const az = along(at(0, MID_PITCH - 9), at(0, MID_PITCH + 9));
+  return { right: x * ax.right + z * az.right, up: x * ax.up + z * az.up };
+}
+
+/**
  * A thrown ball in the wide view, k (0..1) of the way through its flight at height y. The wide view
  * magnifies the square, so a straight throw across the ground would bend on screen: draw it straight
  * between the projected ends instead. Returns the ball and its shadow.

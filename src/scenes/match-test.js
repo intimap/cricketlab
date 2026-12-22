@@ -2,6 +2,7 @@ import { keys } from "../engine/input.js";
 import { COLORS } from "../engine/screen.js";
 import { GROUNDS, DEFAULT_GROUND } from "../render/grounds.js";
 import { weatherEffects } from "../sim/weather.js";
+import { windText } from "../sim/wind.js";
 import { declareAdvised, followOnOption, aiEnforces, leadOf, testStatus } from "../sim/test-match.js";
 import * as beats from "./booth-beats.js";
 import { act } from "./player-actions.js";
@@ -58,6 +59,7 @@ function forecastReport(scene) {
     name: w.name,
     sky: w.sky,
     temp: w.temp,
+    wind: windText(w.wind),
     effects: weatherEffects(w),
     rain,
     status,

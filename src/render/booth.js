@@ -6,7 +6,6 @@ import { HUD_Y } from "./hud.js";
 import { LOOKS } from "./commentator-looks.js";
 import { sentenceCase } from "./commentary-case.js";
 import { TEXT } from "./text-styles.js";
-import { drawDisplayText, displayHas } from "./display-font.js";
 
 const BOX_W = 252;
 const BOX_H = 52;
@@ -41,7 +40,7 @@ export function drawPortrait(id, x, y, mouth) {
   r(24, 31, 3, 9, L.jacketShade);
 
   // Neck and head.
-  const tall = id === "grog" ? 1 : 0;
+  const tall = id === "hale" ? 1 : 0;
   r(16, 25, 8, 7, L.skin);
   r(16, 28, 8, 2, shade);
   e(11, 18, 1.5, 2.5, L.skin);
@@ -49,14 +48,14 @@ export function drawPortrait(id, x, y, mouth) {
   e(20, 17, 9, 10 + tall, L.skin);
   e(25, 19, 4, 7, shade);
 
-  // Hair (and Tony's hat).
-  if (id === "bunnings") {
+  // Hair (and Rupert's hat).
+  if (id === "ashby") {
     // Silver, swept straight back.
     e(20, 9, 9, 4, L.hair);
     r(11, 9, 2, 7, L.hair);
     r(27, 9, 2, 7, L.hair);
     r(14, 7, 12, 1, "#f1f1ec");
-  } else if (id === "lorry") {
+  } else if (id === "bramley") {
     // Dark, slicked down, receding at the temples.
     e(20, 8, 8, 3, L.hair);
     r(11, 10, 2, 7, L.hair);
@@ -73,14 +72,14 @@ export function drawPortrait(id, x, y, mouth) {
   }
 
   // Brows, eyes, nose.
-  const browY = id === "lorry" ? 13 : 14;
+  const browY = id === "bramley" ? 13 : 14;
   r(14, browY, 5, 1, L.brow);
   r(22, browY, 5, 1, L.brow);
   r(15, 16, 3, 2, "#ffffff");
   r(23, 16, 3, 2, "#ffffff");
   r(16, 16, 2, 2, "#1d1d22");
   r(24, 16, 2, 2, "#1d1d22");
-  if (id === "lorry") {
+  if (id === "bramley") {
     r(18, 17, 4, 6, L.skin);
     r(21, 18, 2, 5, shade);
     r(18, 22, 5, 1, shade);
@@ -133,9 +132,8 @@ function drawCall(call, now) {
   const mouth = !talking || (!call.cont && t < SLIDE) ? 0 : flap > 0.6 ? 2 : flap > -0.4 ? 1 : 0;
   drawPortrait(voice.id, x + 6, y + 6, mouth);
 
-  // The name as a badge in the title font, like the broadcast captions.
-  if (displayHas(voice.name)) drawDisplayText(voice.name, x + 52, y + 5, { scale: 1, palette: "title" });
-  else drawText(voice.name, x + 52, y + 5, { ...TEXT.highlight });
+  // The name in plain white, so the gold and green stay with the big calls.
+  drawText(voice.name, x + 52, y + 5, { ...TEXT.value });
   // Wrap the whole line first so words don't jump about as they're revealed.
   let left = spoken;
   wrapText(sentenceCase(call.text), LINE_CHARS, true)

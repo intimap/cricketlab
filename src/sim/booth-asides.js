@@ -14,7 +14,7 @@ const JOKE_SHARE = 0.5;
 const JOKE_GAP = 48;
 /** Chance the other voice answers a remark. */
 const REPLY = 0.18;
-/** Which reply answers each voice (VOICES order: Bunnings, Lorry, Grog). */
+/** Which reply answers each voice (VOICES order: Ashby, Bramley, Hale). */
 const ANSWERS = ["dry", "shout", "theory"];
 /** Remarks too serious, or too much the caller's business, to answer with a quip. */
 const NO_REPLY = new Set(["winning", "inningsEnd", "collapse", "wicket", "equation", "overSummary"]);
@@ -65,7 +65,7 @@ export function runningJoke(editor, memo, { caller, rng, fits, hpd, format }) {
 export function replyTo(editor, remark, rec, { caller, rng, fits, hpd, format }) {
   if (!remark || NO_REPLY.has(remark.topic) || rec.wicket || rec.moment?.kind === "winningRuns") return [];
   if (rng.random() >= REPLY) return [];
-  // Lorry's shouting is answered only over a boundary off the bat, where the dry word is about the shot.
+  // Bramley's shouting is answered only over a boundary off the bat, where the dry word is about the shot.
   if (remark.who === 1 && !(rec.boundary && rec.runsBat === rec.boundary)) return [];
   const who = 3 - caller - remark.who;
   if (who === caller || who === remark.who || who < 0 || who > 2) return [];

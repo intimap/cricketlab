@@ -5,27 +5,27 @@
       "situation": "turningPoint",
       "kind": "match",
       "lines": {
-        "bunnings": ["THAT MAY BE THE BALL WE TALK ABOUT LATER.", "THE MATCH HAS JUST LEANED. QUITE A LOT."],
-        "lorry": ["THAT COULD BE THE TURNING POINT! WHAT A MOMENT!", "EVERYTHING JUST CHANGED! {team} WILL FEEL THAT!"],
-        "grog": ["THAT SHIFTS THE BALANCE. {team} WERE {before} PER CENT, NOW {after}.", "ONE BALL, AND THE PLANS ALL CHANGE."]
+        "ashby": ["THAT MAY BE THE BALL WE TALK ABOUT LATER.", "THE MATCH HAS JUST LEANED. QUITE A LOT."],
+        "bramley": ["THAT COULD BE THE TURNING POINT! WHAT A MOMENT!", "EVERYTHING JUST CHANGED! {team} WILL FEEL THAT!"],
+        "hale": ["THAT SHIFTS THE BALANCE. {team} WERE {before} PER CENT, NOW {after}.", "ONE BALL, AND THE PLANS ALL CHANGE."]
       }
     },
     {
       "situation": "partnershipSwing",
       "kind": "match",
       "lines": {
-        "bunnings": ["THIS STAND OF {stand} HAS QUIETLY MOVED THE MATCH.", "{stand} TOGETHER. THE GAME LOOKS DIFFERENT NOW."],
-        "lorry": ["{stand} RUNS TOGETHER! THEY'VE TURNED THIS AROUND!", "WHAT A PARTNERSHIP! {stand} OFF {balls}!"],
-        "grog": ["{stand} OFF {balls} BALLS. THE BOWLERS NEED A NEW IDEA.", "THIS PAIR HAS CHANGED THE SHAPE OF THE GAME."]
+        "ashby": ["THIS STAND OF {stand} HAS QUIETLY MOVED THE MATCH.", "{stand} TOGETHER. THE GAME LOOKS DIFFERENT NOW."],
+        "bramley": ["{stand} RUNS TOGETHER! THEY'VE TURNED THIS AROUND!", "WHAT A PARTNERSHIP! {stand} OFF {balls}!"],
+        "hale": ["{stand} OFF {balls} BALLS. THE BOWLERS NEED A NEW IDEA.", "THIS PAIR HAS CHANGED THE SHAPE OF THE GAME."]
       }
     },
     {
       "situation": "duelBeaten",
       "kind": "bowling",
       "lines": {
-        "bunnings": ["{w} HAS BEATEN {b} {beaten} TIMES NOW.", "{b} AND {w}. ONE OF THEM IS ENJOYING THIS MORE."],
-        "lorry": ["BEATEN AGAIN! {w} HAS {b} ON A STRING!", "{beaten} TIMES {w} HAS GONE PAST THE EDGE!"],
-        "grog": [
+        "ashby": ["{w} HAS BEATEN {b} {beaten} TIMES NOW.", "{b} AND {w}. ONE OF THEM IS ENJOYING THIS MORE."],
+        "bramley": ["BEATEN AGAIN! {w} HAS {b} ON A STRING!", "{beaten} TIMES {w} HAS GONE PAST THE EDGE!"],
+        "hale": [
           "{w} HAS FOUND {b}'S WEAK SPOT. {beaten} PLAYS AND MISSES.",
           "SAME LINE, SAME RESULT. {w} WILL KEEP GOING THERE."
         ]
@@ -35,45 +35,45 @@
       "situation": "duelDominance",
       "kind": "shot",
       "lines": {
-        "bunnings": ["{b} HAS {runs} OFF {w} FROM {balls} BALLS.", "{w} MAY BE SEEING {b} IN HIS SLEEP."],
-        "lorry": ["{runs} OFF {balls} AGAINST {w}! {b} OWNS HIM!", "{b} JUST LOVES FACING {w}!"],
-        "grog": ["{runs} FROM {balls}. {w} NEEDS A DIFFERENT PLAN.", "TIME TO TAKE {w} OFF AGAINST {b}, I'D SAY."]
+        "ashby": ["{b} HAS {runs} OFF {w} FROM {balls} BALLS.", "{w} MAY BE SEEING {b} IN HIS SLEEP."],
+        "bramley": ["{runs} OFF {balls} AGAINST {w}! {b} OWNS HIM!", "{b} JUST LOVES FACING {w}!"],
+        "hale": ["{runs} FROM {balls}. {w} NEEDS A DIFFERENT PLAN.", "TIME TO TAKE {w} OFF AGAINST {b}, I'D SAY."]
       }
     },
     {
       "situation": "duelRepeatDismissal",
       "kind": "bowling",
       "lines": {
-        "bunnings": ["{w} HAS HIM AGAIN. THAT'S {times} TIMES.", "{b} WON'T BE SENDING {w} A CARD."],
-        "lorry": ["HE'S GOT HIM AGAIN! {times} TIMES THIS MATCH!", "{w} HAS {b}'S NUMBER!"],
-        "grog": ["{times} TIMES NOW. {w} KNOWS EXACTLY WHERE TO BOWL.", "SAME BOWLER, SAME BATTER, SAME ENDING."]
+        "ashby": ["{w} HAS HIM AGAIN. THAT'S {times} TIMES.", "{b} WON'T BE SENDING {w} A CARD."],
+        "bramley": ["HE'S GOT HIM AGAIN! {times} TIMES THIS MATCH!", "{w} HAS {b}'S NUMBER!"],
+        "hale": ["{times} TIMES NOW. {w} KNOWS EXACTLY WHERE TO BOWL.", "SAME BOWLER, SAME BATTER, SAME ENDING."]
       }
     },
     {
       "situation": "duelDotSqueeze",
       "kind": "bowling",
       "lines": {
-        "bunnings": ["{dots} DOTS IN A ROW FROM {w} TO {b}.", "{b} HASN'T SCORED OFF {w} IN A WHILE."],
-        "lorry": ["{dots} DOTS! {w} IS SQUEEZING HIM!", "NOTHING DOING! {b} CAN'T GET {w} AWAY!"],
-        "grog": ["{dots} DOTS. {w} IS BUILDING THE PRESSURE NICELY.", "{b} NEEDS TO ROTATE THE STRIKE AGAINST {w}."]
+        "ashby": ["{dots} DOTS IN A ROW FROM {w} TO {b}.", "{b} HASN'T SCORED OFF {w} IN A WHILE."],
+        "bramley": ["{dots} DOTS! {w} IS SQUEEZING HIM!", "NOTHING DOING! {b} CAN'T GET {w} AWAY!"],
+        "hale": ["{dots} DOTS. {w} IS BUILDING THE PRESSURE NICELY.", "{b} NEEDS TO ROTATE THE STRIKE AGAINST {w}."]
       }
     },
     {
       "situation": "letoffCost",
       "kind": "players",
       "lines": {
-        "bunnings": ["{b} WAS ON {droppedOn} AT {letoff}. HE'S {nowOn} NOW.", "{letoff} HAS COST {cost} RUNS SO FAR."],
-        "lorry": ["{cost} RUNS SINCE {letoff}! THAT'S HURTING!", "{b} WAS ON {droppedOn}! NOW HE'S {nowOn}!"],
-        "grog": ["{letoff} ON {droppedOn}. {cost} RUNS LATER, IT MATTERS.", "THAT'S {cost} SINCE {letoff}. CHANCES COST."]
+        "ashby": ["{b} WAS ON {droppedOn} AT {letoff}. HE'S {nowOn} NOW.", "{letoff} HAS COST {cost} RUNS SO FAR."],
+        "bramley": ["{cost} RUNS SINCE {letoff}! THAT'S HURTING!", "{b} WAS ON {droppedOn}! NOW HE'S {nowOn}!"],
+        "hale": ["{letoff} ON {droppedOn}. {cost} RUNS LATER, IT MATTERS.", "THAT'S {cost} SINCE {letoff}. CHANCES COST."]
       }
     },
     {
       "situation": "chaseRrrThreshold",
       "kind": "match",
       "lines": {
-        "bunnings": ["THE RATE HAS CLIMBED PAST {threshold} AN OVER.", "{need} OFF {left}. THE ASKING RATE IS {rrr}."],
-        "lorry": ["OVER {threshold} AN OVER NOW! THIS IS GETTING TIGHT!", "THEY NEED {rrr} AN OVER! COME ON!"],
-        "grog": ["{rrr} AN OVER. THEY CAN'T WAIT MUCH LONGER.", "PAST {threshold} AN OVER. SOMEONE HAS TO GO."]
+        "ashby": ["THE RATE HAS CLIMBED PAST {threshold} AN OVER.", "{need} OFF {left}. THE ASKING RATE IS {rrr}."],
+        "bramley": ["OVER {threshold} AN OVER NOW! THIS IS GETTING TIGHT!", "THEY NEED {rrr} AN OVER! COME ON!"],
+        "hale": ["{rrr} AN OVER. THEY CAN'T WAIT MUCH LONGER.", "PAST {threshold} AN OVER. SOMEONE HAS TO GO."]
       }
     },
     {
@@ -81,9 +81,9 @@
       "case": "ahead",
       "kind": "match",
       "lines": {
-        "bunnings": ["{runs} AFTER {over} OVERS. {diff} AHEAD OF THE PACE.", "AFTER {over}, {team} ARE ON TRACK."],
-        "lorry": ["{diff} AHEAD OF THE RATE AFTER {over}! LOVELY STUFF!", "{team} ARE WELL IN THIS AFTER {over} OVERS!"],
-        "grog": ["{over} OVERS GONE, {runs} ON THE BOARD. GOOD PLATFORM.", "AHEAD BY {diff}. NOW DON'T THROW IT AWAY."]
+        "ashby": ["{runs} AFTER {over} OVERS. {diff} AHEAD OF THE PACE.", "AFTER {over}, {team} ARE ON TRACK."],
+        "bramley": ["{diff} AHEAD OF THE RATE AFTER {over}! LOVELY STUFF!", "{team} ARE WELL IN THIS AFTER {over} OVERS!"],
+        "hale": ["{over} OVERS GONE, {runs} ON THE BOARD. GOOD PLATFORM.", "AHEAD BY {diff}. NOW DON'T THROW IT AWAY."]
       }
     },
     {
@@ -91,79 +91,79 @@
       "case": "behind",
       "kind": "match",
       "lines": {
-        "bunnings": ["{runs} AFTER {over} OVERS. {diff} BEHIND THE PACE.", "AFTER {over}, {team} HAVE WORK TO DO."],
-        "lorry": ["{diff} BEHIND AFTER {over}! THEY'VE GOT TO GO!", "{team} ARE FALLING BEHIND! {over} OVERS GONE!"],
-        "grog": ["{diff} BEHIND AT {over} OVERS. TIME TO ACCELERATE.", "{runs} AFTER {over}. THE BACK END WILL BE BUSY."]
+        "ashby": ["{runs} AFTER {over} OVERS. {diff} BEHIND THE PACE.", "AFTER {over}, {team} HAVE WORK TO DO."],
+        "bramley": ["{diff} BEHIND AFTER {over}! THEY'VE GOT TO GO!", "{team} ARE FALLING BEHIND! {over} OVERS GONE!"],
+        "hale": ["{diff} BEHIND AT {over} OVERS. TIME TO ACCELERATE.", "{runs} AFTER {over}. THE BACK END WILL BE BUSY."]
       }
     },
     {
       "situation": "chaseBoundaryPerOver",
       "kind": "match",
       "lines": {
-        "bunnings": ["A BOUNDARY AN OVER NOW, OR THEY FALL BEHIND.", "{rrr} AN OVER. SINGLES WON'T DO IT."],
-        "lorry": ["THEY NEED A BOUNDARY EVERY OVER! EVERY ONE!", "{rrr} AN OVER! FIND THE ROPE!"],
-        "grog": ["AT {rrr}, THEY NEED A FOUR EVERY OVER. {overs} LEFT.", "SINGLES AND A BOUNDARY AN OVER. THAT'S THE PLAN."]
+        "ashby": ["A BOUNDARY AN OVER NOW, OR THEY FALL BEHIND.", "{rrr} AN OVER. SINGLES WON'T DO IT."],
+        "bramley": ["THEY NEED A BOUNDARY EVERY OVER! EVERY ONE!", "{rrr} AN OVER! FIND THE ROPE!"],
+        "hale": ["AT {rrr}, THEY NEED A FOUR EVERY OVER. {overs} LEFT.", "SINGLES AND A BOUNDARY AN OVER. THAT'S THE PLAN."]
       }
     },
     {
       "situation": "phaseNewBall",
       "kind": "bowling",
       "lines": {
-        "bunnings": ["A NEW BALL AFTER {overs} OVERS. SHINY.", "THE NEW BALL. THE BATTERS WILL NOTICE."],
-        "lorry": ["NEW BALL! HERE COMES THE SWING!", "THE NEW BALL'S HERE! LOOK OUT!"],
-        "grog": ["NEW BALL. EXPECT THE QUICKS AND A SLIP OR TWO.", "IT'LL COME ON QUICKER NOW. NEW BALL."]
+        "ashby": ["A NEW BALL AFTER {overs} OVERS. SHINY.", "THE NEW BALL. THE BATTERS WILL NOTICE."],
+        "bramley": ["NEW BALL! HERE COMES THE SWING!", "THE NEW BALL'S HERE! LOOK OUT!"],
+        "hale": ["NEW BALL. EXPECT THE QUICKS AND A SLIP OR TWO.", "IT'LL COME ON QUICKER NOW. NEW BALL."]
       }
     },
     {
       "situation": "phaseReverse",
       "kind": "bowling",
       "lines": {
-        "bunnings": ["THE OLD BALL HAS STARTED TO REVERSE.", "{overs} OVERS OLD, AND GOING THE OTHER WAY."],
-        "lorry": ["IT'S REVERSING! THE OLD BALL IS TALKING!", "REVERSE SWING! THIS COULD GET LIVELY!"],
-        "grog": ["REVERSE SWING NOW. FULL AND STRAIGHT IS THE PLAN.", "ONE SIDE ROUGH, ONE SIDE SHINY. IT'S REVERSING."]
+        "ashby": ["THE OLD BALL HAS STARTED TO REVERSE.", "{overs} OVERS OLD, AND GOING THE OTHER WAY."],
+        "bramley": ["IT'S REVERSING! THE OLD BALL IS TALKING!", "REVERSE SWING! THIS COULD GET LIVELY!"],
+        "hale": ["REVERSE SWING NOW. FULL AND STRAIGHT IS THE PLAN.", "ONE SIDE ROUGH, ONE SIDE SHINY. IT'S REVERSING."]
       }
     },
     {
       "situation": "phaseTurn",
       "kind": "bowling",
       "lines": {
-        "bunnings": ["THE PITCH HAS STARTED TO TURN.", "SOME DUST ABOUT NOW. THE SPINNERS WILL SMILE."],
-        "lorry": ["IT'S TURNING NOW! SPINNERS' TIME!", "LOOK AT THAT GRIP! THE PITCH IS BREAKING UP!"],
-        "grog": ["THE SURFACE IS WEARING. SPIN FROM BOTH ENDS, I'D SAY.", "IT'S TURNING. GET THE SPINNER ON."]
+        "ashby": ["THE PITCH HAS STARTED TO TURN.", "SOME DUST ABOUT NOW. THE SPINNERS WILL SMILE."],
+        "bramley": ["IT'S TURNING NOW! SPINNERS' TIME!", "LOOK AT THAT GRIP! THE PITCH IS BREAKING UP!"],
+        "hale": ["THE SURFACE IS WEARING. SPIN FROM BOTH ENDS, I'D SAY.", "IT'S TURNING. GET THE SPINNER ON."]
       }
     },
     {
       "situation": "phasePowerplayEnd",
       "kind": "match",
       "lines": {
-        "bunnings": ["{runs} FOR {wkts} FROM THE POWERPLAY.", "THE POWERPLAY ENDS. THE FIELD SPREADS."],
-        "lorry": ["{runs} FOR {wkts} IN THE POWERPLAY! WHAT A START!", "POWERPLAY DONE! NOW IT GETS HARDER!"],
-        "grog": ["{runs} FOR {wkts} AFTER {overs}. NOW FOR THE MIDDLE OVERS.", "FIELDERS BACK. SINGLES ARE THE CURRENCY NOW."]
+        "ashby": ["{runs} FOR {wkts} FROM THE POWERPLAY.", "THE POWERPLAY ENDS. THE FIELD SPREADS."],
+        "bramley": ["{runs} FOR {wkts} IN THE POWERPLAY! WHAT A START!", "POWERPLAY DONE! NOW IT GETS HARDER!"],
+        "hale": ["{runs} FOR {wkts} AFTER {overs}. NOW FOR THE MIDDLE OVERS.", "FIELDERS BACK. SINGLES ARE THE CURRENCY NOW."]
       }
     },
     {
       "situation": "phaseLight",
       "kind": "match",
       "lines": {
-        "bunnings": ["WE'RE INTO {light} NOW.", "THE LIGHT HAS CHANGED. SO MIGHT THE CRICKET."],
-        "lorry": ["{light}! WHAT A SIGHT!", "AND NOW {light}! LOVELY!"],
-        "grog": ["{light}. THE BALL CAN DO MORE NOW.", "A CHANGE OF LIGHT. HARDER TO PICK UP OFF THE HAND."]
+        "ashby": ["WE'RE INTO {light} NOW.", "THE LIGHT HAS CHANGED. SO MIGHT THE CRICKET."],
+        "bramley": ["{light}! WHAT A SIGHT!", "AND NOW {light}! LOVELY!"],
+        "hale": ["{light}. THE BALL CAN DO MORE NOW.", "A CHANGE OF LIGHT. HARDER TO PICK UP OFF THE HAND."]
       }
     },
     {
       "situation": "phaseLastOverBeforeBreak",
       "kind": "match",
       "lines": {
-        "bunnings": ["THE LAST OVER BEFORE {brk}.", "ONE MORE OVER, THEN {brk}."],
-        "lorry": ["LAST OVER BEFORE {brk}! DON'T GET OUT NOW!", "ONE MORE BEFORE {brk}! HANG ON!"],
-        "grog": ["LAST OVER BEFORE {brk}. A WICKET NOW WOULD BE GOLD.", "BATTERS JUST WANT TO SEE THIS ONE OUT BEFORE {brk}."]
+        "ashby": ["THE LAST OVER BEFORE {brk}.", "ONE MORE OVER, THEN {brk}."],
+        "bramley": ["LAST OVER BEFORE {brk}! DON'T GET OUT NOW!", "ONE MORE BEFORE {brk}! HANG ON!"],
+        "hale": ["LAST OVER BEFORE {brk}. A WICKET NOW WOULD BE GOLD.", "BATTERS JUST WANT TO SEE THIS ONE OUT BEFORE {brk}."]
       }
     },
     {
       "situation": "turningPoint",
       "kind": "match",
       "lines": {
-        "bunnings": [
+        "ashby": [
           {
             "text": "THAT'S THE MOMENT. {b} GONE, AND WITH HIM {team}'S GRIP.",
             "when": {
@@ -203,7 +203,7 @@
           "IF YOU WERE MAKING A CUP OF TEA, YOU MISSED THE MATCH.",
           "MARVELLOUS. QUIETLY, COMPLETELY MARVELLOUS."
         ],
-        "lorry": [
+        "bramley": [
           {
             "text": "GOT HIM! THAT COULD BE THE MATCH!",
             "when": {
@@ -251,7 +251,7 @@
           "I JUST AGED TEN YEARS, AND I LOVED EVERY SECOND!",
           "HOLD ONTO YOUR PIES, THIS MATCH HAS GONE MAD!"
         ],
-        "grog": [
+        "hale": [
           {
             "text": "SET BATTER'S OUT. THAT'S THE DAMAGE.",
             "when": {
@@ -308,15 +308,15 @@
       "situation": "partnershipSwing",
       "kind": "match",
       "lines": {
-        "bunnings": [
+        "ashby": [
           "{stand} TOGETHER. CONTROL HAS CHANGED HANDS.",
           {
             "text": "PARTNERSHIPS LIKE THIS ONE DON'T SHOW UP IN THE HIGHLIGHTS, BUT THEY DECIDE TESTS.",
             "formats": ["test"]
           }
         ],
-        "lorry": ["{stand} UP AND THEY'VE SNATCHED IT BACK!", "THIS STAND HAS TAKEN THE GAME RIGHT OUT OF THE BOWLERS' HANDS!"],
-        "grog": [
+        "bramley": ["{stand} UP AND THEY'VE SNATCHED IT BACK!", "THIS STAND HAS TAKEN THE GAME RIGHT OUT OF THE BOWLERS' HANDS!"],
+        "hale": [
           "THIS STAND'S TAKEN THE GAME AWAY.",
           "THEY'RE AHEAD NOW. NOBODY NOTICED.",
           "THAT'S {stand} TOGETHER WITH NO FUSS, AND THAT'S WHAT HURTS THE BOWLERS.",
@@ -328,7 +328,7 @@
       "situation": "duelBeaten",
       "kind": "bowling",
       "lines": {
-        "bunnings": [
+        "ashby": [
           "BEATEN AGAIN. THAT'S {beaten} TIMES NOW.",
           "{w} WILL ENJOY THAT.",
           "{b} LOOKS AT {w} THE WAY MOST OF US LOOK AT A TAX RETURN.",
@@ -338,14 +338,14 @@
           "THE BAT AND THE BALL HAVE NOW BEEN INTRODUCED {beaten} TIMES. NO CONTACT.",
           "ONE SUSPECTS {w} DREAMS IN OUTSWINGERS TO {b}."
         ],
-        "lorry": [
+        "bramley": [
           "HE'S BEATEN HIM AGAIN!",
           "WHAT A BATTLE THIS IS!",
           "EVERY TIME {w} COMES ON, {b} GOES PALE!",
           "BEATEN, BEATEN, BEATEN, HOW IS HE STILL IN?!",
           "{b}'S BAT MIGHT AS WELL BE A BROOMSTICK AGAINST THIS BLOKE!"
         ],
-        "grog": [
+        "hale": [
           "CAN'T PICK THE ONE GOING AWAY.",
           "BOWLER'S WINNING THAT BATTLE.",
           "KEEP {w} ON. ONE MORE OVER AND HE'LL GET HIM.",
@@ -358,26 +358,26 @@
       "situation": "duelDominance",
       "kind": "shot",
       "lines": {
-        "bunnings": ["{runs} OFF {balls} FROM {w}.", "SOME RIVALRIES ARE MADE IN HEAVEN. THIS ONE, AT THE TOP OF THE MARK."],
-        "lorry": [
+        "ashby": ["{runs} OFF {balls} FROM {w}.", "SOME RIVALRIES ARE MADE IN HEAVEN. THIS ONE, AT THE TOP OF THE MARK."],
+        "bramley": [
           "{b} IS TREATING {w} LIKE A NET BOWLER!",
           "{runs} OFF {balls}, HE'S TAKING HIM APART!",
           "{b} HAS DECIDED THIS IS HIS BOWLER TO GO AFTER!",
           "GET THESE TWO A BOXING RING!"
         ],
-        "grog": ["{w}'S GONE FOR {runs}. TAKE HIM OFF.", "{b}'S DECIDED HE'S THE TARGET. SMART, ACTUALLY."]
+        "hale": ["{w}'S GONE FOR {runs}. TAKE HIM OFF.", "{b}'S DECIDED HE'S THE TARGET. SMART, ACTUALLY."]
       }
     },
     {
       "situation": "duelRepeatDismissal",
       "kind": "bowling",
       "lines": {
-        "bunnings": [
+        "ashby": [
           "TWICE IN THE MATCH NOW. {w} HAS HIS NUMBER.",
           "SAME BOWLER, SAME BATTER, SAME RESULT.",
           "THEY MIGHT EXCHANGE CHRISTMAS CARDS AFTER THIS. PERHAPS NOT."
         ],
-        "lorry": [
+        "bramley": [
           {
             "text": "GOT HIM IN BOTH INNINGS!",
             "formats": ["test"]
@@ -389,7 +389,7 @@
           "{w}'S GOT A VOODOO DOLL IN HIS POCKET, SURELY!",
           "THIS FEUD'S GONNA OUTLIVE BOTH OF US!"
         ],
-        "grog": [
+        "hale": [
           {
             "text": "SAME DISMISSAL AS THE FIRST INNINGS.",
             "formats": ["test"]
@@ -405,9 +405,9 @@
       "situation": "duelDotSqueeze",
       "kind": "bowling",
       "lines": {
-        "bunnings": ["{dots} DOTS IN A ROW.", "{b} IS SCORING OFF EVERYONE EXCEPT {w}."],
-        "lorry": ["{dots} DOTS AND THE CROWD'S RESTLESS!", "SOMEBODY GIVE {b} A MAP, HE'S LOST!"],
-        "grog": [
+        "ashby": ["{dots} DOTS IN A ROW.", "{b} IS SCORING OFF EVERYONE EXCEPT {w}."],
+        "bramley": ["{dots} DOTS AND THE CROWD'S RESTLESS!", "SOMEBODY GIVE {b} A MAP, HE'S LOST!"],
+        "hale": [
           "HE'S TIED DOWN. SOMEONE HAS TO BREAK THAT.",
           "HE'S DONE NOTHING WITH THE FEET. HE'S FROZEN IN THE CREASE AGAINST THIS BLOKE.",
           "{dots} DOTS MEANS HE'LL TRY SOMETHING SILLY NEXT BALL."
@@ -418,7 +418,7 @@
       "situation": "letoffCost",
       "kind": "players",
       "lines": {
-        "bunnings": [
+        "ashby": [
           {
             "text": "DROPPED ON {droppedOn}. HE'S {nowOn} NOW.",
             "when": {
@@ -490,7 +490,7 @@
           },
           "LIFE IS SHORT. HIS SECOND ONE HAS BEEN RATHER LONG."
         ],
-        "lorry": [
+        "bramley": [
           {
             "text": "DROPPED ON {droppedOn}, NOW {nowOn}!",
             "when": {
@@ -583,7 +583,7 @@
             }
           }
         ],
-        "grog": [
+        "hale": [
           {
             "text": "CATCHES WIN MATCHES. THAT'S COST {cost}.",
             "when": {
@@ -666,7 +666,7 @@
       "situation": "chaseRrrThreshold",
       "kind": "match",
       "lines": {
-        "bunnings": [
+        "ashby": [
           "THEY NEED {rrr} AN OVER.",
           "{need} FROM {left}.",
           "WICKETS IN HAND. THAT'S THE COMFORT.",
@@ -675,7 +675,7 @@
           "{need} RUNS. MERELY A MATTER OF MAKING THEM.",
           "MATHEMATICS, IT TURNS OUT, IS A SPECTATOR SPORT."
         ],
-        "lorry": [
+        "bramley": [
           "OVER {rrr} AN OVER, IT'S TIGHT!",
           {
             "text": "TWO A BALL!",
@@ -689,7 +689,7 @@
           "THE RUN RATE'S DOING THE MEXICAN WAVE!",
           "{need} OFF {left}, I'VE SEEN GROCERY BILLS SCARIER!"
         ],
-        "grog": [
+        "hale": [
           "RATE'S AT {rrr}.",
           "FIELD'S SPREAD. FIND THE TWOS, NOT THE SIXES.",
           "RATE'S A LIAR. WICKETS IN HAND DECIDE THIS."
@@ -701,14 +701,14 @@
       "case": "ahead",
       "kind": "match",
       "lines": {
-        "bunnings": ["AHEAD OF THE RATE."],
-        "lorry": [
+        "ashby": ["AHEAD OF THE RATE."],
+        "bramley": [
           "WELL AHEAD OF THE RATE!",
           "THIS CHASE IS ALIVE, FOLKS!",
           "THEY'RE {diff} AHEAD OF PAR AND LOVING IT!",
           "RUN A BALL AND THEY'RE IN CONTROL, JUST KEEP GOING!"
         ],
-        "grog": [
+        "hale": [
           "AHEAD. DON'T LOSE WICKETS.",
           "RUN A BALL'S FINE WITH WICKETS IN HAND. DON'T PANIC.",
           "AHEAD OF THE RATE, SO BOWL TIGHT AND LET THEM MAKE THE MISTAKE."
@@ -720,14 +720,14 @@
       "case": "behind",
       "kind": "match",
       "lines": {
-        "bunnings": [
+        "ashby": [
           "BEHIND THE RATE.",
           "THE SCOREBOARD IS NOT THEIR FRIEND AT THE MOMENT.",
           "{diff} BEHIND WHERE THEY'D LIKE TO BE. NOT FATAL, BUT NOT IDEAL.",
           "ONE COULD SAY THE CHASE IS ON. ONE COULD ALSO SAY IT'S LEAVING."
         ],
-        "lorry": ["SOMEBODY TELL THE BATTERS THE BUS LEAVES SOON!"],
-        "grog": [
+        "bramley": ["SOMEBODY TELL THE BATTERS THE BUS LEAVES SOON!"],
+        "hale": [
           "{diff} BEHIND PAR.",
           "DOTS ARE KILLING THEM.",
           "THEY'VE LET IT DRIFT. SOMEONE HAS TO TAKE A RISK NOW.",
@@ -743,13 +743,13 @@
       "situation": "chaseBoundaryPerOver",
       "kind": "match",
       "lines": {
-        "bunnings": ["A BOUNDARY AN OVER, NOW.", "SINGLES ARE NO LONGER ENOUGH.", "SOMEWHERE A CALCULATOR IS GETTING VERY WARM."],
-        "lorry": [
+        "ashby": ["A BOUNDARY AN OVER, NOW.", "SINGLES ARE NO LONGER ENOUGH.", "SOMEWHERE A CALCULATOR IS GETTING VERY WARM."],
+        "bramley": [
           "SINGLES WON'T DO IT!",
           "FOURS NEEDED EVERY OVER, CAN THEY DO IT?!",
           "STRAP IN, THE EQUATION'S JUST PUT THE BOOT DOWN!"
         ],
-        "grog": [
+        "hale": [
           "NEED A BOUNDARY AN OVER.",
           "ONE BIG OVER FIXES ALL THIS. PICK YOUR BOWLER.",
           "CHUCK THE BOWLING PLANS OUT, IT'S A SLOG NOW.",
@@ -761,23 +761,23 @@
       "situation": "phaseNewBall",
       "kind": "bowling",
       "lines": {
-        "bunnings": ["NEW BALL TAKEN.", "A FRESH BALL, AND A FRESH SET OF PROBLEMS FOR THE BATTERS."],
-        "lorry": ["NEW BALL, LOOK OUT!", "SHINY NEW CHERRY AND THE QUICKS ARE LICKING THEIR LIPS!"],
-        "grog": ["NEW BALL, QUICKS ON.", "NEW BALL, ATTACK THE STUMPS, TWO SLIPS AND A GULLY."]
+        "ashby": ["NEW BALL TAKEN.", "A FRESH BALL, AND A FRESH SET OF PROBLEMS FOR THE BATTERS."],
+        "bramley": ["NEW BALL, LOOK OUT!", "SHINY NEW CHERRY AND THE QUICKS ARE LICKING THEIR LIPS!"],
+        "hale": ["NEW BALL, QUICKS ON.", "NEW BALL, ATTACK THE STUMPS, TWO SLIPS AND A GULLY."]
       }
     },
     {
       "situation": "phaseReverse",
       "kind": "bowling",
       "lines": {
-        "bunnings": [
+        "ashby": [
           "THAT'S REVERSING.",
           "THE ROUGH SIDE'S STARTING TO WORK. OLD-BALL SKILLS NOW.",
           "THE BALL HAS GONE SOFT. RATHER LIKE THE BATTING.",
           "A REVERSE-SWINGING BALL DOES WHAT IT LIKES. MOST UNSPORTING."
         ],
-        "lorry": ["REVERSE SWING!", "IT'S GOING THE WRONG WAY, THE BATTERS CAN'T READ IT!", "THAT BALL'S GONE ROGUE!"],
-        "grog": [
+        "bramley": ["REVERSE SWING!", "IT'S GOING THE WRONG WAY, THE BATTERS CAN'T READ IT!", "THAT BALL'S GONE ROGUE!"],
+        "hale": [
           "REVERSE IS HERE.",
           "REVERSE IS HERE. PITCH IT UP, TARGET THE PADS.",
           "REVERSE MEANS THE BATTERS CAN'T TELL WHICH WAY IT'LL GO. USE IT."
@@ -788,13 +788,13 @@
       "situation": "phaseTurn",
       "kind": "bowling",
       "lines": {
-        "bunnings": [
+        "ashby": [
           "TURNING NOW.",
           "THE PITCH IS STARTING TO TURN. THE SPINNER LOOKS INTERESTED.",
           "THE PITCH HAS STARTED TO TALK. IT HAS A LOT TO SAY."
         ],
-        "lorry": ["THAT SPUN A MILE!", "DUST IS FLYING, SPINNERS' PARADISE!", "THE PITCH HAS TURNED INTO A BEACH!"],
-        "grog": [
+        "bramley": ["THAT SPUN A MILE!", "DUST IS FLYING, SPINNERS' PARADISE!", "THE PITCH HAS TURNED INTO A BEACH!"],
+        "hale": [
           "IT'S TURNING, SPINNER ON.",
           "IT'S SPINNING OUT OF THE ROUGH. BOWL INTO IT, DON'T OVERTHINK IT.",
           "GET THE PART-TIMER ON AND ROLL THE DICE."
@@ -805,17 +805,17 @@
       "situation": "phasePowerplayEnd",
       "kind": "match",
       "lines": {
-        "bunnings": ["POWERPLAY DONE."],
-        "lorry": ["POWERPLAY'S OVER!", "FIELDERS BACK, THE GAPS HAVE PACKED UP AND LEFT!"],
-        "grog": ["FIELD'S BACK."]
+        "ashby": ["POWERPLAY DONE."],
+        "bramley": ["POWERPLAY'S OVER!", "FIELDERS BACK, THE GAPS HAVE PACKED UP AND LEFT!"],
+        "hale": ["FIELD'S BACK."]
       }
     },
     {
       "situation": "phaseLight",
       "kind": "match",
       "lines": {
-        "bunnings": ["THE LIGHT IS FADING, AND SO, PERHAPS, IS THE BATTING.", "THE SHADOWS ARE LENGTHENING. SO IS THE FIELD."],
-        "lorry": [
+        "ashby": ["THE LIGHT IS FADING, AND SO, PERHAPS, IS THE BATTING.", "THE SHADOWS ARE LENGTHENING. SO IS THE FIELD."],
+        "bramley": [
           {
             "text": "THE LIGHTS ARE ON AND THE BALL'S SWINGING EVEN MORE!",
             "when": {
@@ -829,7 +829,7 @@
             }
           }
         ],
-        "grog": [
+        "hale": [
           "LIGHT'S CHANGED. BOWL THE QUICK GUY NOW WHILE IT'S HARD TO SEE.",
           "CAPTAIN SHOULD BE LOOKING AT THE SKY, NOT THE FIELD.",
           "BOWL A BOUNCER FIRST BALL AFTER THE CHANGE AND SAY HELLO."
@@ -840,17 +840,17 @@
       "situation": "phaseLastOverBeforeBreak",
       "kind": "match",
       "lines": {
-        "bunnings": [
+        "ashby": [
           "LAST OVER BEFORE {brk}.",
           "ONE OVER TO SURVIVE BEFORE {brk}. EASIER SAID.",
           "SURVIVE THIS OVER AND {brk} WILL FEEL LIKE A HOLIDAY."
         ],
-        "lorry": [
+        "bramley": [
           "ONE OVER TO {brk}!",
           "ONE OVER TO SEE OFF BEFORE {brk}, CAN HE HANG ON?!",
           "LAST OVER BEFORE {brk}, SOMEONE HIDE THE SNACKS!"
         ],
-        "grog": [
+        "hale": [
           "SEE OUT THE OVER.",
           "LAST OVER BEFORE {brk}. DEFEND EVERYTHING, KEEP YOUR WICKET.",
           {

@@ -5,18 +5,18 @@
       "situation": "setup",
       "kind": "call",
       "lines": {
-        "bunnings": ["{w} IN FROM THE {end} --", "{w} TO {b} --", "{w}, FROM THE {end} --"],
-        "lorry": ["HERE COMES {w}, STEAMING IN --", "{w} RUNS IN TO {b} --", "{w} CHARGES IN FROM THE {end} --"],
-        "grog": ["{w} TO {b}, FROM THE {end} --", "{w} RUNS IN --", "{w} AGAIN TO {b} --"]
+        "ashby": ["{w} IN FROM THE {end} --", "{w} TO {b} --", "{w}, FROM THE {end} --"],
+        "bramley": ["HERE COMES {w}, STEAMING IN --", "{w} RUNS IN TO {b} --", "{w} CHARGES IN FROM THE {end} --"],
+        "hale": ["{w} TO {b}, FROM THE {end} --", "{w} RUNS IN --", "{w} AGAIN TO {b} --"]
       }
     },
     {
       "situation": "setupSpin",
       "kind": "call",
       "lines": {
-        "bunnings": ["{w} IN FROM THE {end} --", "{w}, OFF HIS SHORT RUN --", "{w} TO {b} --"],
-        "lorry": ["{w} SKIPS IN --", "{w} TWIRLS IN TO {b} --", "HERE'S {w} FROM THE {end} --"],
-        "grog": ["{w} TO {b}, FROM THE {end} --", "{w} WALKS IN --", "{w}, TOSSING IT UP TO {b} --"]
+        "ashby": ["{w} IN FROM THE {end} --", "{w}, OFF HIS SHORT RUN --", "{w} TO {b} --"],
+        "bramley": ["{w} SKIPS IN --", "{w} TWIRLS IN TO {b} --", "HERE'S {w} FROM THE {end} --"],
+        "hale": ["{w} TO {b}, FROM THE {end} --", "{w} WALKS IN --", "{w}, TOSSING IT UP TO {b} --"]
       }
     },
     {
@@ -431,13 +431,13 @@
       "case": "continue",
       "kind": "call",
       "lines": {
-        "bunnings": ["{w} TO BOWL HIS {nth} OVER. {figures}.", "{w} CONTINUES. {figures}.", "{w}, {figures}, FOR HIS {nth}."],
-        "lorry": [
+        "ashby": ["{w} TO BOWL HIS {nth} OVER. {figures}.", "{w} CONTINUES. {figures}.", "{w}, {figures}, FOR HIS {nth}."],
+        "bramley": [
           "{w}'S {nth} OVER COMING UP! {figures}!",
           "HERE'S {w} AGAIN! {figures}!",
           "{w} FOR HIS {nth}! {figures} SO FAR!"
         ],
-        "grog": ["{w}, {nth} OVER. {figures}.", "{w} TO CONTINUE. {figures}.", "{w}'S {nth}. {figures}."]
+        "hale": ["{w}, {nth} OVER. {figures}.", "{w} TO CONTINUE. {figures}.", "{w}'S {nth}. {figures}."]
       }
     },
     {
@@ -445,9 +445,9 @@
       "case": "open",
       "kind": "call",
       "lines": {
-        "bunnings": ["{w} TO OPEN THE BOWLING.", "{w} WILL TAKE THE NEW BALL."],
-        "lorry": ["{w} HAS THE NEW BALL! HERE WE GO!", "AND IT'S {w} TO START US OFF!"],
-        "grog": ["{w} OPENS UP. LET'S SEE WHAT THE NEW BALL DOES.", "{w} WITH THE NEW BALL. HE'LL LOOK FOR EARLY MOVEMENT."]
+        "ashby": ["{w} TO OPEN THE BOWLING.", "{w} WILL TAKE THE NEW BALL."],
+        "bramley": ["{w} HAS THE NEW BALL! HERE WE GO!", "AND IT'S {w} TO START US OFF!"],
+        "hale": ["{w} OPENS UP. LET'S SEE WHAT THE NEW BALL DOES.", "{w} WITH THE NEW BALL. HE'LL LOOK FOR EARLY MOVEMENT."]
       }
     },
     {
@@ -455,9 +455,9 @@
       "case": "partner",
       "kind": "call",
       "lines": {
-        "bunnings": ["{w} SHARES THE NEW BALL.", "{w} FROM THE OTHER END."],
-        "lorry": ["AND {w} FROM THE OTHER END! NEW BALL!", "{w} TO SHARE THE NEW BALL!"],
-        "grog": ["{w} WITH THE OTHER NEW-BALL OVER. SAME PLAN: FIND THE EDGE.", "{w} FROM THE OTHER END. HE'LL WANT IT TO SWING."]
+        "ashby": ["{w} SHARES THE NEW BALL.", "{w} FROM THE OTHER END."],
+        "bramley": ["AND {w} FROM THE OTHER END! NEW BALL!", "{w} TO SHARE THE NEW BALL!"],
+        "hale": ["{w} WITH THE OTHER NEW-BALL OVER. SAME PLAN: FIND THE EDGE.", "{w} FROM THE OTHER END. HE'LL WANT IT TO SWING."]
       }
     },
     {
@@ -465,9 +465,9 @@
       "case": "new",
       "kind": "call",
       "lines": {
-        "bunnings": ["{w} INTO THE ATTACK.", "A CHANGE: {w} COMES ON."],
-        "lorry": ["HERE'S {w}! FIRST OVER OF THE SPELL!", "{w} IS ON! LET'S SEE WHAT HE'S GOT!"],
-        "grog": ["{w} BROUGHT ON.", "A BOWLING CHANGE: {w}."]
+        "ashby": ["{w} INTO THE ATTACK.", "A CHANGE: {w} COMES ON."],
+        "bramley": ["HERE'S {w}! FIRST OVER OF THE SPELL!", "{w} IS ON! LET'S SEE WHAT HE'S GOT!"],
+        "hale": ["{w} BROUGHT ON.", "A BOWLING CHANGE: {w}."]
       }
     },
     {
@@ -475,9 +475,9 @@
       "case": "out",
       "kind": "call",
       "lines": {
-        "bunnings": ["THE FINGER GOES UP.", "GIVEN. {b} IS ON HIS WAY, UNLESS..."],
-        "lorry": ["THE FINGER GOES UP! HE'S GIVEN HIM!", "GIVEN OUT! LBW!"],
-        "grog": ["GIVEN. THAT LOOKED TIGHT ON LINE.", "THE UMPIRE'S SURE. HE'S GIVEN IT."]
+        "ashby": ["THE FINGER GOES UP.", "GIVEN. {b} IS ON HIS WAY, UNLESS..."],
+        "bramley": ["THE FINGER GOES UP! HE'S GIVEN HIM!", "GIVEN OUT! LBW!"],
+        "hale": ["GIVEN. THAT LOOKED TIGHT ON LINE.", "THE UMPIRE'S SURE. HE'S GIVEN IT."]
       }
     },
     {
@@ -485,9 +485,9 @@
       "case": "notOut",
       "kind": "call",
       "lines": {
-        "bunnings": ["NOT OUT, SAYS THE UMPIRE.", "THE UMPIRE SHAKES HIS HEAD."],
-        "lorry": ["NOT OUT! THE BOWLER CAN'T BELIEVE IT!", "NO! HE'S NOT GIVEN IT!"],
-        "grog": ["NOT OUT. PERHAPS PITCHING OUTSIDE, OR GOING OVER.", "NOT GIVEN. THE HEIGHT MAY HAVE SAVED HIM."]
+        "ashby": ["NOT OUT, SAYS THE UMPIRE.", "THE UMPIRE SHAKES HIS HEAD."],
+        "bramley": ["NOT OUT! THE BOWLER CAN'T BELIEVE IT!", "NO! HE'S NOT GIVEN IT!"],
+        "hale": ["NOT OUT. PERHAPS PITCHING OUTSIDE, OR GOING OVER.", "NOT GIVEN. THE HEIGHT MAY HAVE SAVED HIM."]
       }
     },
     {

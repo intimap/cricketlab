@@ -1,7 +1,7 @@
 import { voiceLines } from "./lines.js";
 /**
  * The box's wrap-up as the scorecard comes up at the end of an innings or the match: the lead voice sums it
- * up, a second voice has the last word. Voice order: dry Bunnings, excitable Lorry, tactical Grog.
+ * up, a second voice has the last word. Voice order: dry Ashby, excitable Bramley, tactical Hale.
  */
 
 const BREAK = voiceLines("wrapUp", "break");

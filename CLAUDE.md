@@ -55,6 +55,8 @@ from me narrows the checks to exactly that.
 - **Play-test build** (every code change): `python3 tools/build-single.py /tmp/cricketlab.html --stamp --ref <branch>`,
   published to the claude.ai artifact "Cricket Lab (test)" (same artifact each time, keep the `db` capability).
   Put the link and the build stamp in your reply.
+- **Bug reports:** "check reports" means: `ArtifactData` query `bugReports` where `status` is `new` on the test artifact,
+  read each one's `bugShots/<id>` picture, fix them one by one, then set `status: "done"` and a short `fix` note on each.
 - **Visual changes:** check the matching sheet in `tools/sheets/` first (figures, batter, bowler, kit ramps, text,
   grounds); a browser play-test (`python3 -m http.server 8000` + Playwright screenshots) only when a sheet can't
   show it, or when I ask.

@@ -302,6 +302,8 @@ export function onResult(scene, calls, rec) {
   if (outcome) sayOnHud(scene, who, outcome, true);
   else if (outcome === null && primary) sayOnHud(scene, primary.who, primary.text, true);
   else closeHud(scene);
+  // A wicket or a boundary is a big call: spoken, it cuts in over anything (scenes/commentary-voice.js).
+  if (scene.callLine && (rec.wicket || rec.boundary)) scene.callLine.big = true;
   // A wicket breathes: the call, a beat of quiet while the batter walks, then the box's reflection.
   queue(scene, rest, scene.now + (rec.wicket ? WICKET_BEAT : 0.2));
 }
@@ -312,6 +314,7 @@ const names = (scene) => ({ b: scene.inn.bat[scene.cur.play.striker ?? scene.inn
 export function onDecision(scene, out) {
   if (!live(scene)) return;
   sayOnHud(scene, lead(scene), onFieldCall(lead(scene), out, names(scene), pick), true);
+  if (scene.callLine) scene.callLine.big = true;
 }
 
 /** A review is called for (the box), then the caller reads the ball-tracking as it plays. */

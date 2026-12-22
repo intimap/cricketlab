@@ -2,7 +2,7 @@ import { byCase, voiceLines } from "./lines.js";
 /**
  * The box through an LBW decision and a DRS review, in stages: the on-field call, the review, the
  * ball-tracking, the verdict (with umpire's call explained). Reads the decision and tracking; decides
- * nothing. Voice order: dry Bunnings, excitable Lorry, tactical Grog.
+ * nothing. Voice order: dry Ashby, excitable Bramley, tactical Hale.
  */
 
 const ON_FIELD = byCase("onField", voiceLines);

@@ -59,7 +59,7 @@ export function facingOnCamera(cam, heading) {
 
 /**
  * The caption: the name in the title font (the text font for a letter it lacks), the stat under it, and the
- * skip hint. Top left (the commentators have the bottom left), sliding in from the left `t` s into the walk-out.
+ * skip hint. Centred at the top, dropping in `t` s into the walk-out.
  * `tag`: a word on a gold chip under it (NIGHTWATCHMAN, DEBUT), or null.
  */
 export function drawWalkOutCaption(name, stat, t, skippable, tag = null) {
@@ -69,17 +69,19 @@ export function drawWalkOutCaption(name, stat, t, skippable, tag = null) {
   const display = displayHas(name);
   const nameW = display ? displaySize(name, 2).w : textWidth(name, 2);
   const w = Math.max(nameW, textWidth(stat)) + 20;
-  const x = Math.round(-w + (w + 16) * ease);
-  const y = 12;
-  // A dark strip behind it, so it reads over the crowd; a gold edge on the leading side.
+  const x = Math.round((WIDTH - w) / 2);
+  const y = Math.round(-50 + 62 * ease);
+  const mid = WIDTH / 2;
+  // A dark strip behind it, so it reads over the crowd; a gold edge along its foot.
   fillRect(x, y, w, 38, "rgba(8, 20, 14, 0.82)");
-  fillRect(x + w - 2, y, 2, 38, "#e8b931");
-  if (display) drawDisplayText(name, x + 8, y + 4, { scale: 2, palette: "title" });
-  else drawText(name, x + 8, y + 5, { scale: 2, ...TEXT.highlight });
-  drawText(stat, x + 8, y + 26, { ...TEXT.body });
+  fillRect(x, y + 36, w, 2, "#e8b931");
+  if (display) drawDisplayText(name, mid, y + 4, { scale: 2, palette: "title", align: "center" });
+  else drawText(name, mid, y + 5, { scale: 2, align: "center", ...TEXT.highlight });
+  drawText(stat, mid, y + 26, { align: "center", ...TEXT.body });
   if (tag) {
-    fillRect(x, y + 38, textWidth(tag) + 12, 12, COLORS.gold);
-    drawText(tag, x + 6, y + 41, { color: COLORS.black });
+    const tw = textWidth(tag) + 12;
+    fillRect(Math.round(mid - tw / 2), y + 38, tw, 12, COLORS.gold);
+    drawText(tag, mid, y + 41, { align: "center", color: COLORS.black });
   }
   if (skippable && k >= 1) drawText(skipHint(), WIDTH - 8, HUD_Y - 12, { align: "right", ...TEXT.hint, ...TEXT.overPlay });
 }

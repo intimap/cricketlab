@@ -8,7 +8,10 @@ const CHANNELS = [
   ["effects", "BALL / EFFECTS"],
   ["crowd", "CROWD"],
   ["cues", "BROADCAST"],
+  ["voice", "VOICES"],
 ];
+/** Each channel's row: its label's y. */
+const rowY = (i) => 104 + i * 32;
 const BAR_X = 245;
 const BAR_W = 180;
 
@@ -23,13 +26,13 @@ export function updateAudioMix(menu) {
     menu.screen = "menu";
     return;
   }
-  if (keys.pressed("ArrowUp")) menu.mixSel = (menu.mixSel + 2) % 3;
-  if (keys.pressed("ArrowDown")) menu.mixSel = (menu.mixSel + 1) % 3;
+  if (keys.pressed("ArrowUp")) menu.mixSel = (menu.mixSel + CHANNELS.length - 1) % CHANNELS.length;
+  if (keys.pressed("ArrowDown")) menu.mixSel = (menu.mixSel + 1) % CHANNELS.length;
   const name = CHANNELS[menu.mixSel][0];
   const step = (keys.pressed("ArrowRight") ? 1 : 0) - (keys.pressed("ArrowLeft") ? 1 : 0);
   if (step) setAudioLevels({ [name]: Math.round((getAudioLevels()[name] + step * 0.1) * 20) / 20 });
   if (mouse.pressed && mouse.x >= BAR_X - 8 && mouse.x <= BAR_X + BAR_W + 8) {
-    const i = CHANNELS.findIndex((_, i) => Math.abs(mouse.y - (110 + i * 42)) < 14);
+    const i = CHANNELS.findIndex((_, i) => Math.abs(mouse.y - rowY(i)) < 12);
     if (i >= 0) {
       menu.mixSel = i;
       setAudioLevels({ [CHANNELS[i][0]]: Math.round(((mouse.x - BAR_X) / BAR_W) * 20) / 20 });
@@ -42,9 +45,9 @@ export function drawAudioMix(menu) {
   drawText("AUDIO MIX", WIDTH / 2, 77, { align: "center", ...TEXT.panelTitle });
   const levels = getAudioLevels();
   CHANNELS.forEach(([name, label], i) => {
-    const y = 110 + i * 42;
+    const y = rowY(i);
     const selected = i === (menu.mixSel ?? 0);
-    if (selected) fillRect(164, y - 10, 312, 30, "#24563a");
+    if (selected) fillRect(164, y - 9, 312, 27, "#24563a");
     drawText(label, 170, y - 3, { color: selected ? COLORS.gold : COLORS.cream });
     drawBar(BAR_X, y + 9, BAR_W, 5, levels[name], COLORS.gold);
     drawText(`${Math.round(levels[name] * 100)}%`, 467, y - 3, { align: "right", ...TEXT.body });

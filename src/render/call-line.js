@@ -39,12 +39,12 @@ function drawHead(id, x, y, talking, now) {
   r(2, 2, 6, 6, L.skin);
   r(1, 3, 1, 3, L.skin);
   r(8, 3, 1, 3, L.skin);
-  if (id === "grog") {
+  if (id === "hale") {
     r(1, 0, 8, 2, L.hat);
     r(2, 2, 6, 1, L.band);
   } else {
     r(2, 1, 6, 2, L.hair);
-    if (id === "bunnings") r(1, 2, 1, 2, L.hair), r(8, 2, 1, 2, L.hair);
+    if (id === "ashby") r(1, 2, 1, 2, L.hair), r(8, 2, 1, 2, L.hair);
   }
   r(3, 4, 1, 1, "#1d1d22");
   r(6, 4, 1, 1, "#1d1d22");

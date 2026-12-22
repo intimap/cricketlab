@@ -10,7 +10,7 @@ import { anyLines, byCase, voiceLines } from "./lines.js";
  * booth-editor.js. Wording only: everything here reads the innings and the ball, and decides nothing.
  *
  * `pick(list)` chooses a line (presentation randomness from the scene, never the match's rng).
- * Voice order throughout: dry Bunnings, excitable Lorry, tactical Grog.
+ * Voice order throughout: dry Ashby, excitable Bramley, tactical Hale.
  */
 
 const ORDINAL = ["FIRST", "SECOND", "THIRD", "FOURTH", "FIFTH", "SIXTH", "SEVENTH", "EIGHTH", "NINTH", "TENTH"];
@@ -196,3 +196,6 @@ export function fieldCall(inn, saidKeys) {
 
 // The box speaks in capitals, names included.
 const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (_, k) => String(facts[k] ?? `{${k}}`)).toUpperCase();
+
+/** Every short outcome call ("FOUR!", "THEY RUN TWO."): said often, so the voice renders them ahead of time. */
+export const STOCK_CALLS = [...new Set(Object.values(OUTCOME).flat())].filter((t) => typeof t === "string" && !t.includes("{"));

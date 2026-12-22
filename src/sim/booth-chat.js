@@ -56,7 +56,7 @@ export function boothChat(comm, inn, rng, { fits = fitsPanel, hpd = "", lead = t
 /** Legacy callers may still supply a joke as [commentator id, text] pairs. */
 export function boothJoke(joke) {
   if (!Array.isArray(joke)) return [];
-  const ids = ["bunnings", "lorry", "grog"];
+  const ids = ["ashby", "bramley", "hale"];
   return safeBoothCalls(
     joke.map(([id, text]) => ({ who: ids.indexOf(id), text })),
     "",

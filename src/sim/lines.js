@@ -18,14 +18,14 @@ import { SITUATIONS } from "./situations.js";
  * The commentary's words, from the JSON line files in sim/lines/. Each file is a list of groups:
  *
  *   { "situation": "collapse", "case": "...", "kind": "match", "formats": ["t20"],
- *     "lines": { "bunnings": [...], "lorry": [...], "grog": [...], "any": [...] }, "replies": { ... } }
+ *     "lines": { "ashby": [...], "bramley": [...], "hale": [...], "any": [...] }, "replies": { ... } }
  *
  * A line is a string, or { "text", "formats", "when" } to narrow it: `formats` (t20, odi, test) it suits,
  * and `when` facts it needs ({ "need": [5, 6] } a range, { "left": 1 } a value). Lines under "any" go to
  * whichever voice is speaking. The situations and their facts are listed in sim/situations.js.
  *
  * A group can also hold "exchanges": a few voices in turn, each [voice, text], said one after another
- * ([["lorry", "THAT'S THE THIRD PIE THIS OVER."], ["grog", "HE MIGHT AS WELL EAT ONE."]]), or
+ * ([["bramley", "THAT'S THE THIRD PIE THIS OVER."], ["hale", "HE MIGHT AS WELL EAT ONE."]]), or
  * { "turns": [...], "formats": [...] } to narrow one to a format.
  */
 
@@ -45,7 +45,7 @@ export const LINE_FILES = {
   jokes,
   replies,
 };
-export const VOICES = ["bunnings", "lorry", "grog"];
+export const VOICES = ["ashby", "bramley", "hale"];
 export const KINDS = ["call", "shot", "bowling", "match", "players", "banter"];
 export const FORMATS = ["t20", "odi", "test"];
 

@@ -6,6 +6,9 @@ import { toggleMute, isMuted } from "../engine/audio.js";
 import { drawScorecardPages, scorecardPages, updateScorecardPages } from "./scorecard-pages.js";
 import { commentaryLevel, cycleCommentary } from "./commentary-level.js";
 import { walkoutLevel, cycleWalkouts } from "./walkout-level.js";
+import { voiceLabel, toggleVoice, voiceBox, updateVoiceBox, voicesKept, forgetVoices, onPhone } from "./voice-setting.js";
+import { speechProgress } from "../engine/speech.js";
+import { drawVoiceBox } from "../render/voice-box.js";
 import { CRT_PRESET_NAMES, crtPreset } from "../engine/crt-settings.js";
 import { CONTROL_NAMES, controlsSetting, cycleControls } from "./bat-stick.js";
 import { updatePracticeScreen, drawPracticeScreen } from "./practice-session.js";
@@ -19,6 +22,7 @@ const ITEMS = [
   "VIEW",
   "ASSIST",
   "COMMENTARY",
+  "VOICE",
   "WALK-OUTS",
   "CONTROLS",
   "SCREEN",
@@ -155,6 +159,11 @@ export class PauseMenu {
    * camera's end), "assist" (the next level), "field", "sim", "quit" or null.
    */
   update(scene) {
+    // The voice download box takes every key while it's open.
+    if (voiceBox()) {
+      updateVoiceBox();
+      return null;
+    }
     if (this.screen === "mix") {
       updateAudioMix(this);
       return null;
@@ -183,7 +192,10 @@ export class PauseMenu {
     }
 
     if (keys.pressed("Escape")) return "resume";
-    const items = this.items;
+    // REMOVE VOICES is there only while the voices are kept in this browser.
+    const items = [...this.items];
+    if (voicesKept()) items.splice(items.indexOf("VOICE") + 1, 0, "REMOVE VOICES");
+    this.shown = items;
     if (keys.pressed("ArrowUp")) this.sel = (this.sel + items.length - 1) % items.length;
     if (keys.pressed("ArrowDown")) this.sel = (this.sel + 1) % items.length;
     let chosen = keys.pressed("Enter") || keys.pressed("Space");
@@ -223,6 +235,12 @@ export class PauseMenu {
         return null;
       case "COMMENTARY":
         cycleCommentary();
+        return null;
+      case "VOICE":
+        toggleVoice();
+        return null;
+      case "REMOVE VOICES":
+        forgetVoices();
         return null;
       case "WALK-OUTS":
         cycleWalkouts();
@@ -269,10 +287,11 @@ export class PauseMenu {
       return;
     }
     fillRect(0, 0, WIDTH, 360, "rgba(0,0,0,0.45)");
-    const top = menuTop(this.items);
-    drawPanel(MENU_X, top, MENU_W, 22 + this.items.length * ROW_H + 6, "#0d2318");
+    const items = this.shown ?? this.items;
+    const top = menuTop(items);
+    drawPanel(MENU_X, top, MENU_W, 22 + items.length * ROW_H + 6, "#0d2318");
     drawText("PAUSED", WIDTH / 2, top + 7, { align: "center", ...TEXT.highlight });
-    this.items.forEach((item, i) => {
+    items.forEach((item, i) => {
       const y = top + 22 + i * ROW_H;
       const selected = i === this.sel;
       if (selected) fillRect(MENU_X + 6, y - 4, MENU_W - 12, 15, "#24563a");
@@ -285,15 +304,18 @@ export class PauseMenu {
               ? `ASSIST: ${assist}`
               : item === "COMMENTARY"
                 ? `COMMENTARY: ${commentaryLevel()}`
-                : item === "WALK-OUTS"
-                  ? `WALK-OUTS: ${walkoutLevel()}`
-                  : item === "SCREEN"
-                    ? `SCREEN: ${CRT_PRESET_NAMES[crtPreset()]}`
-                    : item === "CONTROLS"
-                      ? `CONTROLS: ${CONTROL_NAMES[controlsSetting()]}`
-                      : item;
+                : item === "VOICE"
+                  ? `VOICE: ${voiceLabel()}`
+                  : item === "WALK-OUTS"
+                    ? `WALK-OUTS: ${walkoutLevel()}`
+                    : item === "SCREEN"
+                      ? `SCREEN: ${CRT_PRESET_NAMES[crtPreset()]}`
+                      : item === "CONTROLS"
+                        ? `CONTROLS: ${CONTROL_NAMES[controlsSetting()]}`
+                        : item;
       drawText(label, WIDTH / 2, y, { align: "center", color: selected ? COLORS.gold : COLORS.cream });
     });
+    if (voiceBox()) drawVoiceBox(voiceBox(), speechProgress(), onPhone(), scene?.now ?? 0);
   }
 
   drawHelp() {

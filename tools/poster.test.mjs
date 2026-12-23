@@ -1,17 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { projectClose, setCloseEnd, setCloseLens, setFacing, viewFacing } from "../src/render/camera.js";
-import { POSTER_LENS, posterMatrix } from "../src/render/poster/lens.js";
+import { POSTER_LENS, cameraMatrix, closePinhole, pictured, pinhole, through } from "../src/render/poster/lens.js";
 import { INKS, inksFor } from "../src/render/poster/inks.js";
 import { buildScenery, canBuild, CORNER_FLOATS } from "../src/render/poster/poster-ground.js";
 import { Capsules, CAPSULE_FLOATS } from "../src/render/poster/solids.js";
 import { addFigure } from "../src/render/poster/poster-figure.js";
 import { figureJoints } from "../src/render/figures.js";
 import { PARKLANDS_MAP } from "../src/render/venue/parklands-map.js";
+import { tvPinhole, tvWideCamera } from "../src/render/venue/venue-cameras.js";
+import { follow, orbitCamera } from "../src/scenes/replay-cameras.js";
 
 /** Where the poster's matrix puts a world point on the 640 x 360 screen. */
 function printed(fromBowler, p) {
-  const m = posterMatrix(fromBowler, 0, 360);
+  const m = cameraMatrix(closePinhole(fromBowler));
   const at = (row) => m[row] * p.x + m[4 + row] * p.y + m[8 + row] * p.z + m[12 + row];
   return { x: 320 + (320 * at(0)) / at(3), y: 180 - (180 * at(1)) / at(3) };
 }
@@ -88,4 +90,40 @@ test("players differ in outline: a helmet, a hat, a beard and a build all change
     shape({ build: "stocky" }),
   ];
   assert.equal(new Set(all).size, all.length);
+});
+
+test("the poster's wide view lands where the wide camera's markers go, however it's zoomed", () => {
+  const tv = pinhole({ ...tvPinhole(), near: 850, far: 1600 });
+  const window = { zoom: 2.3, cx: 280, cy: 210 };
+  const marks = tvWideCamera();
+  const m = cameraMatrix(through(tv, window));
+  for (const [x, y, z] of [
+    [0, 0, 0],
+    [40, 0, -20],
+    [-55, 12, 60],
+  ]) {
+    const at = (row) => m[row] * x + m[4 + row] * y + m[8 + row] * z + m[12 + row];
+    const p = marks.project(x, y, z);
+    const want = { x: 320 + (p.x - window.cx) * window.zoom, y: 180 + (p.y - window.cy) * window.zoom };
+    const got = { x: 320 + (320 * at(0)) / at(3), y: 180 - (180 * at(1)) / at(3) };
+    assert.ok(Math.hypot(want.x - got.x, want.y - got.y) < 0.05, `${x},${y},${z}: ${JSON.stringify([want, got])}`);
+  }
+});
+
+test("a free camera stays inside the ground and above the grass, looking at what it's watching", () => {
+  const target = { x: 60, y: 1, z: 40 };
+  for (let yaw = 0; yaw < 6.3; yaw += 0.4)
+    for (const lift of [-1, 0, 0.6, 1.4]) {
+      const cam = orbitCamera({ target, yaw: 0, lift: 0.2, dist: 14, f: 600 }, { yaw, lift });
+      assert.ok(cam.eye.y >= 0.45);
+      assert.ok(Math.hypot(cam.eye.x, cam.eye.z - 10.06) <= 69.01 || cam.eye.y >= 16);
+      const p = pictured(cam, target);
+      assert.ok(Math.hypot(p.x - 320, p.y - 180) < 0.01);
+    }
+});
+
+test("the free camera swings the short way round to its next shot", () => {
+  const shot = (yaw) => ({ target: { x: 0, y: 1, z: 0 }, yaw, lift: 0.1, dist: 10, f: 600 });
+  const next = follow(shot(3), shot(-3), 0.05);
+  assert.ok(next.yaw > 3 && next.yaw < 3.3);
 });

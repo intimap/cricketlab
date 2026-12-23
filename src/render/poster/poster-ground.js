@@ -15,14 +15,8 @@ export const CORNER_FLOATS = 10;
 const SHIRTS = ["#efe8d4", "#c8433a", "#2f6fb0", "#f2c230", "#3a8a4a", "#efe8d4", "#d88a5a"].map(colour);
 const FACE = colour("#c89070");
 
-/** Map parts the poster can build. A ground with any others keeps the pixel look for now. */
-const BUILT = new Set(
-  ["pavilion", "terrace", "stand", "sightscreen", "bank", "scoreboard", "tents", "floodlight", "trees"].concat([
-    // Small things out of the close view's sight: left off.
-    ...["carpark", "nets", "shed", "path"],
-  ]),
-);
-export const canBuild = (map) => !!map && map.parts.every((p) => BUILT.has(p.kind));
+/** Can the poster build all of a map's parts? A ground with any others keeps the pixel look for now. */
+export const canBuild = (map) => !!map && map.parts.every((p) => !!PARTS[p.kind]);
 
 class Scenery {
   faces = [];
@@ -39,23 +33,24 @@ class Scenery {
     const v = d.map((w, i) => w - a[i]);
     let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
     const l = Math.hypot(...n) || 1;
-    // Seen from the middle of the ground, whichever way its corners were given.
+    // Facing the middle of the ground, whichever way its corners were given (the shader turns it to the camera).
     const inward = -a[0] * n[0] + (6 - a[1]) * n[1] - (a[2] - MID_PITCH) * n[2] < 0 ? -1 : 1;
     n = n.map((k) => (k / l) * inward);
     for (const p of [a, b, c, a, c, d]) this.faces.push(...p, ...n, ...rgb, paint);
   }
 
   /** A box, its front's middle at plan point `c`, facing `bearing`. */
-  block(c, bearing, w, d, y0, y1, paint) {
+  block(c, bearing, w, d, y0, y1, paint, rgb) {
     const f = frame(c, bearing);
     const [A, B, C, D] = [f.point(-w / 2, 0), f.point(w / 2, 0), f.point(w / 2, d), f.point(-w / 2, d)];
     for (const [p, q] of [
       [A, B],
       [B, C],
+      [C, D],
       [D, A],
     ])
-      this.quad(at(p, y0), at(q, y0), at(q, y1), at(p, y1), paint);
-    this.quad(at(A, y1), at(B, y1), at(C, y1), at(D, y1), paint);
+      this.quad(at(p, y0), at(q, y0), at(q, y1), at(p, y1), paint, rgb);
+    this.quad(at(A, y1), at(B, y1), at(C, y1), at(D, y1), paint, rgb);
   }
 
   roof(c, bearing, w, d, eave, ridge, paint = PAINT.brick, rgb) {
@@ -91,6 +86,7 @@ class Scenery {
 }
 
 const at = (p, y) => [p.x, y, p.z + MID_PITCH];
+const spotAt = (p) => ({ x: p.x, y: 0, z: p.z + MID_PITCH });
 
 /** Each kind of part: (scenery, part, its front's middle, the way it faces). */
 const PARTS = {
@@ -183,6 +179,44 @@ const PARTS = {
     }
   },
 };
+
+const CARS = ["#e8e8e4", "#b8bcc0", "#a83a32", "#2f4f8a", "#3e6a46", "#d8c070"].map(colour);
+const GRAVEL = colour("#c9b48a");
+/** The small things round the back, seen from the wide camera and the replays. */
+Object.assign(PARTS, {
+  carpark(s, p) {
+    const span = (p.to - p.from + 360) % 360;
+    for (let r = p.r0 + 3; r < p.r1 - 1; r += 6) {
+      const bays = Math.floor((((span * Math.PI) / 180) * r) / 2.6);
+      for (let k = 0; k < bays; k++) {
+        if (s.dice() < 0.3) continue;
+        const b = p.from + ((k + 0.5) * 2.6 * 180) / (Math.PI * r);
+        const rgb = CARS[Math.floor(s.dice() * CARS.length)];
+        s.block(polar(b, r - 2.1), b + 180, 1.8, 4.2, 0.1, 0.95, PAINT.kit, rgb);
+        s.block(polar(b, r - 0.9), b + 180, 1.6, 2, 0.95, 1.45, PAINT.dark);
+      }
+    }
+  },
+  nets(s, p) {
+    const lanes = p.lanes ?? 3;
+    const span = (p.to - p.from + 360) % 360;
+    for (let k = 0; k <= lanes; k++) {
+      const b = p.from + (span * k) / lanes;
+      for (let r = p.r0; r <= p.r1; r += 4) s.post(polar(b, r), 0.07, 3.2, 0.07, PAINT.dark);
+      const rail = (r) => ({ ...spotAt(polar(b, r)), y: 3.2 });
+      s.capsules.add(rail(p.r0), 0.07, rail(p.r1), 0.07, PAINT.dark);
+    }
+  },
+  shed(s, p, c, way) {
+    s.block(c, way, p.width, p.depth, 0, 2.6, PAINT.brick);
+    s.roof(c, way, p.width, p.depth, 2.6, 4, PAINT.dark);
+  },
+  path(s, p) {
+    const f = frame(polar(p.bearing, p.r0), p.bearing);
+    const [w, d] = [p.width / 2, p.r1 - p.r0];
+    s.quad(...[f.point(-w, 0), f.point(w, 0), f.point(w, -d), f.point(-w, -d)].map((q) => at(q, 0.03)), PAINT.kit, GRAVEL);
+  },
+});
 
 /** The ground from its map: { faces, corners, capsules }, the way it lies when the bowling is from end 0. */
 export function buildScenery(map) {

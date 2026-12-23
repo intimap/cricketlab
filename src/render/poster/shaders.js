@@ -1,3 +1,4 @@
+import { CIRCLE } from "../venue/venue-field.js";
 import { INKS } from "./inks.js";
 import { PAINT } from "./solids.js";
 
@@ -40,14 +41,14 @@ void main() {
 }`;
 
 const PRINT = `
-uniform vec3 light; uniform float soft, lampsLit;
+uniform vec3 light; uniform float soft, lampsLit, farFrom;
 // What a surface looks like in the light (x) and out of it.
 void tones(int paint, vec3 own, vec3 at, out vec3 lit, out vec3 shaded) {
   if (paint == PAINT_kit) { lit = own * inks[INK_tint]; shaded = mix(own * 0.62, inks[INK_shade], 0.42); }
   else if (paint == PAINT_paper) { lit = inks[INK_paper]; shaded = inks[INK_cool]; }
   else if (paint == PAINT_wood) { lit = inks[INK_wood]; shaded = inks[INK_rust]; }
   else if (paint == PAINT_leaf) {
-    bool far = length(at.xz - vec2(0.0, 10.0)) > 95.0;
+    bool far = length(at.xz - vec2(0.0, 10.0)) > farFrom;
     lit = far ? inks[INK_far] : inks[INK_leaf]; shaded = far ? inks[INK_farShade] : inks[INK_pine]; }
   else if (paint == PAINT_brick) { lit = inks[INK_brick]; shaded = inks[INK_navy]; }
   else if (paint == PAINT_lamp) { lit = mix(inks[INK_cool], vec3(1.0, 0.98, 0.84), lampsLit); shaded = lit; }
@@ -58,64 +59,103 @@ void tones(int paint, vec3 own, vec3 at, out vec3 lit, out vec3 shaded) {
   shaded = mix(shaded, lit, soft * 0.6);
 }`;
 
+/** Shadows: the players' map, close round the play, and the whole ground's (stands, trees, floodlights). */
+const SHADE = `
+uniform highp sampler2DShadow shadows, ground; uniform mat4 lightView, groundView; uniform vec3 eye;
+bool inLight(highp sampler2DShadow map, mat4 view, vec3 at) {
+  vec3 q = (view * vec4(at, 1.0)).xyz * 0.5 + 0.5;
+  if (any(lessThan(q, vec3(0.0))) || any(greaterThan(q, vec3(1.0)))) return true;
+  return texture(map, vec3(q.xy, q.z - 0.0008)) > 0.5;
+}
+// The side of a surface we're looking at.
+vec3 facing(vec3 n) { n = normalize(n); return dot(n, eye - world) < 0.0 ? -n : n; }`;
+
+/** What a point is in the light and out of it, turf and all: `turf` is true on the ground. */
+const SURFACE = `
+#define CIRCLE ${CIRCLE.toFixed(2)}
+uniform vec4 rough[6]; uniform float roughness[6]; uniform float cracks;
+// A painted line at distance d from its middle, w either side: never thinner than the picture can show.
+float line(float d, float w, float px) { float e = max(w, px * 0.6); return 1.0 - smoothstep(e - px * 0.5, e + px * 0.5, abs(d)); }
+bool surface(int paint, vec3 own, vec3 at, out vec3 lit, out vec3 shaded) {
+  if (paint != PAINT_turf) { tones(paint, own, at, lit, shaded); return false; }
+  vec2 p = at.xz; vec2 q = abs(p - vec2(0.0, 10.06));
+  vec2 px = fwidth(p); float r = length(p - vec2(0.0, 10.06)); float pr = max(px.x, px.y);
+  shaded = inks[INK_turfShade];
+  lit = mod(floor((p.x + 1.8) / 3.6), 2.0) < 0.5 ? inks[INK_grass] : inks[INK_stripe];
+  float paper = 0.0;
+  if (r > 66.0) lit = mix(inks[INK_stripe], inks[INK_turfShade], 0.35);
+  if (q.x < 1.53 && q.y < 11.3) {
+    lit = inks[INK_pitch]; shaded = inks[INK_pitchShade];
+    // Worn ends, footmarks and cracks, in one more ink; from far off, too fine to print.
+    float near = 1.0 - smoothstep(0.03, 0.12, pr);
+    float worn = 0.16 * smoothstep(1.4, 0.4, abs(q.y - 8.2)) * step(q.x, 0.8);
+    for (int i = 0; i < 6; i++) if (p.x > rough[i].x && p.x < rough[i].y && p.y > rough[i].z && p.y < rough[i].w) worn += roughness[i] * 0.5;
+    float fleck = noise(p * vec2(26.0, 9.0)) * 0.6 + noise(p * vec2(9.0, 4.0) + 7.0) * 0.4;
+    if (fleck < 0.2 + worn * 0.75) lit = mix(lit, inks[INK_worn], near);
+    float crack = abs(noise(p * vec2(2.4, 0.9) + 3.0) - 0.5);
+    if (cracks > 0.0 && crack < 0.008 + 0.006 * noise(p * 6.0)) lit = mix(lit, shaded, near);
+  }
+  // The creases, the fielding circle and the rope.
+  float w = 0.03;
+  if (q.x < 1.83) paper = max(paper, line(q.y - 8.84, w, px.y));
+  if (q.x < 1.32) paper = max(paper, line(q.y - 10.06, w, px.y));
+  if (q.y > 8.84 && q.y < 11.28) paper = max(paper, line(q.x - 1.32, w, px.x));
+  paper = max(paper, 0.55 * line(r - CIRCLE, 0.05, pr));
+  paper = max(paper, line(r - 66.17, 0.17, pr));
+  lit = mix(lit, inks[INK_paper], paper); shaded = mix(shaded, inks[INK_cool], paper);
+  shaded = mix(shaded, lit, soft * 0.6);
+  return true;
+}`;
+
 /** The scenery, printed once into two sheets: as it is, and as the turf looks where someone's shadow falls. */
 export const SCENERY_FRAGMENT = `
 in vec3 world; in vec3 normal; flat in vec4 ink;
 layout(location = 0) out vec4 plain; layout(location = 1) out vec4 inShadow;
-${COMMON}${PRINT}
-uniform vec4 rough[6]; uniform float roughness[6]; uniform float cracks;
-float nearLine(float d, float w) { return step(abs(d), w); }
+${COMMON}${PRINT}${SHADE}${SURFACE}
 void main() {
-  int paint = int(ink.w + 0.5);
-  vec3 lit, shaded;
-  if (paint != PAINT_turf) {
-    tones(paint, ink.rgb, world, lit, shaded);
-    vec3 c = dot(normalize(normal), light) > 0.08 ? lit : shaded;
-    plain = vec4(c, 1.0); inShadow = vec4(c, 0.0);
-    return;
-  }
-  vec2 p = world.xz; vec2 q = abs(p - vec2(0.0, 10.06));
-  float r = length(p - vec2(0.0, 10.06));
-  float w = 0.03;
-  bool strip = q.x < 1.53 && q.y < 11.3;
-  bool line = (q.x < 1.83 && nearLine(q.y - 8.84, w) > 0.0) || (q.x < 1.32 && nearLine(q.y - 10.06, w) > 0.0)
-    || (nearLine(q.x - 1.32, w) > 0.0 && q.y > 8.84 && q.y < 11.28);
-  shaded = inks[INK_turfShade];
-  if (r > 66.0) lit = r < 66.35 ? inks[INK_paper] : mix(inks[INK_stripe], inks[INK_turfShade], 0.35);
-  else if (line) { lit = inks[INK_paper]; shaded = inks[INK_cool]; }
-  else if (strip) {
-    lit = inks[INK_pitch]; shaded = inks[INK_pitchShade];
-    // Worn ends, footmarks and cracks, in one more ink.
-    float worn = 0.16 * smoothstep(1.4, 0.4, abs(q.y - 8.2)) * step(q.x, 0.8);
-    for (int i = 0; i < 6; i++) if (p.x > rough[i].x && p.x < rough[i].y && p.y > rough[i].z && p.y < rough[i].w) worn += roughness[i] * 0.5;
-    float fleck = noise(p * vec2(26.0, 9.0)) * 0.6 + noise(p * vec2(9.0, 4.0) + 7.0) * 0.4;
-    if (fleck < 0.2 + worn * 0.75) lit = inks[INK_worn];
-    float crack = abs(noise(p * vec2(2.4, 0.9) + 3.0) - 0.5);
-    if (cracks > 0.0 && crack < 0.008 + 0.006 * noise(p * 6.0)) lit = shaded;
-  }
-  else lit = mod(floor((p.x + 1.8) / 3.6), 2.0) < 0.5 ? inks[INK_grass] : inks[INK_stripe];
-  shaded = mix(shaded, lit, soft * 0.6);
-  plain = vec4(lit, 1.0); inShadow = vec4(shaded, 1.0);
+  vec3 lit, shaded, n = facing(normal);
+  bool turf = surface(int(ink.w + 0.5), ink.rgb, world, lit, shaded);
+  bool on = dot(n, light) > 0.08 && inLight(ground, groundView, world + n * 0.3);
+  plain = vec4(on ? lit : shaded, 1.0); inShadow = vec4(turf ? shaded : plain.rgb, turf ? 1.0 : 0.0);
 }`;
 
-/** The sky, printed under the scenery: a great flat sun with rays, and long bars of cloud. `span`: rows shown. */
+/** The scenery for a moving camera, printed afresh each frame with everyone's shadows. */
+export const MOVING_FRAGMENT = `
+in vec3 world; in vec3 normal; flat in vec4 ink; out vec4 colour;
+${COMMON}${PRINT}${SHADE}${SURFACE}
+void main() {
+  vec3 lit, shaded, n = facing(normal);
+  bool turf = surface(int(ink.w + 0.5), ink.rgb, world, lit, shaded);
+  bool on = dot(n, light) > 0.08 && inLight(ground, groundView, world + n * 0.3);
+  if (on && turf) on = inLight(shadows, lightView, world);
+  colour = vec4(on ? lit : shaded, 1.0);
+}`;
+
+/**
+ * The sky, printed under the scenery: a great flat sun with rays, and long bars of cloud, fixed in the world.
+ * `span`: the frame's rows shown; `lens`: focal length and centre (px); `way`: which end the sun's over.
+ */
 export const SKY_FRAGMENT = `
 in vec2 uv; layout(location = 0) out vec4 plain; layout(location = 1) out vec4 inShadow;
 ${COMMON}
-uniform vec4 lens; uniform vec2 span; uniform float cloudy, stars;
+uniform vec3 lens, right, up, forward; uniform vec2 span; uniform float cloudy, stars, way;
 void main() {
   vec2 px = vec2(uv.x * 640.0, span.x + (1.0 - uv.y) * span.y);
-  vec2 s = vec2(px.x - 320.0, lens.x - px.y) / lens.y;
+  vec3 d = right * (px.x - lens.y) / lens.x + up * (lens.z - px.y) / lens.x + forward;
+  d.xz *= way;
+  float round = atan(d.x, d.z);
+  vec2 s = vec2(round, d.y / length(d.xz));
   vec3 c = inks[INK_sky];
   vec2 off = s - vec2(-0.225, 0.1);
-  float d = length(off);
+  float far = length(off);
   if (fract(atan(off.y, off.x) * 22.0 / 6.2831853 + 0.25) > 0.5) c = inks[INK_rays];
-  if (stars > 0.0 && d > 0.2) { vec2 cell = floor(px / 9.0); vec2 at = (cell + 0.2 + 0.6 * vec2(hash(cell), hash(cell + 5.0))) * 9.0;
-    if (hash(cell + 11.0) > 0.86 && length(px - at) < 0.9) c = mix(c, inks[INK_paper], stars); }
-  if (d < 0.135) c = inks[INK_halo];
-  if (d < 0.098) c = inks[INK_sun];
+  if (stars > 0.0 && far > 0.2) { vec2 grid = s * 66.0; vec2 cell = floor(grid); vec2 at = cell + 0.2 + 0.6 * vec2(hash(cell), hash(cell + 5.0));
+    if (hash(cell + 11.0) > 0.86 && length(grid - at) < 0.1) c = mix(c, inks[INK_paper], stars); }
+  if (far < 0.135) c = inks[INK_halo];
+  if (far < 0.098) c = inks[INK_sun];
   float row = s.y * 34.0;
-  float bar = noise(vec2(s.x * 5.0 + floor(row) * 9.0, floor(row) * 5.0));
+  // Noise round a circle, so the bars join up behind you.
+  float bar = noise(vec2(cos(round), sin(round)) * 5.0 + floor(row) * vec2(9.0, 5.0) + 40.0);
   if (s.y > 0.03 && bar + cloudy > 0.66 + 0.25 * abs(fract(row) - 0.5) * 2.0) c = inks[INK_cloud];
   plain = vec4(c, 1.0); inShadow = vec4(c, 0.0);
 }`;
@@ -145,20 +185,16 @@ void main() {
 /** The players, bats, stumps and ball. */
 export const PEOPLE_FRAGMENT = `
 in vec3 world; in vec3 normal; flat in vec4 ink; out vec4 colour;
-${COMMON}${PRINT}
-uniform highp sampler2DShadow shadows; uniform mat4 lightView; uniform float hatch;
+${COMMON}${PRINT}${SHADE}
+uniform float hatch, push;
 void main() {
   int paint = int(ink.w + 0.5);
   if (paint == PAINT_hatched && mod(gl_FragCoord.x + gl_FragCoord.y, hatch) < hatch * 0.45) discard;
   vec3 lit, shaded;
   tones(paint, ink.rgb, world, lit, shaded);
   vec3 n = normalize(normal);
-  float on = step(0.05, dot(n, light));
-  if (on > 0.5) {
-    vec3 q = (lightView * vec4(world + n * 0.035, 1.0)).xyz * 0.5 + 0.5;
-    if (all(greaterThan(q, vec3(0.0))) && all(lessThan(q, vec3(1.0)))) on = step(0.5, texture(shadows, vec3(q.xy, q.z - 0.0008)));
-  }
-  colour = vec4(on > 0.5 ? lit : shaded, 1.0);
+  bool on = dot(n, light) > 0.05 && inLight(shadows, lightView, world + n * push) && inLight(ground, groundView, world + n * 0.3);
+  colour = vec4(on ? lit : shaded, 1.0);
 }`;
 
 /** The paper, made once: how far the ink's edge wanders (rg), where it misses (b) and the drag of the press (a). */

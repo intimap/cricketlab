@@ -216,14 +216,7 @@ export function drawWide(scene) {
           { ...field, ...set },
           scene.kitBowl,
         );
-        if (scene.phase === "fieldEdit") {
-          drawText(place.name.toUpperCase(), x, y + 3, {
-            align: "center",
-            color: i === scene.dragIdx ? COLORS.gold : COLORS.cream,
-            shadow: COLORS.shade,
-            font: "field",
-          });
-        }
+        if (scene.phase === "fieldEdit") drawPlaceName(place, i === scene.dragIdx, x, y);
       });
     });
     if (!jog) {
@@ -246,10 +239,30 @@ export function drawWide(scene) {
   // Back to front.
   sprites.sort((a, b) => a.y - b.y);
   for (const s of sprites) s.draw();
-  if (live) drawSledges(scene, live);
-  if (live) drawChirp(scene, live);
-  if (live) drawInvolved(live);
+  drawWideLabels(scene);
   setShadowCast(null);
+}
+
+/** The words over the players with the ball in play: what's said, and who's in the thick of it. */
+export function drawWideLabels(scene) {
+  const live = scene.cur?.play?.live;
+  if (!live) return;
+  drawSledges(scene, live);
+  drawChirp(scene, live);
+  drawInvolved(live);
+}
+
+/** Placing the field: each place's name under its fielder, the one picked up in gold. */
+export function drawPlaceNames(scene) {
+  scene.inn.placements.forEach((place, i) => {
+    const p = projectWide(place.pos.x, 0, place.pos.z);
+    drawPlaceName(place, i === scene.dragIdx, p.x, p.y);
+  });
+}
+
+function drawPlaceName(place, picked, x, y) {
+  const color = picked ? COLORS.gold : COLORS.cream;
+  drawText(place.name.toUpperCase(), x, y + 3, { align: "center", color, shadow: COLORS.shade, font: "field" });
 }
 
 /** The way along the pitch, on screen, towards `end` from a batter at `pos`: a unit vector. */

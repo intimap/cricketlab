@@ -16,45 +16,102 @@ export const POSTER_LENS = Object.freeze({
   widen: false,
 });
 
-const NEAR = 0.3;
-const FAR = 600;
-
-/** Where that camera is and which way it looks: +1 up the pitch from the striker's end, -1 from the bowler's. */
-export function posterEye(fromBowler) {
-  const back = POSTER_LENS.cameraZ;
-  return fromBowler ? { x: 0, y: EYE_HEIGHT, z: PITCH_LENGTH + back, way: -1 } : { x: 0, y: EYE_HEIGHT, z: -back, way: 1 };
-}
+const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+const cross = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
+const less = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+const length = (a) => Math.hypot(a.x, a.y, a.z) || 1;
+const scaled = (a, k) => ({ x: a.x * k, y: a.y * k, z: a.z * k });
 
 /**
- * World to clip space (column-major, for WebGL), showing `rows` rows of the 640-wide screen from row `top`.
- * The eye doesn't pitch: rows just slide, so a tilt is a different `top`.
+ * A camera as the printer takes it: its eye and axes in the world (unit vectors), its focal length and the
+ * point it's centred on in the 640 x 360 frame (px), and how near and far it sees (m).
  */
-export function posterMatrix(fromBowler, top, rows) {
-  const { y, z, way } = posterEye(fromBowler);
-  const sx = (FOCAL / 320) * way;
-  const sy = (FOCAL * 2) / rows;
-  const shift = 1 - ((POSTER_LENS.horizonY - top) * 2) / rows;
-  const a = (FAR + NEAR) / (FAR - NEAR);
-  const b = (-2 * FAR * NEAR) / (FAR - NEAR);
-  // Depth along the camera's way is d = way * (z - eye.z).
-  const d0 = -way * z;
-  return new Float32Array([sx, 0, 0, 0, 0, sy, 0, 0, 0, way * shift, way * a, way, 0, d0 * shift - y * sy, d0 * a + b, d0]);
+export function pinhole({ eye, forward, right, f, cx = 320, cy = 180, near = 0.3, far = 600 }) {
+  return { eye, forward, right, up: cross(forward, right), f, cx, cy, near, far };
 }
 
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+/** That close camera: up the pitch from the striker's end, or down it from the bowler's. */
+export function closePinhole(fromBowler) {
+  const back = POSTER_LENS.cameraZ;
+  const way = fromBowler ? -1 : 1;
+  return pinhole({
+    eye: { x: 0, y: EYE_HEIGHT, z: fromBowler ? PITCH_LENGTH + back : -back },
+    forward: { x: 0, y: 0, z: way },
+    right: { x: way, y: 0, z: 0 },
+    f: FOCAL,
+    cy: POSTER_LENS.horizonY,
+  });
+}
+
+/** A camera at `eye` looking at `target`, level. */
+export function lookFrom(eye, target, f = FOCAL, cy = 180) {
+  const to = less(target, eye);
+  const forward = scaled(to, 1 / length(to));
+  const flat = Math.hypot(forward.x, forward.z) || 1;
+  return pinhole({ eye, forward, right: { x: forward.z / flat, y: 0, z: -forward.x / flat }, f, cy });
+}
+
+/** The part of a camera's frame a turning, zooming window shows (render/camera.js setWideView). */
+export const through = (cam, v) => ({
+  ...cam,
+  f: cam.f * v.zoom,
+  cx: (cam.cx - v.cx) * v.zoom + 320,
+  cy: (cam.cy - v.cy) * v.zoom + 180,
+});
+
+/** How far in front of a camera a point is (m), and how many screen px a metre is there. */
+export const depthOf = (cam, p) => dot(less(p, cam.eye), cam.forward);
+export const pixelsPerMetre = (cam, p) => cam.f / Math.max(cam.near, depthOf(cam, p));
+
+/** Where a camera shows a point: { x, y, depth } in the 640 x 360 frame, or null behind it. */
+export function pictured(cam, p) {
+  const d = less(p, cam.eye);
+  const depth = dot(d, cam.forward);
+  if (depth < cam.near) return null;
+  return { x: cam.cx + (cam.f * dot(d, cam.right)) / depth, y: cam.cy - (cam.f * dot(d, cam.up)) / depth, depth };
+}
+
+/** Where on the ground (y = 0) frame point (x, y) looks, no further off than `most` m. */
+export function groundUnder(cam, x, y, most) {
+  const a = (x - cam.cx) / cam.f;
+  const b = (cam.cy - y) / cam.f;
+  const { eye, forward, right, up } = cam;
+  const ray = (k) => right[k] * a + up[k] * b + forward[k];
+  const t = ray("y") < -1e-4 ? Math.min(most, -eye.y / ray("y")) : most;
+  return { x: eye.x + ray("x") * t, y: 0, z: eye.z + ray("z") * t };
+}
+
+/** World to clip space (column-major, for WebGL), showing `rows` rows of the 640-wide frame from row `top`. */
+export function cameraMatrix(cam, top = 0, rows = 360) {
+  const { eye, right, up, forward, near, far } = cam;
+  const sx = cam.f / 320;
+  const sy = (cam.f * 2) / rows;
+  const shiftX = cam.cx / 320 - 1;
+  const shiftY = 1 - ((cam.cy - top) * 2) / rows;
+  const a = (far + near) / (far - near);
+  const m = [];
+  for (const k of ["x", "y", "z"])
+    m.push(sx * right[k] + shiftX * forward[k], sy * up[k] + shiftY * forward[k], a * forward[k], forward[k]);
+  const depth = -dot(eye, forward);
+  m.push(-sx * dot(eye, right) + shiftX * depth, -sy * dot(eye, up) + shiftY * depth);
+  m.push(a * depth - (2 * far * near) / (far - near), depth);
+  return new Float32Array(m);
+}
+
 export const unit = (a) => {
   const l = Math.hypot(...a) || 1;
   return a.map((v) => v / l);
 };
+const dots = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const crossed = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
 /** The view from the light (a unit vector towards it): a box `half` metres each way round `centre`. */
 export function lightMatrix(light, centre, half) {
   const ahead = light.map((v) => -v);
-  const right = unit(cross([0, 1, 0], ahead));
-  const up = cross(ahead, right);
+  const right = unit(crossed([0, 1, 0], ahead));
+  const up = crossed(ahead, right);
   const m = [];
   for (let i = 0; i < 3; i++) m.push(right[i] / half, up[i] / half, ahead[i] / half, 0);
-  m.push(-dot(right, centre) / half, -dot(up, centre) / half, -dot(ahead, centre) / half, 1);
+  m.push(-dots(right, centre) / half, -dots(up, centre) / half, -dots(ahead, centre) / half, 1);
   return new Float32Array(m);
 }

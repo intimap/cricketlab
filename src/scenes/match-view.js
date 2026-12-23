@@ -23,7 +23,9 @@ import { drawBooth, boothShowing } from "../render/booth.js";
 import { drawBallTrail, drawPitchReticle } from "../render/ball-trail.js";
 import { shakeOffset, pulseScale } from "./match-feedback.js";
 import { closeCast, nonStrikerAcross, ballPosition, ballPast, stumpsBroken } from "./close-cast.js";
-import { drawPoster, posterShown } from "./poster-view.js";
+import { drawPoster } from "./poster-view.js";
+import { drawPosterField, labelCamera } from "./poster-field.js";
+import { posterOn } from "./poster-press.js";
 import { POSTER_LENS } from "../render/poster/lens.js";
 import { HUD_Y, drawScoreBar, drawScoreBox, drawMiniMap, drawBanners } from "../render/hud.js";
 import { drawCallLine } from "../render/call-line.js";
@@ -31,7 +33,7 @@ import { drawPracticeBar } from "../render/practice-bar.js";
 import { practiceBarOf } from "./practice-session.js";
 import { drawStriker } from "./match-striker.js";
 import { NEAR_PIXELS_PER_METRE, walkInShare, runnerSpot } from "./match-positions.js";
-import { drawWide } from "./match-wide.js";
+import { drawWide, drawWideLabels, drawPlaceNames } from "./match-wide.js";
 import { gradeFrame } from "../render/lighting.js";
 import { castShadows, closeStreak, lightFigures } from "./match-shadows.js";
 import { showingWide, SPEED_GUN_MAX_H, drawPanels, drawFeedback } from "./match-panels.js";
@@ -71,17 +73,18 @@ export function drawPicture(scene) {
   setShadowStretch(scene.light.shadow.stretch);
   // The sim's positions are in the striker's frame; the camera mirrors them back for a left-hander.
   setFacing(scene.facing);
-  setCloseLens(posterShown(scene) ? POSTER_LENS : null);
+  setCloseLens(posterOn(scene) ? POSTER_LENS : null);
   lightFigures(scene, showingWide(scene));
   // A walk-out through the gate camera draws its own picture (scenes/walk-out.js).
   if (scene.phase === "walkout" && drawWalkOutPicture(scene)) return;
-  if (showingWide(scene)) drawWide(scene);
+  if (posterOn(scene) && (scene.camera || showingWide(scene))) drawPosterWide(scene);
+  else if (showingWide(scene)) drawWide(scene);
   else {
     // Without cast silhouettes (SIMPLE effects) the close figures' shadows streak away from the sun too.
     setShadowCast(closeStreak(scene));
     // Tilted up after a skied ball (scenes/close-tilt.js): the picture moved down, more sky over it.
     const tilt = tiltPx(scene);
-    if (posterShown(scene)) return drawPosterClose(scene, tilt);
+    if (posterOn(scene)) return drawPosterClose(scene, tilt);
     if (tilt) {
       fillTiltSky(closeArt(scene), tilt);
       ctx.save();
@@ -160,14 +163,15 @@ export function drawMatch(scene) {
 /** A replay (scenes/replay.js): the taped ball from another angle, with the box still talking over it. */
 function drawReplay(scene) {
   const shown = replayScene(scene);
-  const restore = shown.side ? borrowWideCamera(SIDE_CAMERA, shown.side.window) : null;
+  const [camera, window] = shown.camera ? labelCamera(shown.camera) : [SIDE_CAMERA, shown.side?.window];
+  const restore = shown.camera || shown.side ? borrowWideCamera(camera, window) : null;
   drawPicture(shown);
   restore?.();
   if (!underlaid()) gradeFrame(ctx, scene.light);
   if (raining(scene)) drawRain(scene.now);
   const booth = boothShowing(scene.booth, scene.now);
   if (booth) drawBooth(scene.booth, scene.now, scene.commentary);
-  drawReplayOverlay(scene.now, replayAngle(scene));
+  drawReplayOverlay(scene.now, replayAngle(scene), !!shown.camera);
 }
 
 // --- Close view: the broadcast angle down the pitch. ---
@@ -251,6 +255,13 @@ function drawClose(scene) {
   castShadows(scene, sprites);
   for (const s of sprites) s.draw();
   if (miniMapShown(scene)) drawCloseMap(scene);
+}
+
+/** The poster's wide view, or a replay's free camera, under the words over the players. */
+function drawPosterWide(scene) {
+  drawPosterField(scene);
+  if (scene.phase === "fieldEdit") drawPlaceNames(scene);
+  drawWideLabels(scene);
 }
 
 /** The poster's close view (scenes/poster-view.js) under the same markers, ring and mini-map. */

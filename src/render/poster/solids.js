@@ -46,6 +46,18 @@ export class Capsules {
     this.count = 0;
   }
 
+  /** Everything added since the list held `from`, `k` times as big about the ground at `foot`. */
+  swell(from, foot, k) {
+    const d = this.data;
+    for (let i = from * CAPSULE_FLOATS; i < this.count * CAPSULE_FLOATS; i += CAPSULE_FLOATS)
+      for (const end of [i, i + 4]) {
+        d[end] = foot.x + (d[end] - foot.x) * k;
+        d[end + 1] *= k;
+        d[end + 2] = foot.z + (d[end + 2] - foot.z) * k;
+        d[end + 3] *= k;
+      }
+  }
+
   /** From `a` (radius ra) to `b` (radius rb); `wide` times as broad along `side`. */
   add(a, ra, b, rb, paint, rgb = NONE, side = null, wide = 1) {
     const i = this.count * CAPSULE_FLOATS;

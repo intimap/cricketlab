@@ -3,6 +3,7 @@ import { drawText, textWidth } from "../engine/text.js";
 import { wideViewNow } from "../render/camera.js";
 import { bowlingEndOf, gateOf } from "../render/venue/venue-map.js";
 import { HI_REGION, venueGround } from "../render/venue/venue-build.js";
+import { posterOn } from "./poster-press.js";
 import { directWide } from "./wide-director.js";
 
 /**
@@ -25,7 +26,9 @@ export function venueArt(scene, pitch) {
  * camera before anything reads the wide view's projection (field placing, the drawing).
  */
 export function updateVenue(scene, dt) {
-  scene.groundArt?.work?.(WORK_MS, venueWants(scene));
+  // The POSTER look draws its own ground: only the gate's picture is still wanted (scenes/walk-out.js).
+  const wants = venueWants(scene);
+  scene.groundArt?.work?.(WORK_MS, posterOn(scene) ? wants.filter(([view]) => view === "gate") : wants);
   directWide(scene, dt);
 }
 

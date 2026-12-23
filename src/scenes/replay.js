@@ -3,6 +3,8 @@ import { setWideView, viewFacing, wideViewNow } from "../render/camera.js";
 import { bowlingEnd } from "./venue-view.js";
 import { sidePart, sideWindow, sideBroken } from "./replay-side.js";
 import { toReturn } from "./walk-out.js";
+import { posterOn } from "./poster-press.js";
+import { follow, orbitCamera, replayShot, shotKey, turnCamera } from "./replay-cameras.js";
 
 /**
  * Replays. Every frame of a ball (the run-up's end, the flight, the moment after) is taped as what's drawn:
@@ -10,7 +12,8 @@ import { toReturn } from "./walk-out.js";
  * a six, a drop or a near run-out is then shown again from another angle: the close view from the other end in
  * slow motion, and the wide view pulled in on the ball; then, for a run-out, a stumping, an lbw or a bowled,
  * side on at half speed (scenes/replay-side.js). Looking only: the match isn't touched, and nothing
- * here uses the match's dice. Space, Enter or a tap skips it.
+ * here uses the match's dice. Space, Enter or a tap skips it. In the POSTER look the camera is free
+ * (scenes/replay-cameras.js), and the arrows or a drag turn it.
  */
 
 /** Taping: which phases, and the most kept (s). */
@@ -114,14 +117,31 @@ export function replayOrReturn(scene) {
     return;
   }
   // The side-on look after the rest, once that picture's been drawn for this end.
-  const side = scene.groundArt?.sideFor?.(bowlingEnd(scene)) ? sidePart(frames, rec) : null;
+  const side = posterOn(scene) || scene.groundArt?.sideFor?.(bowlingEnd(scene)) ? sidePart(frames, rec) : null;
   if (side) {
     const from = Math.max(side.from, frames[0].now);
     const to = Math.min(side.to, frames.at(-1).now);
     if (to - from > 0.4) parts.push([from, to, side]);
   }
-  scene.replay = { frames, parts, part: 0, at: parts[0][0], view: scene.view };
+  const last = frames.at(-1).cur;
+  scene.replay = {
+    frames,
+    parts,
+    facing: last.delivery?.facing ?? scene.facing,
+    inn: innAsItWas(scene.inn, last),
+    part: 0,
+    at: parts[0][0],
+    view: scene.view,
+  };
   scene.setPhase("replay");
+}
+
+/** The innings with the batters at the ends they were at for the ball: by now they may have crossed, or one's out. */
+function innAsItWas(inn, cur) {
+  const pair = cur.play?.live?.runners?.map((r) => r.bat);
+  if (!pair) return inn;
+  const was = { striker: pair[0], nonStriker: pair[1] };
+  return Object.create(inn, Object.fromEntries(Object.entries(was).map(([k, value]) => [k, { value }])));
 }
 
 /** One frame of the replay: the tape's clock moves on (slower close in), Space, Enter or a tap skips it. */
@@ -129,12 +149,25 @@ export function updateReplay(scene, dt) {
   const r = scene.replay;
   const frame = frameAt(r);
   r.at += dt * (frame?.view === "close" || r.parts[r.part][2] ? SLOW : 1);
-  const skip = scene.phaseT > SKIP_AFTER && (keys.pressed("Space") || keys.pressed("Enter") || mouse.pressed);
+  const free = posterOn(scene);
+  const tapped = free ? turnCamera(r, dt) : mouse.pressed;
+  const skip = scene.phaseT > SKIP_AFTER && (keys.pressed("Space") || keys.pressed("Enter") || tapped);
   if (r.at > r.parts[r.part][1]) {
     r.part++;
     if (r.part < r.parts.length) r.at = r.parts[r.part][0];
   }
+  if (free && r.part < r.parts.length) flyCamera(scene, r);
   if (skip || r.part >= r.parts.length) endReplay(scene);
+}
+
+/** Move the free camera on to where the replay's clock is. */
+function flyCamera(scene, r) {
+  const f = frameAt(r);
+  const key = shotKey(r.part, f);
+  const want = replayShot(f, r.facing, r.parts[r.part][2]?.focus ?? null, scene.closeEnd);
+  r.orbit = follow(r.shot === key ? r.orbit : null, want, Math.max(0, r.at - (r.flownAt ?? r.at)));
+  r.shot = key;
+  r.flownAt = r.at;
 }
 
 function endReplay(scene) {
@@ -179,7 +212,17 @@ export function replayScene(scene) {
     replaying: true,
   });
   Object.defineProperty(shown, "closeEnd", { value: scene.closeEnd === "bat" ? "bowl" : "bat" });
+  // The batter's hand is known before the ball's bowled: the next one in may be the other way round.
+  Object.defineProperty(shown, "facing", { value: r.facing });
+  Object.defineProperty(shown, "inn", { value: r.inn });
   const side = r.parts[r.part]?.[2];
+  if (r.orbit && posterOn(scene)) {
+    shown.camera = orbitCamera(r.orbit, r.turn);
+    // The light stays where it was over the live view, except square on.
+    shown.lightWay = 1;
+    if (side) shown.side = { broken: sideBroken(side, f.now) };
+    return shown;
+  }
   if (side) {
     // Side on: drawn through the borrowed camera (scenes/match-view.js), with the stumps as they are then.
     shown.view = "wide";

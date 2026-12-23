@@ -1,16 +1,25 @@
 import { context, program, texture, target, FULLSCREEN } from "../../engine/gl.js";
 import { CAPSULE_FLOATS, Capsules, capsuleMesh } from "./solids.js";
 import { buildScenery, CORNER_FLOATS } from "./poster-ground.js";
-import { POSTER_LENS, posterEye, posterMatrix, lightMatrix, unit } from "./lens.js";
+import { POSTER_LENS, cameraMatrix, closePinhole, lightMatrix, unit } from "./lens.js";
+import { MID_PITCH } from "../../sim/geometry.js";
 import * as shaders from "./shaders.js";
 
 /**
- * The poster look's printer, on the graphics card. The scenery is printed once for each view and kept (with
- * its depth), so a frame only lays that sheet down, adds the players' shadows and draws the players on top.
+ * The poster look's printer, on the graphics card. For the close view, whose camera stands still, the scenery is
+ * printed once and kept (with its depth), so a frame only lays that sheet down, adds the players' shadows and
+ * draws the players on top (draw). A camera that moves, the wide view's or a replay's, has the scenery printed
+ * afresh in fewer corners, its edges smoothed so they don't crawl (drawMoving).
  */
 
 /** Rows of the 360-high frame above the scoreboard: nothing under it is drawn. */
 const SHOWN = 326;
+/** The whole ground's shadow map: how much it covers each way (m). */
+const GROUND_HALF = 128;
+/** Samples a pixel for a moving camera. */
+const SAMPLES = 4;
+/** Trees past this are printed in the distant inks: from the close view, and from above. */
+const FAR = { close: 95, moving: 135 };
 /** Extra rows of sky printed above the frame, for the camera to tilt up into. */
 const ABOVE = 120;
 const PEOPLE = 1400;
@@ -58,6 +67,7 @@ class Poster {
     const make = (vs, fs) => program(gl, vs, fs);
     this.programs = {
       scenery: make(shaders.SOLID_VERTEX, shaders.SCENERY_FRAGMENT),
+      moving: make(shaders.SOLID_VERTEX, shaders.MOVING_FRAGMENT),
       sky: make(FULLSCREEN, shaders.SKY_FRAGMENT),
       depth: make(shaders.SOLID_VERTEX, shaders.DEPTH_FRAGMENT),
       lay: make(FULLSCREEN, shaders.LAY_FRAGMENT),
@@ -71,10 +81,13 @@ class Poster {
     const { capsules } = scenery;
     const still = capsules.data.subarray(0, capsules.count * CAPSULE_FLOATS);
     this.still = { ...this.capsuleArray(capsuleMesh(9, 2), still, gl.STATIC_DRAW), count: capsules.count };
+    this.stillPlain = { ...this.capsuleArray(capsuleMesh(6, 1), still, gl.STATIC_DRAW), count: capsules.count };
     this.moving = this.capsuleArray(capsuleMesh(q.round, q.rings), this.people.data, gl.DYNAMIC_DRAW);
 
     this.shadowMap = this.depthTexture(q.shadows, q.shadows, true);
     this.shade = this.depthTarget(q.shadows, q.shadows, [], this.shadowMap);
+    this.groundMap = this.depthTexture(q.shadows, q.shadows, true);
+    this.groundShade = this.depthTarget(q.shadows, q.shadows, [], this.groundMap);
     this.frame = texture(gl, q.w, q.h, { linear: true });
     this.scene = this.depthTarget(q.w, q.h, [this.frame], this.depthTexture(q.w, q.h));
     this.paper = texture(gl, q.w, q.h);
@@ -104,6 +117,24 @@ class Poster {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0);
     if (!colours.length) gl.drawBuffers([gl.NONE]);
     return t;
+  }
+
+  /** The many-sampled frame for a moving camera, made the first time it's wanted. */
+  smoothTarget() {
+    if (this.smooth) return this.smooth;
+    const { gl, q } = this;
+    const f = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    for (const [at, format] of [
+      [gl.COLOR_ATTACHMENT0, gl.RGBA8],
+      [gl.DEPTH_ATTACHMENT, gl.DEPTH_COMPONENT24],
+    ]) {
+      const r = gl.createRenderbuffer();
+      gl.bindRenderbuffer(gl.RENDERBUFFER, r);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, SAMPLES, format, q.w, q.h);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, r);
+    }
+    return (this.smooth = f);
   }
 
   attribute(i, n, stride, at, each = 0) {
@@ -175,81 +206,151 @@ class Poster {
       s = { plain, inShadow, depth, target: this.depthTarget(q.w, h, [plain, inShadow], depth) };
     }
     sheets.set(view.key, s);
-    const { scenery, sky } = this.programs;
     s.target.bind();
     gl.disable(gl.SCISSOR_TEST);
-    gl.disable(gl.DEPTH_TEST);
     gl.clear(gl.DEPTH_BUFFER_BIT);
+    this.printSky(view, -ABOVE, rows);
+    this.printScenery(this.programs.scenery, view, cameraMatrix(view.camera, -ABOVE, rows), this.still);
+    return s;
+  }
+
+  printSky(view, top, rows) {
+    const { gl } = this;
+    const { sky } = this.programs;
+    const { f, cx, cy, right, up, forward } = view.camera;
+    const axis = (name, v) => sky.f(name, v.x, v.y, v.z);
+    gl.disable(gl.DEPTH_TEST);
     sky.use();
     sky.v3s("inks", view.inks.floats);
-    sky.f("lens", POSTER_LENS.horizonY, POSTER_LENS.lateralGain, 0, 0);
-    sky.f("span", -ABOVE, rows);
+    sky.f("lens", f, cx, cy);
+    axis("right", right);
+    axis("up", up);
+    axis("forward", forward);
+    sky.f("way", view.way);
+    sky.f("span", top, rows);
     sky.f("cloudy", view.inks.cloud);
     sky.f("stars", view.time === "night" && view.inks.soft < 0.5 ? 1 : 0);
     this.fullscreen();
     gl.enable(gl.DEPTH_TEST);
-    scenery.use();
-    this.printing(scenery, view);
-    scenery.m("view", posterMatrix(view.fromBowler, -ABOVE, rows));
-    scenery.f("turned", view.turned ? -1 : 1);
+  }
+
+  printScenery(p, view, matrix, capsules) {
+    const { gl } = this;
+    p.use();
+    this.printing(p, view);
+    p.m("view", matrix);
+    p.f("turned", view.turned ? -1 : 1);
     const rough = view.rough.slice(0, 6);
-    scenery.v4s(
+    p.v4s(
       "rough",
       new Float32Array(24).map((_, i) => rough[i >> 2]?.box[i & 3] ?? 0),
     );
-    scenery.v1s(
+    p.v1s(
       "roughness",
       new Float32Array(6).map((_, i) => rough[i]?.strength ?? 0),
     );
-    scenery.f("cracks", view.cracks ? 1 : 0);
-    scenery.i("kind", 0);
+    p.f("cracks", view.cracks ? 1 : 0);
+    p.i("kind", 0);
     gl.bindVertexArray(this.faces.vao);
     gl.drawArrays(gl.TRIANGLES, 0, this.faces.corners);
-    this.drawCapsules(scenery, this.still, this.still.count);
-    return s;
+    this.drawCapsules(p, capsules, capsules.count);
   }
 
-  /** What every inked surface needs to know. */
+  /** What every inked surface needs to know: the inks, the light and both shadow maps. */
   printing(p, view) {
+    const { eye } = view.camera;
     p.v3s("inks", view.inks.floats);
-    p.f("light", ...lightFor(view.time, view.fromBowler ? -1 : 1));
+    p.f("light", ...lightFor(view.time, view.way));
     p.f("soft", view.inks.soft);
     p.f("lampsLit", view.time === "night" ? 1 : 0);
+    p.f("farFrom", view.moving ? FAR.moving : FAR.close);
+    p.f("eye", eye.x, eye.y, eye.z);
+    p.tex("shadows", 3, this.shadowMap);
+    p.tex("ground", 4, this.groundMap);
+    p.m("lightView", this.lightView);
+    p.m("groundView", this.groundView);
+  }
+
+  /** The stands', trees' and floodlights' shadows, worked out again only when the light or the end changes. */
+  shadeGround(view) {
+    const key = `${view.time} ${view.way} ${view.turned}`;
+    if (this.groundKey === key) return;
+    this.groundKey = key;
+    const { gl } = this;
+    const { depth } = this.programs;
+    this.groundView = lightMatrix(lightFor(view.time, view.way), [0, 0, MID_PITCH], GROUND_HALF);
+    this.groundShade.bind();
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    depth.use();
+    depth.m("view", this.groundView);
+    depth.f("turned", view.turned ? -1 : 1);
+    depth.i("kind", 0);
+    gl.bindVertexArray(this.faces.vao);
+    gl.drawArrays(gl.TRIANGLES, 0, this.faces.corners);
+    this.drawCapsules(depth, this.stillPlain, this.stillPlain.count);
+  }
+
+  /** Send this frame's players over, and print their shadows: `half` m each way round `centre`. */
+  shadePlayers(view, centre, half) {
+    const { gl, people } = this;
+    const { depth } = this.programs;
+    gl.disable(gl.BLEND);
+    gl.disable(gl.CULL_FACE);
+    gl.disable(gl.SCISSOR_TEST);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthMask(true);
+    gl.depthFunc(gl.LEQUAL);
+    // Nothing may be read from a map while it's being drawn.
+    this.shadeGround(view);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.moving.buffer);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, people.data, 0, people.count * CAPSULE_FLOATS);
+    this.lightView = lightMatrix(lightFor(view.time, view.way), [centre.x, 0, centre.z], half);
+    this.shade.bind();
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    depth.use();
+    depth.m("view", this.lightView);
+    depth.f("turned", 1);
+    this.drawCapsules(depth, this.moving, this.casting ?? people.count);
+    this.push = 0.02 + half * 0.0008;
+  }
+
+  printPeople(view, matrix) {
+    const { people } = this.programs;
+    people.use();
+    this.printing(people, view);
+    people.m("view", matrix);
+    people.f("turned", 1);
+    people.f("hatch", this.q.w / 213);
+    people.f("push", this.push);
+    this.drawCapsules(people, this.moving, this.people.count);
+  }
+
+  /** Leave the bottom rows alone: the scoreboard covers them (a replay has none). */
+  mask(view) {
+    const { gl, q } = this;
+    const below = Math.floor((q.h * (360 - (view.rows ?? SHOWN))) / 360);
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(0, below, q.w, q.h - below);
   }
 
   /**
-   * Print the frame: `view` { key (changes when the scenery would), fromBowler, turned (the ground's far end is
-   * end 1), time, inks (render/poster/inks.js), rough: [{ box: [x0, x1, z0, z1], strength }], cracks } with
-   * `people` drawn on it and the camera tilted up `tilt` px. Returns the canvas.
+   * Print the close view: `view` { key (changes when the scenery would), fromBowler, way (1, or -1 with the sun
+   * over the striker's end), turned (the ground's far end is end 1), time, inks (render/poster/inks.js),
+   * rough: [{ box: [x0, x1, z0, z1], strength }], cracks, rows (shown: all but the scoreboard's if left out) }
+   * with `people` drawn on it and the camera tilted up `tilt` px. Returns the canvas.
    */
   draw(view, tilt = 0) {
-    const { gl, q, people, programs } = this;
-    gl.disable(gl.BLEND);
-    gl.disable(gl.CULL_FACE);
-    gl.depthMask(true);
-    gl.depthFunc(gl.LEQUAL);
+    const { gl } = this;
+    view = { ...view, camera: closePinhole(view.fromBowler) };
+    this.shadePlayers(view, { x: 0, z: 13 }, 21);
     const sheet = this.sheet(view);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.moving.buffer);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, people.data, 0, people.count * CAPSULE_FLOATS);
-
-    const light = lightFor(view.time, view.fromBowler ? -1 : 1);
-    const lightView = lightMatrix(light, [0, 0, 13], 21);
-    this.shade.bind();
-    gl.enable(gl.DEPTH_TEST);
-    gl.clear(gl.DEPTH_BUFFER_BIT);
-    programs.depth.use();
-    programs.depth.m("view", lightView);
-    programs.depth.f("turned", 1);
-    this.drawCapsules(programs.depth, this.moving, this.casting ?? people.count);
 
     this.scene.bind();
-    const below = Math.floor((q.h * (360 - SHOWN)) / 360);
-    gl.enable(gl.SCISSOR_TEST);
-    gl.scissor(0, below, q.w, q.h - below);
+    this.mask(view);
     // The sheet says how far off everything is, so the players pass behind and in front of it.
     gl.depthFunc(gl.ALWAYS);
-    const { lay } = programs;
-    const eye = posterEye(view.fromBowler);
+    const { lay } = this.programs;
+    const { eye, forward } = view.camera;
     lay.use();
     lay.tex("plain", 0, sheet.plain);
     lay.tex("inShadow", 1, sheet.inShadow);
@@ -258,28 +359,50 @@ class Poster {
     lay.f("slide", 360 / (360 + ABOVE), tilt / (360 + ABOVE));
     lay.f("top", -tilt);
     lay.f("lens", POSTER_LENS.horizonY, POSTER_LENS.lateralGain, 0, 0);
-    lay.f("eye", eye.x, eye.y, eye.z, eye.way);
-    lay.m("lightView", lightView);
+    lay.f("eye", eye.x, eye.y, eye.z, forward.z);
+    lay.m("lightView", this.lightView);
     this.fullscreen();
-
     gl.depthFunc(gl.LEQUAL);
-    programs.people.use();
-    this.printing(programs.people, view);
-    programs.people.m("view", posterMatrix(view.fromBowler, -tilt, 360));
-    programs.people.f("turned", 1);
-    programs.people.f("hatch", q.w / 213);
-    programs.people.m("lightView", lightView);
-    programs.people.tex("shadows", 0, this.shadowMap);
-    this.drawCapsules(programs.people, this.moving, people.count);
+    this.printPeople(view, cameraMatrix(view.camera, -tilt));
+    return this.pull(view);
+  }
 
+  /**
+   * Print a view whose camera moves: `view` as for draw, with its `camera` (render/poster/lens.js pinhole) and
+   * where the players' shadows are wanted, `shade` { centre, half }. Returns the canvas.
+   */
+  drawMoving(view) {
+    const { gl, q } = this;
+    view = { ...view, moving: true };
+    this.shadePlayers(view, view.shade.centre, view.shade.half);
+    const matrix = cameraMatrix(view.camera);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.smoothTarget());
+    gl.viewport(0, 0, q.w, q.h);
+    this.mask(view);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    this.printSky(view, 0, 360);
+    this.printScenery(this.programs.moving, view, matrix, this.stillPlain);
+    this.printPeople(view, matrix);
+    gl.disable(gl.SCISSOR_TEST);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.smooth);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.scene.f);
+    gl.blitFramebuffer(0, 0, q.w, q.h, 0, 0, q.w, q.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    this.mask(view);
+    return this.pull(view);
+  }
+
+  /** The print pulled onto the canvas: the paper's grain over it all. */
+  pull(view) {
+    const { gl, q } = this;
+    const { pull } = this.programs;
     gl.disable(gl.DEPTH_TEST);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, q.w, q.h);
-    programs.pull.use();
-    programs.pull.tex("src", 0, this.frame);
-    programs.pull.tex("sheet", 1, this.paper);
-    programs.pull.f("size", q.w, q.h);
-    programs.pull.f("paper", ...view.inks.named.paper);
+    pull.use();
+    pull.tex("src", 0, this.frame);
+    pull.tex("sheet", 1, this.paper);
+    pull.f("size", q.w, q.h);
+    pull.f("paper", ...view.inks.named.paper);
     this.fullscreen();
     gl.disable(gl.SCISSOR_TEST);
     return this.canvas;

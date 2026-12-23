@@ -1,7 +1,7 @@
 import { STUMP_X, STUMP_HEIGHT } from "../ground-paint.js";
 import { BALL_RADIUS, PITCH_LENGTH } from "../../sim/geometry.js";
 import { PAINT, add, colour, mix } from "./solids.js";
-import { POSTER_LENS } from "./lens.js";
+import { pixelsPerMetre } from "./lens.js";
 
 /** The poster's bats, stumps and ball. */
 
@@ -66,36 +66,35 @@ const STREAK = { pace: colour("#ffffff"), spin: colour("#ffdf8a") };
 const LEAST_PX = 2.3;
 const BIGGER = 1.3;
 
-const ballRadius = (p, eye, least = LEAST_PX) =>
-  Math.max(BALL_RADIUS * BIGGER, (least * Math.max(1, (p.z - eye.z) * eye.way)) / POSTER_LENS.heightGain);
+const ballRadius = (p, cam, least = LEAST_PX) => Math.max(BALL_RADIUS * BIGGER, least / pixelsPerMetre(cam, p));
 
 /** Straight on past `p` from the camera, as a unit vector. */
-function towards(p, eye) {
+function towards(p, { eye }) {
   const d = Math.hypot(p.x - eye.x, p.y - eye.y, p.z - eye.z) || 1;
   return { x: (p.x - eye.x) / d, y: (p.y - eye.y) / d, z: (p.z - eye.z) / d };
 }
 
 /**
- * The ball at `p`, bold enough to follow: a flat disc of colour with a hard edge. `eye` is the camera
- * (render/poster/lens.js posterEye); `held`, in the bowler's hand, it's nearer its real size.
+ * The ball at `p`, bold enough to follow: a flat disc of colour with a hard edge. `cam` is the camera
+ * (render/poster/lens.js pinhole); `held`, in the bowler's hand, it's nearer its real size.
  */
-export function addBall(out, p, eye, kind = "white", held = false) {
-  const px = Math.max(1, (p.z - eye.z) * eye.way) / POSTER_LENS.heightGain;
-  const r = ballRadius(p, eye, held ? 1.3 : LEAST_PX);
+export function addBall(out, p, cam, kind = "white", held = false) {
+  const px = 1 / pixelsPerMetre(cam, p);
+  const r = ballRadius(p, cam, held ? 1.3 : LEAST_PX);
   // The edge is the same ball a little bigger and just behind, as seen from the camera.
-  const rim = add(p, towards(p, eye), r * 2.2);
+  const rim = add(p, towards(p, cam), r * 2.2);
   const edge = r * 1.02 + (held ? 0.6 : 1.25) * px;
   out.add(rim, edge, rim, edge, PAINT.bright, EDGE[kind] ?? EDGE.white);
   out.add(p, r, p, r, PAINT.bright, BALL[kind] ?? BALL.white);
 }
 
 /** The streak behind the ball, through where it's just been (`past`, newest first): hatched, and no shadow. */
-export function addStreak(out, p, past, eye, spin = false) {
-  const r = ballRadius(p, eye);
-  const from0 = towards(p, eye);
-  let from = add(p, from0, r * 3);
+export function addStreak(out, p, past, cam, spin = false) {
+  const r = ballRadius(p, cam);
+  const behind = towards(p, cam);
+  let from = add(p, behind, r * 3);
   past.forEach((q, i) => {
-    const to = add(q, from0, r * 3);
+    const to = add(q, behind, r * 3);
     const size = (k) => Math.max(0.004, r * 0.8 * (1 - k / past.length));
     out.add(from, size(i), to, size(i + 1), PAINT.hatched, spin ? STREAK.spin : STREAK.pace);
     from = to;
@@ -128,4 +127,21 @@ export function addPitched(out, at, since) {
     const r = 0.05 * (1 - k) + 0.006;
     out.add(puff, r, puff, r, PAINT.paper);
   }
+}
+
+/** The ball's shadow straight under it, wherever the sun is, so its height and where it'll land can be judged. */
+export function addUnder(out, p, cam) {
+  const r = Math.max(0.06, 1.4 / pixelsPerMetre(cam, p));
+  const at = { x: p.x, y: 0.05, z: p.z };
+  out.add(at, 0.03, at, 0.03, PAINT.dark, undefined, undefined, 1);
+  out.add(
+    { ...at, z: p.z - r * 0.4 },
+    r * 0.5,
+    { ...at, z: p.z + r * 0.4 },
+    r * 0.5,
+    PAINT.dark,
+    undefined,
+    { x: 1, y: 0, z: 0 },
+    2,
+  );
 }

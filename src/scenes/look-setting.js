@@ -9,7 +9,8 @@ const LOOKS = ["PIXEL", "POSTER"];
 let look = LOOKS.includes(load("look", "PIXEL")) ? load("look", "PIXEL") : "PIXEL";
 
 export const posterWanted = () => look === "POSTER";
-export const lookLabel = () => look;
+/** For the menus: which grounds the poster can print so far (render/poster/poster-ground.js canBuild). */
+export const lookLabel = () => (posterWanted() ? "POSTER (PARKLANDS)" : look);
 
 /** Change over to the other look and remember it. */
 export function cycleLook() {

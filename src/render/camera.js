@@ -27,8 +27,18 @@ export const CLOSE_CAMERA = Object.freeze({
   heightGain: HEIGHT_GAIN,
 });
 
+/** The lens in use: the paintings' own, with its rows on screen, or another look's (render/poster/lens.js). */
+const PAINTED = Object.freeze({ ...CLOSE_CAMERA, horizonY: HORIZON_Y + CLOSE_Y_OFFSET, widen: true });
+let lens = PAINTED;
+
+/** Look down the pitch through another lens (null: the paintings'). Every marker on the pitch goes through it. */
+export function setCloseLens(other = null) {
+  lens = other ?? PAINTED;
+}
+
 // Widen the stumps a little so the ball's line against them reads clearly.
 function warpLateral(x) {
+  if (!lens.widen) return x;
   const a = Math.abs(x);
   const w = a <= STUMPS_HALF_WIDTH ? a * 1.75 : 0.1995 + (a - STUMPS_HALF_WIDTH) * 0.95;
   return Math.sign(x) * w;
@@ -49,23 +59,25 @@ export function closeDepth(z) {
 }
 
 function depthScale(depth) {
-  return 1 / Math.max(0.6, depth + CAMERA_Z);
+  return 1 / Math.max(0.6, depth + lens.cameraZ);
 }
 
 /** Screen y of the ground at a depth from the camera's end. */
 export function closeGroundY(depth) {
-  return HORIZON_Y + DEPTH_GAIN * depthScale(depth) + CLOSE_Y_OFFSET;
+  return lens.horizonY + lens.depthGain * depthScale(depth);
 }
 
-/** Inverse of closeGroundY: the depth (m from the camera's end) of the ground at screen row y. */
+/** The depth (m from the camera's end) of the ground at screen row y, in the paintings' lens: for painting them. */
 export function closeRowDepth(y) {
-  return DEPTH_GAIN / Math.max(0.01, y - CLOSE_Y_OFFSET - HORIZON_Y) - CAMERA_Z;
+  return DEPTH_GAIN / Math.max(0.01, y - PAINTED.horizonY) - CAMERA_Z;
 }
 
 /** World point to screen as seen from behind the striker, whichever end the camera is at. */
 export function projectFromStriker(x, y, z) {
-  const s = depthScale(z);
-  return { x: 320 + warpLateral(x) * LATERAL_GAIN * s, y: closeGroundY(z) - y * HEIGHT_GAIN * s, s };
+  const k = depthScale(z);
+  // `s` sizes what's drawn there, in the paintings' own scale.
+  const s = (k * lens.lateralGain) / LATERAL_GAIN;
+  return { x: 320 + warpLateral(x) * lens.lateralGain * k, y: closeGroundY(z) - y * lens.heightGain * k, s };
 }
 
 /** World point to screen: { x, y, s } where s is the depth scale. */
@@ -87,7 +99,7 @@ export function projectClose(strikerX, y, z) {
 
 /** Screen pixels per metre of height at world z. */
 export function closePixelsPerMetre(z) {
-  return HEIGHT_GAIN * depthScale(closeDepth(z));
+  return lens.heightGain * depthScale(closeDepth(z));
 }
 
 let wideCamera = null;

@@ -16,6 +16,7 @@ import { drawDisplayText } from "../render/display-font.js";
 import { updatePractice, drawPractice } from "./menu-practice.js";
 import { endTime } from "./match-light.js";
 import { ASSISTS, ASSIST_NAMES, assistSetting } from "./assists.js";
+import { lookLabel, cycleLook } from "./look-setting.js";
 import { EFFECTS, EFFECT_NAMES, DEFAULT_EFFECTS } from "../render/lighting.js";
 import { CRT_PRESET_NAMES, crtPreset, cycleCrtPreset } from "../engine/crt-settings.js";
 import { screenRows, stepScreenRow, screenBlurb } from "./menu-screen.js";
@@ -126,6 +127,7 @@ export class Menu {
         ["pitch", "PITCH", PITCH_TYPES[cfg.pitch].name],
         ["light", "TIME", time],
         ["assist", "ASSIST", ASSIST_NAMES[assistSetting()]],
+        ["look", "LOOK", lookLabel()],
         this.effectsRow,
         ["screen", "SCREEN", CRT_PRESET_NAMES[crtPreset()]],
         ["controls", "CONTROLS", CONTROL_NAMES[controlsSetting()]],
@@ -204,7 +206,9 @@ export class Menu {
         save("effects", cycle(EFFECTS, load("effects", DEFAULT_EFFECTS), dir));
         // Choosing AUTO again lets it try full effects afresh.
         save("effectsAuto", "full");
+        save("posterAuto", "full");
       }
+      if (key === "look") cycleLook();
       if (key === "screen") cycleCrtPreset(dir);
       if (this.page === "screen") stepScreenRow(key, dir);
       if (key === "controls") cycleControls(dir);

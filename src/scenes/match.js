@@ -13,7 +13,7 @@ import { buildGround } from "../render/ground.js";
 import { updateVenue, venueArt } from "./venue-view.js";
 import { GROUNDS, DEFAULT_GROUND } from "../render/grounds.js";
 import { stepTilt } from "./close-tilt.js";
-import { setWideCamera } from "../render/camera.js";
+import { setCloseLens, setWideCamera } from "../render/camera.js";
 import { drawMatch } from "./match-view.js";
 import { updateMatch } from "./match-update.js";
 import { drawTimed } from "./effects-auto.js";
@@ -183,6 +183,8 @@ export class MatchScene {
   /** (Re)build the ground's backgrounds for the pitch as it is now. */
   buildGround() {
     const pitch = this.inn.pitch;
+    // The ground's pictures are painted through their own lens, whatever look is showing.
+    setCloseLens(null);
     this.groundWear = Math.floor(pitch.wear * GROUND_WEAR_STEPS);
     this.groundArt = venueArt(this, pitch) ?? buildGround(this.ground, this.game.images, pitch, 1, this.light);
   }

@@ -131,14 +131,56 @@ export function drawCut(draw, box, cuts) {
   ctx.drawImage(scratch, 0, 0, w, h, x, y, w, h);
 }
 
+/** A picture of any size to show behind this frame (the poster look), and how the frame was shaken when it was laid. */
+let under = null;
+/** Both together, for the CRT and for screenshots. */
+let joined = null;
+
+/**
+ * Show `canvas` (the frame's shape, any resolution) behind this frame, which is wiped clear for what's drawn
+ * next to sit on top. It moves with the shake or zoom in force now. Lasts until the frame is presented.
+ */
+export function layUnder(canvas) {
+  const { a, d, e, f } = ctx.getTransform();
+  under = { canvas, a, d, e, f };
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, WIDTH, HEIGHT);
+  ctx.restore();
+}
+
+/** Is there a picture behind this frame? */
+export const underlaid = () => under !== null;
+
+/** Draw the picture behind, if there is one, then the frame, on `g`'s w x h canvas. */
+function lay(g, w, h) {
+  if (under) {
+    const { canvas, a, d, e, f } = under;
+    g.imageSmoothingEnabled = true;
+    // Shaken or zoomed, it's drawn still first, so no edge of it shows a gap.
+    if (a !== 1 || e || f) g.drawImage(canvas, 0, 0, w, h);
+    g.drawImage(canvas, (e * w) / WIDTH, (f * h) / HEIGHT, w * a, h * d);
+  }
+  g.imageSmoothingEnabled = false;
+  g.drawImage(buffer, 0, 0, w, h);
+}
+
+/** The whole frame as one canvas: the buffer itself, or it over the picture behind. */
+export function framePicture() {
+  if (!under) return buffer;
+  if (!joined) joined = Object.assign(document.createElement("canvas"), { width: WIDTH * 2, height: HEIGHT * 2 });
+  lay(joined.getContext("2d"), joined.width, joined.height);
+  return joined;
+}
+
 /** Copy the frame buffer to the visible canvas (through the CRT, if it's on). */
 export function present() {
   const tube = crtShowing();
   screen.style.visibility = tube ? "hidden" : "visible";
   crtCanvas.style.visibility = tube ? "visible" : "hidden";
-  if (tube) return crt.draw(buffer, performance.now() / 1000);
-  screenCtx.imageSmoothingEnabled = false;
-  screenCtx.drawImage(buffer, 0, 0, screen.width, screen.height);
+  if (tube) crt.draw(framePicture(), performance.now() / 1000, WIDTH, HEIGHT);
+  else lay(screenCtx, screen.width, screen.height);
+  under = null;
 }
 
 /** Convert a mouse event to frame-buffer coordinates (through the curve of the glass, with the CRT on). */

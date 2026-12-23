@@ -1,0 +1,81 @@
+/**
+ * The poster's inks: four printings of the same picture (render/light.js ids), each from one small pot of
+ * colours, then dulled or bleached by the weather. Everything is printed in one of two flat tones: in the
+ * light or in the shade.
+ */
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+
+/** The order the shader knows them in (render/poster/shaders.js). */
+export const INKS = [
+  "paper", "cool", // cream things, lit and shaded
+  "wood", "rust",
+  "leaf", "pine",
+  "brick", "navy",
+  "dark", "dark",
+  "grass", "stripe", "turfShade",
+  "far", "farShade",
+  "cloud", "sky", "rays", "halo", "sun",
+  "pitch", "pitchShade", "worn",
+  "tint", "shade", // what a kit's own colour is multiplied by in the light, and mixed with out of it
+]; // prettier-ignore
+
+const PRINTINGS = {
+  midday: {
+    paper: "#f8efd8", cool: "#8fb0b4", wood: "#f0c050", rust: "#a8502c", leaf: "#4f8f4a", pine: "#1f4a40",
+    brick: "#c4553a", navy: "#1c3358", dark: "#16294e", grass: "#8cb84e", stripe: "#7fae48", turfShade: "#3f7446",
+    far: "#5f9c78", farShade: "#3a7468", cloud: "#f8efd8", sky: "#7fc0cc", rays: "#93ccd2", halo: "#f4dc94", sun: "#fbf0cc",
+    pitch: "#e3bd74", pitchShade: "#9c7448", worn: "#c79a58", tint: "#fffaf0", shade: "#1f3a60",
+  },
+  afternoon: {
+    paper: "#f9ebca", cool: "#a3a78c", wood: "#f0a832", rust: "#a34a28", leaf: "#6a8c3c", pine: "#27473a",
+    brick: "#c04a2c", navy: "#1f2c4c", dark: "#1a2848", grass: "#a8b448", stripe: "#9ba840", turfShade: "#5c7038",
+    far: "#7c9458", farShade: "#4c6a50", cloud: "#fbeed0", sky: "#efc878", rays: "#f4d48c", halo: "#f7a84a", sun: "#fdf0c4",
+    pitch: "#eab458", pitchShade: "#a8642e", worn: "#cc8f40", tint: "#fff2d8", shade: "#3c2c48",
+  },
+  evening: {
+    paper: "#fcdfb2", cool: "#94728a", wood: "#f49a34", rust: "#8c2f34", leaf: "#6c6a3e", pine: "#2a2c40",
+    brick: "#a83434", navy: "#241c48", dark: "#1d1a40", grass: "#b0983e", stripe: "#a28a39", turfShade: "#5c4c3a",
+    far: "#8a4a48", farShade: "#4c2c48", cloud: "#f8b878", sky: "#e4683c", rays: "#ec7c44", halo: "#f8b048", sun: "#fde8a8",
+    pitch: "#ee9a42", pitchShade: "#9a4436", worn: "#cf7a3a", tint: "#ffdcae", shade: "#3a1c48",
+  },
+  night: {
+    paper: "#eef0dc", cool: "#6a88ae", wood: "#e8b448", rust: "#6c4460", leaf: "#2c5a5c", pine: "#0f2440",
+    brick: "#6c4468", navy: "#101a40", dark: "#0c1434", grass: "#3f8068", stripe: "#387662", turfShade: "#1f4c50",
+    far: "#1f3c5c", farShade: "#142a4a", cloud: "#34508c", sky: "#1c2c5c", rays: "#22346a", halo: "#4a66a0", sun: "#eef0dc",
+    pitch: "#d0b078", pitchShade: "#6e6a74", worn: "#a88a60", tint: "#f2f6ff", shade: "#101c48",
+  },
+}; // prettier-ignore
+
+/** What each weather does (sim/weather.js ids): how far to grey it, darken it, thicken the cloud and hide the sun. */
+const WEATHER = {
+  sunny: { grey: 0, dark: 1, cloud: 0, sun: 1, soft: 0 },
+  hot: { grey: -0.12, dark: 1.02, cloud: -0.25, sun: 1, soft: 0 },
+  humid: { grey: 0.18, dark: 1.02, cloud: 0.05, sun: 0.7, soft: 0.25 },
+  overcast: { grey: 0.45, dark: 0.93, cloud: 0.16, sun: 0, soft: 0.55 },
+  rain: { grey: 0.55, dark: 0.84, cloud: 0.24, sun: 0, soft: 0.65 },
+};
+export const weatherOf = (id) => WEATHER[id] ?? WEATHER.sunny;
+
+/** How much of the turf's green shows on each kind of strip (sim/conditions.js PITCH_TYPES). */
+const GRASSY = { green: 0.42, dust: 0, cracked: 0 };
+
+const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+const SKY = new Set(["cloud", "sky", "rays", "halo", "sun"]);
+
+/** The inks for a time, a weather and a pitch: { floats (for the shader), named, cloud, soft }. */
+export function inksFor(time, weather = "sunny", pitch = "dust") {
+  const w = weatherOf(weather);
+  const named = Object.fromEntries(Object.entries(PRINTINGS[time] ?? PRINTINGS.midday).map(([k, h]) => [k, rgb(h)]));
+  named.pitch = mix(named.pitch, named.grass, GRASSY[pitch] ?? 0);
+  named.pitchShade = mix(named.pitchShade, named.turfShade, GRASSY[pitch] ?? 0);
+  // Behind thick cloud there's no disc and no rays to print.
+  for (const k of ["halo", "sun", "rays"]) named[k] = mix(named.sky, named[k], w.sun);
+  for (const [k, c] of Object.entries(named)) {
+    const grey = c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15;
+    const cool = [grey * 0.94, grey, grey * 1.07];
+    // The players and the ball keep more of their colour than the sky, so they still stand out.
+    const amount = w.grey * (SKY.has(k) ? 1.3 : k === "tint" || k === "paper" ? 0.4 : 1);
+    named[k] = mix(c, cool, amount).map((v) => Math.min(1, Math.max(0, v * w.dark)));
+  }
+  return { named, floats: new Float32Array(INKS.flatMap((k) => named[k])), cloud: w.cloud, soft: w.soft };
+}

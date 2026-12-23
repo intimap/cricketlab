@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, COLORS, ctx, initScreen, present, toGameCoords, fillRect } from "./engine/screen.js";
+import { WIDTH, HEIGHT, COLORS, initScreen, present, framePicture, toGameCoords, fillRect } from "./engine/screen.js";
 import { drawText } from "./engine/text.js";
 import { initInput, keys, endFrame } from "./engine/input.js";
 import { initTouch } from "./engine/touch.js";
@@ -48,7 +48,12 @@ class Game {
     this.scene = this.menu;
     // Test builds only: F1 opens the bug-report box.
     if (BUILD_STAMP)
-      initBugReport({ container, frame: () => ctx.canvas, context: () => bugContext(this.scene), stamp: BUILD_STAMP });
+      initBugReport({
+        container,
+        frame: () => (this.scene.draw(), framePicture()),
+        context: () => bugContext(this.scene),
+        stamp: BUILD_STAMP,
+      });
 
     let last = performance.now();
     const frame = (now) => {

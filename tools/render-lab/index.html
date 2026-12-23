@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>BitWicket Render Lab</title>
+    <meta
+      name="claude:search"
+      content="BitWicket render lab: one cricket delivery drawn in today's look and three prototype looks (lit pixels, 32-bit 3D, living poster), switchable live with frame times"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --ground: #14201b;
+        --panel: #1c2b24;
+        --line: #3a5145;
+        --text: #eef0e2;
+        --quiet: #a9b9aa;
+        --gold: #f2c230;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--ground);
+        color: var(--text);
+        font:
+          15px/1.45 ui-monospace,
+          "SF Mono",
+          Menlo,
+          Consolas,
+          monospace;
+      }
+      main {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 14px 16px 32px;
+      }
+      .picture {
+        position: relative;
+        background: #000;
+        aspect-ratio: 2 / 1;
+        width: 100%;
+        max-width: calc((100vh - 250px) * 2);
+        min-width: min(100%, 480px);
+        margin: 0 auto;
+        touch-action: none;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+      }
+      canvas.smooth {
+        image-rendering: auto;
+      }
+      .caption {
+        position: absolute;
+        top: 6%;
+        left: 4%;
+        pointer-events: none;
+        font-family: "Gill Sans", "Gill Sans MT", "Futura", "Century Gothic", sans-serif;
+        font-weight: 700;
+        letter-spacing: 0.3em;
+        font-size: clamp(9px, 1.7vw, 22px);
+        color: #f7ecd0;
+      }
+      .frame {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        box-shadow: inset 0 0 0 clamp(5px, 1.1vw, 14px) #f5ebd1;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-top: 12px;
+      }
+      .looks {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-top: 12px;
+      }
+      button {
+        font: inherit;
+        color: var(--text);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        padding: 9px 12px;
+        min-height: 42px;
+        cursor: pointer;
+        border-radius: 2px;
+      }
+      button:hover {
+        border-color: var(--quiet);
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 2px;
+      }
+      button[aria-pressed="true"] {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: #17211c;
+      }
+      .looks button {
+        text-align: left;
+      }
+      .looks b {
+        display: block;
+      }
+      .looks span {
+        font-size: 13px;
+        opacity: 0.8;
+        font-variant-numeric: tabular-nums;
+      }
+      label {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex: 1 1 260px;
+      }
+      input[type="range"] {
+        flex: 1;
+        min-width: 90px;
+        accent-color: var(--gold);
+        min-height: 32px;
+      }
+      output {
+        min-width: 6.5em;
+        font-variant-numeric: tabular-nums;
+        color: var(--quiet);
+      }
+      p {
+        max-width: 74ch;
+        margin: 14px 0 0;
+      }
+      .quiet {
+        color: var(--quiet);
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        margin-top: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 6px 18px 6px 0;
+        border-bottom: 1px solid var(--line);
+        font-weight: 400;
+      }
+      th {
+        color: var(--quiet);
+      }
+      #wrong {
+        color: #ffb09a;
+      }
+      @media (max-width: 700px) {
+        .looks {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="picture" id="picture">
+        <canvas
+          id="screen"
+          width="640"
+          height="320"
+          aria-label="A fast bowler bowls and the batter drives through the covers"
+        ></canvas>
+        <div class="frame" id="frame" hidden></div>
+        <div class="caption" id="caption" hidden>PARKLANDS OVAL</div>
+      </div>
+      <div class="looks" id="looks" role="group" aria-label="Look"></div>
+      <div class="row" id="cameras" role="group" aria-label="Camera"></div>
+      <div class="row">
+        <button id="play">Pause</button>
+        <button id="slow" aria-pressed="false">Slow motion</button>
+        <label>Ball <input id="ball" type="range" min="0" max="1" step="0.001" value="0" /></label>
+        <label
+          >Time of day <input id="time" type="range" min="0" max="1" step="0.005" value="0.6" /><output id="timeName"></output
+        ></label>
+        <button id="dusk" aria-pressed="false">Run day to night</button>
+      </div>
+      <p id="about"></p>
+      <p id="wrong" role="alert" hidden></p>
+      <div class="row"><button id="test">Speed test (about 15 seconds)</button><span class="quiet" id="testing"></span></div>
+      <div class="scroll" id="results"></div>
+      <p class="quiet">Keys: 1 to 4 change the look, C the camera, space pauses.</p>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

@@ -5,7 +5,8 @@ import { strokeFor } from "../sim/strokes.js";
 import { PLAYER_ACROSS, contactFor } from "../sim/feet.js";
 import { assistOf } from "./assists.js";
 import { act } from "./player-actions.js";
-import { batWithStick, stickShot } from "./bat-stick.js";
+import { gapNow, liftWithStride, stepSwing } from "./step-swing.js";
+import { controlsSetting, setControls, batWithStick, stickShot } from "./bat-stick.js";
 
 /**
  * The batter's controls (TODO.md, Batting): the arrows (a gamepad's stick or d-pad, the touch stick) are his
@@ -89,7 +90,12 @@ const powered = (cur) => !!cur.powerArmed || !!cur.shiftDown;
 export function updateFeet(scene) {
   if (scene.human !== "bat" || !scene.cur || scene.cur.shot) return;
   const cur = scene.cur;
-  updatePower(scene);
+  if (keys.pressed("KeyJ")) {
+    setControls(controlsSetting() === "step" ? "buttons" : "step");
+    cur.stickLift = 0;
+    scene.flash(stepSwing() ? "STEP AND SWING" : "USUAL CONTROLS", COLORS.gold);
+  }
+  if (!stepSwing()) updatePower(scene);
   const feet = feetSoFar(cur);
   cur.footwork = feet.across;
   // The bat can go up on its stick while he runs in (nothing's played till the ball's let go).
@@ -109,6 +115,7 @@ export function updateFeet(scene) {
   }
   if (s.off !== 0) feet.across = clamp(feet.across + s.off * ACROSS_SPEED * dt, PLAYER_ACROSS.leg, PLAYER_ACROSS.off);
   cur.footwork = feet.across;
+  if (stepSwing()) liftWithStride(scene);
 }
 
 /**
@@ -127,11 +134,24 @@ export function updateButtons(scene) {
     const ball = contactFor(cur.delivery, feet, footwork).at;
     const shot = strokeFor(button, feet, ball, power, side);
     if (shot.type === "defend") act(scene, { type: "defend", t: at, foot: shot.foot, feet, aim });
-    else act(scene, { type: "swing", t: at, shot: shot.type, power, feet, variant: shot.variant ?? null, lifted, aim });
+    else
+      act(scene, {
+        type: "swing",
+        t: at,
+        shot: shot.type,
+        power,
+        feet,
+        variant: shot.variant ?? null,
+        lifted,
+        aim,
+        gap: cur.stepped?.gap ?? null,
+      });
   };
   for (const [code, button] of Object.entries(BAT_BUTTONS)) {
     if (!keys.pressed(code)) continue;
-    return play(button, powered(cur), t);
+    if (!stepSwing() || button === "defend") return play(button, powered(cur), t);
+    cur.stepped = { gap: gapNow(scene) };
+    return play(button, cur.stepped.gap > 0.27, t, null, true);
   }
   if (batWithStick()) {
     const swing = stickShot(scene);

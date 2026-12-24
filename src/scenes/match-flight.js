@@ -19,7 +19,7 @@ import { timeFactor, onContact, hitStop, kick, pulse, slowMo } from "./match-fee
 /** Ball time runs slower while the player is waiting to play a shot. */
 const PLAYER_SLOWMO = 0.8;
 /** Nets: seconds the ball stays in play after reaching the bat. */
-const NETS_PLAY_TIME = 1.6;
+const NETS_PLAY_TIME = 3.2; // (prototype: long enough to see how far it goes)
 
 export function updateFlight(scene, dt) {
   const cur = scene.cur;

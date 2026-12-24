@@ -27,8 +27,8 @@ import { assistOf } from "./assists.js";
  *   up is the shot's own line; pulled round to a corner first and pushed across, it goes that way).
  */
 
-export const CONTROLS = ["buttons", "stick", "stickplus"];
-export const CONTROL_NAMES = { buttons: "BUTTONS", stick: "STICK", stickplus: "STICK PLUS" };
+export const CONTROLS = ["step", "buttons", "stick", "stickplus"];
+export const CONTROL_NAMES = { step: "STEP AND SWING", buttons: "BUTTONS", stick: "STICK", stickplus: "STICK PLUS" };
 
 /** A touch screen (the touch controls show for one: engine/touch.js). */
 const touchScreen = () => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
@@ -47,7 +47,7 @@ export const cycleControls = (dir = 1) =>
   setControls(CONTROLS[(CONTROLS.indexOf(setting) + dir + CONTROLS.length) % CONTROLS.length]);
 
 /** The setting puts the bat on a stick (STICK or STICK PLUS). */
-export const stickSetting = () => setting !== "buttons";
+export const stickSetting = () => setting === "stick" || setting === "stickplus";
 /** STICK PLUS: rolled sweeps and an aimed follow-through. */
 export const stickPlus = () => setting === "stickplus";
 

@@ -5,6 +5,7 @@ import { SWING_TIME, NORMAL_CHARGE, playsBack } from "../sim/batting.js";
 import { swingTimeOf } from "../sim/bats.js";
 import { BACKLIFT_TIME, POWER_BACKLIFT_TIME, PLAYER_TIMING_WINDOW, POWER_CHARGE } from "../sim/shot-timing.js";
 export { BACKLIFT_TIME, POWER_BACKLIFT_TIME, PLAYER_TIMING_WINDOW, POWER_CHARGE } from "../sim/shot-timing.js";
+import { swingFrom } from "../sim/step-swing.js";
 import { meterPos, releaseError, METER_FROM } from "../sim/runup.js";
 import { rhythmOf } from "../sim/rhythm.js";
 import { assistOf } from "./assists.js";
@@ -34,9 +35,10 @@ function keyFeet(scene, type, foot, t) {
  * Commit a swing pressed at t. `lifted`: the bat's already up (the bat's stick, scenes/bat-stick.js), so it
  * comes down from t rather than lifting first. `aim`: STICK PLUS's follow-through (sim/shot-direction.js).
  */
-export function commitSwing(scene, t, type, power, given = null, variant = null, lifted = false, aim = null) {
+export function commitSwing(scene, t, type, power, given = null, variant = null, lifted = false, aim = null, gap = null) {
   const cur = scene.cur;
   cur.swingType = type;
+  const step = gap === null ? null : swingFrom(gap);
   const backlift = power ? POWER_BACKLIFT_TIME : BACKLIFT_TIME;
   // Lifted, it's as if the backlift had started its usual time before (the stroke clips time from it).
   cur.backliftAt = lifted ? t - backlift : t;
@@ -47,9 +49,9 @@ export function commitSwing(scene, t, type, power, given = null, variant = null,
   const timingError = cur.swingAt + swing - scene.arrival(type, null, feet);
   cur.shot = {
     type,
-    charge: power ? POWER_CHARGE : NORMAL_CHARGE,
+    charge: step ? step.charge : power ? POWER_CHARGE : NORMAL_CHARGE,
     timingError,
-    windowMult: PLAYER_TIMING_WINDOW * assistOf(scene).window,
+    windowMult: PLAYER_TIMING_WINDOW * assistOf(scene).window * (step?.window ?? 1),
     footwork: feet.across,
     feet,
     variant,

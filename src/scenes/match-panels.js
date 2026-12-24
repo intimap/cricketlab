@@ -29,6 +29,9 @@ import { gradeTap } from "../sim/rhythm.js";
 import { assistOf, ASSIST_NAMES } from "./assists.js";
 import { overReview } from "../sim/over-review.js";
 import { drawOverSummary } from "../render/over-summary.js";
+import { onPhone } from "./voice-setting.js";
+import { stepGauge, stepSwing } from "./step-swing.js";
+import { drawStepGauge, drawStepHelp } from "../render/step-gauge.js";
 import { swingGauge } from "./bat-stick.js";
 import { drawSwingGauge } from "../render/swing-gauge.js";
 import { TEXT, hint } from "../render/text-styles.js";
@@ -94,6 +97,9 @@ export function drawPanels(scene) {
   // Batting on the stick: the swing gauge beside him (EASY and NORMAL).
   const gauge = swingGauge(scene);
   if (gauge) drawSwingGauge(GAUGE_AT.x, GAUGE_AT.y, gauge);
+  const step = stepGauge(scene);
+  if (scene.nets && stepSwing() && (scene.phase === "ready" || scene.phase === "runup")) drawStepHelp(WIDTH / 2, 56, onPhone());
+  if (step) drawStepGauge(GAUGE_AT.x, GAUGE_AT.y + 30, step);
   // Release meter: the marker runs towards the delivery stride; hit the gold zone.
   if (
     scene.human === "bowl" &&

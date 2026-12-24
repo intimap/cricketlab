@@ -326,8 +326,8 @@ export class MatchScene {
     return input.updateFootwork(this, dt);
   }
 
-  commitSwing(t, type, power, feet, variant, lifted = false, aim = null) {
-    return input.commitSwing(this, t, type, power, feet, variant, lifted, aim);
+  commitSwing(t, type, power, feet, variant, lifted = false, aim = null, gap = null) {
+    return input.commitSwing(this, t, type, power, feet, variant, lifted, aim, gap);
   }
 
   /** Practice: new settings and (or) another pitch (scenes/practice-session.js). */

@@ -15,6 +15,8 @@ import { loadModels } from "./render/y2k/y2k-files.js";
 import { lettersFineness } from "./scenes/poster-press.js";
 import { Menu } from "./scenes/menu.js";
 import { BootScene } from "./scenes/y2k-boot.js";
+import { save } from "./engine/storage.js";
+import { setControls } from "./scenes/bat-stick.js";
 import { MatchScene } from "./scenes/match.js";
 import { LessonScene } from "./scenes/lesson-scene.js";
 import { LessonsPage } from "./scenes/lessons-page.js";
@@ -58,6 +60,13 @@ class Game {
     // Voice left on last time: load it in the background (the files are kept by the browser).
     initVoice();
     this.scene = y2kWanted() ? new BootScene(this) : this.menu;
+    // Prototype: straight into the nets.
+    if (!localStorage.getItem("cricketlab:welcomed")) {
+      localStorage.setItem("cricketlab:welcomed", "true");
+      save("assist", "normal");
+      setControls("step");
+    }
+    this.startMatch({ ...this.menu.cfg, format: "nets", mode: "bat" });
     // Test builds only: F1 opens the bug-report box.
     if (BUILD_STAMP)
       initBugReport({

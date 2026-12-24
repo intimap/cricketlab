@@ -325,7 +325,8 @@ function drawCloseMap(scene) {
         { x: nonStrikerX, z: 19 },
       ];
   const ball = live && cur?.contactDone ? { x: live.ball.pos.x, z: live.ball.pos.z } : null;
-  drawMiniMap(MINI_MAP.left, MINI_MAP.top, fielders, runners, ball, keeper);
+  // (The Y2K look's speed gun stands taller.)
+  drawMiniMap(MINI_MAP.left, MINI_MAP.top - (skinned() ? 14 : 0), fielders, runners, ball, keeper);
 }
 
 /** The bowler from his rig (render/bowler/): projected at his pelvis, held to the striker's size near the camera. */

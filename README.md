@@ -329,6 +329,16 @@ src/
       y2k-teams.js      its team sheet, and the VS between two
       y2k-season.js     its ladder, next match, results and leading players
       y2k-card.js       its scorecard
+      y2k-hud.js        its dashboard in a match: score, strip, radar, pressure, speed gun, what's said in the middle
+      y2k-meters.js     its timing meters: the release, the swing, the run bar
+      y2k-moments.js    its announcements and the walk-outs' captions
+      y2k-busts.js      its portraits: the commentators and the players, each rendered once and kept
+      y2k-bust-shader.js  the head and shoulders they're made from
+      y2k-boot.js       its start-up picture
+      y2k-signs.js      the advertising boards (invented sponsors: SIGNS) and the name painted on the grass
+      y2k-crowd.js      where the crowd's seats are, for the flashes, and how full they are
+      y2k-flares.js     the sun and floodlights in the lens
+      y2k-extras.js     what those need from the poster's press: the signs' sheet, the last picture for the replays' smear
       wipes.js          its television graphics: the blades that wipe between pictures, the spinning logo before a replay
       chrome-text.js    its big letters: leaning, polished metal, with a glow
     venue/            grounds built from a map of the ground, drawn through the game's cameras (Parklands, the City Bowl,
@@ -526,10 +536,13 @@ src/
     ground-marks.js   what's marked on the pitch: the length cue, the landing spot and the aim, all under the players
     y2k-cuts.js       when the Y2K look's wipes play: a new screen, a walk-out, a replay and back
     y2k-title.js      what's behind them in the Y2K look: your opener playing strokes, live, as the camera swings round him
+    y2k-boot.js       the start-up before the menu: PRESS START
+    y2k-flashes.js    cameras going off in the crowd
+    y2k-impacts.js    the ball's tail of light, and the burst off the bat
     y2k-pages.js      the menu's pages laid out for the Y2K look (menu.js still holds the choices)
     y2k-season.js     the season's pages in it
     y2k-scores.js     the high scores in it
-    y2k-sounds.js     its menu blips, wipe whooshes, and when its music plays
+    y2k-sounds.js     its menu blips, start-up, big-moment stings, wipe whooshes, and when its music plays
     y2k-song.js       the notes of its menu music
     poster-board.js   the live score on its grounds' scoreboards
     wide-cast.js      everyone on the ground, as data, for poster-field.js
@@ -577,7 +590,7 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   choices, catching and throwing in `sim/fielder-motion.js`, `fielder-ai.js`, `fielder-catch.js` and `fielder-throw.js`.
 - **The Y2K look:** colours in `render/y2k/y2k-inks.js` (the ground and players) and `engine/y2k-ui.js` (panels and
   words), its big letters in `render/y2k/chrome-text.js`, light, textures and haze in `render/y2k/y2k-shaders.js`,
-  its resolution in `render/poster/poster.js` (QUALITY `y2k`). Everything else is the POSTER look's.
+  its resolution in `render/poster/poster.js` (QUALITY `y2k`), its sponsors in `render/y2k/y2k-signs.js`. Everything else is the POSTER look's.
 - **The POSTER look:** colours in `render/poster/inks.js` (a ground's own in `place-inks.js`), shapes in
   `poster-figure.js` and `poster-ground.js`, who's in it in `scenes/close-cast.js` and `wide-cast.js`, the replays'
   camera shots in `scenes/replay-cameras.js`. It covers every ground; a new kind of part in a map needs drawing in

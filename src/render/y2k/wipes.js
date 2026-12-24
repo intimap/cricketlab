@@ -132,7 +132,7 @@ function drawRings(g, t) {
 }
 
 /** A cricket ball of radius r at the origin, its seam turned `spin` (rad) about a leaning axis. */
-function drawBall(g, r, spin) {
+export function drawBall(g, r, spin) {
   const skin = g.createRadialGradient(-r * 0.4, -r * 0.45, r * 0.05, 0, 0, r * 1.05);
   skin.addColorStop(0, "#ff9a88");
   skin.addColorStop(0.25, "#d8283a");

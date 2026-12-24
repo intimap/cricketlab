@@ -54,7 +54,7 @@ export function showingWide(scene) {
 }
 
 /** The speed gun's tallest (speed plus two lines of movement), in the bottom right corner above the score bar. */
-export const SPEED_GUN_MAX_H = 53;
+export const SPEED_GUN_MAX_H = 42;
 // --- Prompts and panels over either view. ---
 
 export function drawPanels(scene) {
@@ -223,7 +223,7 @@ function drawSpeedGun(scene) {
   // Batting, what he bowled, once it's been played (it isn't on the score bar before).
   if (played && scene.human === "bat") shown.unshift(deliveryName(scene.cur.intent.type, scene.inn.bowler?.p.bowl));
   const w = 108;
-  const h = 26 + shown.length * 9;
+  const h = (skinned() ? 26 : 24) + shown.length * 9;
   const x = WIDTH - w - 4;
   const y = HUD_Y - h - 3;
   if (skinned()) return drawY2kSpeed(Math.round(d.speed * 3.6), shown, x, y, w, h);

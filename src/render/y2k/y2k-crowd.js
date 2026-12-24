@@ -6,8 +6,8 @@ import { BOWL } from "../venue/venue-stadium.js";
 export const PACKED = 1.6;
 
 /** Where people are sitting (some of them), for their cameras' flashes: { x, y, z } with the bowling from end 0. */
-export function seatsIn(map, capsules) {
-  const seats = [];
+export function seatsIn(map, capsules, people = []) {
+  const seats = people.filter((_, i) => i % 5 === 0);
   const { data, count } = capsules;
   // Each person is two shapes, his head the second (poster/scenery.js person).
   for (let i = 0; i < count; i++) {

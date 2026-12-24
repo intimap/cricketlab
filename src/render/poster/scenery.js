@@ -14,9 +14,13 @@ const FACE = colour("#c89070");
 export class Scenery {
   faces = [];
   capsules = new Capsules(14000);
+  /** Where a look's own people sit: { x, y, z } in the world. */
+  seats = [];
   seed = 1;
   /** How much fuller the seats are than each part asks for. */
   packed = 1;
+  /** A look's own way of drawing somebody in the crowd, if it has one. */
+  own = null;
 
   /** Seeded, so the crowd sits in the same seats every time. */
   dice() {
@@ -57,7 +61,9 @@ export class Scenery {
     this.quad(at(f.point(x, d + over), eave), at(f.point(-x, d + over), eave), at(R, ridge), at(S, ridge), paint, rgb);
   }
 
-  person(p, y) {
+  /** Somebody watching from plan point `p`, `y` up; `grass`: on a bank, not in a seat. */
+  person(p, y, grass = false) {
+    if (this.own) return this.own(this, p, y, grass);
     const spot = (h) => ({ x: p.x, y: y + h, z: p.z + MID_PITCH });
     const shirt = SHIRTS[Math.floor(this.dice() * SHIRTS.length)];
     this.capsules.add(spot(0.2), 0.22, spot(0.62), 0.2, PAINT.kit, shirt);

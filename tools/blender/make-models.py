@@ -7,7 +7,7 @@ Each part is sculpted as a solid (body.py, kit.py), meshed, thinned to a console
 then its creases and seams are baked from the full sculpt into two textures they all share: the way out and the shade
 (normals.webp), and where its other colours go (masks.webp). src/render/y2k/y2k-models.js reads the result.
 """
-import argparse, json, os, pickle, struct, subprocess, sys, tempfile, time
+import argparse, os, pickle, subprocess, sys, tempfile, time
 
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import numpy as np
 from skimage.measure import marching_cubes
-import body, kit
+import body, glb_file, kit
 from shapes import V, normals
 from skeleton import BONES
 
@@ -192,57 +192,15 @@ def tube_mesh(lines, r, sides=5):
     return np.array(at), np.array(out), np.array(tri)
 
 
-def glb(path, meshes, images):
-    """The parts as one .glb: each a skinned mesh with the sheet as its texture."""
-    blob, views, accessors = b"", [], []
-
-    def view(data, target=None, stride=None):
-        nonlocal blob
-        blob += b"\0" * (-len(blob) % 4)
-        views.append({"buffer": 0, "byteOffset": len(blob), "byteLength": len(data), **({"target": target} if target else {}), **({"byteStride": stride} if stride else {})})
-        blob += data
-        return len(views) - 1
-
-    def accessor(a, kind, code, target=34962, norm=False, stride=None):
-        o = {"bufferView": view(a.tobytes(), target, stride), "componentType": code, "count": len(a), "type": kind}
-        if norm:
-            o["normalized"] = True
-        if kind == "VEC3" and not norm:
-            o["min"], o["max"] = a.min(0).tolist(), a.max(0).tolist()
-        accessors.append(o)
-        return len(accessors) - 1
-
-    out = []
-    for name, m in meshes.items():
-        out.append({"name": name, "primitives": [{
-            "attributes": {
-                "POSITION": accessor(m["at"].astype("<f4"), "VEC3", 5126),
-                "NORMAL": accessor(np.pad(np.round(m["n"] * 127), ((0, 0), (0, 1))).astype("<i1"), "VEC3", 5120, norm=True, stride=4),
-                "TEXCOORD_0": accessor(np.round(m["uv"].clip(0, 1) * 65535).astype("<u2"), "VEC2", 5123, norm=True),
-                "JOINTS_0": accessor(m["ids"].astype("<u1"), "VEC4", 5121),
-                "WEIGHTS_0": accessor(m["w"], "VEC4", 5121, norm=True),
-            },
-            "indices": accessor(m["tri"].reshape(-1).astype("<u2"), "SCALAR", 5123, 34963),
-            "material": 0,
-        }]})
-    pictures = [{"bufferView": view(data), "mimeType": "image/webp", "name": name} for name, data in images.items()]
-    doc = {
-        "asset": {"version": "2.0", "generator": "tools/blender/make-models.py"},
-        "extensionsUsed": ["KHR_mesh_quantization"], "extensionsRequired": ["KHR_mesh_quantization"],
-        "scene": 0, "scenes": [{"nodes": list(range(len(out)))}], "nodes": [{"name": m["name"], "mesh": i} for i, m in enumerate(out)],
-        "meshes": out, "materials": [{"name": "kit", "pbrMetallicRoughness": {"metallicFactor": 0}}],
-        "images": pictures, "accessors": accessors, "bufferViews": views, "extras": {"bones": BONES},
-    }
-    text = json.dumps(doc, separators=(",", ":")).encode()
-    text += b" " * (-len(text) % 4)
-    blob += b"\0" * (-len(blob) % 4)
-    doc["buffers"] = [{"byteLength": len(blob)}]
-    text = json.dumps(doc, separators=(",", ":")).encode()
-    text += b" " * (-len(text) % 4)
-    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    with open(path, "wb") as f:
-        f.write(struct.pack("<III", 0x46546C67, 2, 28 + len(text) + len(blob)))
-        f.write(struct.pack("<II", len(text), 0x4E4F534A) + text + struct.pack("<II", len(blob), 0x004E4942) + blob)
+def lists(m):
+    """A mesh's numbers as the file wants them."""
+    return {
+        "POSITION": (m["at"].astype("<f4"), False),
+        "NORMAL": (np.round(m["n"] * 127).astype("<i1"), True),
+        "TEXCOORD_0": (np.round(m["uv"].clip(0, 1) * 65535).astype("<u2"), True),
+        "JOINTS_0": (m["ids"].astype("<u1"), False),
+        "WEIGHTS_0": (m["w"], True),
+    }, m["tri"]
 
 
 # What else shades a part.
@@ -307,7 +265,7 @@ def main():
         images[name] = buf.getvalue()
         if args.check:
             im.convert("RGB").save(os.path.join(args.check, name + ".png"))
-    glb(args.out, meshes, images)
+    glb_file.write(args.out, {name: lists(m) for name, m in meshes.items()}, images, {"bones": BONES})
     print(f"wrote {args.out}: {os.path.getsize(args.out) // 1000} kB, {time.time() - start:.0f} s")
 
 

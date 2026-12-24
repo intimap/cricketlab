@@ -325,6 +325,8 @@ src/
       y2k-shaders.js    what differs from the poster's shaders: soft light and shadows, blurred textures, haze, a glow on what's bright
       y2k-inks.js       its colours at each time of day
       y2k-figure.js     the Y2K look's players: rounder muscle, loose cloth, each part named by its paint
+      y2k-files.js    fetches the model files once and hands them out when they've come
+      y2k-buildings.js  pavilions, stands, scoreboards and the crowd: Blender pieces repeated to fit each ground
       y2k-models.js   the players' models (assets/models/, made by tools/blender/) on the graphics card: loading, posing, drawing
       y2k-bones.js    how the models follow the shared skeleton: a bone for each part, from the built pose to his joints
       y2k-wardrobe.js what each player wears: which models, in what colours; and the bat
@@ -571,7 +573,7 @@ src/
 netlify/
   functions/scores.mjs  the shared high-score service on Netlify (/api/scores)
   score-table.mjs       its tables: checks scores, keeps each table's best 200, safe against saves at once
-tools/                frame sheets (bowler-sheet.mjs, tools/sheets/figure-sheet.html for every figure pose, tools/sheets/batter-sheet.html for the striker's strokes, tools/sheets/body-sheet.html for anyone in the poster's shapes from any side, tools/sheets/text-sheet.html for every text style in groups, tools/sheets/kit-ramps.html for every kit's and skin's tones, ground-sheet.mjs for every view of a map-built ground, with tools/sheets/; ground-templates.mjs and fit-painted.mjs for painting over one), balance reports (sim-report.mjs; bowling-report.mjs for the player's bowling, batting-report.mjs for his batting, test-report.mjs for Tests, weather-report.mjs per weather), one-file build, art generators (tools/art/), the commentary voice listening test (tools/voice-test/, models fetched by fetch-voices.sh, the game's voice/ packed by pack-voice.py), tests (*.test.mjs), batter-snaps.mjs (animation jolts)
+tools/                frame sheets (bowler-sheet.mjs, tools/sheets/figure-sheet.html for every figure pose, tools/sheets/batter-sheet.html for the striker's strokes, tools/sheets/body-sheet.html for anyone in the poster's shapes from any side, tools/sheets/text-sheet.html for every text style in groups, tools/sheets/kit-ramps.html for every kit's and skin's tones, ground-sheet.mjs for every view of a map-built ground, with tools/sheets/; ground-templates.mjs and fit-painted.mjs for painting over one), balance reports (sim-report.mjs; bowling-report.mjs for the player's bowling, batting-report.mjs for his batting, test-report.mjs for Tests, weather-report.mjs per weather), one-file build, the Y2K look's models (tools/blender/: make-models.py for the players from body.py and kit.py, make-buildings.py for the grounds from buildings.py), art generators (tools/art/), the commentary voice listening test (tools/voice-test/, models fetched by fetch-voices.sh, the game's voice/ packed by pack-voice.py), tests (*.test.mjs), batter-snaps.mjs (animation jolts)
 ```
 
 The rule of thumb: `sim/` knows nothing about the screen, `engine/` knows nothing about cricket, and

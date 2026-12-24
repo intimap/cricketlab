@@ -10,6 +10,7 @@ import { Extras } from "../y2k/y2k-extras.js";
 import { PACKED, seatsIn } from "../y2k/y2k-crowd.js";
 import { addBoards } from "../y2k/y2k-signs.js";
 import { Models } from "../y2k/y2k-models.js";
+import { buildingsFor } from "../y2k/y2k-buildings.js";
 
 /**
  * The poster look's printer, on the graphics card. For the close view, whose camera stands still, the scenery is
@@ -93,16 +94,10 @@ class Poster {
       this.programs.modelsDepth = make(shaders.MODEL_VERTEX, shaders.DEPTH_FRAGMENT);
     }
     this.empty = gl.createVertexArray();
-    const scenery = buildScenery(map, q.y2k ? { packed: PACKED, more: addBoards } : {});
+    this.raise(map);
     this.ground = groundOf(map);
     /** How far out the cutaway starts (m) for a camera above a stadium: just past the fence. */
     this.cutaway = map.parts.some((p) => p.kind === "bowl") ? map.fence.radius + 0.5 : 0;
-    this.faces = { vao: faceArray(gl, scenery.faces), corners: scenery.corners };
-    const { capsules } = scenery;
-    if (this.extras) this.extras.seats = seatsIn(map, capsules);
-    const still = capsules.data.subarray(0, capsules.count * CAPSULE_FLOATS);
-    this.still = { ...capsuleArray(gl, capsuleMesh(9, 2), still, gl.STATIC_DRAW), count: capsules.count };
-    this.stillPlain = { ...capsuleArray(gl, capsuleMesh(6, 1), still, gl.STATIC_DRAW), count: capsules.count };
     this.moving = capsuleArray(gl, capsuleMesh(q.round, q.rings, q.waists), this.people.data, gl.DYNAMIC_DRAW);
     // Rounder, for a camera close enough to see the corners.
     this.closeUp = q.close ? capsuleArray(gl, capsuleMesh(...q.close), null, 0, this.moving.buffer) : this.moving;
@@ -125,6 +120,27 @@ class Poster {
     this.programs.paper.use();
     this.programs.paper.f("size", q.w, q.h);
     this.fullscreen();
+  }
+
+  /** Build the ground's scenery. The Y2K look's buildings may still be on their way: then it's built again when they come. */
+  raise(map) {
+    const { gl, q } = this;
+    const parts = q.y2k ? buildingsFor(map) : {};
+    this.awaiting = parts ? null : map;
+    const scenery = buildScenery(map, q.y2k ? { packed: PACKED, parts: parts ?? {}, more: addBoards } : {});
+    this.faces = { vao: faceArray(gl, scenery.faces), corners: scenery.corners };
+    const { capsules } = scenery;
+    if (this.extras) this.extras.seats = seatsIn(map, capsules, scenery.seats);
+    const still = capsules.data.subarray(0, capsules.count * CAPSULE_FLOATS);
+    this.still = { ...capsuleArray(gl, capsuleMesh(9, 2), still, gl.STATIC_DRAW), count: capsules.count };
+    this.stillPlain = { ...capsuleArray(gl, capsuleMesh(6, 1), still, gl.STATIC_DRAW), count: capsules.count };
+  }
+
+  /** The buildings have come: put them up, and print every view afresh (into the same textures). */
+  rebuild() {
+    this.raise(this.awaiting);
+    this.groundKey = null;
+    this.sheets = new Map([...this.sheets.values()].map((s, i) => [`old ${i}`, s]));
   }
 
   /** Give the graphics card its memory back. */
@@ -294,6 +310,7 @@ class Poster {
     gl.enable(gl.DEPTH_TEST);
     gl.depthMask(true);
     gl.depthFunc(gl.LEQUAL);
+    if (this.awaiting && buildingsFor(this.awaiting)) this.rebuild();
     // Nothing may be read from a map while it's being drawn.
     this.shadeGround(view);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.moving.buffer);

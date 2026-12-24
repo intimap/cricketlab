@@ -11,6 +11,7 @@ import { Y2K_SKIN } from "./engine/y2k-ui.js";
 import { drawWipe, watchCuts } from "./scenes/y2k-cuts.js";
 import { tickSounds } from "./scenes/y2k-sounds.js";
 import { posterWanted, y2kWanted } from "./scenes/look-setting.js";
+import { loadModels } from "./render/y2k/y2k-files.js";
 import { lettersFineness } from "./scenes/poster-press.js";
 import { Menu } from "./scenes/menu.js";
 import { BootScene } from "./scenes/y2k-boot.js";
@@ -47,6 +48,8 @@ class Game {
     if (!y2kWanted()) drawText("LOADING...", WIDTH / 2, HEIGHT / 2, { align: "center" });
     present();
 
+    // (Not waited for: they come while its start-up plays.)
+    if (y2kWanted()) loadModels();
     [this.images] = await Promise.all([loadAssets(loadImage), loadLettering(FONT_SETS)]);
     this.menu = new Menu(this);
     warmScores();

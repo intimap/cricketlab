@@ -1,7 +1,6 @@
 import { texture } from "../../engine/gl.js";
-import { readGlb } from "../../engine/glb.js";
-import { MODEL_URLS } from "../../assets.js";
 import { BONES, BONE_TEXELS, POSE_FLOATS } from "./y2k-bones.js";
+import { modelFile } from "./y2k-files.js";
 
 /**
  * The Y2K look's models on the graphics card: everyone's shirt, head, pads and so on are each one mesh from
@@ -15,33 +14,6 @@ const PIECES = 512;
 /** Floats a piece: whose pose, which hand (-1 the left), what it's made of, how puffed out (m); its colour and one number more; its trim and another. */
 const PIECE_FLOATS = 12;
 
-/** A file's bytes. Built into the page (a "data:" address) they're unpacked here: some hosts won't let a page fetch those. */
-async function bytesOf(url) {
-  if (!url.startsWith("data:")) return (await fetch(url)).arrayBuffer();
-  return Uint8Array.from(atob(url.slice(url.indexOf(",") + 1)), (c) => c.charCodeAt(0)).buffer;
-}
-
-let file = null;
-/** The file, fetched once for all: null until it's here. */
-function modelFile() {
-  if (file) return file.ready;
-  file = { ready: null };
-  const pictured = (blob) => createImageBitmap(blob, { premultiplyAlpha: "none", colorSpaceConversion: "none" });
-  file.done = bytesOf(String(MODEL_URLS["y2k-people"]))
-    .then(async (bytes) => {
-      const { meshes, images } = readGlb(bytes);
-      const [normals, masks] = await Promise.all([pictured(images.normals), pictured(images.masks)]);
-      file.ready = { meshes, normals, masks };
-    })
-    .catch((err) => console.warn("No player models; drawing them the plain way:", err));
-  return null;
-}
-/** Fetch the models ahead of time; resolves when they're here (or can't be had). */
-export const loadModels = () => {
-  modelFile();
-  return file.done;
-};
-
 export class Models {
   poses = new Float32Array(POSES * POSE_FLOATS);
   pieces = [];
@@ -50,12 +22,13 @@ export class Models {
 
   constructor(gl) {
     this.gl = gl;
-    modelFile();
+    modelFile("y2k-people");
   }
 
   /** Are they here yet? (Until they are, the players are drawn from capsules.) */
   get ready() {
-    if (!this.meshes && modelFile()) this.upload(modelFile());
+    const file = this.meshes ? null : modelFile("y2k-people");
+    if (file) this.upload(file);
     return !!this.meshes;
   }
 
@@ -77,7 +50,7 @@ export class Models {
       this.pieces.push({ mesh, data: [row, left ? -1 : 1, made, puff, ...rgb, more, ...trim, other] });
   }
 
-  upload({ meshes, normals, masks }) {
+  upload({ meshes, images }) {
     const { gl } = this;
     const sheet = (picture) => {
       const t = gl.createTexture();
@@ -89,8 +62,8 @@ export class Models {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LOD, 3);
       return t;
     };
-    this.normals = sheet(normals);
-    this.masks = sheet(masks);
+    this.normals = sheet(images.normals);
+    this.masks = sheet(images.masks);
     this.bones = texture(gl, BONES.length * BONE_TEXELS, POSES, { internal: gl.RGBA32F, type: gl.FLOAT });
     this.worn = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this.worn);

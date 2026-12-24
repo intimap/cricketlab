@@ -521,6 +521,7 @@ src/
     poster-field.js   its wide view, and the replays' free camera
     poster-gate.js    its walk-outs, through the gate
     poster-cover.js   what's behind the menus: a poster of the chosen ground, printed once and kept (or the pixel painting)
+    ground-marks.js   what's marked on the pitch: the length cue, the landing spot and the aim, all under the players
     y2k-cuts.js       when the Y2K look's wipes play: a new screen, a walk-out, a replay and back
     y2k-title.js      what's behind them in the Y2K look: your opener playing strokes, live, as the camera swings round him
     y2k-pages.js      the menu's pages laid out for the Y2K look (menu.js still holds the choices)

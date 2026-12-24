@@ -79,6 +79,7 @@ class Poster {
       people: make(shaders.SOLID_VERTEX, shaders.PEOPLE_FRAGMENT),
       paper: make(FULLSCREEN, shaders.PAPER_FRAGMENT),
       pull: make(FULLSCREEN, shaders.PULL_FRAGMENT),
+      marks: make(FULLSCREEN, shaders.MARKS_FRAGMENT),
     };
     this.empty = gl.createVertexArray();
     const scenery = buildScenery(map);
@@ -296,6 +297,27 @@ class Poster {
     this.push = 0.02 + half * 0.0008;
   }
 
+  /** Paint a canvas over the ground printed so far, leaving the depths alone so the players still go in front. */
+  layMarks(canvas) {
+    const { gl } = this;
+    const { marks } = this.programs;
+    this.markSheet ??= texture(gl, 1, 1, { linear: true });
+    marks.use();
+    marks.tex("src", 0, this.markSheet);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.disable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    this.fullscreen();
+    gl.disable(gl.BLEND);
+    gl.enable(gl.DEPTH_TEST);
+  }
+
   printPeople(view, matrix) {
     const { people } = this.programs;
     this.solid(people);
@@ -319,9 +341,10 @@ class Poster {
    * Print the close view: `view` { key (changes when the scenery would), fromBowler, way (1, or -1 with the sun
    * over the striker's end), turned (the ground's far end is end 1), time, inks (render/poster/inks.js),
    * rough: [{ box: [x0, x1, z0, z1], strength }], cracks, covered (against the rain), wet (the time, if it's raining), rows (shown: all but the scoreboard's if left out) }
-   * with `people` drawn on it and the camera tilted up `tilt` px. Returns the canvas.
+   * with `people` drawn on it and the camera tilted up `tilt` px. `marks` (a canvas
+   * the frame's shape) are painted on the ground, under the players. Returns the canvas.
    */
-  draw(view, tilt = 0) {
+  draw(view, tilt = 0, marks = null) {
     const { gl } = this;
     view = { ...view, camera: closePinhole(view.fromBowler) };
     this.shadePlayers(view, { x: 0, z: 13 }, 21);
@@ -345,6 +368,7 @@ class Poster {
     lay.m("lightView", this.lightView);
     this.fullscreen();
     gl.depthFunc(gl.LEQUAL);
+    if (marks) this.layMarks(marks);
     this.printPeople(view, cameraMatrix(view.camera, -tilt));
     return this.pull(view);
   }

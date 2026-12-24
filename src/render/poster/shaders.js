@@ -339,5 +339,10 @@ void main() {
   colour = vec4(c, 1.0);
 }`;
 
+/** Marks drawn flat on the ground (poster.js layMarks). */
+export const MARKS_FRAGMENT = `
+in vec2 uv; out vec4 colour; uniform sampler2D src;
+void main() { colour = texture(src, uv); }`;
+
 /** Nothing but depth, for the shadow map. */
 export const DEPTH_FRAGMENT = `void main() {}`;

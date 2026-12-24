@@ -13,6 +13,7 @@ import { celebrating, flowing, idling, keeping, stridesOf } from "./figure-life.
 import { wearing } from "../render/rig/cloth.js";
 import { STRIKER_X } from "./batter-pose.js";
 import { ballPast, ballPosition, closeCast, stumpsBroken } from "./close-cast.js";
+import { markSheet } from "./ground-marks.js";
 import { walkInShare } from "./match-positions.js";
 import { addStriker, bowling, standing, STREAK } from "./poster-people.js";
 import { pressFor, viewOf, watchPace } from "./poster-press.js";
@@ -44,7 +45,7 @@ export function drawPoster(scene, tilt) {
     addStumps(people, PITCH_LENGTH, stumpsBroken(scene, 1));
     addTheBall(poster, scene, eye, w);
   }
-  layUnder(poster.draw(viewOf(scene, fromBowler), tilt));
+  layUnder(poster.draw(viewOf(scene, fromBowler), tilt, markSheet(scene, tilt)));
   watchPace("still");
 }
 

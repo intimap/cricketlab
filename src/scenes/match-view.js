@@ -1,7 +1,6 @@
-import { drawLengthZone } from "../render/length-zone.js";
+import { drawAim, drawLandingMarks } from "./ground-marks.js";
 import { drawMatchBroadcast } from "../render/match-broadcast.js";
-import { WIDTH, HEIGHT, COLORS, ctx, fillRect, drawLine, underlaid } from "../engine/screen.js";
-import { clamp } from "../math.js";
+import { WIDTH, HEIGHT, ctx, fillRect, underlaid } from "../engine/screen.js";
 import { BALL_RADIUS, PITCH_LENGTH, MID_PITCH } from "../sim/geometry.js";
 import { deliveryName, SPIN_EFFORT_NAMES } from "../sim/delivery.js";
 import { keeperSpot } from "../sim/field.js";
@@ -20,7 +19,7 @@ import {
 } from "../render/camera.js";
 import { drawFigure, drawBall, drawShadow, setShadowStretch, setShadowCast } from "../render/sprites.js";
 import { drawBooth, boothShowing } from "../render/booth.js";
-import { drawBallTrail, drawPitchReticle } from "../render/ball-trail.js";
+import { drawBallTrail } from "../render/ball-trail.js";
 import { shakeOffset, pulseScale } from "./match-feedback.js";
 import { closeCast, nonStrikerAcross, ballPosition, ballPast, stumpsBroken } from "./close-cast.js";
 import { drawPoster } from "./poster-view.js";
@@ -45,7 +44,6 @@ import { statusLine } from "./match-test.js";
 import { raining } from "./match-light.js";
 import { drawRain, drawCovers } from "../render/rain.js";
 import { drawBallRing } from "../render/ball-ring.js";
-import { assistOf } from "./assists.js";
 import { wearing } from "../render/rig/cloth.js";
 import { bowlerSkeleton } from "../render/bowler/bowler-skeleton.js";
 import { drawBowlerRig } from "../render/bowler/bowler-draw.js";
@@ -272,7 +270,7 @@ function drawPosterWide(scene) {
   drawWideLabels(scene);
 }
 
-/** The poster's close view (scenes/poster-view.js) under the same markers, ring and mini-map. */
+/** The poster's close view (scenes/poster-view.js) (the markers on its ground) under the same ring and mini-map. */
 function drawPosterClose(scene, tilt) {
   setCloseEnd(scene.closeEnd === "bowl");
   drawPoster(scene, tilt);
@@ -281,9 +279,7 @@ function drawPosterClose(scene, tilt) {
     ctx.translate(0, tilt);
   }
   drawPosterBoards(scene);
-  drawLandingMarks(scene);
   if (scene.phase !== "rain") {
-    drawAim(scene);
     const ball = ballPosition(scene);
     if (ball && ball.z >= 0) {
       const { p, radius } = ballOnScreen(ball);
@@ -306,26 +302,6 @@ function drawRing(scene, p, radius) {
   const ring = scene.replaying ? null : cur?.ring;
   if (ring && cur.t >= ring.showAt && cur.t < ring.hideAt + 0.15)
     drawBallRing(p.x, p.y, radius, ring, cur.t > ring.hideAt ? 1 - (cur.t - ring.hideAt) / 0.15 : 1);
-}
-
-function drawLandingMarks(scene) {
-  // The length cue: the zone the ball's about to pitch in, flashing in its ring colour (scenes/match-ball.js).
-  const cue = scene.cur?.lengthCue;
-  if (cue && scene.now < cue.until)
-    drawLengthZone(projectClose, cue.colour, scene.spinner, Math.floor((scene.now - cue.from) * 8) % 2 ? 0.3 : 0.55);
-  // The pitch map's landing marker, on the ground under everyone.
-  const landing = landingMarker(scene);
-  if (landing) drawPitchReticle(landing.p, landing.k, landing.flash, landing.scale);
-}
-
-/** The aim: while setting up, and on into the run-up unless the assist is HARD; on EASY the landing spot too. */
-function drawAim(scene) {
-  const aim = scene.human === "bowl" ? assistOf(scene).aim : "none";
-  if (scene.phase === "setup" || (scene.phase === "runup" && aim !== "none")) drawTarget(scene);
-  if (scene.phase === "runup" && aim === "marker") {
-    const p = projectClose(scene.target.line, 0, scene.target.length);
-    drawPitchReticle(p, 1, 0.5 + 0.5 * Math.sin(scene.now * 8), p.s / projectClose(0, 0, PITCH_LENGTH / 2).s);
-  }
 }
 
 function drawCloseMap(scene) {
@@ -387,39 +363,5 @@ const ballTrail = (scene) =>
     const p = projectClose(s.x, s.y, s.z);
     return { x: p.x, y: p.y, r: Math.max(1.5, 0.036 * 880 * p.s * 1.25) };
   });
-
-/** How long (s) the landing marker flashes on the bounce. */
-const LANDING_FLASH = 0.2;
-
-/** Where the delivery will pitch, while it's in the air and just after it lands. */
-function landingMarker(scene) {
-  const cur = scene.cur;
-  const d = cur?.delivery;
-  if (!d?.pitchedAt || d.bounceIndex < 0 || scene.phase !== "flight") return null;
-  const bounceT = d.samples[d.bounceIndex].t;
-  const since = cur.t - bounceT;
-  if (since > LANDING_FLASH) return null;
-  // Batting, the mark is EASY's help: otherwise it only shows where the ball pitched, as it pitches.
-  if (scene.human === "bat" && since < 0 && !assistOf(scene).landing) return null;
-  const p = projectClose(d.pitchedAt.x, 0, d.pitchedAt.z);
-  return {
-    p,
-    k: clamp(cur.t / bounceT),
-    flash: since >= 0 ? 1 - since / LANDING_FLASH : 0,
-    scale: p.s / projectClose(0, 0, PITCH_LENGTH / 2).s,
-  };
-}
-
-/** Blinking crosshair where the player is aiming to pitch the ball. */
-function drawTarget(scene) {
-  const p = projectClose(scene.target.line, 0, scene.target.length);
-  const color = Math.floor(scene.now * 4) % 2 ? COLORS.gold : COLORS.cream;
-  const size = Math.max(4, 7 * (p.s * 10));
-  drawLine(p.x - size - 3, p.y, p.x - 2, p.y, 1, color);
-  drawLine(p.x + 2, p.y, p.x + size + 3, p.y, 1, color);
-  drawLine(p.x, p.y - size * 0.5 - 2, p.x, p.y - 1, 1, color);
-  drawLine(p.x, p.y + 1, p.x, p.y + size * 0.5 + 2, 1, color);
-  fillRect(p.x - 1, p.y - 1, 2, 2, COLORS.red);
-}
 
 // --- Wide view: the whole ground. ---

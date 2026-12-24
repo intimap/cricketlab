@@ -169,6 +169,20 @@ export function layUnder(canvas) {
   ctx.restore();
 }
 
+/**
+ * `draw` onto the empty frame, moved down `dy` but not shaken, and hand the frame over: for a picture that wants
+ * those marks under what stands in it. Laying that picture (layUnder) wipes the frame clear again.
+ */
+export function drawUnderfoot(dy, draw) {
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, buffer.width, buffer.height);
+  ctx.setTransform(fine, 0, 0, fine, 0, dy * fine);
+  draw();
+  ctx.restore();
+  return buffer;
+}
+
 /** Is there a picture behind this frame? */
 export const underlaid = () => under !== null;
 

@@ -4,12 +4,11 @@ import { PAINT } from "../poster/solids.js";
 import { GATE_GAP, gateOf } from "../venue/venue-map.js";
 
 /**
- * The Y2K look's advertising: a ring of lit boards just past the rope, and the same names painted on the grass behind
- * each end. Every company is made up. The boards are plain faces here; the shader (y2k-shaders.js) lays the sheet
+ * The Y2K look's advertising: a ring of lit boards just past the rope. Every company is made up. The boards are plain faces here; the shader (y2k-shaders.js) lays the sheet
  * of signs drawn below along them.
  */
 
-/** Each sign: its words, its ground (left to right) and its ink. The first is the one painted on the grass. */
+/** Each sign: its words, its ground (left to right) and its ink. */
 export const SIGNS = [
   { words: "BITWICKET", from: "#0a1c66", to: "#1c5cd8", ink: "#ffffff" },
   { words: "ZING! COLA", from: "#c8102c", to: "#ff4a1c", ink: "#fff4d8" },
@@ -89,7 +88,7 @@ export function signSheet(gl) {
   return t;
 }
 
-/** For the shader: the sign at a point on the boards, and what's painted on the grass. `eye` and `noise` are in reach. */
+/** For the shader: the sign at a point on the boards. */
 export const SIGN_SHADER = `
 uniform sampler2D signs;
 vec3 signAt(vec3 at) {
@@ -100,15 +99,4 @@ vec3 signAt(vec3 at) {
   float down = clamp(1.0 - at.y / ${BOARDS.height.toFixed(2)}, 0.03, 0.97);
   float px = length(fwidth(q)) / ${BOARDS.long.toFixed(1)} * ${SHEET.w}.0;
   return textureLod(signs, vec2(fract(along), (row + down) / ${SIGNS.length}.0), log2(max(1.0, max(px, fwidth(at.y) * 56.0)))).rgb;
-}
-// How much paint is on the grass here: a name either side of the sightscreen's line, upright from the far end.
-float grassPaint(vec2 p) {
-  float way = p.y > 10.06 ? 1.0 : -1.0;
-  vec2 q = vec2(p.x * way, (p.y - 10.06) * way);
-  vec2 at = vec2((abs(q.x) - 8.5) * sign(q.x) / 11.0 + 0.5, (q.y - 13.6) / 10.5);
-  if (any(lessThan(at, vec2(0.08))) || any(greaterThan(at, vec2(0.92)))) return 0.0;
-  // It's seen nearly edge on, so several looks up and down it make one.
-  float tall = fwidth(p.y) / 10.5, ink = 0.0;
-  for (int i = 0; i < 5; i++) ink += textureLod(signs, vec2(at.x, clamp(1.0 - at.y + (float(i) - 2.0) * 0.2 * tall, 0.02, 0.98) / ${SIGNS.length}.0), log2(max(1.0, fwidth(p.x) / 11.0 * ${SHEET.w}.0))).r / 5.0;
-  return smoothstep(0.3, 0.85, ink) * (0.62 + 0.25 * noise(p * 5.0));
 }`;

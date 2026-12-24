@@ -335,7 +335,7 @@ src/
       y2k-busts.js      its portraits: the commentators and the players, each rendered once and kept
       y2k-bust-shader.js  the head and shoulders they're made from
       y2k-boot.js       its start-up picture
-      y2k-signs.js      the advertising boards (invented sponsors: SIGNS) and the name painted on the grass
+      y2k-signs.js      the advertising boards (invented sponsors: SIGNS)
       y2k-crowd.js      where the crowd's seats are, for the flashes, and how full they are
       y2k-flares.js     the sun and floodlights in the lens
       y2k-extras.js     what those need from the poster's press: the signs' sheet, the last picture for the replays' smear

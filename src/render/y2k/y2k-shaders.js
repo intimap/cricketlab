@@ -65,7 +65,6 @@ const LIT = `
     // Under lights the middle's brightest.
     k *= mix(1.22, 0.82, smoothstep(8.0, 70.0, length(world.xz - vec2(0.0, 10.06))));
   }
-  if (turf && covered < 0.5) { float white = grassPaint(world.xz); lit = mix(lit, inks[INK_paper], white); shaded = mix(shaded, inks[INK_cool], white * 0.7); }
   // Under lights, nothing shines on the roofs over them or the outside walls.
   if (lampsLit > 0.0 && !turf && length(world.xz - vec2(0.0, 10.06)) > 74.0) k *= mix(1.0, 0.3, max(smoothstep(0.35, 0.8, n.y) * step(12.0, world.y), smoothstep(0.1, 0.6, dot(n.xz, normalize(world.xz - vec2(0.0, 10.06))))));
   if (paint == PAINT_sign) { lit = signAt(world) * mix(1.0, 1.15, lampsLit); shaded = lit * mix(0.72, 1.0, lampsLit); k = 1.0; }`;

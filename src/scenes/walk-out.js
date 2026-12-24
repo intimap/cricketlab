@@ -6,7 +6,7 @@ import { gateCamera } from "../render/venue/venue-cameras.js";
 import { playerKit } from "../render/kit.js";
 import { playerBust } from "../render/y2k/y2k-busts.js";
 import { drawGateWalk, drawWalkOutCaption } from "../render/walk-out.js";
-import { newBatterLook, outBatterLook, RAISE_BAT_FROM } from "../render/walk-out-poses.js";
+import { JOG_PACE, newBatterLook, outBatterLook, PACE, RAISE_BAT_FROM } from "../render/walk-out-poses.js";
 import { homeGroundOf } from "../render/home-grounds.js";
 import { sfx } from "../engine/audio.js";
 import { battersWalk } from "./walkout-level.js";
@@ -23,20 +23,16 @@ import { posterOn } from "./poster-press.js";
  * (scenes/walkout-level.js) turns them off. Looking only: nothing here touches the match or its dice.
  */
 
-/** How long a new batter's walk-out lasts (s), how soon a press skips it, and how fast he walks (m/s). */
+/** How long a new batter's walk-out lasts (s), and how soon a press skips it. */
 export const WALK_TIME = 4.2;
 export const SKIP_AFTER = 0.3;
-const PACE = 1.45;
 /** The close view's walk-in: from this far behind his crease and out to the side (m) to his guard. */
 const CLOSE_FROM = { back: 7, aside: 2.6 };
-/** Strides a second, for the walk's legs (render/rig/figure-poses.js "walk" cycles). */
-const STRIDES = 0.95;
 /** Two batters walking out together, this far apart (m); the one who's out passes a little wider. */
 const SIDE_BY_SIDE = 1.3;
 /** Passing in the gate's gap (3.2 m: render/venue/venue-parts.js), the new man on one side, the out one the other. */
 const PASSING = { in: -0.6, out: 0.9 };
-/** Hurrying in (a T20 chase, or its last overs), and how many overs from the end that starts. */
-const JOG_PACE = 3.2;
+/** Hurrying in (a T20 chase, or its last overs) starts this many overs from the end. */
 const LAST_OVERS = 4;
 /** The crowd as someone walks out: louder for the home side. */
 const CHEER = { home: 0.75, away: 0.3, bigScore: 0.85 };
@@ -213,7 +209,7 @@ export function gateWalkers(gate, shot) {
     ...at(r, shot.passing ? PASSING.in : (i - (n - 1) / 2) * SIDE_BY_SIDE),
     heading: (gate.bearing + 180) % 360,
     kit: w.kit,
-    ...newBatterLook(k, shot.t + i * 0.5, shot.jog),
+    ...newBatterLook(w.kit, k, shot.t + i * 0.5, shot.jog),
   }));
   // The one who's out walks off the other way, passing him halfway through.
   if (shot.passing) {
@@ -223,25 +219,25 @@ export function gateWalkers(gate, shot) {
       ...at(rOut, PASSING.out),
       heading: gate.bearing,
       kit: shot.passing.kit,
-      ...outBatterLook(k, shot.t, shot.passing.runs),
+      ...outBatterLook(shot.passing.kit, k, shot.t, shot.passing.runs),
     });
   }
   return walkers;
 }
 
 /**
- * The close view's walk-in for a new batter, `t` s into a shot of `time` s: { x, z, phase, done } in the world
+ * The close view's walk-in for a new batter, `t` s into a shot of `time` s: { x, z, done } in the world
  * (m), from behind his crease (`striker`) or the far one, and out to the side, easing into place as the shot
  * ends. `to`: where he ends up.
  */
 export function closeWalker(striker, t, to, time = WALK_TIME) {
   const k = Math.min(1, t / (time * 0.85));
-  const ease = 1 - (1 - k) * (1 - k);
+  // At a steady walk, slowing up over the last of it.
+  const ease = k < 0.7 ? (k * 2) / 1.7 : 1 - ((1 - k) * (1 - k)) / (0.3 * 1.7);
   const away = striker ? -1 : 1;
   return {
     x: to.x + CLOSE_FROM.aside * Math.sign(to.x || 1) * (1 - ease),
     z: to.z + away * CLOSE_FROM.back * (1 - ease),
-    phase: t * STRIDES,
     done: k >= 1,
   };
 }
@@ -259,8 +255,8 @@ function onGate(scene) {
 }
 
 /**
- * Who's walking in on the close view just now: { striker, nonStriker, t, time, look } (which are new, and how
- * they carry themselves: render/walk-out-poses.js), or null.
+ * Who's walking in on the close view just now: { striker, nonStriker, t, time, look(kit) } (which are new, and how
+ * each carries himself: render/walk-out-poses.js), or null.
  */
 export function closeWalking(scene) {
   if (scene.phase !== "walkout") return null;
@@ -271,7 +267,7 @@ export function closeWalking(scene) {
     nonStriker: shot.walkers.some((w) => !w.striker),
     t: shot.t,
     time: shot.time,
-    look: newBatterLook(shot.t / shot.time, shot.t, shot.jog),
+    look: (kit) => newBatterLook(kit, shot.t / shot.time, shot.t, shot.jog),
   };
 }
 
@@ -281,7 +277,7 @@ export function drawWalkOutPicture(scene) {
   const shot = walkShot(scene);
   if (shot?.kind !== "batters" || !onGate(scene)) return false;
   if (posterOn(scene)) {
-    drawPosterGate(scene, walk.gate.cam, gateWalkers(walk.gate, shot));
+    drawPosterGate(scene, walk.gate.cam, gateWalkers(walk.gate, shot), shot.walkers.length, shot.t / shot.time);
     return true;
   }
   const picture = scene.groundArt.gateFor();

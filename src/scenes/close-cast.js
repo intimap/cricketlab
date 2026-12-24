@@ -9,6 +9,7 @@ import { STRIKER_X } from "./batter-pose.js";
 import { LEFT_CREASE } from "./match-striker.js";
 import { NON_STRIKER_Z, nonStrikerDepth, bowlerState } from "./match-positions.js";
 import { dejected, strikerOut, umpireNow, waiting } from "./reactions.js";
+import { moving } from "./figure-life.js";
 import { runnerCast } from "./runner-cast.js";
 import { closeWalker, closeWalking } from "./walk-out.js";
 
@@ -82,7 +83,7 @@ export function closeCast(scene) {
       kit,
       ...waiting(scene),
       bat: true,
-      ...(coming ? { ...walking.look, facing: closeFromBowlerEnd() ? 180 : 0 } : {}),
+      ...(coming ? { ...walkingIn(scene, walking, kit, { x: at.x, z: at.z }), facing: closeFromBowlerEnd() ? 180 : 0 } : {}),
     });
   }
   const bowler = bowlerState(scene);
@@ -109,7 +110,7 @@ export function closeCast(scene) {
       z: walkIn.z,
       height: kit.height,
       kit,
-      ...walking.look,
+      ...walkingIn(scene, walking, kit, { x: walkIn.x, z: walkIn.z }),
       bat: true,
       facing: closeFromBowlerEnd() ? 0 : 180,
     });
@@ -120,6 +121,12 @@ export function closeCast(scene) {
     cast.push({ role: "outBatter", x: STRIKER_X, z: CREASE, height: kit.height, kit, ...gone });
   } else cast.push({ role: "striker", x: STRIKER_X, z: 1.25 });
   return cast;
+}
+
+/** A new batter walking in, at the pace he's seen to go, putting his gloves and helmet on (scenes/walk-out.js). */
+function walkingIn(scene, walking, kit, at) {
+  const { tweak, headwear } = walking.look(kit);
+  return { ...moving(scene, "walkIn", kit, at, { speed: 2 }), tweak, headwear };
 }
 
 /** Bowled, the ball goes on past the stumps it's hit, slower, bouncing to a stop (the ball in play stops at them). */

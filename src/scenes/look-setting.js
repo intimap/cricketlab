@@ -8,7 +8,11 @@ const LOOKS = ["PIXEL", "POSTER"];
 
 let look = LOOKS.includes(load("look", "PIXEL")) ? load("look", "PIXEL") : "PIXEL";
 
-export const posterWanted = () => look === "POSTER";
+/** False once a browser has turned out not to be able to print it (scenes/poster-press.js): pixels, then. */
+let able = true;
+export const posterFailed = () => (able = false);
+
+export const posterWanted = () => look === "POSTER" && able;
 /** For the menus. */
 export const lookLabel = () => look;
 

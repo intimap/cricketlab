@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, COLORS, ctx, fillRect, drawPanel } from "../engine/screen.js";
+import { WIDTH, HEIGHT, COLORS, fillRect, drawPanel, printed } from "../engine/screen.js";
 import { drawText, wrapText } from "../engine/text.js";
 import { keys } from "../engine/input.js";
 import { sfx } from "../engine/audio.js";
@@ -16,7 +16,8 @@ import { drawDisplayText } from "../render/display-font.js";
 import { updatePractice, drawPractice } from "./menu-practice.js";
 import { endTime } from "./match-light.js";
 import { ASSISTS, ASSIST_NAMES, assistSetting } from "./assists.js";
-import { lookLabel, cycleLook } from "./look-setting.js";
+import { lookLabel, cycleLook, posterWanted } from "./look-setting.js";
+import { drawBackdrop, drawTitleBand } from "./poster-cover.js";
 import { EFFECTS, EFFECT_NAMES, DEFAULT_EFFECTS } from "../render/lighting.js";
 import { CRT_PRESET_NAMES, crtPreset, cycleCrtPreset } from "../engine/crt-settings.js";
 import { screenRows, stepScreenRow, screenBlurb } from "./menu-screen.js";
@@ -162,7 +163,7 @@ export class Menu {
   update(dt) {
     this.t += dt;
     // A ground built from a map draws its scenery while you choose, so the match starts straight away.
-    prepareVenue(GROUNDS[this.cfg.ground], ballKindFor(this.cfg), 4, this.game.images);
+    if (!posterWanted()) prepareVenue(GROUNDS[this.cfg.ground], ballKindFor(this.cfg), 4, this.game.images);
     if (this.page === "teams") return this.practice ? updatePractice(this) : updateTeams(this);
     if (voiceBox()) return updateVoiceBox();
     const rows = this.rows;
@@ -244,8 +245,10 @@ export class Menu {
   }
 
   draw() {
-    ctx.drawImage(this.game.images["menu-backdrop"], 0, 0, WIDTH, HEIGHT);
-    fillRect(0, 0, WIDTH, HEIGHT, "rgba(6,18,10,0.55)");
+    // The poster look's title page is the poster itself, with the choices low on the left; its other pages darken it.
+    const cover = posterWanted() && this.page === "game";
+    drawBackdrop(this.game, cover ? 0 : posterWanted() ? 0.66 : 0.55);
+    if (cover) drawTitleBand();
     const bob = Math.round(Math.sin(this.t * 2) * 2);
     drawDisplayText("BITWICKET", WIDTH / 2, 12 + bob, { scale: 6, palette: "title", align: "center" });
     const cfg = this.cfg;
@@ -266,11 +269,12 @@ export class Menu {
     if (this.sel >= rows.length) this.sel = rows.length - 1;
     // The setup page puts its rows on the left and the chosen ground's picture on the right.
     const setup = this.page === "setup";
-    const panel = setup ? { x: 8, w: 296 } : { x: 130, w: 380 };
+    const panel = setup ? { x: 8, w: 296 } : cover ? { x: 14, w: 352 } : { x: 130, w: 380 };
     if (setup) drawGroundPreview(cfg, this.game.images, this.t);
     // Rows close up a little when there are more of them.
     const step = rows.length > 9 ? 11 : rows.length > 7 ? 12 : rows.length > 6 ? 14 : 16;
-    const top = rows.length > 9 ? 106 : 110;
+    const down = cover ? 96 : 0;
+    const top = (rows.length > 9 ? 106 : 110) + down;
     const selectedKey = rows[this.sel]?.[0];
     const blurb =
       this.page === "screen"
@@ -284,14 +288,16 @@ export class Menu {
               : cfg.format === "classic"
                 ? `${this.classic.blurb} YOU ${this.classic.human === "bat" ? "BAT" : "BOWL"}.`
                 : FORMATS[cfg.format].blurb;
-    const lines = wrapText(blurb, setup ? 46 : 60);
+    const lines = wrapText(blurb, setup ? 46 : cover ? 54 : 60);
     // The panel grows to keep the blurb inside it.
     const blurbY = top + rows.length * step + 3;
-    drawPanel(panel.x, 98, panel.w, Math.max(136, blurbY + lines.length * 10 + 4 - 98));
+    drawPanel(panel.x, 98 + down, panel.w, Math.max(136, blurbY + lines.length * 10 + 4 - 98 - down));
     rows.forEach(([key, label, value], i) => {
       const y = top + i * step;
       const selected = this.sel === i;
-      if (selected) fillRect(panel.x + 8, y - 4, panel.w - 16, step - 1, "#24563a");
+      // Set in type, a close row above would have its feet under the bar.
+      const snug = step < 14 && printed() ? 1 : 0;
+      if (selected) fillRect(panel.x + 8, y - 4 + snug, panel.w - 16, step - 1, "#24563a");
       drawText(label, panel.x + 20, y, { ...TEXT.secondary });
       const color = selected ? COLORS.gold : COLORS.cream;
       // The SCREEN page's labels are longer (BRIGHTNESS).

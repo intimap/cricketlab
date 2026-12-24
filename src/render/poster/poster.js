@@ -203,6 +203,7 @@ class Poster {
       new Float32Array(6).map((_, i) => rough[i]?.strength ?? 0),
     );
     p.f("cracks", view.cracks ? 1 : 0);
+    p.f("covered", view.covered ? 1 : 0);
     const { shore, paved } = this.ground;
     const a = ((shore?.bearing ?? 0) * Math.PI) / 180;
     const way = view.turned ? -1 : 1;
@@ -295,7 +296,7 @@ class Poster {
   /**
    * Print the close view: `view` { key (changes when the scenery would), fromBowler, way (1, or -1 with the sun
    * over the striker's end), turned (the ground's far end is end 1), time, inks (render/poster/inks.js),
-   * rough: [{ box: [x0, x1, z0, z1], strength }], cracks, wet (the time, if it's raining), rows (shown: all but the scoreboard's if left out) }
+   * rough: [{ box: [x0, x1, z0, z1], strength }], cracks, covered (against the rain), wet (the time, if it's raining), rows (shown: all but the scoreboard's if left out) }
    * with `people` drawn on it and the camera tilted up `tilt` px. Returns the canvas.
    */
   draw(view, tilt = 0) {
@@ -327,7 +328,8 @@ class Poster {
   }
 
   /**
-   * Print a view whose camera moves: `view` as for draw, with its `camera` (render/poster/lens.js pinhole), `above` if it's the high wide one, and
+   * Print a view whose camera moves: `view` as for draw, with its `camera` (render/poster/lens.js pinhole), `above` if it's the high wide one, `near` if it's
+   * close enough to buildings to want their round parts finer, and
    * where the players' shadows are wanted, `shade` { centre, half }. Returns the canvas.
    */
   drawMoving(view) {
@@ -340,7 +342,7 @@ class Poster {
     this.mask(view);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     this.printSky(view, 0, 360);
-    this.printScenery(this.programs.moving, view, matrix, this.stillPlain);
+    this.printScenery(this.programs.moving, view, matrix, view.near ? this.still : this.stillPlain);
     this.printPeople(view, matrix);
     gl.disable(gl.SCISSOR_TEST);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.smooth);

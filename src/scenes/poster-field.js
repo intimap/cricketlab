@@ -25,7 +25,7 @@ const IN_THE_WAY = 4.5;
 /** How far out from what the free camera's watching the players' shadows are drawn (m). */
 const FREE_SHADE = { least: 16, most: 60 };
 
-/** The whole ground from the wide camera's window, or from `scene.camera` in a replay (scenes/replay-cameras.js). */
+/** Returns the camera used. The whole ground from the wide camera's window, or from `scene.camera` in a replay (scenes/replay-cameras.js). */
 export function drawPosterField(scene) {
   const poster = pressFor(scene.ground.venue);
   setCloseEnd(false);
@@ -42,6 +42,7 @@ export function drawPosterField(scene) {
   };
   layUnder(poster.drawMoving(view));
   watchPace("moving");
+  return camera;
 }
 
 /** Where the players' shadows are wanted: the ground the picture shows, or round about a free camera's subject. */

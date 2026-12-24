@@ -1,10 +1,13 @@
-import { WIDTH, HEIGHT, COLORS, initScreen, present, framePicture, toGameCoords, fillRect } from "./engine/screen.js";
+import { WIDTH, HEIGHT, COLORS, initScreen, setPrinted, present, framePicture, toGameCoords, fillRect } from "./engine/screen.js";
 import { drawText } from "./engine/text.js";
 import { initInput, keys, endFrame } from "./engine/input.js";
 import { initTouch } from "./engine/touch.js";
 import { pollGamepads } from "./engine/gamepad.js";
 import { unlockAudio, toggleMute } from "./engine/audio.js";
-import { loadAssets } from "./assets.js";
+import { loadAssets, FONT_URLS } from "./assets.js";
+import { loadLettering } from "./engine/lettering.js";
+import { posterWanted } from "./scenes/look-setting.js";
+import { lettersFineness } from "./scenes/poster-press.js";
 import { Menu } from "./scenes/menu.js";
 import { MatchScene } from "./scenes/match.js";
 import { ScoreboardScene } from "./scenes/scoreboard.js";
@@ -38,7 +41,7 @@ class Game {
     drawText("LOADING...", WIDTH / 2, HEIGHT / 2, { align: "center" });
     present();
 
-    this.images = await loadAssets(loadImage);
+    [this.images] = await Promise.all([loadAssets(loadImage), loadLettering(FONT_URLS["poster-face"])]);
     this.menu = new Menu(this);
     warmScores();
     // Voice left on last time: load it in the background (the files are kept by the browser).
@@ -62,6 +65,8 @@ class Game {
         endFrame();
         return requestAnimationFrame(frame);
       }
+      // Before anything measures its words: the poster look is printed, not pixels.
+      setPrinted(posterWanted(), lettersFineness());
       pollGamepads(this.scene.padBinding);
       if (keys.pressed("KeyM")) toggleMute();
       this.scene.update(dt);

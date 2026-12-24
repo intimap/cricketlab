@@ -168,6 +168,8 @@ src/
     text.js           drawing, measuring and wrapping text in the game font
     font-glyphs.js    the text font's letters: bold serif capitals and figures, seven pixels tall, each its own width
     font-field.js     the field font: wide, thin capitals for words that pop up over the play
+    print.js          the printed frame (the POSTER look): the inks the pixel colours turn into, smooth shapes, panels, paper grain
+    lettering.js      its typeface (assets/fonts/): loading, measuring and setting a line
     silhouette.js     cast shadows: a sprite's shape sheared onto the ground, all of a frame's in one layer
     bug-report.js     test builds: F1 freezes the frame and sends a note, a marked box and the game's state to the artifact database
     outline.js        a sprite drawn with a 1px outline round its whole shape: one colour, or each edge a shade
@@ -310,6 +312,9 @@ src/
       poster-stadium.js the big bowls, the arcaded stands and the big screens
       poster-landmarks.js hills, the spire, the fort's wall, the lighthouse, the pier, yachts and bathing boxes
       poster-trees.js   each kind of tree
+      poster-shapes.js  smooth 2D shapes for its small pictures
+      poster-flags.js   the teams' flags
+      poster-badges.js  the commentators' faces and the weather icons
       scenery.js        what they're all built with: quads, blocks, terraces of people, points round the ground
     venue/            grounds built from a map of the ground, drawn through the game's cameras (Parklands, the City Bowl,
                       Bayside Oval and the teams' home grounds)
@@ -494,6 +499,9 @@ src/
     poster-people.js  its people, put in the world from the game's skeletons
     poster-view.js    its close view
     poster-field.js   its wide view, and the replays' free camera
+    poster-gate.js    its walk-outs, through the gate
+    poster-cover.js   what's behind the menus: a poster of the chosen ground, printed once and kept (or the pixel painting)
+    poster-board.js   the live score on its grounds' scoreboards
     wide-cast.js      everyone on the ground, as data, for poster-field.js
     replay-cameras.js the free camera's shots in a POSTER replay, and turning it with the arrows or a drag
     match-wide.js     the wide view: the whole ground with everyone as small figures
@@ -539,7 +547,9 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
 - **The POSTER look:** colours in `render/poster/inks.js` (a ground's own in `place-inks.js`), shapes in
   `poster-figure.js` and `poster-ground.js`, who's in it in `scenes/close-cast.js` and `wide-cast.js`, the replays'
   camera shots in `scenes/replay-cameras.js`. It covers every ground; a new kind of part in a map needs drawing in
-  `PARTS` (`poster-ground.js`) too, or that ground stays pixel. The walk-out through the gate is still pixel.
+  `PARTS` (`poster-ground.js`) too, or that ground stays pixel. The words and panels are the pixel look's own drawing calls
+  on a finer sheet: their inks and shapes are in `engine/print.js`, their typeface in `engine/lettering.js`.
+  The typeface is Jost by indestructible type* (SIL Open Font Licence, `assets/fonts/jost-OFL.txt`), cut down to Latin.
 - **What's shown on screen:** `scenes/match-view.js` (the close view) and `match-wide.js`, `match-striker.js`,
   `match-panels.js` and `render/`.
 - **Bug reports (test builds):** F1 in the play-test artifact saves `bugReports/<id>` (note, marked box, build stamp,

@@ -11,6 +11,12 @@ import { DUSKS, PLACES } from "../src/render/poster/place-inks.js";
 import { PARKLANDS_MAP } from "../src/render/venue/parklands-map.js";
 import { GROUNDS, GROUND_CHOICES } from "../src/render/grounds.js";
 import { tvPinhole, tvWideCamera } from "../src/render/venue/venue-cameras.js";
+import { GATE_GAP, gateOf } from "../src/render/venue/venue-map.js";
+import { inkFor } from "../src/engine/print.js";
+import { COLORS } from "../src/engine/screen.js";
+import { TEAMS, TEAM_IDS } from "../src/sim/team-list.js";
+import { drawPosterFlag } from "../src/render/poster/poster-flags.js";
+import { drawInto } from "../src/engine/screen.js";
 import { follow, orbitCamera } from "../src/scenes/replay-cameras.js";
 
 /** Where the poster's matrix puts a world point on the 640 x 360 screen. */
@@ -143,4 +149,52 @@ test("the free camera swings the short way round to its next shot", () => {
   const shot = (yaw) => ({ target: { x: 0, y: 1, z: 0 }, yaw, lift: 0.1, dist: 10, f: 600 });
   const next = follow(shot(3), shot(-3), 0.05);
   assert.ok(next.yaw > 3 && next.yaw < 3.3);
+});
+
+test("every poster ground's fence has the players' gate in it", () => {
+  for (const id of GROUND_CHOICES) {
+    const map = GROUNDS[id].venue;
+    const { radius, height } = map.fence;
+    const { bearing } = gateOf(map);
+    const { faces } = buildScenery(map);
+    // Nothing of the fence's own height stands across the middle of the gap.
+    const a = (bearing * Math.PI) / 180;
+    const gate = { x: Math.sin(a) * radius, z: Math.cos(a) * radius + 10.06 };
+    let nearest = Infinity;
+    for (let i = 0; i < faces.length; i += CORNER_FLOATS) {
+      if (Math.abs(faces[i + 1] - height) > 1e-3) continue;
+      const off = Math.hypot(faces[i], faces[i + 2] - 10.06) - radius;
+      if (Math.abs(off) < 0.02) nearest = Math.min(nearest, Math.hypot(faces[i] - gate.x, faces[i + 2] - gate.z));
+    }
+    assert.ok(Math.abs(nearest - GATE_GAP / 2) < 0.05, `${id}: ${nearest}`);
+  }
+});
+
+test("the printed look swaps the game's own colours for inks and leaves kits and flags alone", () => {
+  assert.notEqual(inkFor(COLORS.green), COLORS.green);
+  assert.notEqual(inkFor(COLORS.gold), COLORS.gold);
+  assert.equal(inkFor("#7b1b30"), "#7b1b30");
+  assert.equal(inkFor("rgba(10,28,18,0.85)"), "rgba(18,34,68,0.85)");
+  assert.equal(inkFor("rgba(255,255,255,0.95)"), "rgba(255,255,255,0.95)");
+});
+
+test("every team has a poster flag of its own", () => {
+  const drawn = new Set();
+  for (const id of TEAM_IDS) {
+    const said = [];
+    const pen = new Proxy(
+      {},
+      {
+        get:
+          (_, k) =>
+          (...a) =>
+            said.push([k, ...a].join()),
+        set: (_, k, v) => said.push(`${k}=${v}`),
+      },
+    );
+    drawInto(pen, () => drawPosterFlag(TEAMS[id](), 0, 0));
+    drawn.add(said.join("|"));
+    assert.ok(said.length > 12, id);
+  }
+  assert.equal(drawn.size, TEAM_IDS.length);
 });

@@ -1,4 +1,4 @@
-import { COLORS, fillRect, fillPolygon, drawPanel } from "../engine/screen.js";
+import { COLORS, fillRect, fillPolygon, drawPanel, printed } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { drawTeamFlag, FLAG_SIZE } from "./team-flag.js";
 import { styleName } from "../sim/teams.js";
@@ -10,6 +10,9 @@ import { TEXT } from "./text-styles.js";
 export const SHEET = { w: 316, h: 216 };
 /** Where each column starts, from the sheet's left edge. */
 export const COLUMNS = { number: 10, name: 26, hand: 152, rating: 167, bat: 183, role: 219 };
+
+/** The poster look's typeface runs wider in figures. */
+const PRINTED_COLUMNS = { ...COLUMNS, name: 25, hand: 150, rating: 167, bat: 184, role: 222 };
 
 const ROW = 14;
 
@@ -57,18 +60,19 @@ export function drawTeamSheet(team, x, y, { label, active, now, marks = {} }) {
       TEXT.highlight.color,
     );
   }
+  const at = printed() ? PRINTED_COLUMNS : COLUMNS;
   const top = y + 50;
   fillRect(x + 8, top - 5, w - 16, 1, "#2c6b45");
   team.players.forEach((p, i) => {
     const row = top + i * ROW;
     const left = p.hand === "left";
     if (marks[i]) fillRect(x + 6, row - 3, w - 12, ROW - 1, marks[i]);
-    drawText(String(i + 1), x + COLUMNS.number + 11, row, { align: "right", ...TEXT.secondary });
-    drawText(p.name.toUpperCase(), x + COLUMNS.name, row, { ...TEXT.body });
-    drawText(left ? "LH" : "RH", x + COLUMNS.hand, row, { color: left ? COLORS.gold : COLORS.dim });
+    drawText(String(i + 1), x + at.number + 11, row, { align: "right", ...TEXT.secondary });
+    drawText(p.name.toUpperCase(), x + at.name, row, { ...TEXT.body });
+    drawText(left ? "LH" : "RH", x + at.hand, row, { color: left ? COLORS.gold : COLORS.dim });
     const rating = playerRating(p);
-    drawText(String(rating), x + COLUMNS.rating, row, { color: ratingColour(rating) });
-    if (p.blade) drawText(bladeLabel(p.blade), x + COLUMNS.bat, row, { ...TEXT.body });
-    drawText(roleOf(p), x + COLUMNS.role, row, { color: p.keeper ? COLORS.gold : COLORS.dim });
+    drawText(String(rating), x + at.rating, row, { color: ratingColour(rating) });
+    if (p.blade) drawText(bladeLabel(p.blade), x + at.bat, row, { ...TEXT.body });
+    drawText(roleOf(p), x + at.role, row, { color: p.keeper ? COLORS.gold : COLORS.dim });
   });
 }

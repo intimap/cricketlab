@@ -1,8 +1,9 @@
-import { WIDTH, HEIGHT, COLORS, ctx, fillRect, drawPanel } from "../engine/screen.js";
+import { WIDTH, HEIGHT, COLORS, fillRect, drawPanel } from "../engine/screen.js";
 import { MENU_PAD } from "../engine/gamepad.js";
 
 import { drawText } from "../engine/text.js";
 import { drawDisplayText } from "../render/display-font.js";
+import { drawBackdrop } from "./poster-cover.js";
 import { keys, onKeyDown } from "../engine/input.js";
 import { sfx } from "../engine/audio.js";
 import { load, save } from "../engine/storage.js";
@@ -175,8 +176,7 @@ export class ScoreboardScene {
   }
 
   draw() {
-    ctx.drawImage(this.game.images["menu-backdrop"], 0, 0, WIDTH, HEIGHT);
-    fillRect(0, 0, WIDTH, HEIGHT, "rgba(6,18,10,0.72)");
+    drawBackdrop(this.game, 0.72);
     drawDisplayText("HIGH SCORES", WIDTH / 2, 8, { scale: 4, palette: "title", align: "center" });
     drawText(boardTitle(this.cfg), WIDTH / 2, 50, { align: "center", ...TEXT.body });
     if (this.phase === "entry") this.drawEntry();

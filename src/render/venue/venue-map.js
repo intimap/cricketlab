@@ -41,6 +41,9 @@ export function polar(bearing, radius) {
 /** How far round (degrees) from the pavilion's middle the players' gate is. */
 const GATE_ASIDE = 15;
 
+/** How wide the players' gate is, a gap in the fence (m). */
+export const GATE_GAP = 3.2;
+
 /**
  * Where the players come out onto the field (the walk-outs): the map's own `gate` ({ bearing }), else beside
  * its pavilion, else beside the middle of its members' stand. Null for a ground with none of them.

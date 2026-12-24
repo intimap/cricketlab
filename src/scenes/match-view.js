@@ -25,6 +25,7 @@ import { shakeOffset, pulseScale } from "./match-feedback.js";
 import { closeCast, nonStrikerAcross, ballPosition, ballPast, stumpsBroken } from "./close-cast.js";
 import { drawPoster } from "./poster-view.js";
 import { drawPosterField, labelCamera } from "./poster-field.js";
+import { drawPosterBoards } from "./poster-board.js";
 import { posterOn } from "./poster-press.js";
 import { POSTER_LENS } from "../render/poster/lens.js";
 import { HUD_Y, drawScoreBar, drawScoreBox, drawMiniMap, drawBanners } from "../render/hud.js";
@@ -259,7 +260,8 @@ function drawClose(scene) {
 
 /** The poster's wide view, or a replay's free camera, under the words over the players. */
 function drawPosterWide(scene) {
-  drawPosterField(scene);
+  const camera = drawPosterField(scene);
+  if (!scene.camera) drawPosterBoards(scene, camera);
   if (scene.phase === "fieldEdit") drawPlaceNames(scene);
   drawWideLabels(scene);
 }
@@ -272,9 +274,9 @@ function drawPosterClose(scene, tilt) {
     ctx.save();
     ctx.translate(0, tilt);
   }
+  drawPosterBoards(scene);
   drawLandingMarks(scene);
-  if (scene.phase === "rain") drawCovers(projectClose);
-  else {
+  if (scene.phase !== "rain") {
     drawAim(scene);
     const ball = ballPosition(scene);
     if (ball && ball.z >= 0) {

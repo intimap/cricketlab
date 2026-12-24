@@ -1,4 +1,4 @@
-import { polar } from "../venue/venue-map.js";
+import { GATE_GAP, gateOf, polar } from "../venue/venue-map.js";
 import { frame } from "../venue/venue-geometry.js";
 import { MID_PITCH } from "../../sim/geometry.js";
 import { PAINT, colour } from "./solids.js";
@@ -144,14 +144,18 @@ export function buildScenery(map) {
     const c = p.radius ? polar(p.bearing ?? 0, p.radius) : null;
     PARTS[p.kind]?.(s, p, c, ((p.bearing ?? 0) + 180) % 360);
   }
-  // The fence: one pale band all the way round, or advertising boards.
+  // The fence: one pale band all the way round but for the players' gate, or advertising boards.
   const { radius, height, style } = map.fence;
+  const gate = gateOf(map);
+  const gap = gate ? (GATE_GAP / 2 / radius) * (180 / Math.PI) : 0;
+  const start = gate?.bearing ?? 0;
   const boards = style === "boards";
-  round({ from: 0, to: 360 }, 3, (a, b) => {
+  round({ from: start + gap, to: start + 360 - gap }, 3, (a, b) => {
     const paint = boards ? [PAINT.kit, BOARDS[Math.floor(s.dice() * BOARDS.length)]] : [PAINT.paper];
     const foot = boards ? 0 : height * 0.2;
     s.quad(rim(a, radius, foot), rim(b, radius, foot), rim(b, radius, height), rim(a, radius, height), ...paint);
   });
+  if (gate) for (const side of [-gap, gap]) s.post(polar(start + side, radius), 0.09, height + 0.25, 0.09, PAINT.paper);
   return { faces: new Float32Array(s.faces), corners: s.faces.length / CORNER_FLOATS, capsules: s.capsules };
 }
 

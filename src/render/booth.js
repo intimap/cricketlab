@@ -1,11 +1,12 @@
 import { safeBoothCalls } from "../sim/booth-policy.js";
-import { COLORS, ctx, fillRect, fillEllipse, drawPanel } from "../engine/screen.js";
+import { COLORS, ctx, fillRect, fillEllipse, drawPanel, printed } from "../engine/screen.js";
 import { drawText, wrapText } from "../engine/text.js";
 import { COMMENTATORS } from "../sim/commentators.js";
 import { HUD_Y } from "./hud.js";
 import { LOOKS } from "./commentator-looks.js";
 import { sentenceCase } from "./commentary-case.js";
 import { TEXT } from "./text-styles.js";
+import { drawPosterPortrait } from "./poster/poster-badges.js";
 
 const BOX_W = 252;
 const BOX_H = 52;
@@ -19,6 +20,7 @@ const LINE_CHARS = 32;
 
 /** A 40x40 head-and-shoulders portrait; mouth 0 = closed, 1 = half, 2 = open. */
 export function drawPortrait(id, x, y, mouth) {
+  if (printed()) return drawPosterPortrait(id, x, y, mouth);
   const L = LOOKS[id];
   const r = (rx, ry, w, h, c) => fillRect(x + rx, y + ry, w, h, c);
   const e = (cx, cy, rx, ry, c) => fillEllipse(x + cx, y + cy, rx, ry, c);

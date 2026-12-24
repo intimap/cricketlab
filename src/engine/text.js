@@ -1,4 +1,6 @@
-import { ctx, COLORS } from "./screen.js";
+import { ctx, COLORS, printed } from "./screen.js";
+import { inkFor } from "./print.js";
+import { letteringReady, lineWidth, setLine, typeFor } from "./lettering.js";
 import { GLYPHS, SMALL_GLYPHS, GAP, HEIGHT, CASED_HEIGHT } from "./font-glyphs.js";
 import { FIELD_GLYPHS } from "./font-field.js";
 
@@ -82,8 +84,16 @@ function bevelGlyph(c, g, x, scale, color) {
   }
 }
 
+/** In the printed look words are set in its typeface (engine/lettering.js); small letters only where the pixel font has them. */
+const lettered = () => printed() && letteringReady();
+const worded = (text, cased) => (cased === true ? text : text.toUpperCase());
+
 /** How wide (px) `text` is drawn: each letter its own width, a pixel between them. */
 export function textWidth(text, scale = 1, cased = false) {
+  if (lettered()) {
+    const { size, weight } = typeFor(scale);
+    return lineWidth(worded(text, cased), size, weight);
+  }
   let w = 0;
   for (const ch of text) w += glyphOf(ch, cased).w + GAP;
   return Math.max(0, (w - GAP) * scale);
@@ -112,6 +122,15 @@ export function drawText(text, x, y, opts = {}) {
   let left = x;
   if (opts.align === "center") left = x - width / 2;
   else if (opts.align === "right") left = x - width;
+  if (lettered()) {
+    setLine(ctx, worded(text, cased), left, Math.round(y) + 7.1 * scale, {
+      ...typeFor(scale),
+      color: inkFor(opts.color ?? COLORS.cream),
+      outline: opts.outline && inkFor(opts.outline),
+      edge: 0.7 + 0.5 * scale,
+    });
+    return width;
+  }
   left = Math.round(left);
   y = Math.round(y);
   if (opts.outline) {

@@ -1,9 +1,10 @@
-import { WIDTH, COLORS, fillRect } from "../engine/screen.js";
+import { WIDTH, COLORS, fillRect, printed } from "../engine/screen.js";
 import { drawText, textWidth } from "../engine/text.js";
 import { COMMENTATORS } from "../sim/commentators.js";
 import { LOOKS } from "./commentator-looks.js";
 import { sentenceCase } from "./commentary-case.js";
 import { TEXT } from "./text-styles.js";
+import { drawPosterHead } from "./poster/poster-badges.js";
 
 /**
  * The HUD's bottom line: the over's caller calling the ball as it happens (scenes/booth-beats.js), with his
@@ -30,6 +31,8 @@ export const shownOf = (call, now) =>
 
 /** A 10x10 head from the commentator's portrait colours; the mouth moves while he talks. */
 function drawHead(id, x, y, talking, now) {
+  const open = talking && Math.sin(now * 31) + Math.sin(now * 19.7) > 0;
+  if (printed()) return drawPosterHead(id, x, y, open);
   const L = LOOKS[id];
   const r = (rx, ry, w, h, c) => fillRect(x + rx, y + ry, w, h, c);
   r(0, 0, HEAD, HEAD, L.bg);
@@ -48,7 +51,6 @@ function drawHead(id, x, y, talking, now) {
   }
   r(3, 4, 1, 1, "#1d1d22");
   r(6, 4, 1, 1, "#1d1d22");
-  const open = talking && Math.sin(now * 31) + Math.sin(now * 19.7) > 0;
   r(4, 6, 2, open ? 2 : 1, open ? "#4a1a18" : "#7a3b30");
 }
 

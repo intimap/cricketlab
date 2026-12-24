@@ -65,9 +65,11 @@ function strikerSpot(scene, kit, fromBowler, moved) {
 
 export function addStriker(people, scene) {
   const now = strikerNow(scene, strikerSpot);
-  if (!now) return;
-  const { pose, kit, place } = now;
-  const w = viewFacing();
+  if (now) addBatting(people, now, viewFacing());
+}
+
+/** A batter in a pose from the strokes' own rig: place { x, z, size (m a rig unit) }, `w` -1 for a left-hander. */
+export function addBatting(people, { pose, kit, place }, w) {
   const sk = solveBatterSkeleton({ ...pose, build: kit.build });
   const k = place.size * UNITS_PER_METRE;
   // His rig's x is the off side: a left-hander is the mirror image.

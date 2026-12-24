@@ -1,11 +1,13 @@
-import { COLORS, fillRect } from "../engine/screen.js";
+import { COLORS, fillRect, printed } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { TEXT } from "./text-styles.js";
+import { drawPosterFlag } from "./poster/poster-flags.js";
 
 export const FLAG_SIZE = { w: 36, h: 20 };
 
 /** Small pixel flags stay sharp at the game's native resolution. */
 export function drawTeamFlag(team, x, y) {
+  if (printed()) return drawPosterFlag(team, x, y);
   const { w, h } = FLAG_SIZE;
   fillRect(x - 1, y - 1, w + 2, h + 2, COLORS.gold2);
   if (team.abbr === "ENG") {

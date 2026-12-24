@@ -1,4 +1,4 @@
-import { fillRect } from "../engine/screen.js";
+import { ctx, fillRect, printed } from "../engine/screen.js";
 
 /**
  * A half ring round the ball in flight (scenes/ball-ring.js decides it): coloured by the length it's going to
@@ -17,6 +17,7 @@ export function drawBallRing(x, y, radius, ring, fade = 1) {
   const alpha = fade * (ring.side === 0 ? 0.85 : 1);
   const paint = alpha < 1 ? withAlpha(colour, alpha) : colour;
   const edge = fade < 1 ? `rgba(10,12,16,${(0.75 * fade).toFixed(2)})` : EDGE;
+  if (printed()) return smoothRing(x + 0.5, y + 0.5, r + 0.5, ring.side, paint, edge);
   // The half facing `side` (right for +1), or the whole ring: its dark edge first, then the colour on it.
   const arc = (rad, paintWith) => {
     const steps = Math.max(16, Math.round(rad * 6));
@@ -37,6 +38,23 @@ export function drawBallRing(x, y, radius, ring, fade = 1) {
       fillRect(Math.round(x), tipY, 1, 1, paint);
       fillRect(Math.round(x - ring.side), tipY, 1, 1, paint);
     }
+  }
+}
+/** The same ring for the poster look: a drawn arc with its ticks, on a wider dark one. */
+function smoothRing(x, y, r, side, paint, edge) {
+  const [from, to] = side === 0 ? [0, Math.PI * 2] : side > 0 ? [-Math.PI / 2, Math.PI / 2] : [Math.PI / 2, Math.PI * 1.5];
+  ctx.lineCap = "butt";
+  for (const [wide, color] of [
+    [3.6, edge],
+    [1.9, paint],
+  ]) {
+    ctx.beginPath();
+    if (side !== 0) ctx.moveTo(x - side * 1.5, y - r * side);
+    ctx.arc(x, y, r, from, to);
+    if (side !== 0) ctx.lineTo(x - side * 1.5, y + r * side);
+    ctx.lineWidth = wide;
+    ctx.strokeStyle = color;
+    ctx.stroke();
   }
 }
 const withAlpha = (hex, a) =>

@@ -1,4 +1,5 @@
-import { fillRect, drawPanel, COLORS } from "../engine/screen.js";
+import { fillRect, drawPanel, printed, COLORS } from "../engine/screen.js";
+import { drawPosterWeather } from "./poster/poster-badges.js";
 
 /** The weather icon's size in pixels at scale 1 (sim/weather.js ids). */
 export const ICON = { w: 16, h: 12 };
@@ -14,6 +15,7 @@ const HAZE = "#f2e6c0";
 
 /** A pixel weather icon (sunny, overcast, humid, hot, rain) with its top left at x, y, `px` screen pixels a dot. */
 export function drawWeatherIcon(id, x, y, px = 1) {
+  if (printed()) return drawPosterWeather(id, x, y, px);
   const dot = (dx, dy, w, h, colour) => fillRect(x + dx * px, y + dy * px, w * px, h * px, colour);
   if (id === "sunny" || id === "hot") {
     const hot = id === "hot";

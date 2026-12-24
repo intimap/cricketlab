@@ -26,9 +26,8 @@ export function venueArt(scene, pitch) {
  * camera before anything reads the wide view's projection (field placing, the drawing).
  */
 export function updateVenue(scene, dt) {
-  // The POSTER look draws its own ground: only the gate's picture is still wanted (scenes/walk-out.js).
-  const wants = venueWants(scene);
-  scene.groundArt?.work?.(WORK_MS, posterOn(scene) ? wants.filter(([view]) => view === "gate") : wants);
+  // The POSTER look prints its own ground.
+  if (!posterOn(scene)) scene.groundArt?.work?.(WORK_MS, venueWants(scene));
   directWide(scene, dt);
 }
 

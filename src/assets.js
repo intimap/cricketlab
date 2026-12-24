@@ -28,6 +28,11 @@ export const ASSET_URLS = {
   "venues/bayside/near-1-trees": new URL("../assets/venues/bayside/near-1-trees.png", import.meta.url),
 };
 
+/** The poster look's typeface (engine/lettering.js). */
+export const FONT_URLS = {
+  "poster-face": new URL("../assets/fonts/jost.woff2", import.meta.url),
+};
+
 /** Load them all: resolves to { id: HTMLImageElement }. */
 export async function loadAssets(loadImage) {
   const entries = await Promise.all(Object.entries(ASSET_URLS).map(async ([id, url]) => [id, await loadImage(url)]));

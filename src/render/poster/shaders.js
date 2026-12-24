@@ -81,7 +81,7 @@ vec3 facing(vec3 n) { n = normalize(n); return dot(n, eye - world) < 0.0 ? -n : 
 /** What a point is in the light and out of it, turf and all: `turf` is true on the ground. */
 const SURFACE = `
 #define CIRCLE ${CIRCLE.toFixed(2)}
-uniform vec4 rough[6]; uniform float roughness[6]; uniform float cracks;
+uniform vec4 rough[6]; uniform float roughness[6]; uniform float cracks, covered;
 // A painted line at distance d from its middle, w either side: never thinner than the picture can show.
 float line(float d, float w, float px) { float e = max(w, px * 0.6); return 1.0 - smoothstep(e - px * 0.5, e + px * 0.5, abs(d)); }
 uniform vec4 shore; uniform float paved;
@@ -162,6 +162,10 @@ bool surface(int paint, vec3 own, vec3 at, float climb, out vec3 lit, out vec3 s
   paper = max(paper, 0.55 * line(r - CIRCLE, 0.05, pr));
   paper = max(paper, line(r - 66.17, 0.17, pr));
   lit = mix(lit, inks[INK_paper], paper); shaded = mix(shaded, inks[INK_cool], paper);
+  if (covered > 0.0 && q.x < 1.9 && q.y < 11.7) {
+    // The covers: pale sheets side by side, their seams and hems in shadow.
+    float seam = max(line(abs(mod(p.y, 3.2) - 1.6), 0.07, px.y), max(line(q.x - 1.86, 0.05, px.x), line(q.y - 11.64, 0.05, px.y)));
+    lit = mix(mix(inks[INK_cool], inks[INK_paper], 0.35), inks[INK_stoneShade], seam); shaded = mix(lit, inks[INK_shade], 0.3); }
   shaded = mix(shaded, lit, soft * 0.6);
   return true;
 }`;

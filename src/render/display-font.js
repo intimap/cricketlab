@@ -1,11 +1,13 @@
-import { fillRect } from "../engine/screen.js";
+import { ctx, fillRect, printed } from "../engine/screen.js";
+import { HEAVY, letteringReady, lineWidth, setLine, sizeForCaps } from "../engine/lettering.js";
 import { GLYPHS, GLYPH_ROWS, SPACE_CELLS } from "./display-glyphs.js";
 
 /**
  * The display font: the game's big lettering (the title, the announcements), drawn from its glyphs
  * (render/display-glyphs.js) at any whole-pixel scale. Each letter has a two-tone fill split by a pale line, a
  * deeper base row, a dark outline and a hard shadow under it, in one of the palettes below. All drawn as
- * rectangles, so it stays crisp at every size.
+ * rectangles, so it stays crisp at every size. In the printed look (engine/print.js) the same words, as big, are
+ * set in its typeface: one flat ink, cut out in paper with a hard shade behind.
  */
 
 /** Each palette: the top of the letters, the line across them, the lower half, the base row, the outline and shadow. */
@@ -39,6 +41,20 @@ const PALETTE_OF = {
 };
 export const bannerPalette = (color) => PALETTE_OF[color] ?? "cream";
 
+/** Each palette in the printed look: the letters' ink. */
+const POSTER_INKS = {
+  title: "#f0a030",
+  four: "#5aa0b8",
+  six: "#c7557a",
+  out: "#d1472f",
+  lbw: "#f8efd8",
+  notOut: "#6f9e4c",
+  gold: "#f0a030",
+  cream: "#f8efd8",
+};
+const PAPER = "#f8efd8";
+const SHADE = "#16294e";
+
 /** The rows where the fill changes: the line across the letters (at the top of this row), and the base row. */
 const LINE_ROW = 3;
 const BASE_ROW = GLYPH_ROWS - 1;
@@ -66,7 +82,25 @@ function gridOf(text) {
 
 /** The text's size on screen (px) at `scale`, outline and shadow included. */
 export function displaySize(text, scale = 4) {
+  if (printed() && letteringReady()) return { w: posterWidth(text, scale), h: (GLYPH_ROWS + 3) * scale };
   return { w: (gridOf(text).width + 2) * scale, h: (GLYPH_ROWS + 3) * scale };
+}
+
+const posterWidth = (text, scale) => lineWidth(text.toUpperCase(), sizeForCaps(GLYPH_ROWS * scale), HEAVY) + 2 * scale;
+
+/** The printed look's: from (left, top), as tall as the pixel font's. */
+function drawPosterText(words, left, top, scale, palette) {
+  const color = POSTER_INKS[palette] ?? palette.top;
+  const line = { size: sizeForCaps(GLYPH_ROWS * scale), weight: HEAVY };
+  const x = left + scale;
+  const base = top + (GLYPH_ROWS + 1) * scale;
+  const pale = color === PAPER;
+  const edge = Math.max(1, scale * (pale ? 0.5 : 0.42));
+  // The shade, thrown down to the right; then the paper round the letters (a pale letter needs only the shade).
+  const throwBy = Math.max(1, scale * 0.6);
+  for (let i = 1; i <= 3; i++)
+    setLine(ctx, words, x + (throwBy * i) / 3, base + (throwBy * i) / 3, { ...line, outline: SHADE, edge });
+  setLine(ctx, words, x, base, { ...line, color, outline: pale ? SHADE : PAPER, edge });
 }
 
 /** Draw each run of cells in a row where `on(r, c)` holds as one rectangle. */
@@ -89,6 +123,10 @@ function runs(rows, cols, on, draw) {
  * opts: { scale (px a cell, whole numbers), palette (a DISPLAY_PALETTES name or a palette), align }.
  */
 export function drawDisplayText(text, x, y, { scale = 4, palette = "title", align = "left" } = {}) {
+  if (printed() && letteringReady()) {
+    const w = posterWidth(text, scale);
+    return drawPosterText(text.toUpperCase(), align === "center" ? x - w / 2 : align === "right" ? x - w : x, y, scale, palette);
+  }
   const p = typeof palette === "string" ? DISPLAY_PALETTES[palette] : palette;
   const s = Math.max(1, Math.round(scale));
   const { width, ink } = gridOf(text);

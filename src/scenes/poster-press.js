@@ -3,7 +3,7 @@ import { createPoster } from "../render/poster/poster.js";
 import { canBuild } from "../render/poster/poster-ground.js";
 import { inksFor } from "../render/poster/inks.js";
 import { effectsSetting } from "./effects-auto.js";
-import { posterWanted } from "./look-setting.js";
+import { posterFailed, posterWanted } from "./look-setting.js";
 import { raining } from "./match-light.js";
 import { bowlingEnd } from "./venue-view.js";
 
@@ -22,11 +22,15 @@ function quality() {
   return setting === "full" ? "full" : "light";
 }
 
+/** How many times finer than the 640 x 360 frame the words and panels are printed, at most (engine/screen.js setPrinted). */
+export const lettersFineness = () => (quality() === "full" ? 3 : 2);
+
 export function pressFor(map) {
   const q = quality();
   if (press?.map !== map || press.quality !== q || press.poster?.lost) {
     press?.poster?.close();
     press = { map, quality: q, poster: createPoster(map, q) };
+    if (!press.poster) posterFailed();
   }
   return press.poster;
 }
@@ -36,6 +40,16 @@ export function posterOn(scene) {
   const map = scene.ground?.venue;
   return posterWanted() && canBuild(map) && !!pressFor(map);
 }
+
+/** A view of a map's ground with nothing going on: at `time`, on a fresh `pitch`, in fair weather. */
+export const viewFor = (map, { time, pitch }) => ({
+  key: `cover ${time} ${pitch}`,
+  time,
+  rough: [],
+  cracks: pitch === "cracked",
+  inks: inksFor(time, "sunny", pitch, map.name),
+});
+
 /** What the printer needs to know about the ground, the light and the camera's end. */
 let lastView = null;
 export function viewOf(scene, fromBowler) {
@@ -46,7 +60,9 @@ export function viewOf(scene, fromBowler) {
   const turned = bowlingEnd(scene) === 1;
   const rough = pitch.roughPatches.map((r) => ({ box: [r.x0, r.x1, r.z0, r.z1], strength: Math.round(r.strength * 10) / 10 }));
   const type = pitch.type.id ?? scene.cfg.pitch;
-  const key = [time, weather, fromBowler, turned, type, ...rough.map((r) => r.strength)].join();
+  // Rain has stopped play: the covers are on.
+  const covered = scene.phase === "rain";
+  const key = [time, weather, fromBowler, turned, type, covered, ...rough.map((r) => r.strength)].join();
   if (lastView?.key !== key)
     lastView = {
       key,
@@ -56,6 +72,7 @@ export function viewOf(scene, fromBowler) {
       time,
       rough,
       cracks: type === "cracked",
+      covered,
       inks: inksFor(time, weather, type, scene.ground.venue.name),
     };
   const wet = raining(scene) ? scene.now : 0;

@@ -46,7 +46,6 @@ const ACRONYMS = {
   vs: "versus",
   ok: "okay",
   mcg: "M C G",
-  scg: "S C G",
   waca: "wacka",
   aus: "Australia",
   eng: "England",

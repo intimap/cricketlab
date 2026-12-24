@@ -10,6 +10,8 @@ import { homeGroundOf } from "../render/home-grounds.js";
 import { sfx } from "../engine/audio.js";
 import { battersWalk } from "./walkout-level.js";
 import { onWalkOut } from "./booth-beats.js";
+import { drawPosterGate } from "./poster-gate.js";
+import { posterOn } from "./poster-press.js";
 
 /**
  * The walk-outs: after a wicket, the new batter walking out to the middle with his name and a stat on a
@@ -249,7 +251,8 @@ export function closeWalker(striker, t, to, time = WALK_TIME) {
 function onGate(scene) {
   const walk = scene.walkOut;
   if (!walk?.gate) return false;
-  walk.onGate ??= !!scene.groundArt?.gateFor?.();
+  // The poster prints its own whenever it's wanted.
+  walk.onGate ??= posterOn(scene) || !!scene.groundArt?.gateFor?.();
   return walk.onGate;
 }
 
@@ -275,6 +278,10 @@ export function drawWalkOutPicture(scene) {
   const walk = scene.walkOut;
   const shot = walkShot(scene);
   if (shot?.kind !== "batters" || !onGate(scene)) return false;
+  if (posterOn(scene)) {
+    drawPosterGate(scene, walk.gate.cam, gateWalkers(walk.gate, shot));
+    return true;
+  }
   const picture = scene.groundArt.gateFor();
   if (!picture) return false;
   drawGateWalk(picture, walk.gate.cam, gateWalkers(walk.gate, shot));

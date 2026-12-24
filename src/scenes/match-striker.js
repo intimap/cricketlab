@@ -42,7 +42,7 @@ const smoothstep = (k) => {
  */
 function contactOffset(scene, cur, place) {
   const res = cur.play.res;
-  const key = place.front ? "bowl" : "bat";
+  const key = `${place.look ?? ""}${place.front ? "bowl" : "bat"}`;
   cur.batOffset ??= {};
   if (cur.batOffset[key]) return cur.batOffset[key];
   const { pose } = strikerStroke(scene, cur, res.start.t, place.front);
@@ -52,11 +52,13 @@ function contactOffset(scene, cur, place) {
   // He's drawn mirrored face-on, and as a left-hander; both together cancel (render/batter/batter-rig.js).
   const mirror = place.front !== viewFacing() < 0 ? -1 : 1;
   const at = (q) => ({ x: place.x + mirror * q.x * place.scale, y: place.y + q.y * place.scale });
+  const pixelBlade = (p) => {
+    const rig = solveBatterRig(p, place.front);
+    return [9, 36].map((d) => at({ x: rig.topHand.x + rig.dir.x * d, y: rig.topHand.y + rig.dir.y * d }));
+  };
   // Screen distance from the ball to the blade (shoulder to toe) for a pose.
   const gap = (p) => {
-    const rig = solveBatterRig({ ...p, build }, place.front);
-    const a = at({ x: rig.topHand.x + rig.dir.x * 9, y: rig.topHand.y + rig.dir.y * 9 });
-    const b = at({ x: rig.topHand.x + rig.dir.x * 36, y: rig.topHand.y + rig.dir.y * 36 });
+    const [a, b] = (place.blade ?? pixelBlade)({ ...p, build });
     const vx = b.x - a.x;
     const vy = b.y - a.y;
     const k = clamp(((ball.x - a.x) * vx + (ball.y - a.y) * vy) / (vx * vx + vy * vy || 1));
@@ -144,7 +146,11 @@ export function powerGlow(cur, t) {
   return Math.min(1, (GLOW_TIME - since) / GLOW_FADE);
 }
 
-export function drawStriker(scene) {
+/**
+ * The striker just now: { pose, kit, place }, or null when he isn't there to draw (out, or off running).
+ * `placeOf(scene, kit, fromBowler, moved)` says where a look puts him (strikerPlace, or the poster's own).
+ */
+export function strikerNow(scene, placeOf = strikerPlace) {
   const cur = scene.cur;
   const inn = scene.inn;
   const fromBowler = closeFromBowlerEnd();
@@ -153,7 +159,7 @@ export function drawStriker(scene) {
   const own = playerKit(scene.kitBat, inn.bat[inn.striker].p);
   const glow = powerGlow(cur, t);
   const kit = glow > 0 ? { ...own, batGlow: glow } : own;
-  const place = strikerPlace(scene, kit, fromBowler, footworkOf(scene, cur, t));
+  const place = placeOf(scene, kit, fromBowler, footworkOf(scene, cur, t));
   let pose = readyPose(scene, cur, t);
   if (cur) {
     const stroke = strikerStroke(scene, cur, t, fromBowler);
@@ -173,10 +179,17 @@ export function drawStriker(scene) {
       (cur.done && play && cur.done.rec.wicket?.batter === play.striker && scene.phase !== "flight" && !scene.nets) ||
       (play && cur.contactDone && play.live.runners[0].progress > LEFT_CREASE)
     ) {
-      return;
+      return null;
     }
   }
-  const number = place.front ? 0 : kit.number || inn.striker + 1;
+  return { pose, kit, place };
+}
+
+export function drawStriker(scene) {
+  const now = strikerNow(scene);
+  if (!now) return;
+  const { pose, kit, place } = now;
+  const number = place.front ? 0 : kit.number || scene.inn.striker + 1;
   drawBatter(place.x, place.y, place.scale, pose, kit, number, place.front, "shadow");
   // (Outlined round his shape, the bat included, as every figure is: render/rig/figure-draw.js.)
   drawBatter(place.x, place.y, place.scale, pose, kit, number, place.front, "body");

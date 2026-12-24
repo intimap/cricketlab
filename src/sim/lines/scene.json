@@ -3,54 +3,6 @@
   "groups": [
     {
       "situation": "venue",
-      "case": "theG",
-      "kind": "match",
-      "lines": {
-        "any": [
-          "THE MCG. NOTHING QUITE LIKE IT IN CRICKET.",
-          "A BIG CROWD IN AT THE MCG. WHAT A PLACE TO PLAY.",
-          "THE G IS BUZZING. THE BIGGEST STAGE IN THE GAME."
-        ]
-      }
-    },
-    {
-      "situation": "venue",
-      "case": "lords",
-      "kind": "match",
-      "lines": {
-        "any": [
-          "LORD'S. THE HOME OF CRICKET.",
-          "THE PAVILION, THE SLOPE, THE HISTORY. IT'S LORD'S.",
-          "A FULL HOUSE AT LORD'S. THE MEMBERS ARE IN THEIR SEATS."
-        ]
-      }
-    },
-    {
-      "situation": "venue",
-      "case": "scg",
-      "kind": "match",
-      "lines": {
-        "any": [
-          "THE SCG. THE CROWD RIGHT ON TOP OF THE ACTION.",
-          "SYDNEY. THE STANDS TIGHT TO THE BOUNDARY BOARDS.",
-          "A GREAT ATMOSPHERE AT THE SCG."
-        ]
-      }
-    },
-    {
-      "situation": "venue",
-      "case": "lakshmi",
-      "kind": "match",
-      "lines": {
-        "any": [
-          "LAKSHMI BLUFF. THE MOUNTAINS LOOKING DOWN ON THE GAME.",
-          "CRICKET AMONG THE PEAKS. WHAT A SETTING.",
-          "THE THIN AIR UP HERE AT LAKSHMI BLUFF. IT CAN CARRY."
-        ]
-      }
-    },
-    {
-      "situation": "venue",
       "case": "parklands",
       "kind": "match",
       "lines": {
@@ -419,11 +371,7 @@
       "situation": "rainLost",
       "kind": "match",
       "lines": {
-        "ashby": [
-          "RAIN HAS COST US {lost} OVERS.",
-          "{lost} OVERS HAVE GONE TO THE RAIN.",
-          "THE WEATHER HAS HAD {lost} OVERS."
-        ],
+        "ashby": ["RAIN HAS COST US {lost} OVERS.", "{lost} OVERS HAVE GONE TO THE RAIN.", "THE WEATHER HAS HAD {lost} OVERS."],
         "bramley": [
           "{lost} OVERS LOST TO THE RAIN!",
           "THE RAIN HAS STOLEN {lost} OVERS!",

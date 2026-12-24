@@ -7,7 +7,7 @@ import { declareAdvised } from "../src/sim/test-match.js";
 
 const n = Number(process.argv[2] ?? 20);
 const pitches = ["green", "dust", "cracked"];
-const grounds = ["lords", "theG", "scg", "lakshmi"];
+const grounds = ["abbeyfield", "ironbark", "tussock", "gulmohar"];
 const tally = { draw: 0, innings: 0, runs: 0, wkts: 0, tie: 0, declared: 0, followOn: 0 };
 const scores = [[], [], [], []];
 let days = 0;

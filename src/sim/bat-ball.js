@@ -22,6 +22,12 @@ const BALL_R = BALL_RADIUS;
 export const DEFAULT_BAT = Object.freeze({ mass: 1.25, inertia: 0.05, balance: 0.28 });
 /** How much of the slide across the face friction takes (and turns into spin). */
 const FRICTION = 0.25;
+/**
+ * The spin (rad/s) a ball really leaves with: the face lets go before it's turned as fast as the slide would
+ * take it, so it levels off towards SPIN_MOST (about 1,150 rpm). A clean hit spins little, a slice a lot.
+ */
+const SPIN_MOST = 120;
+const offBat = (spin) => SPIN_MOST * Math.tanh(spin / 330);
 /** How much an upright bat's edge turns the ball up as well as aside (its curve and the ball's climb). */
 const EDGE_LIFT = 0.22;
 /** Face turn (degrees) per second of timing error: about 3 degrees per 10 ms. */
@@ -57,13 +63,14 @@ export function faceNormal(bearing, tilt) {
 
 /**
  * Ball (velocity `ball`, m/s) meets a face with normal `n` moving at `bat` (m/s), `mass` kg of bat counting
- * there and a bounce of `e`. Returns the ball's velocity after, and its spin (rad/s, + topspin as it goes).
+ * there and a bounce of `e`. Returns the ball's velocity after, its spin (rad/s, + topspin as it goes) and its
+ * sidespin (rad/s about the vertical: it curls in the air).
  */
 export function collide(ball, bat, n, mass, e) {
   const rel = plus(ball, scale(bat, -1));
   const vn = dot(rel, n);
   // Already moving apart (a feather of a touch): it carries on.
-  if (vn >= 0) return { vel: { ...ball }, spin: 0 };
+  if (vn >= 0) return { vel: { ...ball }, spin: 0, side: 0 };
   const impulse = (-(1 + e) * vn) / (1 / BALL_MASS + 1 / mass);
   let vel = plus(ball, scale(n, impulse / BALL_MASS));
   // Friction across the face: some of the slide goes, and turns the ball about n x slide (a face rolling up
@@ -73,8 +80,8 @@ export function collide(ball, bat, n, mass, e) {
   const turn = scale(cross(n, slide), (FRICTION * 2.5) / BALL_R);
   // Topspin about the axis across the ball's flight (up x its heading).
   const flat = Math.hypot(vel.x, vel.z);
-  const spin = flat < 0.5 ? 0 : clamp((turn.x * vel.z - turn.z * vel.x) / flat, -120, 120);
-  return { vel, spin };
+  const spin = flat < 0.5 ? 0 : offBat((turn.x * vel.z - turn.z * vel.x) / flat);
+  return { vel, spin, side: offBat(turn.y) };
 }
 
 /** The horizontal bearing (degrees) a velocity heads at. */
@@ -86,7 +93,7 @@ const bearingOf = (v) => (Math.atan2(v.x, v.z) * 180) / Math.PI;
  * bat's speed at the sweet spot, m/s), bat, hardness (the ball's), soft (0..1: soft hands, for a block),
  * impact (bat-impact.js: where on the blade), offset ({ x, y }: the ball from the bat's centre, m), aimed
  * ("tilt" for a ramp: faced to the ball and laid back, rather than turned to where it should go) }.
- * Returns { vel, spin, face (the face's bearing) }.
+ * Returns { vel, spin, side, face (the face's bearing) }.
  */
 export function strike({
   ball,

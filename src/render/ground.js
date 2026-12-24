@@ -1,8 +1,5 @@
-import { buildStadium } from "./stadium-ground.js";
-import { clamp } from "../math.js";
 import { PITCH_LENGTH } from "../sim/geometry.js";
-import { CLOSE_Y_OFFSET, closeGroundY, closeRowDepth, projectFromStriker, projectWide, ROPE } from "./camera.js";
-import { LIGHTS } from "./light.js";
+import { CLOSE_Y_OFFSET, closeGroundY, closeRowDepth, projectFromStriker } from "./camera.js";
 import {
   W,
   H,
@@ -19,42 +16,14 @@ import {
   mix,
   shade,
   texture,
-  Pixels,
-  sceneryCanvas,
-  castShade,
-  lightStripe,
   pitchColours,
   cracks,
 } from "./ground-paint.js";
 
 /**
- * The layer compositor: builds each view's background once (per match, and
- * again as the pitch wears) from a ground's data (grounds.js). Hand-made
- * scenery comes from a painting or a stack of art layers; the outfield, pitch, creases, stumps and
- * rope are drawn here from the camera's own geometry, so they always line up.
- *
- * Returns { close, wide }: canvases the size of the paintings, drawn exactly
- * where the paintings used to be.
+ * The close view's field, drawn from the camera's own geometry so the outfield, pitch, creases and stumps
+ * always line up. The scenery round it, and the wide view, come from the ground's map (render/venue/).
  */
-
-export function buildClose(ground, images, pitch, seed = 1, sun = LIGHTS.midday) {
-  const px = new Pixels(sceneryCanvas(ground.close.scenery, images, seed, sun));
-  const view = ground.close;
-  const light = rgb(ground.grass.light);
-  const dark = rgb(ground.grass.dark);
-  const haze = rgb(view.haze.colour);
-  paintCloseField(px, ground, pitch, seed, {
-    groundFrom: view.groundFrom,
-    // Each row's stripe, fading towards the haze by the fence.
-    grass: (y, z) => {
-      const grass = lightStripe(view.stripes, z) ? light : dark;
-      const fade = 1 - (y - view.groundFrom) / view.haze.rows;
-      return fade > 0 ? mix(grass, haze, view.haze.amount * fade) : grass;
-    },
-    afterGrass: () => castShade(px, view, images, sun),
-  });
-  return px.done();
-}
 
 /**
  * The close view's field into `px` (anything with put and blend): the outfield, the worn surround, the
@@ -166,118 +135,4 @@ export function paintCloseField(px, ground, pitch, seed, { groundFrom, grass: gr
   const bl = Math.round(projectFromStriker(STUMP_X[0], 0, PITCH_LENGTH).x);
   const br = Math.round(projectFromStriker(STUMP_X[2], 0, PITCH_LENGTH).x) + 1;
   for (let x = bl; x <= br; x++) px.put(x, top - 1, bail);
-}
-
-// --- Wide view -------------------------------------------------------------
-
-export function buildWide(ground, images, pitch, seed = 1, sun = LIGHTS.midday) {
-  if (ground.wide.stadium) return buildStadium(ground, images, pitch, seed, sun);
-  const px = new Pixels(sceneryCanvas(ground.wide.scenery, images, seed, sun));
-  const view = ground.wide;
-  const light = rgb(view.grass.light);
-  const dark = rgb(view.grass.dark);
-  const surround = rgb(ground.surround.colour);
-  const edge = rgb(ground.surround.edge);
-  const { base: pitchBase, speck } = pitchColours(pitch);
-  const rope = rgb(view.rope.colour);
-  const ropeShade = rgb(view.rope.shade);
-  const ring = view.innerCircle;
-  const ringColour = rgb(ring.colour);
-  const white = rgb(ground.crease);
-
-  // Fill a base below the far scenery; the generated rim will cover everything outside the rope.
-  const outside = view.groundFrom !== undefined;
-  const top = outside ? view.groundFrom : Math.floor(ROPE.cy - ROPE.ryFar);
-  const bottom = outside ? H - 1 : Math.ceil(ROPE.cy + ROPE.ryNear);
-  for (let y = top; y <= bottom; y++) {
-    const ry = y < ROPE.cy ? ROPE.ryFar : ROPE.ryNear;
-    const dy = (y - ROPE.cy) / ry;
-    let band = 0;
-    for (const e of view.stripes.edgesY) if (y >= e) band++;
-    const grass = (band % 2 === 1) === view.stripes.firstLight ? light : dark;
-    for (let x = 0; x < W; x++) {
-      const dx = (x - ROPE.cx) / ROPE.rx;
-      const d = Math.sqrt(dx * dx + dy * dy);
-      if (d > 1) {
-        if (outside) px.put(x, y, texture(shade(grass, -10), x, y, seed + 7));
-        continue;
-      }
-      // Pixels in from the rope, roughly.
-      const inFrom = (1 - d) * Math.min(ROPE.rx, ry);
-      if (inFrom < 1) {
-        px.put(x, y, rope);
-        continue;
-      }
-      if (inFrom < 2) {
-        px.put(x, y, ropeShade);
-        continue;
-      }
-      px.put(x, y, texture(grass, x, y, seed));
-      // The fielding circle.
-      const cx = (x - ring.cx) / ring.rx;
-      const cy = (y - ring.cy) / ring.ry;
-      if (Math.abs(Math.sqrt(cx * cx + cy * cy) - 1) * ring.ry < 0.55) px.blend(x, y, ringColour, 0.75);
-    }
-  }
-  if (outside) castShade(px, view, images, sun);
-
-  // The pitch, its rim and creases. Lengthways they come from the camera's mapping;
-  // across, the wide view draws the strip narrower than true (as the painting did) - see wide.pitch.
-  const shape = view.pitch;
-  const cx = Math.round(projectWide(0, 0, 0).x);
-  const yOf = (z) => Math.round(projectWide(0, 0, z).y);
-  const yFar = yOf(PITCH_TO);
-  const yNear = yOf(PITCH_FROM);
-  const rim = shape.rim;
-  // Slightly narrower at the far end.
-  const halfAt = (y) => Math.round(shape.halfFar + ((shape.halfNear - shape.halfFar) * (y - yFar)) / Math.max(1, yNear - yFar));
-  for (let y = yFar - rim; y <= yNear + rim; y++) {
-    const half = halfAt(clamp(y, yFar, yNear));
-    for (let x = cx - half - rim; x <= cx + half + rim; x++) {
-      const inPitch = y >= yFar && y <= yNear && Math.abs(x - cx) <= half;
-      const outerRim = Math.abs(x - cx) > half + rim - 1 || y < yFar - rim + 1 || y > yNear + rim - 1;
-      if (inPitch) px.put(x, y, texture(pitchBase, x, y, seed + 3, speck));
-      else if (outerRim) px.put(x, y, texture(edge, x, y, seed + 5));
-      else px.put(x, y, texture(surround, x, y, seed + 4, rgb(ground.surround.fleck)));
-    }
-  }
-  const across = (y, h) => {
-    for (let x = cx - h; x <= cx + h; x++) px.put(x, y, white);
-  };
-  const wood = rgb(ground.stumps.wood);
-  const woodShade = rgb(ground.stumps.shade);
-  for (const [zBowl, sign] of [
-    [0, 1],
-    [PITCH_LENGTH, -1],
-  ]) {
-    const yBowl = yOf(zBowl);
-    const yPop = yOf(zBowl + sign * POPPING);
-    const half = halfAt(yBowl);
-    across(yBowl, half - 2);
-    across(yPop, half + rim - 2);
-    for (const x of [cx - half + 2, cx + half - 2]) {
-      for (let y = Math.min(yBowl, yPop) - 2; y <= Math.max(yBowl, yPop) + 2; y++) px.put(x, y, white);
-    }
-    // Stumps standing up from the bowling crease, seen from behind.
-    for (let y = yBowl - shape.stumps; y <= yBowl; y++) {
-      for (const dx of [-2, 0, 2]) {
-        px.put(cx + dx, y, woodShade);
-        px.put(cx + dx + 1, y, wood);
-      }
-    }
-  }
-  const canvas = px.done();
-  // The generated rim is transparent inside the rope, preserving all playable turf.
-  const g = canvas.getContext("2d");
-  if (view.perimeter) g.drawImage(images[view.perimeter], 0, 0);
-  for (const layer of view.foreground ?? []) g.drawImage(images[layer.image], layer.x ?? 0, layer.y ?? 0);
-  return canvas;
-}
-
-/** Both views for a ground, the current state of the pitch and the time of day (`sun`, from light.js). */
-export function buildGround(ground, images, pitch, seed = 1, sun = LIGHTS.midday) {
-  return {
-    close: buildClose(ground, images, pitch, seed, sun),
-    wide: buildWide(ground, images, pitch, seed, sun),
-  };
 }

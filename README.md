@@ -38,7 +38,7 @@ To publish it, turn on GitHub Pages (Settings → Pages → Deploy from branch �
 | Batting       | Space to face up. **The arrows are your feet**: up is away from the camera (forward from behind the batter, back from behind the bowler), left and right as on screen. Push forward or back and he strides that way from then (strides take time: push late and he's caught part of the way); push forward twice quickly to go down the pitch; left or right takes him across towards the off side or away to leg while held, and he stays there. Held through the bowler's run-up, it's the trigger: he goes that way as the ball is let go. No push and he stays on the crease. **S** attack (a drive off the front foot, a cut, punch, pull or glance off the back), **A** defend, **W** loft, **D** improvise (a sweep; across to the off side, a reverse sweep; going back, the ramp). No button = leave. Hold **Shift** for power, or tap it to arm power for the ball (tap again to disarm); a power shot loads for 260 ms instead of 140, so play it earlier. Play late to go finer, early to go squarer. **↑** / **↓** after the shot to run or turn back; press the same way again while they're running to keep running (they turn and go again as they get in; turning back cancels it, and **+1** on the run bar shows each run asked for). When a batter is within 2 m of his crease, **DIVE!** flashes over the run bar: **Space** (gamepad A, or a tap on the picture) dives (the batter in danger, if both are close: the one the throw is going to), his bat grounding a metre sooner, but he's down for a second before he can run again |
 | Bowling       | Arrows set line and length (Shift = fine), number keys pick the delivery, **E** effort, **T** over/around the wicket, **F** field preset, **V** drag fielders with the mouse, **N** new ball (after 80 overs), **Enter** takes the keeper's suggested ball (shown under the setup panel). Space to run in, then Space on his last two footfalls before he leaps (the two notches on the meter: on the beat gives full pace and a tight line, off it slower and wilder; high effort tightens the beats and rewards them more) and Space at the delivery stride to release: early pitches it shorter, late fuller, very late is a no-ball. Holding ←/→ adds aftertouch only if the rhythm earned it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | Fielding      | While the ball is live (when bowling): **Space** as a catch arrives (well timed it helps, mistimed it hurts, no press leaves it to the fielder); **Z** / **X** call the throw to the keeper's or the bowler's end                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| Celebrations  | Space, Enter or tap the game to skip a boundary or wicket celebration. A wicket, six, drop or near run-out is then replayed from another angle (the close view from the other end in slow motion, then the wide camera on the ball): Space, Enter or a tap skips it. The walk-outs (each side at the start of an innings, each new batter) skip the same way; WALK-OUTS in the pause menu sets them ON, BATTERS ONLY or OFF                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Celebrations  | Space, Enter or tap the game to skip a boundary or wicket celebration. A wicket, six, drop or near run-out is then replayed from another angle (the close view from the other end in slow motion, then the wide camera on the ball): Space, Enter or a tap skips it. In the POSTER look the replay's camera is free: the arrows, or a drag, turn it round the play. The walk-outs (each side at the start of an innings, each new batter) skip the same way; WALK-OUTS in the pause menu sets them ON, BATTERS ONLY or OFF. LOOK (there, and on the menu) switches between PIXEL and POSTER                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Between balls | **O** sim an over, **P** sim 5 overs, **V** view the field. In a Test: **L** sim to the next break (lunch, tea or stumps), and batting, **C** twice to declare                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | Assist        | **EASY**, **NORMAL** or **HARD** on the where-and-when page (or in the Esc menu). EASY widens the beats (a miss costs little) and the gold zone, keeps the landing spot up as you run in and picks the keeper's ball for you; batting, it moves your feet to the length for you (you choose the shot and time it), widens the timing window by a third, shows the ring's true path and marks where the ball will land. HARD narrows the beats and zone, hides the aim once you run in, narrows the batting window (0.8 times) and turns the ring off. On NORMAL and HARD the landing mark only shows as the ball pitches. Batting on EASY and NORMAL, half a second before the bowler lets go a beep sounds and the zone the ball will pitch in flashes across the pitch in its ring colour (purple yorker, green full, gold good length, red short), so you can set your feet for it; nothing pauses. Not on HARD. Scores show the easiest level the match was played at                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Test matches  | Five days of 90 overs, with lunch, tea and stumps. The box says when it's time to declare; after the first innings each, a lead of 200 lets the captain enforce the follow-on (arrows and Enter when it's yours, with the dressing room's advice shown)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
@@ -91,6 +91,10 @@ humidity help the ball swing; heat dries the pitch so it cracks and turns sooner
 leaves a damp, seaming pitch and a slow outfield, and costs overs (a limited-overs game is cut short before the
 start, down to no fewer than 5 overs a side). Each ground has its own climate, and a day's weather often carries
 into the next. Cloud greys the light and fills the sky, humidity hazes it, heat sharpens it, and rain darkens it.
+
+There's a wind too, blowing one way all day: the arrow and number (km/h) by the weather icon. It carries lofted
+shots or holds them up, and as the bowling changes ends each over, so does which side it helps. Below 5 km/h
+there's no arrow. The nets and Classic Matches are still.
 
 Rain can also stop play. The covers come on, a panel says what it cost, and Space carries on. In a Test the overs
 come off the day, and a long enough stoppage ends it. In a limited-overs game both sides' overs are cut and the
@@ -148,20 +152,24 @@ Each computer batter has a hidden weakness (loose outside off, a compulsive hook
 
 ```
 index.html            page shell
-assets/               venue art: each ground's layers for the close and wide views, wide perimeters, the MCG stadium
+assets/               the few images: layers painted over the map-built grounds (venues/), the clouds and the menus' backdrop
 src/
   main.js             boot, asset loading, game loop, scene switching
   assets.js           every image the game loads, by id
   math.js             clamp, easing, angle helpers
   version.js          the last merge's date, for the menu's LAST VERSION (the build fills it in from git)
   engine/             browser plumbing, no cricket in here
-    screen.js         640x360 pixel frame buffer, scaling, drawing primitives; drawCut (a drawing with shapes cut out once)
+    screen.js         640x360 pixel frame buffer, scaling, drawing primitives; drawCut (a drawing with shapes cut out once),
+                      layUnder (a sharper picture shown behind the frame)
     analog.js         a second analog stick (a pad's right stick, the touch swing stick), read as how far, not keys
     crt.js            the old-CRT look over the whole picture (WebGL): curved glass, scanlines, phosphor, glow
+    gl.js             small WebGL2 helpers: programs, textures, targets
     crt-settings.js   the CRT look's settings: SHARP/SUBTLE/CLASSIC/STRONG presets or each part LOW/MED/HIGH (CUSTOM)
     text.js           drawing, measuring and wrapping text in the game font
     font-glyphs.js    the text font's letters: bold serif capitals and figures, seven pixels tall, each its own width
     font-field.js     the field font: wide, thin capitals for words that pop up over the play
+    print.js          the printed frame (the POSTER look): the inks the pixel colours turn into, smooth shapes, panels, paper grain
+    lettering.js      its typeface (assets/fonts/): loading, measuring and setting a line
     silhouette.js     cast shadows: a sprite's shape sheared onto the ground, all of a frame's in one layer
     bug-report.js     test builds: F1 freezes the frame and sends a note, a marked box and the game's state to the artifact database
     outline.js        a sprite drawn with a 1px outline round its whole shape: one colour, or each edge a shade
@@ -186,10 +194,12 @@ src/
     team-list.js      every team the menu offers (Australia, England, New Zealand, South Africa, India, Pakistan, Sri Lanka, West Indies)
     squads/           every country's squad as last named (December 2026), one file each
     conditions.js     pitch types, pitch wear, ball wear (swing, reverse, grip)
+    wind.js           the day's wind: how hard at each ground, turning round with the ends
     weather.js        the five weathers, what each does to the pitch and outfield, each ground's climate
     rain.js           rain stopping play: when, the overs lost, the revised target
     bowling-side.js   over/around release geometry and follow-through position
-    delivery.js       bowling: release, swing, seam, spin, bounce, flight
+    delivery.js       bowling: what the bowler puts on it (release, swing, seam, spin, dip, bounce)
+    bowled-flight.js  its path from hand to keeper: slowed by the air, late swing, dip, the bounce
     runup.js          the player's run-up and release meter: rhythm, ramp, stride surges
     bat-impact.js     blade contact coordinates: where on the blade, how thick an edge, toe/splice rebound
     bat-ball.js       the ball off the bat as a collision: bat weight, bounce, face angle and tilt, edges, spin
@@ -214,6 +224,7 @@ src/
     booth-walkout-lines.js  the box on the walk-outs: a side taking the field, the openers, a new batter by how he comes in
     scouting.js       reading a batter's weakness from how he plays it: a hint, then given away
     ball-in-play.js   after the shot: the ball's flight, who fields it, boundaries, the outcome
+    ball-flight.js    the air's push on the ball: drag, the bend from its spin, the wind
     ball-roll.js      a free ball in the air and along the ground: drag, bounce (topspin skids on), friction
     running.js        the batters' running: calling and abandoning runs, who's at risk, the computer's calls
     fielder-motion.js how fielders move: accelerating, turning, easing up, set, dive/get up, walking in
@@ -279,16 +290,32 @@ src/
     commentary-pack/  the commentary pack's factual ball calls (v1/ball_calls.json)
   render/             drawing, no game rules in here
     camera.js         projections for the close (either end) and wide views
-    stadium-camera.js the MCG stadium image's measured wide projection
-    grounds.js        grounds as data: stripe layout, colours, pitch looks, which paintings to use
+    grounds.js        grounds as data: each one's map, name and ends, the square's colours, pitch looks
     home-grounds.js   each team's home ground (built from its map), and the pitch it usually has
-    ground.js         the layer compositor: builds each view's background from a ground's data
-    ground-paint.js   the compositor's kit: pitch sizes, colour helpers, noise, scenery layers, cracks
+    ground.js         the close view's field: outfield, pitch, creases and far stumps through the close camera
+    ground-paint.js   the ground painter's kit: pitch sizes, colour helpers, noise, clouds, cracks
     near-stumps.js    the stumps behind the batter in the close view, upright or broken, drawn through the close camera
     side-stumps.js    the stumps through the side-on replay camera, standing or knocked back
     walk-out.js       a batter walking out: through the gate camera, and the caption with his name and a stat
     walk-out-poses.js the walk-outs' batters: gloves and helmet on as he walks, jogging in, the out batter's raised bat or bowed head
-    stadium-ground.js a ground built round a stadium image (the MCG's wide view)
+    poster/           the POSTER look: every view from solid shapes in flat inks (WebGL2)
+      poster.js         the printer: the close view's scenery printed once and kept (`draw`), a moving camera's afresh (`drawMoving`)
+      poster-buffers.js its textures and lists of shapes on the graphics card
+      lens.js           its camera, in camera.js's terms (setCloseLens), so markers land where it draws
+      inks.js           the four printings (times of day), and what weather, the pitch and the ground do to them
+      place-inks.js     each ground's own colours by day, and its own sunset
+      shaders.js        its shaders: two flat tones each, the sky, the paper grain
+      solids.js         capsules, faces and their paints
+      poster-figure.js  a player in solid shapes on the shared skeleton: build, headgear, hair, beard, pads
+      poster-props.js   bats, stumps, the ball with its edge, its streak and where it pitched
+      poster-ground.js  a ground's scenery from its map: the turf, fence, pavilion, stands, banks and lights
+      poster-stadium.js the big bowls, the arcaded stands and the big screens
+      poster-landmarks.js hills, the spire, the fort's wall, the lighthouse, the pier, yachts and bathing boxes
+      poster-trees.js   each kind of tree
+      poster-shapes.js  smooth 2D shapes for its small pictures
+      poster-flags.js   the teams' flags
+      poster-badges.js  the commentators' faces and the weather icons
+      scenery.js        what they're all built with: quads, blocks, terraces of people, points round the ground
     venue/            grounds built from a map of the ground, drawn through the game's cameras (Parklands, the City Bowl,
                       Bayside Oval and the teams' home grounds)
       venue-map.js      the map's format: its frame, bearings, the ends turning with the bowling, fingerprints, the players' gate
@@ -407,6 +434,7 @@ src/
     innings-charts.js the scorecard's CHARTS page: the wagon wheel (where the runs went) and the innings' pitch map
     over-summary.js   the end-of-over summary while the player bowls
     weather-icon.js   pixel weather icons (the HUD's beside the score box, and the report's)
+    wind-tile.js      the wind beside the weather icon: an arrow that turns with the camera, and km/h
     weather-report.js the weather report panel before play and each Test morning, and the rain stoppage's
     weather-look.js   the weather laid over a time of day: tint, sky, clouds, shadows, haze
     rain.js           rain falling, and the covers on the pitch
@@ -458,6 +486,7 @@ src/
     booth-beats.js    who says what when: the caller on the HUD line through each ball, the box's remarks around it
     commentary-level.js  the COMMENTARY setting: FULL, QUIET or CALLS ONLY
     walkout-level.js  the WALK-OUTS setting: ON, BATTERS ONLY or OFF
+    look-setting.js   the LOOK setting: PIXEL or POSTER
     voice-setting.js  the VOICE setting (TEXT ONLY / VOICE AND TEXT), its download box's input, REMOVE VOICES
     commentary-voice.js  the commentary spoken: each voice's speaker, big calls cut in, calls next, chat in gaps
     bowling-side.js   per-bowler side selection and setup controls
@@ -465,6 +494,16 @@ src/
     batter-blend.js   how a stroke joins the stance either side of it, eased in and out
     batter-stroke.js  presentation-only selection (named as sim/strokes.js names it) and the attack/block/leave clocks
     match-view.js     drawing for the match scene: the close and wide views (drawPicture, the field alone, for replays too)
+    close-cast.js     who and what is in the close view just now, as data both looks draw from
+    poster-press.js   the POSTER look's printer for this match: which, how fine, and steps down when slow
+    poster-people.js  its people, put in the world from the game's skeletons
+    poster-view.js    its close view
+    poster-field.js   its wide view, and the replays' free camera
+    poster-gate.js    its walk-outs, through the gate
+    poster-cover.js   what's behind the menus: a poster of the chosen ground, printed once and kept (or the pixel painting)
+    poster-board.js   the live score on its grounds' scoreboards
+    wide-cast.js      everyone on the ground, as data, for poster-field.js
+    replay-cameras.js the free camera's shots in a POSTER replay, and turning it with the arrows or a drag
     match-wide.js     the wide view: the whole ground with everyone as small figures
     venue-view.js     a map-built ground in the match: the bowling end, each view's picture, the live scoreboard
     wide-director.js  the wide view's TV camera directing itself: the shot for the moment, on a spring that overshoots, cutting for a catch
@@ -496,7 +535,7 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
 
 ### Where to start for common changes
 
-- **Ball physics and difficulty:** `sim/delivery.js` (how balls are bowled) and `sim/batting.js` (timing
+- **Ball physics and difficulty:** `sim/delivery.js` (how balls are bowled; the path itself in `sim/bowled-flight.js`) and `sim/batting.js` (timing
   windows, edges, LBW); which shot suits a ball in `sim/shot-choice.js`, where it goes in `sim/shot-direction.js`,
   how it comes off the bat in `sim/bat-ball.js`, where and when the feet meet it in `sim/feet.js`.
 - **Player ratings and squads:** a squad in `sim/squads/<country>.js` (a player's `class` sets how good he is
@@ -505,6 +544,12 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
 - **AI tactics:** `sim/ai.js`.
 - **Fielding and running:** `sim/ball-in-play.js`; the batters' running in `sim/running.js`; fielders' movement,
   choices, catching and throwing in `sim/fielder-motion.js`, `fielder-ai.js`, `fielder-catch.js` and `fielder-throw.js`.
+- **The POSTER look:** colours in `render/poster/inks.js` (a ground's own in `place-inks.js`), shapes in
+  `poster-figure.js` and `poster-ground.js`, who's in it in `scenes/close-cast.js` and `wide-cast.js`, the replays'
+  camera shots in `scenes/replay-cameras.js`. It covers every ground; a new kind of part in a map needs drawing in
+  `PARTS` (`poster-ground.js`) too, or that ground stays pixel. The words and panels are the pixel look's own drawing calls
+  on a finer sheet: their inks and shapes are in `engine/print.js`, their typeface in `engine/lettering.js`.
+  The typeface is Jost by indestructible type* (SIL Open Font Licence, `assets/fonts/jost-OFL.txt`), cut down to Latin.
 - **What's shown on screen:** `scenes/match-view.js` (the close view) and `match-wide.js`, `match-striker.js`,
   `match-panels.js` and `render/`.
 - **Bug reports (test builds):** F1 in the play-test artifact saves `bugReports/<id>` (note, marked box, build stamp,
@@ -551,23 +596,11 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   (`node tools/weather-report.mjs`); the scene's side in `scenes/match-test.js`. Rain stopping play in `sim/rain.js`
   and `scenes/match-rain.js`; how each weather looks in `render/weather-look.js`; when the light changes in
   `scenes/match-light.js`.
-- **Ground art:** Parklands has no images: it's drawn from a map (see "Making a ground from a map"
-  below), and the City Bowl (a stadium), Bayside Oval (on the foreshore, with a climate of its own in `sim/weather.js`)
-  and each team's home ground (`src/render/home-grounds.js`; choosing your team on the menu takes you there) are drawn
-  the same way, and these are the grounds on the menu (`ON_MENU` in `src/render/grounds.js`; the others
-  still work and come back by adding them there). The other grounds' images live in `assets/` (layer art in `assets/close/`), listed by id in `src/assets.js`;
-  grounds pick their layers in `src/render/grounds.js` (`hidden: true` keeps a ground off the menu; The Oval is
-  hidden for now). `tools/art/make_scenery.py` regenerates the
-  Parklands close-view layers. `python3 tools/art/make_lords.py` regenerates Lord's six close/wide scenery layers
-  (requires Pillow). `python3 tools/art/make_scg.py` regenerates SCG’s six close/wide layers, with seating
-  tight to the advertising boards (also Pillow). `python3 tools/art/make_lakshmi.py` generates Lakshmi Bluff’s
-  eight Himalayan scenery layers; selecting this ground defaults the pitch to DUST BOWL. `tools/art/make_theg.py` makes The G's close-view layers (in `assets/theg/close/`). `python3 tools/art/make_perimeters.py` generates the five wrapping wide-view rims (the MCG's wide view is its stadium image),
-  reading the boundary ellipse from `src/render/camera.js`. Each ground selects a `wide.perimeter` asset;
-  these layers leave the playing area transparent and keep the full boundary above the HUD. The rim
-  curves around the far side too, with the original pavilion, Media Centre and scoreboard artwork
-  preserved at its existing coordinates. The generator reuses the Lord's and SCG pavilion helpers.
-  The camera uses the same ellipse for fielders, ball positions and inverse field-placement coordinates; the world
-  boundary stays 66 m. A ground with `light` set picks that light on the menu when chosen.
+- **Ground art:** every ground is drawn from a map, with no images needed (see "Making a ground from a map" below):
+  Parklands, the City Bowl (a stadium), Bayside Oval (on the foreshore, with a climate of its own in `sim/weather.js`)
+  and each team's home ground (`src/render/home-grounds.js`; choosing your team on the menu takes you there).
+  `src/render/grounds.js` lists them. The images in `assets/`, listed by id in `src/assets.js`, are the clouds,
+  Bayside's painted-over layers and `menu-backdrop.png` (Parklands from the TV camera, behind the menus).
 - **Commentary voices:** `tools/fetch-voices.sh` downloads Kitten, Piper (British) and Kokoro, the CMU dictionary
   and onnxruntime-web into `tools/voice-test/models/` (not in git; needs python3 with onnx, onnxruntime and numpy),
   then `tools/pack-voice.py` gzips the game's set into `voice/` (Piper int8, about 20 MB in parts under 14 MB).
@@ -707,10 +740,8 @@ the bowling each over. To make another ground this way:
    (`venue-landmarks.js`; the home grounds' maps show them) and `palm` trees
    (`venue-parts.js` lists what each takes). A new kind goes in `venue-parts.js`, and in `venue-light.js`
    `castersOf` if it should throw a shadow.
-2. **Add the ground** (a team's home ground: an entry in `HOME_GROUNDS`, `src/render/home-grounds.js`, does
-   this part) to `src/render/grounds.js` as Parklands (new) is (`parklandsNew`, which signing off
-   copies over Parklands): `venue: <MAP>`, its `ends`, and
-   `wide: { camera: tvWideCamera() }`, and put it in `ON_MENU`; its commentary lines as a `venue` case in
+2. **Add the ground**: a team's home ground is an entry in `HOME_GROUNDS` (`src/render/home-grounds.js`); any other
+   goes in `GROUNDS` (`src/render/grounds.js`) as `fromMap(<MAP>)`, which puts it on the menu. Then its commentary lines as a `venue` case in
    `sim/lines/scene.json` (and the case in `sim/situations.js`), and its weather in `sim/weather.js` if it has its own.
 3. **Look at it**: `node tools/ground-sheet.mjs <dir> <ground> [white|red] [weather] [lights]` (with the
    page served on port 8000) draws every view, end and time of day on one sheet, and says how long each
@@ -733,9 +764,3 @@ the bowling each over. To make another ground this way:
    snapped to a palette, with a before-and-after preview (leave off `--install` to look first; `--remove`
    takes it out again). Painted layers are relit with the rest; one painted before the map changed is left
    out until it's repainted. Keep them under 3 MB a ground (a fully painted ground, every view, is about 2 MB).
-
-### The MCG (off the menu)
-
-Its wide view is one stadium image (`assets/theg/wide/afternoon-stadium.png`) seen through a camera measured to it
-(`render/stadium-camera.js`), with the field, ring and pitch drawn through the same projection
-(`render/stadium-ground.js`). Add `theG` to `ON_MENU` in `render/grounds.js` to play it.

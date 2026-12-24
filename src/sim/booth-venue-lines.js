@@ -5,8 +5,6 @@ import { byCase } from "./lines.js";
  */
 
 const VENUE = byCase("venue");
-VENUE.parklandsBoards = VENUE.parklands;
-VENUE.parklandsNew = VENUE.parklands;
 
 const PITCH = byCase("pitch");
 

@@ -89,7 +89,7 @@ function shader(gl, type, source) {
   return s;
 }
 
-/** The CRT pass on `canvas`: { draw(frameCanvas, time) }, or null if WebGL isn't there. */
+/** The CRT pass on `canvas`: { draw(frameCanvas, time, columns, rows) } (a scanline a row), or null if WebGL isn't there. */
 export function createCrt(canvas) {
   const gl = canvas.getContext("webgl", { antialias: false, alpha: false });
   if (!gl) return null;
@@ -127,10 +127,10 @@ export function createCrt(canvas) {
       brightness: at("brightness"),
     };
     return {
-      draw(frame, t) {
+      draw(frame, t, columns = frame.width, rows = frame.height) {
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, frame);
-        gl.uniform2f(source, frame.width, frame.height);
+        gl.uniform2f(source, columns, rows);
         gl.uniform1f(time, t);
         const v = crtValues();
         gl.uniform2f(look.curve, v.curve.x, v.curve.y);

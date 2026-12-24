@@ -1,4 +1,4 @@
-import { movementOf, lengthName } from "../sim/delivery.js";
+import { movementOf, lengthName, airTime, timeOffPitch } from "../sim/delivery.js";
 import { isSpinner } from "../sim/teams.js";
 import { ASSIST } from "./assists.js";
 
@@ -30,8 +30,8 @@ export function ballRing(scene, d) {
   if (batting && shows === "none") return null;
   const spinner = isSpinner(scene.inn.bowler.p.bowl);
   const pitchZ = d.pitchedAt?.z ?? 0;
-  const tAir = Math.max(0.05, (d.release.z - pitchZ) / d.speed);
-  const tAfter = pitchZ / Math.max(1, d.speed * d.paceKept);
+  const tAir = Math.max(0.05, airTime(d.speed, d.release.z - pitchZ));
+  const tAfter = timeOffPitch(d.speed, pitchZ, d.paceKept);
   let move;
   let showAt = 0.04;
   if (batting && shows === "read") {

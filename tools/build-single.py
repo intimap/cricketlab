@@ -61,7 +61,7 @@ with tempfile.TemporaryDirectory() as tmp:
     cmd = [esbuild] if esbuild else ["npx", "--yes", "esbuild"]
     bundle = os.path.join(tmp, "game.js")
     subprocess.run(cmd + [os.path.join(tmp, "src", "main.js"), "--bundle", "--minify", "--format=iife",
-                          "--loader:.png=dataurl", f"--outfile={bundle}", "--log-level=warning"], check=True)
+                          "--loader:.png=dataurl", "--loader:.woff2=dataurl", f"--outfile={bundle}", "--log-level=warning"], check=True)
 
     worker = os.path.join(os.path.dirname(os.path.abspath(args.out)), "speech-worker.js")
     subprocess.run(cmd + [os.path.join(tmp, "src", "speech", "worker.js"), "--bundle", "--minify", "--format=esm",

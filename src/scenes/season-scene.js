@@ -1,9 +1,10 @@
-import { WIDTH, HEIGHT, COLORS, ctx, fillRect, drawPanel } from "../engine/screen.js";
+import { WIDTH, HEIGHT, COLORS, fillRect, drawPanel, printed } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { keys } from "../engine/input.js";
 import { sfx } from "../engine/audio.js";
 import { MENU_PAD } from "../engine/gamepad.js";
 import { drawDisplayText } from "../render/display-font.js";
+import { drawBackdrop } from "./poster-cover.js";
 import { CLUB_NAMES } from "../sim/season-clubs.js";
 import {
   ladder,
@@ -108,8 +109,7 @@ export class SeasonScene {
   }
 
   draw() {
-    ctx.drawImage(this.game.images.wide, 0, 0, WIDTH, HEIGHT);
-    fillRect(0, 0, WIDTH, HEIGHT, "rgba(6,18,10,0.7)");
+    drawBackdrop(this.game, 0.7);
     drawDisplayText("SEASON", WIDTH / 2, 8, { scale: 4, palette: "title", align: "center" });
     if (this.page === "results") return this.drawResults();
     if (this.page === "stats") return this.drawStats();
@@ -140,7 +140,7 @@ export class SeasonScene {
       drawText(String(r.pts), cols.pts, ry, { align: "right", color });
       drawText((r.nrr >= 0 ? "+" : "") + r.nrr.toFixed(2), cols.nrr, ry, { align: "right", ...TEXT.secondary });
     });
-    drawText(`TOP ${FINALISTS} PLAY THE FINALS`, x + 150, y + 177, { align: "center", ...TEXT.secondary });
+    drawText(`TOP ${FINALISTS} PLAY THE FINALS`, x + 150, y + (printed() ? 175 : 177), { align: "center", ...TEXT.secondary });
   }
 
   drawNext(x, y) {

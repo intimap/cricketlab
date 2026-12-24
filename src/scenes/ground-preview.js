@@ -6,11 +6,12 @@ import { LIGHTS } from "../render/light.js";
 import { weatherLight } from "../render/weather-look.js";
 import { venueGround } from "../render/venue/venue-build.js";
 import { ballKindFor } from "./match-light.js";
+import { posterWanted } from "./look-setting.js";
+import { coverFor } from "./poster-cover.js";
 
 /**
  * The menu's picture of the chosen ground: the close view from the pavilion end at the chosen time, drawn a
- * slice a frame (as the match does) so choosing doesn't stall. Grounds painted rather than built from a map
- * show their painting.
+ * slice a frame (as the match does) so choosing doesn't stall.
  */
 
 /** Where it sits on the setup page: half the screen's size, on the right. */
@@ -24,7 +25,6 @@ let artKey = "";
 function pictureOf(cfg, images) {
   const ground = GROUNDS[cfg.ground];
   if (!ground) return null;
-  if (!ground.venue) return images[ground.close?.scenery] ?? null;
   const key = `${cfg.ground}:${cfg.light}:${cfg.pitch}:${ballKindFor(cfg)}`;
   if (key !== artKey) {
     const look = weatherLight(LIGHTS[cfg.light] ?? LIGHTS.afternoon, "sunny", false);
@@ -39,13 +39,18 @@ function pictureOf(cfg, images) {
 /** Draw the chosen ground's picture in its frame, with its name under it. */
 export function drawGroundPreview(cfg, images, now) {
   const { x, y, w, h } = PREVIEW;
-  const pic = pictureOf(cfg, images);
-  const fresh = !!pic;
+  // The poster look's is printed with the menu's backdrop.
+  const print = posterWanted() ? coverFor(cfg) : null;
+  const pic = print ? null : pictureOf(cfg, images);
+  const fresh = !!pic || !!print?.fresh;
   if (pic) shown = pic;
   drawPanel(x - 4, y - 4, w + 8, h + 20);
-  if (shown) {
-    // A map-built close view is drawn at 3x; a painting at the screen's size.
-    ctx.drawImage(shown, 0, 0, shown.width, shown.height, x, y, w, h);
+  const picture = print?.preview ?? shown;
+  if (picture) {
+    ctx.save();
+    ctx.imageSmoothingEnabled = !!print;
+    ctx.drawImage(picture, 0, 0, picture.width, picture.height, x, y, w, h);
+    ctx.restore();
   } else fillRect(x, y, w, h, "#0d2318");
   if (!fresh && Math.floor(now * 3) % 2 === 0)
     drawText("DRAWING...", x + w / 2, y + h / 2 - 3, { align: "center", ...TEXT.secondary });

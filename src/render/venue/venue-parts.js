@@ -1,6 +1,6 @@
 import { drawSprite, drawFace, LAYER, FLAG } from "./venue-raster.js";
 import { V, face, wall, slope, frame, box, pitchedRoof, pyramidRoof, arc } from "./venue-geometry.js";
-import { polar, gateOf } from "./venue-map.js";
+import { polar, gateOf, GATE_GAP } from "./venue-map.js";
 import {
   PAL,
   hash,
@@ -288,9 +288,6 @@ function fence(pic, map) {
   const half = ((GATE_GAP / 2) * 180) / (Math.PI * r);
   run((gate.bearing + half) % 360, (gate.bearing - half + 360) % 360);
 }
-
-/** The gap (m) in the fence or boards at the players' gate. */
-const GATE_GAP = 3.2;
 
 /** Parked cars in rows across the car park's arc, noses to the ground; seeded colours, some bays empty. */
 function* carpark(pic, p) {

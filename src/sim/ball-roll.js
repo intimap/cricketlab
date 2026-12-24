@@ -1,17 +1,18 @@
 import { clamp } from "../math.js";
 import { GRAVITY } from "./geometry.js";
+import { airForce, CALM } from "./ball-flight.js";
 
 /** Pace kept at a bounce per rad/s of topspin (backspin loses it). */
 const SPIN_KEEP = 0.0003;
 
-/** Advance a free ball (in the air or along the ground) by dt. */
-export function stepBall(b, dt, outfield) {
+/** Advance a free ball (in the air, through `wind`, or along the ground) by dt. */
+export function stepBall(b, dt, outfield, wind = CALM) {
   b.vel.y -= GRAVITY * dt;
   if (b.pos.y > 0.01) {
-    const drag = 1 - 0.0063 * Math.hypot(b.vel.x, b.vel.y, b.vel.z) * dt;
-    b.vel.x *= drag;
-    b.vel.y *= drag;
-    b.vel.z *= drag;
+    const air = airForce(b.vel, b.spin, b.side, wind);
+    b.vel.x += air.x * dt;
+    b.vel.y += air.y * dt;
+    b.vel.z += air.z * dt;
   }
   b.pos.x += b.vel.x * dt;
   b.pos.y += b.vel.y * dt;
@@ -28,6 +29,7 @@ export function stepBall(b, dt, outfield) {
       b.vel.z *= keep;
       b.bounced = true;
       b.spin = 0;
+      b.side = 0;
     } else {
       // Rolling: friction slows it, more on a slow outfield.
       b.vel.y = 0;

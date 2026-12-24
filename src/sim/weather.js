@@ -1,3 +1,5 @@
+import { rollWind } from "./wind.js";
+
 /**
  * The weather, a day at a time, and what it does to the pitch and outfield (sim/conditions.js Pitch reads
  * it). Rolled from the match's dice, so it's part of the result. The multipliers are on the pitch's own:
@@ -74,10 +76,6 @@ export const NO_WEATHER = { swing: 1, seam: 1, pace: 1, bounce: 1, turn: 1, wear
 
 /** How likely each weather is at a ground (by ground id), out of the total. */
 const CLIMATES = {
-  lords: { sunny: 3, overcast: 4, humid: 1, hot: 1, rain: 3 },
-  lakshmi: { sunny: 3, overcast: 3, humid: 1, hot: 1, rain: 2 },
-  theG: { sunny: 4, overcast: 2, humid: 1, hot: 3, rain: 1 },
-  scg: { sunny: 4, overcast: 1, humid: 3, hot: 2, rain: 1 },
   // By the water: fewer hot days, more grey and close ones, so the ball swings more often.
   bayside: { sunny: 3, overcast: 3, humid: 3, hot: 1, rain: 1 },
   // The home grounds (render/home-grounds.js), each with its country's weather.
@@ -94,23 +92,23 @@ const CLIMATES = {
 
 /** A day's weather at `ground`; with `yesterday`, the same again more often than not. */
 export function rollWeather(rng, ground, yesterday = null) {
-  if (yesterday && rng.chance(0.55)) return dayOf(yesterday.id, rng);
+  if (yesterday && rng.chance(0.55)) return dayOf(yesterday.id, rng, ground);
   const odds = CLIMATES[ground] ?? CLIMATES.default;
   const total = Object.values(odds).reduce((a, b) => a + b, 0);
   let roll = rng.next() * total;
   for (const [id, n] of Object.entries(odds)) {
     roll -= n;
-    if (roll < 0) return dayOf(id, rng);
+    if (roll < 0) return dayOf(id, rng, ground);
   }
-  return dayOf("sunny", rng);
+  return dayOf("sunny", rng, ground);
 }
 
-/** One day of weather `id`: its effects, a temperature, and (for rain) the share of play lost. */
-function dayOf(id, rng) {
+/** One day of weather `id`: its effects, a temperature, the wind, and (for rain) the share of play lost. */
+function dayOf(id, rng, ground) {
   const w = WEATHER[id];
   const temp = Math.round(rng.range(w.temp[0], w.temp[1]));
   const lost = w.lost ? rng.range(w.lost[0], w.lost[1]) : 0;
-  return { id, ...w, temp, lost };
+  return { id, ...w, temp, lost, wind: rollWind(rng, id, ground) };
 }
 
 /** What a day's weather does, in words for the report: e.g. ["MORE SWING", "FAST OUTFIELD"]. */

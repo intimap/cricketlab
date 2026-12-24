@@ -6,6 +6,7 @@ import { toggleMute, isMuted } from "../engine/audio.js";
 import { drawScorecardPages, scorecardPages, updateScorecardPages } from "./scorecard-pages.js";
 import { commentaryLevel, cycleCommentary } from "./commentary-level.js";
 import { walkoutLevel, cycleWalkouts } from "./walkout-level.js";
+import { lookLabel, cycleLook } from "./look-setting.js";
 import { voiceLabel, toggleVoice, voiceBox, updateVoiceBox, voicesKept, forgetVoices, onPhone } from "./voice-setting.js";
 import { speechProgress } from "../engine/speech.js";
 import { drawVoiceBox } from "../render/voice-box.js";
@@ -24,6 +25,7 @@ const ITEMS = [
   "COMMENTARY",
   "VOICE",
   "WALK-OUTS",
+  "LOOK",
   "CONTROLS",
   "SCREEN",
   "SOUND",
@@ -245,6 +247,9 @@ export class PauseMenu {
       case "WALK-OUTS":
         cycleWalkouts();
         return null;
+      case "LOOK":
+        cycleLook();
+        return null;
       case "SCREEN":
         this.screen = "crt";
         this.srow = 0;
@@ -308,11 +313,13 @@ export class PauseMenu {
                   ? `VOICE: ${voiceLabel()}`
                   : item === "WALK-OUTS"
                     ? `WALK-OUTS: ${walkoutLevel()}`
-                    : item === "SCREEN"
-                      ? `SCREEN: ${CRT_PRESET_NAMES[crtPreset()]}`
-                      : item === "CONTROLS"
-                        ? `CONTROLS: ${CONTROL_NAMES[controlsSetting()]}`
-                        : item;
+                    : item === "LOOK"
+                      ? `LOOK: ${lookLabel()}`
+                      : item === "SCREEN"
+                        ? `SCREEN: ${CRT_PRESET_NAMES[crtPreset()]}`
+                        : item === "CONTROLS"
+                          ? `CONTROLS: ${CONTROL_NAMES[controlsSetting()]}`
+                          : item;
       drawText(label, WIDTH / 2, y, { align: "center", color: selected ? COLORS.gold : COLORS.cream });
     });
     if (voiceBox()) drawVoiceBox(voiceBox(), speechProgress(), onPhone(), scene?.now ?? 0);

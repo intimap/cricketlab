@@ -1,8 +1,11 @@
 import { bowlingGeometry, armOf } from "./bowling-side.js";
 import { clamp } from "../math.js";
-import { GRAVITY, CREASE, STUMPS_HALF_WIDTH, STUMPS_HEIGHT, BALL_RADIUS } from "./geometry.js";
+import { CREASE, STUMPS_HALF_WIDTH, STUMPS_HEIGHT, BALL_RADIUS } from "./geometry.js";
 import { isSpinner, bowlingSpeed } from "./teams.js";
 import { rhythmEffect } from "./rhythm.js";
+import { simulateFlight, releaseFor, crossingAtZ, airTime, timeOffPitch, RELEASE_Z } from "./bowled-flight.js";
+
+export { simulateFlight, crossingAtZ, sampleAtTime, airTime, timeOffPitch } from "./bowled-flight.js";
 
 export const EFFORTS = ["low", "med", "high"];
 // High effort is a few km/h more, not a different bowler: about 4 km/h on a 140 km/h stock ball.
@@ -64,9 +67,9 @@ const SWING_OVER = 12;
 const SWING_MOST = 0.34;
 /**
  * How much of the swing a batter reads out of the hand, on average (0: none, 1: all of it). Real swing is
- * small (see above), so it's the late, unread part that beats the bat: batters pick only a little of it.
+ * small (see above) and goes late (LATE_SWING), so it's the unread part after his last look that beats him.
  */
-const SWING_READ = 0.5;
+const SWING_READ = 0.65;
 const SWING_FADE = [
   [138, 1],
   [142, 0.85],
@@ -94,8 +97,21 @@ export function conventionalAt(kmh) {
 /** Reverse swing's share at this pace (km/h), with a ball old enough to reverse. */
 export const reverseAt = (kmh) => clamp((kmh - REVERSE_FROM) / (REVERSE_FULL - REVERSE_FROM));
 
+/** How late it goes (sim/bowled-flight.js): 0 bends evenly all the way, 1 not at all until it's well on its way. */
+const LATE_SWING = 0.3;
+const LATE_REVERSE = 0.6;
+/**
+ * The dip overspin gives (m/s^2 downwards, for a spinner of skill 1): a googly comes out over the top, an arm
+ * ball is undercut and floats on; a quick's slower ball rolls out of the fingers and drops.
+ */
+const DIP = { offspin: 1.6, legspin: 1.8, googly: 2.6, armBall: -0.8, slower: 1.6 };
+/** The share of the dip a batter allows for, seeing the ball come out. */
+const DIP_READ = 0.6;
+/** The share of its pace the ball keeps when it pitches. */
+const paceOffPitch = (pitch, spinner) => clamp((spinner ? 0.9 : 0.915) * pitch.pace, 0.6, 0.98);
+
 /** The sideways acceleration (m/s^2) that moves the ball `reach` metres over SWING_OVER metres at `speed`. */
-const swingAccFor = (reach, speed) => (2 * reach * speed * speed) / (SWING_OVER * SWING_OVER);
+const swingAccFor = (reach, speed) => (2 * reach) / airTime(speed, SWING_OVER) ** 2;
 
 /** A mistimed release moves the line this far (m) per second of error, mostly wide of off. */
 const LOOSE_LINE = 1.2;
@@ -104,9 +120,6 @@ export const NO_BALL_LATE = 0.14;
 
 /** Half-width (seconds) of the perfect-release window at the delivery stride; shrinks as the bowler tires. */
 export const releaseSweetSpot = (stamina) => 0.03 * (0.5 + stamina);
-
-/** Flight simulation time step (seconds). */
-const DT = 1 / 240;
 
 /**
  * Turn a bowler's intent into an actual delivery: speed, where it really
@@ -126,8 +139,7 @@ export function expectedTurnAtBat(intent, skills, ball, pitch) {
   if (!spinDir || !isSpinner(skills)) return 0;
   const turn = spinDir * Math.min(2.6, 0.85 * skills.spin * ball.grip * pitch.turn * SPIN_EFFORT_TURN[intent.effort]);
   const speed = bowlingSpeed(skills) * EFFORT_SPEED[intent.effort] * (SPEED_FACTOR[intent.type] ?? 1);
-  const paceKept = clamp(0.86 * pitch.pace, 0.6, 0.97);
-  return (turn * Math.max(0, intent.length - CREASE)) / (speed * paceKept);
+  return turn * timeOffPitch(speed, intent.length, paceOffPitch(pitch, true), CREASE);
 }
 
 /**
@@ -236,6 +248,9 @@ export function bowlDelivery(intent, skills, stamina, ball, pitch, releaseError,
   const expectedSpinKick = spinDir * usualTurn;
   // What a batter who doesn't pick the variation expects instead.
   const decoySpinKick = type === "googly" ? usualTurn : type === "armBall" ? -usualTurn : expectedSpinKick;
+  // Overspin makes a spinner's ball dip; he reads some of it (none of a googly's he's taken for a leg-break).
+  const dip = (DIP[type] ?? 0) * (spinner ? skills.spin * (0.7 + 0.3 * SPIN_EFFORT_TURN[intent.effort]) : 1);
+  const expectedDip = dip * DIP_READ;
   const disguised = type === "googly" || type === "armBall" || type === "slower";
 
   // Coefficient of restitution at the bounce, with occasional shooters and lifters.
@@ -250,22 +265,25 @@ export function bowlDelivery(intent, skills, stamina, ball, pitch, releaseError,
     bounce *= 1.38;
     bounceNote = "high";
   }
-  const paceKept = clamp((spinner ? 0.86 : 0.875) * pitch.pace, 0.6, 0.97);
+  const paceKept = paceOffPitch(pitch, spinner);
 
   // Solve the release velocity that lands the ball at (line, length).
-  const hand = { x: bowlingGeometry(spinner, intent.wicketSide).releaseX, y: spinner ? 1.95 : 2.18, z: 18.7 };
-  const flightTime = (hand.z - length) / speed;
+  const hand = { x: bowlingGeometry(spinner, intent.wicketSide).releaseX, y: spinner ? 1.95 : 2.18, z: RELEASE_Z };
+  const flightTime = airTime(speed, hand.z - length);
   // However everything lines up, no ball swings more than SWING_MOST before it pitches.
   const mostAcc = (2 * SWING_MOST) / (flightTime * flightTime);
   if (!spinner) swingAcc = clamp(swingAcc, -mostAcc, mostAcc);
-  const vy = (0.5 * GRAVITY * flightTime * flightTime - hand.y) / flightTime;
-  const vx = (line - hand.x - 0.5 * swingAcc * 0.85 * flightTime * flightTime) / flightTime;
-  const release = { t: 0, x: hand.x, y: hand.y, z: hand.z, vx, vy, vz: -speed };
+  // How it goes: the swing (and how late), the dip, then what the pitch does to it.
+  const move = { swing: swingAcc, late: spinner ? 0 : reversing ? LATE_REVERSE : LATE_SWING, dip, bounce, paceKept };
+  // He allows for most of his swing, not all: a big one takes it a little past his line.
+  const release = releaseFor(hand, speed, line + 0.075 * swingAcc * flightTime * flightTime, length, move);
   // Aftertouch: extra movement put on after the aim was set (and unread by the batter).
   if (touch && spinner) spinKick += AFTERTOUCH_SPIN * touch;
   else if (touch) swingAcc = clamp(swingAcc + AFTERTOUCH_SWING * touch, -mostAcc, mostAcc);
+  move.swing = swingAcc;
+  move.kick = seamKick + spinKick;
 
-  let flight = simulateFlight(release, swingAcc, seamKick, spinKick, bounce, paceKept, []);
+  let flight = simulateFlight(release, move);
   // Landing in the footmarks: spin grips and rips, anything else does something odd.
   const rough = flight.pitchedAt ? pitch.roughAt(flight.pitchedAt.x, flight.pitchedAt.z) : 0;
   let inRough = false;
@@ -274,7 +292,7 @@ export function bowlDelivery(intent, skills, stamina, ball, pitch, releaseError,
     if (spinKick) spinKick *= 1 + 0.45 * rough;
     else seamKick += rng.normal(0, 0.4 * rough);
     bounce *= 1 + rng.normal(0, 0.15 * rough);
-    flight = simulateFlight(release, swingAcc, seamKick, spinKick, bounce, paceKept, []);
+    flight = simulateFlight(release, { ...move, bounce, kick: seamKick + spinKick });
   }
   return {
     intent,
@@ -282,6 +300,9 @@ export function bowlDelivery(intent, skills, stamina, ball, pitch, releaseError,
     release,
     swingAcc,
     expectedSwingAcc,
+    swingLate: move.late,
+    dip,
+    expectedDip,
     seamKick,
     spinKick,
     expectedSpinKick,
@@ -303,82 +324,15 @@ export function bowlDelivery(intent, skills, stamina, ball, pitch, releaseError,
   };
 }
 
-/**
- * Integrate the ball from `start` until it passes `stopZ`, recording a
- * sample per step into `samples` (cleared first). Swing only acts before the
- * first bounce; the bounce applies restitution, pace loss and the sideways kicks.
- */
-export function simulateFlight(start, swingAcc, seamKick, spinKick, bounce, paceKept, samples, bounced = false, stopZ = -16) {
-  const s = { ...start };
-  samples.length = 0;
-  samples.push({ ...s });
-  let bounceIndex = -1;
-  let pitchedAt = null;
-  for (let i = 0; i < 2400; i++) {
-    const ax = bounced ? 0 : swingAcc;
-    s.vx += ax * DT;
-    s.vy -= GRAVITY * DT;
-    s.x += s.vx * DT;
-    s.y += s.vy * DT;
-    s.z += s.vz * DT;
-    s.t += DT;
-    if (s.y <= 0 && s.vy < 0) {
-      s.y = 0;
-      if (bounced) {
-        s.vy = -s.vy * 0.28;
-        s.vz *= 0.8;
-      } else {
-        bounced = true;
-        pitchedAt = { x: s.x, z: s.z };
-        s.vy = -s.vy * bounce;
-        s.vz *= paceKept;
-        s.vx = s.vx * 0.9 + seamKick + spinKick;
-        bounceIndex = samples.length;
-      }
-    }
-    samples.push({ ...s });
-    if (s.z < stopZ) break;
-  }
-  return { samples, bounceIndex, pitchedAt };
-}
-
-/** Interpolated ball state where the flight first crosses depth z, or null. */
-export function crossingAtZ(samples, z) {
-  for (let i = 1; i < samples.length; i++) {
-    const a = samples[i - 1];
-    const b = samples[i];
-    if (a.z >= z && b.z < z) {
-      const k = (a.z - z) / (a.z - b.z);
-      return {
-        t: a.t + (b.t - a.t) * k,
-        x: a.x + (b.x - a.x) * k,
-        y: a.y + (b.y - a.y) * k,
-        z,
-        vx: b.vx,
-        vy: b.vy,
-        vz: b.vz,
-      };
-    }
-  }
-  return null;
-}
-
-/** Interpolated ball state at time t. */
-export function sampleAtTime(samples, t) {
-  const i = Math.min(samples.length - 1, Math.max(1, Math.ceil(t / DT)));
-  const a = samples[i - 1];
-  const b = samples[i];
-  const k = clamp((t - a.t) / (b.t - a.t || 1));
-  return {
-    t,
-    x: a.x + (b.x - a.x) * k,
-    y: a.y + (b.y - a.y) * k,
-    z: a.z + (b.z - a.z) * k,
-    vx: b.vx,
-    vy: b.vy,
-    vz: b.vz,
-  };
-}
+/** What a batter expects of delivery `d` from here (a `move` for simulateFlight), turning `kick` m/s off the pitch. */
+export const readOf = (d, kick) => ({
+  swing: d.expectedSwingAcc,
+  late: d.swingLate,
+  dip: d.expectedDip,
+  kick,
+  bounce: d.expectedBounce,
+  paceKept: d.paceKept,
+});
 
 export function hitsStumps(samples) {
   const p = crossingAtZ(samples, 0);
@@ -398,8 +352,8 @@ export function isWide(samples) {
  */
 export function movementOf(d) {
   const pitchZ = d.pitchedAt?.z ?? 0;
-  const tAir = Math.max(0, (d.release.z - pitchZ) / d.speed);
-  const tAfter = pitchZ / Math.max(1, d.speed * d.paceKept);
+  const tAir = airTime(d.speed, d.release.z - pitchZ);
+  const tAfter = timeOffPitch(d.speed, pitchZ, d.paceKept);
   return {
     kmh: d.speed * 3.6,
     swing: 0.5 * d.swingAcc * tAir * tAir,

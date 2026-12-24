@@ -37,7 +37,7 @@ test("the computer's deliveries have no rhythm and are unchanged by it", () => {
   const skills = australia().players.find((p) => p.bowl?.style === "fast").bowl;
   const make = (intent) => {
     const rng = new Rng(9);
-    return bowlDelivery(intent, skills, 1, new Ball(), new Pitch(PITCH_TYPES.green), 0, rng);
+    return bowlDelivery(intent, skills, 1, new Ball(PITCH_TYPES.green.abrasion), new Pitch(PITCH_TYPES.green), 0, rng);
   };
   const base = { type: "seam", line: 0.2, length: 6.5, effort: "med" };
   const a = make(base);

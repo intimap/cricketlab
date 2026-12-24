@@ -62,7 +62,7 @@ test("rain in the chase cuts its overs and lowers the target", () => {
 });
 
 test("a long stoppage ends a Test day, and the next starts with its own weather", () => {
-  const clock = new TestClock(new Rng(9), "lords");
+  const clock = new TestClock(new Rng(9), "abbeyfield");
   for (let i = 0; i < 20; i++) clock.overBowled();
   const quota = clock.quota;
   const part = clock.loseOvers(10);
@@ -76,7 +76,7 @@ test("a long stoppage ends a Test day, and the next starts with its own weather"
 });
 
 test("lunch and tea still come when rain shortens the day", () => {
-  const clock = new TestClock(new Rng(11), "theG");
+  const clock = new TestClock(new Rng(11), "ironbark");
   const breaks = [];
   for (let i = 0; i < 20; i++) breaks.push(clock.overBowled());
   clock.loseOvers(30);

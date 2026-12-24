@@ -1,11 +1,9 @@
-import { activeWicketSide } from "./bowling-side.js";
 import { drawLengthZone } from "../render/length-zone.js";
-import { bowlingGeometry, armOf } from "../sim/bowling-side.js";
 import { drawMatchBroadcast } from "../render/match-broadcast.js";
-import { WIDTH, HEIGHT, COLORS, ctx, fillRect, drawLine } from "../engine/screen.js";
+import { WIDTH, HEIGHT, COLORS, ctx, fillRect, drawLine, underlaid } from "../engine/screen.js";
 import { clamp } from "../math.js";
-import { BALL_RADIUS, CREASE, PITCH_LENGTH, MID_PITCH } from "../sim/geometry.js";
-import { deliveryName, SPIN_EFFORT_NAMES, sampleAtTime } from "../sim/delivery.js";
+import { BALL_RADIUS, PITCH_LENGTH, MID_PITCH } from "../sim/geometry.js";
+import { deliveryName, SPIN_EFFORT_NAMES } from "../sim/delivery.js";
 import { keeperSpot } from "../sim/field.js";
 import { walkInSpot } from "../sim/fielder-motion.js";
 import {
@@ -14,34 +12,35 @@ import {
   closePixelsPerMetre,
   closeDepth,
   setCloseEnd,
+  setCloseLens,
   closeFromBowlerEnd,
   setFacing,
   viewFacing,
   borrowWideCamera,
 } from "../render/camera.js";
-import { drawFigure, drawBall, drawShadow, setShadowStretch, setShadowCast, playerKit } from "../render/sprites.js";
+import { drawFigure, drawBall, drawShadow, setShadowStretch, setShadowCast } from "../render/sprites.js";
 import { drawBooth, boothShowing } from "../render/booth.js";
 import { drawBallTrail, drawPitchReticle } from "../render/ball-trail.js";
 import { shakeOffset, pulseScale } from "./match-feedback.js";
-import { STRIKER_X } from "./batter-pose.js";
+import { closeCast, nonStrikerAcross, ballPosition, ballPast, stumpsBroken } from "./close-cast.js";
+import { drawPoster } from "./poster-view.js";
+import { drawPosterField, labelCamera } from "./poster-field.js";
+import { drawPosterBoards } from "./poster-board.js";
+import { posterOn } from "./poster-press.js";
+import { POSTER_LENS } from "../render/poster/lens.js";
 import { HUD_Y, drawScoreBar, drawScoreBox, drawMiniMap, drawBanners } from "../render/hud.js";
 import { drawCallLine } from "../render/call-line.js";
 import { drawPracticeBar } from "../render/practice-bar.js";
 import { practiceBarOf } from "./practice-session.js";
-import { LEFT_CREASE, drawStriker } from "./match-striker.js";
-import {
-  NON_STRIKER_Z,
-  NEAR_PIXELS_PER_METRE,
-  nonStrikerDepth,
-  bowlerState,
-  walkInShare,
-  runnerSpot,
-} from "./match-positions.js";
-import { drawWide } from "./match-wide.js";
+import { drawStriker } from "./match-striker.js";
+import { NEAR_PIXELS_PER_METRE, walkInShare, runnerSpot } from "./match-positions.js";
+import { drawWide, drawWideLabels, drawPlaceNames } from "./match-wide.js";
 import { gradeFrame } from "../render/lighting.js";
 import { castShadows, closeStreak, lightFigures } from "./match-shadows.js";
 import { showingWide, SPEED_GUN_MAX_H, drawPanels, drawFeedback } from "./match-panels.js";
 import { drawWeatherTile, ICON } from "../render/weather-icon.js";
+import { drawWindTile, WIND_TILE } from "../render/wind-tile.js";
+import { windInOver, windKmh, isCalm } from "../sim/wind.js";
 import { statusLine } from "./match-test.js";
 import { raining } from "./match-light.js";
 import { drawRain, drawCovers } from "../render/rain.js";
@@ -55,7 +54,7 @@ import { runBarOf } from "./run-bar.js";
 import { drawRunBar } from "../render/run-bar.js";
 import { drawNearStumps, drawBrokenStumps, nearStumpsCast } from "../render/near-stumps.js";
 import { replayScene, replayAngle } from "./replay.js";
-import { drawWalkOutPicture, drawWalkOutOverlay, closeWalker, closeWalking } from "./walk-out.js";
+import { drawWalkOutPicture, drawWalkOutOverlay } from "./walk-out.js";
 import { SIDE_CAMERA } from "./replay-side.js";
 import { drawReplayOverlay } from "../render/replay-overlay.js";
 
@@ -75,15 +74,18 @@ export function drawPicture(scene) {
   setShadowStretch(scene.light.shadow.stretch);
   // The sim's positions are in the striker's frame; the camera mirrors them back for a left-hander.
   setFacing(scene.facing);
+  setCloseLens(posterOn(scene) ? POSTER_LENS : null);
   lightFigures(scene, showingWide(scene));
   // A walk-out through the gate camera draws its own picture (scenes/walk-out.js).
   if (scene.phase === "walkout" && drawWalkOutPicture(scene)) return;
-  if (showingWide(scene)) drawWide(scene);
+  if (posterOn(scene) && (scene.camera || showingWide(scene))) drawPosterWide(scene);
+  else if (showingWide(scene)) drawWide(scene);
   else {
     // Without cast silhouettes (SIMPLE effects) the close figures' shadows streak away from the sun too.
     setShadowCast(closeStreak(scene));
     // Tilted up after a skied ball (scenes/close-tilt.js): the picture moved down, more sky over it.
     const tilt = tiltPx(scene);
+    if (posterOn(scene)) return drawPosterClose(scene, tilt);
     if (tilt) {
       fillTiltSky(closeArt(scene), tilt);
       ctx.save();
@@ -119,8 +121,8 @@ export function drawMatch(scene) {
   drawPicture(scene);
   if (moved) ctx.restore();
   // The time of day's grade, over everything on the field (not the scoreboard and panels drawn after).
-  gradeFrame(ctx, scene.light);
-  if (raining(scene)) drawRain(scene.now);
+  if (!underlaid()) gradeFrame(ctx, scene.light);
+  if (raining(scene) && !underlaid()) drawRain(scene.now);
   const effort = scene.cur?.intent.effort ?? scene.effort;
   // Batting, what's coming isn't given away: the delivery shows once he's played it (with the speed gun).
   const played = !!scene.cur && (scene.cur.contactDone || scene.cur.t > 1.2);
@@ -138,7 +140,12 @@ export function drawMatch(scene) {
   // The score in the corner (and the weather beside it), except over the full scorecard and the pause menu.
   if (!scene.nets && scene.phase !== "pause" && scene.phase !== "inningsEnd") {
     drawScoreBox(scene.inn);
-    if (scene.match.weather) drawWeatherTile(scene.match.weather.id, SCORE_BOX_LEFT - ICON.w - 8, 4);
+    if (scene.match.weather) {
+      const left = SCORE_BOX_LEFT - ICON.w - 8;
+      drawWeatherTile(scene.match.weather.id, left, 4);
+      const wind = windInOver(scene.match.weather, scene.inn.overNo);
+      if (wind && !isCalm(wind)) drawWindTile(wind, windKmh(wind), scene.view, left - WIND_TILE.w - 2, 4);
+    }
   }
   // At the end of an innings (and over the weather report) the commentators sit on top, so they can be seen.
   const over = scene.phase === "inningsEnd" || scene.phase === "forecast" || scene.phase === "rain";
@@ -157,14 +164,15 @@ export function drawMatch(scene) {
 /** A replay (scenes/replay.js): the taped ball from another angle, with the box still talking over it. */
 function drawReplay(scene) {
   const shown = replayScene(scene);
-  const restore = shown.side ? borrowWideCamera(SIDE_CAMERA, shown.side.window) : null;
+  const [camera, window] = shown.camera ? labelCamera(shown.camera) : [SIDE_CAMERA, shown.side?.window];
+  const restore = shown.camera || shown.side ? borrowWideCamera(camera, window) : null;
   drawPicture(shown);
   restore?.();
-  gradeFrame(ctx, scene.light);
-  if (raining(scene)) drawRain(scene.now);
+  if (!underlaid()) gradeFrame(ctx, scene.light);
+  if (raining(scene) && !underlaid()) drawRain(scene.now);
   const booth = boothShowing(scene.booth, scene.now);
   if (booth) drawBooth(scene.booth, scene.now, scene.commentary);
-  drawReplayOverlay(scene.now, replayAngle(scene));
+  drawReplayOverlay(scene.now, replayAngle(scene), !!shown.camera);
 }
 
 // --- Close view: the broadcast angle down the pitch. ---
@@ -174,110 +182,26 @@ function drawClose(scene) {
   const fromBowler = closeFromBowlerEnd();
   ctx.drawImage(closeArt(scene), 0, CLOSE_Y_OFFSET, WIDTH, HEIGHT);
   drawCloseBoard(scene);
-  const cur = scene.cur;
-  const inn = scene.inn;
-  // The non-striker, umpire, bowler and footmarks are where they are in the world, whoever is batting.
+  const { cur, inn } = scene;
   const w = viewFacing();
-  const arm = armOf(inn.bowler?.p.bowl);
-  const nonStrikerX = bowlingGeometry(scene.spinner, activeWicketSide(scene), arm).nonStrikerX * w;
-  const live = cur?.play?.live;
   drawRough(inn.pitch, w);
-  const sprites = [];
   // Everyone watching keeps his eyes on the ball once it's bowled.
   const watched = ballPosition(scene);
   const lookAt = watched ? projectClose(watched.x, watched.y, watched.z) : null;
   // Figures right by the camera are held to the striker's size; anyone behind it isn't drawn.
-  const figure = (x, z, height, opts) => {
-    if (closeDepth(z) < -1) return;
-    const p = projectClose(x, 0, z);
-    const ppm = Math.min(closePixelsPerMetre(z), NEAR_PIXELS_PER_METRE);
-    drawFigure(p.x, p.y, height * ppm, { lookAt, ...opts, back: fromBowler && z > MID_PITCH });
+  const drawPerson = (one) => {
+    if (one.role === "striker") return drawStriker(scene);
+    if (one.rig) return drawBowler(scene, one.motion, one.kit, w);
+    if (closeDepth(one.z) < -1) return;
+    const p = projectClose(one.x, 0, one.z);
+    const ppm = Math.min(closePixelsPerMetre(one.z), NEAR_PIXELS_PER_METRE);
+    drawFigure(p.x, p.y, one.height * ppm, { lookAt, ...one, back: fromBowler && one.z > MID_PITCH });
   };
-
-  const rec = cur?.done?.rec;
-  const umpirePose =
-    (rec?.wicket && scene.phase === "after" && scene.phaseT > 0.5 && (rec.wicket.how === "lbw" || rec.wicket.how === "caught")) ||
-    (scene.phase === "decision" && cur?.onField)
-      ? "outFinger"
-      : "stand";
-  const umpireX = bowlingGeometry(scene.spinner, activeWicketSide(scene), arm).umpireX * w;
-  sprites.push({
-    z: 22.6,
-    cast: { x: umpireX, z: 22.6, height: 1.78 },
-    draw: () =>
-      figure(umpireX, 22.6, 1.78, {
-        kit: { ...scene.kitBowl, cap: "#f4f4f0" },
-        pose: umpirePose,
-        phase: 0,
-        umpire: true,
-      }),
-  });
-  const bowlerKit = playerKit(scene.kitBowl, inn.bowler?.p);
-  const runners = live && cur.contactDone ? live.runners : null;
-  if (runners && (runners[1].target !== null || runners[1].progress < 1)) {
-    // Running: both batters along the pitch (the striker only once he's left his crease; until then he's
-    // drawn batting). Depths run from the crease to where the non-striker backed up, so nobody jumps.
-    for (const [i, r] of runners.entries()) {
-      if (i === 0 && r.progress <= LEFT_CREASE) continue;
-      const z = CREASE + r.progress * (NON_STRIKER_Z - CREASE);
-      const x = i === 0 ? STRIKER_X + (nonStrikerX - STRIKER_X) * clamp(r.progress / 0.15) : nonStrikerX;
-      const kit = playerKit(scene.kitBat, inn.bat[r.bat].p);
-      const moving = r.target !== null && live.t >= r.startAt;
-      // Diving for his crease, and down on the turf for a moment after it.
-      const down = r.diving || live.t < (r.downUntil ?? 0);
-      const pose = down ? "dive" : moving ? "run" : "stand";
-      sprites.push({
-        z,
-        cast: { x, z, height: kit.height },
-        draw: () => figure(x, z, kit.height, { kit, pose, phase: scene.now * 3.5 + i, bat: true }),
-      });
-    }
-  } else {
-    // A new non-striker walks in to his end (scenes/walk-out.js).
-    const walk = closeWalking(scene);
-    const home = { x: nonStrikerX, z: nonStrikerDepth(scene) };
-    const at = walk?.nonStriker ? closeWalker(false, walk.t, home, walk.time) : home;
-    const nonStrikerKit = playerKit(scene.kitBat, inn.bat[inn.nonStriker].p);
-    const walking = walk?.nonStriker && !at.done;
-    sprites.push({
-      z: at.z,
-      cast: { x: at.x, z: at.z, height: nonStrikerKit.height },
-      draw: () =>
-        figure(at.x, at.z, nonStrikerKit.height, {
-          kit: nonStrikerKit,
-          pose: "stand",
-          bat: true,
-          ...(walking ? { ...walk.look, facing: fromBowler ? 180 : 0 } : {}),
-        }),
-    });
-  }
-  const bowler = bowlerState(scene);
-  const bowlerX = bowler.x * w;
-  sprites.push({
-    z: bowler.z,
-    cast: { x: bowlerX, z: bowler.z, height: bowlerKit.height },
-    draw: () =>
-      bowler.rig
-        ? drawBowler(scene, bowler, bowlerKit, w)
-        : figure(bowlerX, bowler.z, bowlerKit.height, { kit: bowlerKit, pose: bowler.pose, phase: bowler.phase }),
-  });
-  // A new striker walks in to his guard (scenes/walk-out.js), then takes it.
-  const walking = closeWalking(scene);
-  const walkIn = walking?.striker ? closeWalker(true, walking.t, { x: STRIKER_X * w, z: 1.25 }, walking.time) : null;
-  if (walkIn && !walkIn.done) {
-    const kit = playerKit(scene.kitBat, inn.bat[inn.striker].p);
-    sprites.push({
-      z: walkIn.z,
-      cast: { x: walkIn.x, z: walkIn.z, height: kit.height },
-      draw: () =>
-        figure(walkIn.x, walkIn.z, kit.height, {
-          kit,
-          ...walking.look,
-          bat: true,
-          facing: fromBowler ? 0 : 180,
-        }),
-    });
-  } else sprites.push({ z: 1.25, cast: { striker: true }, draw: () => drawStriker(scene) });
+  const sprites = closeCast(scene).map((one) => ({
+    z: one.z,
+    cast: one.role === "striker" ? { striker: true } : { x: one.x, z: one.z, height: one.height },
+    draw: () => drawPerson(one),
+  }));
   // The near stumps: the striker's, or the bowler's end when the camera is there.
   const nearEnd = fromBowler ? 1 : 0;
   const nearZ = fromBowler ? PITCH_LENGTH - 0.02 : 0.02;
@@ -301,19 +225,13 @@ function drawClose(scene) {
       z: ball.z,
       draw: () => {
         const ground = projectClose(ball.x, 0, ball.z);
-        const p = projectClose(ball.x, ball.y, ball.z);
-        // True to scale (a 36 mm radius), never under 1.5 px so it can always be seen.
-        const radius = Math.max(1.5, BALL_RADIUS * 880 * p.s);
+        const { p, radius } = ballOnScreen(ball);
         if (p.y < HUD_Y + 6) {
           drawShadow(ground.x, ground.y, radius);
           const trail = ballTrail(scene);
           if (trail.length) drawBallTrail(trail, scene.spinner);
           drawBall(p.x, p.y, radius, inn.ball.shine, scene.ballKind);
-          // The ring: length and movement, as read or as it is (scenes/ball-ring.js). Not in a replay.
-          const ring = scene.replaying ? null : cur?.ring;
-          if (ring && cur.t >= ring.showAt && cur.t < ring.hideAt + 0.15) {
-            drawBallRing(p.x, p.y, radius, ring, cur.t > ring.hideAt ? 1 - (cur.t - ring.hideAt) / 0.15 : 1);
-          }
+          drawRing(scene, p, radius);
         }
       },
     });
@@ -329,48 +247,97 @@ function drawClose(scene) {
     });
   }
 
+  drawLandingMarks(scene);
+  // Rain has stopped play: the covers are on and everyone is off.
+  if (scene.phase === "rain") return drawCovers(projectClose);
+  // Far to near.
+  sprites.sort((a, b) => closeDepth(b.z) - closeDepth(a.z));
+  drawAim(scene);
+  castShadows(scene, sprites);
+  for (const s of sprites) s.draw();
+  if (miniMapShown(scene)) drawCloseMap(scene);
+}
+
+/** The poster's wide view, or a replay's free camera, under the words over the players. */
+function drawPosterWide(scene) {
+  const camera = drawPosterField(scene);
+  if (!scene.camera) drawPosterBoards(scene, camera);
+  if (scene.phase === "fieldEdit") drawPlaceNames(scene);
+  drawWideLabels(scene);
+}
+
+/** The poster's close view (scenes/poster-view.js) under the same markers, ring and mini-map. */
+function drawPosterClose(scene, tilt) {
+  setCloseEnd(scene.closeEnd === "bowl");
+  drawPoster(scene, tilt);
+  if (tilt) {
+    ctx.save();
+    ctx.translate(0, tilt);
+  }
+  drawPosterBoards(scene);
+  drawLandingMarks(scene);
+  if (scene.phase !== "rain") {
+    drawAim(scene);
+    const ball = ballPosition(scene);
+    if (ball && ball.z >= 0) {
+      const { p, radius } = ballOnScreen(ball);
+      if (p.y < HUD_Y + 6) drawRing(scene, p, radius);
+    }
+    if (miniMapShown(scene)) drawCloseMap(scene);
+  }
+  if (tilt) ctx.restore();
+}
+
+/** True to scale (a 36 mm radius), never under 1.5 px so it can always be seen. */
+function ballOnScreen(ball) {
+  const p = projectClose(ball.x, ball.y, ball.z);
+  return { p, radius: Math.max(1.5, BALL_RADIUS * 880 * p.s) };
+}
+
+/** The ring round the ball: length and movement, as read or as it is (scenes/ball-ring.js). Not in a replay. */
+function drawRing(scene, p, radius) {
+  const cur = scene.cur;
+  const ring = scene.replaying ? null : cur?.ring;
+  if (ring && cur.t >= ring.showAt && cur.t < ring.hideAt + 0.15)
+    drawBallRing(p.x, p.y, radius, ring, cur.t > ring.hideAt ? 1 - (cur.t - ring.hideAt) / 0.15 : 1);
+}
+
+function drawLandingMarks(scene) {
   // The length cue: the zone the ball's about to pitch in, flashing in its ring colour (scenes/match-ball.js).
-  const cue = cur?.lengthCue;
+  const cue = scene.cur?.lengthCue;
   if (cue && scene.now < cue.until)
     drawLengthZone(projectClose, cue.colour, scene.spinner, Math.floor((scene.now - cue.from) * 8) % 2 ? 0.3 : 0.55);
   // The pitch map's landing marker, on the ground under everyone.
   const landing = landingMarker(scene);
   if (landing) drawPitchReticle(landing.p, landing.k, landing.flash, landing.scale);
+}
 
-  // Rain has stopped play: the covers are on and everyone is off.
-  if (scene.phase === "rain") return drawCovers(projectClose);
-  // Far to near.
-  sprites.sort((a, b) => closeDepth(b.z) - closeDepth(a.z));
-  // The aim: while setting up, and on into the run-up unless the assist is HARD; on EASY the landing spot too.
+/** The aim: while setting up, and on into the run-up unless the assist is HARD; on EASY the landing spot too. */
+function drawAim(scene) {
   const aim = scene.human === "bowl" ? assistOf(scene).aim : "none";
   if (scene.phase === "setup" || (scene.phase === "runup" && aim !== "none")) drawTarget(scene);
   if (scene.phase === "runup" && aim === "marker") {
     const p = projectClose(scene.target.line, 0, scene.target.length);
     drawPitchReticle(p, 1, 0.5 + 0.5 * Math.sin(scene.now * 8), p.s / projectClose(0, 0, PITCH_LENGTH / 2).s);
   }
-  castShadows(scene, sprites);
-  for (const s of sprites) s.draw();
+}
 
-  if (miniMapShown(scene)) {
-    const fielders = live
-      ? live.fielders.filter((f) => f.role === "field").map((f) => f.pos)
-      : inn.placements.map((p) => walkInSpot(p.pos, walkInShare(scene)));
-    const keeper = live ? live.fielders[0].pos : keeperSpot(scene.spinner);
-    const runners = live
-      ? live.runners.map((r) => runnerSpot(scene, live, r, nonStrikerX))
-      : [
-          { x: -0.3, z: 1.2 },
-          { x: nonStrikerX, z: 19 },
-        ];
-    drawMiniMap(
-      MINI_MAP.left,
-      MINI_MAP.top,
-      fielders,
-      runners,
-      live && cur?.contactDone ? { x: live.ball.pos.x, z: live.ball.pos.z } : null,
-      keeper,
-    );
-  }
+function drawCloseMap(scene) {
+  const { cur, inn } = scene;
+  const live = cur?.play?.live;
+  const nonStrikerX = nonStrikerAcross(scene);
+  const fielders = live
+    ? live.fielders.filter((f) => f.role === "field").map((f) => f.pos)
+    : inn.placements.map((p) => walkInSpot(p.pos, walkInShare(scene)));
+  const keeper = live ? live.fielders[0].pos : keeperSpot(scene.spinner);
+  const runners = live
+    ? live.runners.map((r) => runnerSpot(scene, live, r, nonStrikerX))
+    : [
+        { x: -0.3, z: 1.2 },
+        { x: nonStrikerX, z: 19 },
+      ];
+  const ball = live && cur?.contactDone ? { x: live.ball.pos.x, z: live.ball.pos.z } : null;
+  drawMiniMap(MINI_MAP.left, MINI_MAP.top, fielders, runners, ball, keeper);
 }
 
 /** The bowler from his rig (render/bowler/): projected at his pelvis, held to the striker's size near the camera. */
@@ -408,22 +375,12 @@ function drawRough(pitch, w) {
 const TRAIL_STEP = 1 / 60;
 const TRAIL_DOTS = 5;
 
-/** The trail behind the delivery (screen points, newest first), until it reaches the bat or pads. */
-function ballTrail(scene) {
-  const cur = scene.cur;
-  if (!cur?.delivery || cur.contactDone || scene.phase !== "flight") return [];
-  const samples = cur.delivery.samples;
-  const points = [];
-  for (let i = 1; i <= TRAIL_DOTS; i++) {
-    const t = cur.t - i * TRAIL_STEP;
-    if (t <= 0) break;
-    const s = sampleAtTime(samples, Math.min(t, samples[samples.length - 1].t));
-    if (s.z < 0) continue;
+/** The trail behind the delivery (screen points, newest first). */
+const ballTrail = (scene) =>
+  ballPast(scene, TRAIL_DOTS, TRAIL_STEP).map((s) => {
     const p = projectClose(s.x, s.y, s.z);
-    points.push({ x: p.x, y: p.y, r: Math.max(1.5, 0.036 * 880 * p.s * 1.25) });
-  }
-  return points;
-}
+    return { x: p.x, y: p.y, r: Math.max(1.5, 0.036 * 880 * p.s * 1.25) };
+  });
 
 /** How long (s) the landing marker flashes on the bounce. */
 const LANDING_FLASH = 0.2;
@@ -445,25 +402,6 @@ function landingMarker(scene) {
     flash: since >= 0 ? 1 - since / LANDING_FLASH : 0,
     scale: p.s / projectClose(0, 0, PITCH_LENGTH / 2).s,
   };
-}
-
-function ballPosition(scene) {
-  const cur = scene.cur;
-  if (!cur || !cur.delivery) return null;
-  if (cur.play && cur.contactDone) return { ...cur.play.live.ball.pos };
-  const samples = cur.delivery.samples;
-  const p = sampleAtTime(samples, Math.min(cur.t, samples[samples.length - 1].t));
-  return { x: p.x, y: p.y, z: p.z };
-}
-
-/** Are the stumps at `end` (0 = striker's, 1 = bowler's) broken right now? */
-function stumpsBroken(scene, end) {
-  const cur = scene.cur;
-  const rec = cur?.done?.rec;
-  const runOutHere = rec?.wicket?.how === "runout" && cur.play.live.events.some((e) => e.type === "runout" && e.end === end);
-  if (end === 1) return !!runOutHere;
-  if (cur?.play?.res?.bowled && cur.contactDone && !cur.delivery.noBall) return true;
-  return !!(rec?.wicket && (rec.wicket.how === "bowled" || rec.wicket.how === "stumped" || runOutHere));
 }
 
 /** Blinking crosshair where the player is aiming to pitch the ball. */

@@ -1,6 +1,7 @@
 import { sendNightwatchman } from "./nightwatchman.js";
 import { bowlerFieldingHome, armOf } from "./bowling-side.js";
 import { noteFeet } from "./styles.js";
+import { windInOver } from "./wind.js";
 import { facingOf, mirrorDelivery, toStriker } from "./handedness.js";
 import { scout } from "./scouting.js";
 import { PITCH_TYPES, Pitch } from "./conditions.js";
@@ -212,6 +213,7 @@ export class Match {
     // And his own bat (sim/bats.js).
     shot.blade = striker.p.blade;
     const res = resolveDelivery(delivery, shot, striker.p.bat, state, inn.ball, this.spinner, this.rng, field);
+    const wind = windInOver(this.weather, inn.overNo);
     const live = new BallInPlay({
       res,
       strikerIdx: inn.striker,
@@ -224,6 +226,7 @@ export class Match {
       bowlerHome: toStriker(bowlerFieldingHome(this.spinner, intent.wicketSide, armOf(inn.bowler.p.bowl)), this.facing),
       spinner: this.spinner,
       outfield: inn.pitch.outfield,
+      wind: wind ? toStriker(wind, this.facing) : undefined,
       noBall: delivery.noBall,
       freeHit: inn.freeHit,
       wide: res.wide,

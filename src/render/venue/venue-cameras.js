@@ -114,6 +114,9 @@ export function tvCamera(end, scale = 1, region = { x: 0, y: 0, w: 640, h: 360 }
   });
 }
 
+/** The TV camera itself, in the world: { eye, forward, right, f, cx, cy }, for drawing through it another way (render/poster/). */
+export const tvPinhole = () => ({ ...tvAxes(), f: TV.focal, cx: TV.cx, cy: TV.cy });
+
 /**
  * The TV camera for the game's wide view (render/camera.js setWideCamera): world points to the
  * whole-ground frame and back. `s` scales the small figures: 1 is about 1.7 px a metre of height.

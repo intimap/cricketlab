@@ -12,6 +12,13 @@ export { setFigureLight } from "./rig/figure-light.js";
 /** Poses seen side-on, facing the way he's going across the screen. */
 const SIDE_ON = new Set(["sprint"]);
 
+/** His joints in the pose `opts` asks for (see drawFigure), turned to face `facing` degrees. */
+export function figureJoints(opts, facing) {
+  const { kit } = opts;
+  const body = bodyFor(kit.height ?? 1.82, kit.build ?? "average");
+  return figureSkeleton(opts.pose, opts.phase ?? 0, body, facing, opts.side ?? 1, opts.tweak);
+}
+
 /**
  * A full-size figure on the shared skeleton (render/rig/), feet at (x, y), `height` pixels tall, facing the
  * camera unless `back` (seen from behind) or a side-on pose.
@@ -24,13 +31,12 @@ const SIDE_ON = new Set(["sprint"]);
 export function drawFigure(x, y, height, opts) {
   const kit = opts.kit;
   const metres = kit.height ?? 1.82;
-  const body = bodyFor(metres, kit.build ?? "average");
   const back = !!opts.back;
   // Side-on he faces right on screen (-90), or left when flipped; seen from behind it's the other way.
   // A batter diving along the pitch is turned a little, so he isn't all foreshortened.
   const turn = opts.pose === "dive" ? 35 : 0;
   const facing = opts.facing ?? (SIDE_ON.has(opts.pose) ? (back !== !!opts.flip ? 90 : -90) : back ? 180 - turn : turn);
-  const skeleton = figureSkeleton(opts.pose, opts.phase ?? 0, body, facing, opts.side ?? 1, opts.tweak);
+  const skeleton = figureJoints(opts, facing);
   drawRigFigure(
     skeleton,
     kit,

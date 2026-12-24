@@ -12,9 +12,29 @@ const BLACK = colour("#20202a");
 const STEEL = colour("#9aa2ae");
 const WILLOW = colour("#d8ae74");
 const BEARDS = { none: 0, stubble: 1, moustache: 2 };
-const HAIR = { bald: null, curly: "hairCurly", afro: "hairCurly", long: "hairLong", ponytail: "hairLong", mullet: "hairLong" };
+/** The heads there are (tools/blender/heads.py). */
+const HEADS = ["headLean", "headBroad"];
+/** How wide each is, for the hair: `wide` there. */
+const WIDE = { headLean: 0.96, headBroad: 1.05 };
+/** Hair by style; short hair's one of two cuts. */
+const SHORT = ["hairCrop", "hairParting"];
+const HAIR = { bald: null, curly: "hairCurls", afro: "hairCurls", long: "hairLong", ponytail: "hairLong", mullet: "hairLong" };
 /** The height the models were built at (m). */
 const BUILT = 1.82;
+
+/** His head, always the same one for his name, and his hair. */
+export function headOf(kit, style) {
+  const who = numberFor(`${kit.name ?? ""}${kit.number ?? 0}`);
+  const locks = style in HAIR ? HAIR[style] : SHORT[(who >> 3) % SHORT.length];
+  return { head: HEADS[who % HEADS.length], locks, made: locks === "hairLong" ? "hair" : "locks" };
+}
+
+/** A whole number that's always the same for a name. */
+function numberFor(name) {
+  let n = 2166136261;
+  for (const ch of name) n = Math.imul(n ^ ch.charCodeAt(0), 16777619);
+  return (n ^ (n >>> 13)) >>> 0;
+}
 
 const both = (put) => {
   put(false);
@@ -51,13 +71,11 @@ export function addDressed(models, one, j) {
       : ["hand", "skin", skin];
   both((left) => wear(hand, made, rgb, trim, { left }));
 
-  // (Everyone's jaw is a little his own.)
-  const jaw = (((kit.number ?? 7) * 37 + (kit.height ?? 1.8) * 1000 * 3) % 97) / 48.5 - 1;
-  wear("head", "skin", skin, hair, { more: BEARDS[kit.beard ?? "none"] ?? 3, other: jaw });
   const style = kit.hairStyle ?? "short";
-  const locks = style in HAIR ? HAIR[style] : "hairShort";
+  const { head, locks, made: strands } = headOf(kit, style);
+  wear(head, "face", skin, hair, { more: BEARDS[kit.beard ?? "none"] ?? 3, other: locks ? 1 : 0 });
   const covered = headwear === "helmet" || headwear === "cap" || headwear === "hat";
-  if (locks && headwear !== "helmet") wear(locks, "hair", hair, hair, { more: covered ? 1 : 0 });
+  if (locks && headwear !== "helmet") wear(locks, strands, hair, hair, { more: covered ? 1 : 0, other: WIDE[head] });
   if (headwear === "helmet") {
     wear("helmet", "shell", cap, trim);
     wear("grille", "steel", STEEL, STEEL);

@@ -7,7 +7,7 @@ import { BONE_TEXELS } from "./y2k-bones.js";
  */
 
 /** What a piece is made of: how it takes its colours and its shine. */
-export const MADE = { cloth: 0, skin: 1, hair: 2, shell: 3, leather: 4, steel: 5, wood: 6, shirt: 7 };
+export const MADE = { cloth: 0, skin: 1, hair: 2, shell: 3, leather: 4, steel: 5, wood: 6, shirt: 7, face: 8, locks: 9 };
 const define = Object.entries(MADE)
   .map(([name, i]) => `#define MADE_${name} ${i}`)
   .join("\n");
@@ -36,6 +36,8 @@ void main() {
     float nose = smoothstep(0.24, 0.05, abs(f.x)) * smoothstep(0.62, 0.86, f.z) * smoothstep(-0.36, -0.22, f.y) * smoothstep(0.2, -0.1, f.y);
     p.z -= nose * fract(jaw * 7.3 + 0.5) * 0.011;
   }
+  // Hair fits the head it's on.
+  if (made == MADE_locks || made == MADE_hair) p.x *= trim_.w;
   p.x *= who.y;
   mat3x4 m = mat3x4(0.0);
   for (int i = 0; i < 4; i++) {
@@ -60,7 +62,7 @@ void main() {
 /** After the lighting's own pieces (y2k-shaders.js), which call `lightOn`. */
 export const MODEL_SURFACE = `
 in vec2 uv; in vec3 built; in mat3 turn; flat in vec4 one; flat in vec4 base; flat in vec4 trim;
-uniform sampler2D normals, masks;
+uniform sampler2D normals, masks, paint;
 ${define}
 ${FACE}
 // A piece's own colour here, its way out and how much light its hollows let in.
@@ -86,6 +88,22 @@ vec3 dressedIn(int made, out vec3 n, out float open_) {
     own = mix(own, own * vec3(0.2, 0.12, 0.1), m.r);
     own = mix(own, vec3(0.86, 0.84, 0.8), m.g);
     return mix(own, trim.rgb * 0.85, m.b * 0.9);
+  }
+  if (made == MADE_face) {
+    // Painted (tools/blender/heads.py): his skin under it, his hair's colour in brows, beard and under his hair.
+    vec3 dab = texture(paint, uv).rgb; float beard = base.a;
+    vec3 f = faceAt(built);
+    float lip = smoothstep(-0.43, -0.4, f.y) * smoothstep(0.3, 0.22, abs(f.x));
+    float grown = beard < 0.5 ? 0.0 : beard < 1.5 ? 0.35 : beard < 2.5 ? lip : 0.95;
+    own = own * pow(dab * 2.0, vec3(0.7));
+    own = mix(own, trim.rgb * 0.8, max(m.b * grown, m.a * trim.a * 0.85));
+    own = mix(own, trim.rgb * 0.7, m.g * 0.92);
+    return mix(own, dab, smoothstep(0.35, 0.65, m.r));
+  }
+  if (made == MADE_locks) {
+    vec3 f = faceAt(built);
+    if (m.r < 0.5 || (base.a > 0.5 && f.y > 0.31 + 0.15 * f.z)) discard;
+    return own * pow(texture(paint, uv).rgb * 2.0, vec3(0.8));
   }
   if (made == MADE_hair) {
     // Under a cap there's only what shows below it.

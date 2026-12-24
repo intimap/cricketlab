@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { readGlb } from "../src/engine/glb.js";
 import { BONES, POSE_FLOATS, writePose } from "../src/render/y2k/y2k-bones.js";
+import { headOf } from "../src/render/y2k/y2k-wardrobe.js";
 import { figureJoints } from "../src/render/figures.js";
 import { dressed } from "../src/render/rig/cloth.js";
 
@@ -20,8 +21,27 @@ test("the players' models have the game's bones, and every piece the wardrobe as
   assert.deepEqual(extras.bones, BONES);
   assert.deepEqual(Object.keys(images).sort(), ["masks", "normals"]);
   for (const [, name] of source("y2k-wardrobe").matchAll(/wear\("(\w+)"/g)) assert.ok(meshes[name], name);
-  for (const name of ["hairShort", "hairLong", "hairCurly", "hand", "glove", "mitt", "bat"]) assert.ok(meshes[name], name);
+  for (const name of ["hairLong", "hand", "glove", "mitt", "bat"]) assert.ok(meshes[name], name);
   for (const [name, m] of Object.entries(meshes)) assert.ok(Math.max(...m.index) < m.count, name);
+});
+
+test("everyone has a head and hair that's in the files, always the same ones for his name", () => {
+  const { meshes, images, extras } = file("y2k-heads");
+  const people = file("y2k-people").meshes;
+  assert.deepEqual(extras.bones, BONES);
+  assert.deepEqual(Object.keys(images).sort(), ["masks", "normals", "paint"]);
+  const seen = new Set();
+  for (let number = 0; number < 60; number++)
+    for (const style of ["short", "swept", "curly", "afro", "long", "bald"]) {
+      const kit = { name: `P${number}`, number };
+      const { head, locks, made } = headOf(kit, style);
+      assert.ok(meshes[head], head);
+      assert.equal(locks === null, style === "bald");
+      if (locks) assert.ok((made === "locks" ? meshes : people)[locks], locks);
+      assert.deepEqual(headOf(kit, style), { head, locks, made });
+      seen.add(head).add(locks);
+    }
+  for (const name of Object.keys(meshes)) assert.ok(seen.has(name), `${name} is never worn`);
 });
 
 test("every piece the buildings ask for is in the ground's file", () => {

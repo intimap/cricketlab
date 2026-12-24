@@ -26,7 +26,7 @@ const POTS = {
     hill: "#5c4454", hillShade: "#382c48", sea: "#54407c", glint: "#ffb070",
   },
   night: {
-    ...DAY, paper: "#a8b8d0", cool: "#2c3c60", grass: "#2f7a3c", stripe: "#286c34", turfShade: "#0c2c1c", leaf: "#1c4428", pine: "#081418",
+    ...DAY, paper: "#a8b8d0", cool: "#2c3c60", grass: "#46743e", stripe: "#3b6636", turfShade: "#0c2c1c", leaf: "#1c4428", pine: "#081418",
     brick: "#54364c", navy: "#0c1024", dark: "#060a1c", sky: "#050c30", rays: "#34509c", halo: "#6c84b8", sun: "#e8f0ff", cloud: "#2c3c74",
     far: "#1a3450", farShade: "#0e1e34", pitch: "#b4a070", pitchShade: "#3c3c44", worn: "#84745c", tint: "#f0f6ff", shade: "#040a24",
     sea: "#0c2850", glint: "#5c88c4", sand: "#64686c", hill: "#14243c", hillShade: "#0a1428", stone: "#5c688c", stoneShade: "#1c2444", pave: "#3c485c",

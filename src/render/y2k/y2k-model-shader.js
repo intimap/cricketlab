@@ -66,6 +66,10 @@ uniform sampler2D normals, masks, paint;
 ${define}
 ${FACE}
 // A piece's own colour here, its way out and how much light its hollows let in.
+// Skin a little greyer than its ink, and lifted so dark skin keeps its shape in the shade: face and arms alike.
+vec3 bare(vec3 own) {
+  return pow(mix(own, vec3(dot(own, vec3(0.3, 0.59, 0.11))), 0.14), vec3(0.86));
+}
 vec3 dressedIn(int made, out vec3 n, out float open_) {
   vec4 s = texture(normals, uv), m = texture(masks, uv); vec3 own = base.rgb;
   if (made == MADE_steel) { n = normalize(normal); open_ = 1.0; return own; }
@@ -80,7 +84,7 @@ vec3 dressedIn(int made, out vec3 n, out float open_) {
   }
   if (made == MADE_skin) {
     // Eyes, brows in his hair's colour, and as much beard as he has.
-    own = mix(own, own * vec3(1.1, 0.95, 0.92), 0.35);
+    own = bare(own) * vec3(1.02, 0.97, 0.95);
     vec3 f = faceAt(built);
     float lip = smoothstep(-0.43, -0.4, f.y) * smoothstep(0.3, 0.22, abs(f.x)), beard = base.a;
     float grown = beard < 0.5 ? 0.0 : beard < 1.5 ? 0.3 : beard < 2.5 ? 0.9 * lip : 0.88;
@@ -95,14 +99,15 @@ vec3 dressedIn(int made, out vec3 n, out float open_) {
     vec3 f = faceAt(built);
     float lip = smoothstep(-0.43, -0.4, f.y) * smoothstep(0.3, 0.22, abs(f.x));
     float grown = beard < 0.5 ? 0.0 : beard < 1.5 ? 0.35 : beard < 2.5 ? lip : 0.95;
-    own = own * pow(dab * 2.0, vec3(0.7));
+    own = bare(own) * pow(dab * 2.0, vec3(0.7));
     own = mix(own, trim.rgb * 0.8, max(m.b * grown, m.a * trim.a * 0.85));
     own = mix(own, trim.rgb * 0.7, m.g * 0.92);
     return mix(own, dab, smoothstep(0.35, 0.65, m.r));
   }
   if (made == MADE_locks) {
     vec3 f = faceAt(built);
-    if (m.r < 0.5 || (base.a > 0.5 && f.y > 0.31 + 0.15 * f.z)) discard;
+    // Thinning at its edge, strand by strand.
+    if (m.r < 0.2 + 0.6 * noise(uv * 900.0) || (base.a > 0.5 && f.y > 0.31 + 0.15 * f.z)) discard;
     return own * pow(texture(paint, uv).rgb * 2.0, vec3(0.8));
   }
   if (made == MADE_hair) {

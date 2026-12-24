@@ -29,7 +29,7 @@ SHEET = 1024
 FACE_BOX = ((-0.13, 1.50, -0.20), (0.13, 1.86, 0.10))
 HAIR_BOX = ((-0.24, 1.50, -0.26), (0.24, 1.93, 0.20))
 PARTS = [*(("head", k) for k in heads.FACES), *(("hair", k) for k in heads.STYLES)]
-SIDE = {"head": 448, "hair": 256}
+SIDE = {"head": 512, "hair": 256}
 named = lambda kind, key: kind + key.capitalize()
 
 
@@ -43,7 +43,7 @@ def make(kind, key):
     if kind == "head":
         F = heads.of(key)
         paint = seven(lambda p, n: heads.paint(p, n, F))
-        return built(name, heads.solid(key), paint, body.head_weights, FACE_BOX, 0.0024, 1900, SIDE[kind], wrap=lambda p: heads.wrapped(body.face_at(p)))
+        return built(name, heads.solid(key), paint, body.head_weights, FACE_BOX, 0.0022, 2600, SIDE[kind], wrap=lambda p: heads.wrapped(body.face_at(p)))
 
     def strands(p, n):
         tone, thick = heads.hair_paint(key)(p, n)

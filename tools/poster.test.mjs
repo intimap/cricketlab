@@ -198,3 +198,23 @@ test("every team has a poster flag of its own", () => {
   }
   assert.equal(drawn.size, TEAM_IDS.length);
 });
+
+test("a player's shapes only melt into shapes of his own, and stay clear when he's far off", () => {
+  const kit = { shirt: "#2456a8", pants: "#1c3a78", skin: "#c98f66", hair: "#3b2a1e", cap: "#c23b2e", height: 1.82 };
+  const joints = figureJoints({ kit, pose: "run", phase: 0.3 }, 0);
+  const fused = (plain) => {
+    const out = new Capsules(200);
+    // Someone else first, so his own don't start the list.
+    for (const one of [{ umpire: true }, { plain }]) addFigure(out, { joints, kit, headwear: "cap", ...one });
+    const lines = [];
+    for (let i = 0; i < out.count; i++) lines.push([i, ...out.data.subarray(i * CAPSULE_FLOATS + 16, (i + 1) * CAPSULE_FLOATS)]);
+    return { lines, count: out.count };
+  };
+  const { lines, count } = fused(false);
+  const melted = lines.filter(([, , n]) => n > 0);
+  assert.ok(melted.length > 30, `${melted.length} shapes melt`);
+  for (const [i, from, n, over] of melted) {
+    assert.ok(from <= i && i < from + n && from + n <= count && over > 0, `shape ${i} melts into ${from} to ${from + n}`);
+  }
+  assert.ok(fused(true).lines.filter(([, , n]) => n > 0).length < melted.length);
+});

@@ -2,7 +2,7 @@ import { add3, v3 } from "./vec3.js";
 import { trunk, leg, arm, skeletonOf, plantedPelvis, shoulderFor, RAD } from "./skeleton.js";
 import * as life from "./figure-life.js";
 import { walk, run, sprint, PLAIN_STRIDE } from "./figure-gait.js";
-import { pose, ELBOWS_BACK, ELBOWS_OUT, THROW, DIVE, CATCH, keyframes, mixSpecs } from "./figure-moves.js";
+import { pose, ELBOWS_OUT, THROW, DIVE, CATCH, keyframes, mixSpecs } from "./figure-moves.js";
 
 export { mixSpecs };
 

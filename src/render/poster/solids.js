@@ -39,8 +39,14 @@ export function colour(hex) {
 }
 const NONE = [0, 0, 0];
 
-/** Floats per capsule: end a and its radius, end b and its radius, colour and paint, the wide way and how wide. */
-export const CAPSULE_FLOATS = 16;
+/**
+ * Floats per capsule: end a and its radius, end b and its radius, colour and paint, the wide way and how wide, and
+ * who it melts into (Capsules.fuse): the first of them, how many, over what distance (m), and which end's cut square.
+ */
+export const CAPSULE_FLOATS = 20;
+/** The same list as a texture, so a capsule's corners can see its neighbours: texels each, and across the texture. */
+export const CAPSULE_TEXELS = CAPSULE_FLOATS / 4;
+export const SHAPES_ACROSS = CAPSULE_TEXELS * 64;
 
 /** A list of capsules, as the graphics card takes them. */
 export class Capsules {
@@ -63,6 +69,17 @@ export class Capsules {
         d[end + 2] = foot.z + (d[end + 2] - foot.z) * k;
         d[end + 3] *= k;
       }
+    for (let i = from * CAPSULE_FLOATS; i < this.count * CAPSULE_FLOATS; i += CAPSULE_FLOATS) d[i + 18] *= k;
+  }
+
+  /**
+   * Melt the capsules from `first` on into one smooth skin: `ranges` has [from, to, cut?] for each in turn, the ones
+   * (counted from `first`) it runs into, then 1 or 2 where its near or far end is a hem (1, and 3: over what it hangs on). `over`: how softly (m).
+   */
+  fuse(first, over, ranges) {
+    ranges.forEach(([from, to, cut = 0], i) => {
+      if (first + i < this.count) this.data.set([first + from, to - from, over, cut], (first + i) * CAPSULE_FLOATS + 16);
+    });
   }
 
   /** From `a` (radius ra) to `b` (radius rb); `wide` times as broad along `side`. */
@@ -86,24 +103,30 @@ export class Capsules {
     d[i + 13] = side ? side.y : 0;
     d[i + 14] = side ? side.z : 0;
     d[i + 15] = wide;
+    d.fill(0, i + 16, i + CAPSULE_FLOATS);
     this.count++;
   }
 }
 
-/** Corners of a unit capsule, `n` round and `rings` from pole to equator: which end (-1 or 1), then the way out. */
-export function capsuleMesh(n, rings) {
-  const out = [];
-  const at = (i, k) => {
-    // The first half of the rows are one end's cap, the rest the other's, so the sides stay straight.
-    const near = k <= rings;
-    const lat = near ? -Math.PI / 2 + (k / rings) * (Math.PI / 2) : ((k - rings - 1) / rings) * (Math.PI / 2);
-    const a = (i / n) * Math.PI * 2;
-    return [near ? -1 : 1, Math.cos(a) * Math.cos(lat), Math.sin(a) * Math.cos(lat), Math.sin(lat)];
-  };
-  for (let k = 0; k < rings * 2 + 1; k++)
+/**
+ * A unit capsule, `n` round, `rings` from pole to equator and `waists` extra rings along its sides (to bend where it
+ * melts into another): corners as how far along (-1 to 1) then the way out, and the triangles between them.
+ */
+export function capsuleMesh(n, rings, waists = 0) {
+  const rows = [];
+  for (let k = 0; k <= rings; k++) rows.push([-1, -Math.PI / 2 + (k / rings) * (Math.PI / 2)]);
+  for (let k = 1; k <= waists; k++) rows.push([-1 + (2 * k) / (waists + 1), 0]);
+  for (let k = 0; k <= rings; k++) rows.push([1, (k / rings) * (Math.PI / 2)]);
+  const corners = [];
+  const index = [];
+  rows.forEach(([along, lat], k) => {
     for (let i = 0; i < n; i++) {
-      const [a, b, c, d] = [at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)];
-      for (const v of [a, b, c, a, c, d]) out.push(...v);
+      const a = (i / n) * Math.PI * 2;
+      corners.push(along, Math.cos(a) * Math.cos(lat), Math.sin(a) * Math.cos(lat), Math.sin(lat));
+      if (k === rows.length - 1) continue;
+      const [p, q] = [k * n + i, k * n + ((i + 1) % n)];
+      index.push(p, q, q + n, p, q + n, p + n);
     }
-  return new Float32Array(out);
+  });
+  return { corners: new Float32Array(corners), index: new Uint16Array(index) };
 }

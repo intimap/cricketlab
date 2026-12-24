@@ -305,7 +305,7 @@ src/
       inks.js           the four printings (times of day), and what weather, the pitch and the ground do to them
       place-inks.js     each ground's own colours by day, and its own sunset
       shaders.js        its shaders: two flat tones each, the sky, the paper grain
-      solids.js         capsules, faces and their paints
+      solids.js         capsules, faces and their paints; a player's melt into one skin (fuse)
       poster-figure.js  a player in solid shapes on the shared skeleton: build, headgear, hair, beard, pads
       poster-props.js   bats, stumps, the ball with its edge, its streak and where it pitched
       poster-ground.js  a ground's scenery from its map: the turf, fence, pavilion, stands, banks and lights
@@ -374,6 +374,7 @@ src/
       figure-blend.js   easing one pose into the next, strides that never jump, the bowler out of his action
       cloth.js          loose cloth: shirt tail, sleeves and trouser legs trailing the movement, in both looks
       figure-draw.js    any skeleton drawn in pixel style: the parts in depth order, the bat, the outline once he's big enough
+      figure-rings.js   the trunk's rings and the faces between them, eased into a smooth curve when he's drawn big
       figure-body.js    the trunk as shaded rings round the bending spine, legs and arms through the muscles' swell,
                         the seat and thigh tops as one shape (drawHips), mitten hands with a thumb, boots with a sole,
                         pads, collar, sleeve hems, knee creases; SHAPE holds the body's proportions

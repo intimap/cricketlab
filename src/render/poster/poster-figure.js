@@ -32,40 +32,107 @@ export function addFigure(out, one) {
   const kitPaint = (a, ra, b, rb, c, side, wide) => out.add(a, ra, b, rb, PAINT.kit, c, side, wide);
   const { across } = j;
   const hanging = (part) => j.cloth?.[part] ?? ZERO;
-  // The trunk: hips, waist, ribs and shoulders, each wider than it's deep.
-  kitPaint(j.hipL, thick(0.098), j.hipR, thick(0.098), pants);
-  // The shirt hangs loose from the ribs, its tail trailing after him (render/rig/cloth.js).
-  const tail = add(mix(j.pelvis, j.chest, one.umpire ? -0.32 : 0.02), hanging("hem"), 1);
-  kitPaint(tail, thick(0.114), mix(j.pelvis, j.chest, 0.7), thick(0.108), shirt, across, 1.58);
-  kitPaint(mix(j.pelvis, j.chest, 0.55), thick(0.108), mix(j.chest, j.neck, 0.5), thick(0.11), shirt, across, 1.6);
-  // Shoulders sloping down from the neck into the arms.
-  const yoke = add(j.neck, j.chestUp ?? j.up, r(0.002));
-  for (const s of ["L", "R"]) kitPaint(yoke, r(0.071), add(j["shoulder" + s], j.chestUp ?? j.up, r(-0.012)), r(0.058), shirt);
-  kitPaint(j.neck, r(0.055), mix(j.neck, j.head, 0.7), r(0.052), skin);
+  /** Pieces melted into one smooth skin (Capsules.fuse), so no join shows. */
+  const melted = (over, ranges, draw) => {
+    const first = out.count;
+    draw();
+    // (Too far off to see the joins, he goes without.)
+    if (!plain) out.fuse?.(first, r(over), ranges);
+  };
+  const up = j.chestUp ?? j.up;
   const padded = one.batter || one.keeper;
+  const legs = (s) => [j["hip" + s], j["knee" + s], j["ankle" + s]];
+  const shin = (s) => {
+    const [, knee, ankle] = legs(s);
+    kitPaint(knee, r(0.068), add(ankle, hanging("leg" + s), 0.8), r(0.056), pants);
+  };
+  const thigh = (s) => kitPaint(mix(legs(s)[0], j.pelvis, 0.3), thick(0.084), legs(s)[1], r(0.066), pants);
+  // The trousers: each leg runs into the seat, but not into the other leg.
+  melted(
+    0.022,
+    [
+      [0, 2, 2],
+      [0, 3],
+      [1, 4],
+      [2, 5],
+      [3, 5, 2],
+    ],
+    () => {
+      shin("L");
+      thigh("L");
+      kitPaint(mix(j.hipL, j.pelvis, 0.3), thick(0.08), mix(j.hipR, j.pelvis, 0.3), thick(0.08), pants);
+      thigh("R");
+      shin("R");
+    },
+  );
+  // The shirt: a loose body from its hem to the ribs (its tail trailing after him: render/rig/cloth.js), shoulders
+  // sloping from the neck, and short sleeves (an umpire's coat goes to his wrists). The sleeves run into the
+  // shoulders but only lie against his sides.
+  const tail = add(mix(j.pelvis, j.chest, one.umpire ? -0.4 : -0.2), hanging("hem"), 1);
+  const yoke = add(j.neck, up, r(0.004));
+  const rounded = (s) => add(mix(j["shoulder" + s], j.neck, 0.1), up, r(-0.03));
+  const cuffs = ["L", "R"].map((s) =>
+    add(mix(j["shoulder" + s], j["elbow" + s], one.umpire ? 1 : 0.7), hanging("sleeve" + s), 0.7),
+  );
+  melted(
+    0.02,
+    [
+      [0, 4, 1],
+      [0, 4, 3],
+      [0, 6],
+      [0, 6],
+      [2, 6, one.umpire ? 0 : 2],
+      [2, 6, one.umpire ? 0 : 2],
+    ],
+    () => {
+      kitPaint(tail, thick(one.umpire ? 0.122 : 0.116), mix(j.pelvis, j.chest, 0.75), thick(0.09), shirt, across, 1.72);
+      kitPaint(mix(j.pelvis, j.chest, 0.75), thick(0.098), mix(j.chest, j.neck, 0.45), thick(0.1), shirt, across, 1.5);
+      for (const s of ["L", "R"]) kitPaint(yoke, r(0.056), rounded(s), r(0.044), shirt);
+      ["L", "R"].forEach((s, i) => kitPaint(rounded(s), thick(0.046), cuffs[i], thick(one.umpire ? 0.048 : 0.058), shirt));
+    },
+  );
+  kitPaint(j.neck, r(0.055), mix(j.neck, j.head, 0.7), r(0.052), skin);
   for (const s of ["L", "R"]) {
-    const [hip, knee, ankle] = [j["hip" + s], j["knee" + s], j["ankle" + s]];
-    kitPaint(hip, thick(0.1), knee, r(0.068), pants);
-    kitPaint(knee, r(0.069), add(ankle, hanging("leg" + s), 0.8), r(0.058), pants);
-    kitPaint(j["heel" + s], r(0.04), j["ball" + s], r(0.042), WHITE);
-    if (!plain) kitPaint(j["ball" + s], r(0.04), j["toe" + s], r(0.028), WHITE);
+    const [hip, knee, ankle] = legs(s);
+    melted(
+      0.012,
+      [
+        [0, 2],
+        [0, 2],
+      ],
+      () => {
+        kitPaint(j["heel" + s], r(0.036), j["ball" + s], r(0.036), WHITE);
+        kitPaint(j["ball" + s], r(0.036), j["toe" + s], r(0.024), WHITE);
+      },
+    );
     const [shoulder, elbow, hand, fingers] = [j["shoulder" + s], j["elbow" + s], j["hand" + s], j["fingers" + s]];
-    // A short sleeve wider at its hem than at the shoulder (an umpire's coat goes to his wrists).
-    const cuff = add(mix(shoulder, elbow, one.umpire ? 1 : 0.7), hanging("sleeve" + s), 0.7);
-    kitPaint(shoulder, thick(0.057), cuff, thick(one.umpire ? 0.05 : 0.061), shirt);
-    kitPaint(mix(shoulder, elbow, 0.6), r(0.045), elbow, r(0.041), skin);
-    // The forearm's swell below the elbow, then lean to the wrist.
+    // The arm as one: the elbow, the forearm's swell below it, a lean wrist, and the hand if it's bare.
+    const arm = one.umpire ? shirt : skin;
     const swell = mix(elbow, hand, 0.3);
-    kitPaint(elbow, r(0.041), swell, r(0.045), one.umpire ? shirt : skin);
-    kitPaint(swell, r(0.045), hand, r(0.031), one.umpire ? shirt : skin);
+    const bare = !padded && !one.umpire && !plain;
+    melted(0.01, Array(bare ? 4 : 3).fill([0, bare ? 4 : 3]), () => {
+      kitPaint(mix(shoulder, elbow, 0.55), r(0.042), elbow, r(0.037), arm);
+      kitPaint(elbow, r(0.037), swell, r(0.04), arm);
+      kitPaint(swell, r(0.04), hand, r(0.028), arm);
+      if (bare) kitPaint(hand, r(0.03), mix(hand, fingers, 0.8), r(0.026), skin);
+    });
     if (padded) kitPaint(hand, r(0.055), mix(hand, fingers, 0.7), r(0.056), one.keeper ? KEEPER_GLOVE : GLOVE);
-    else if (!plain) kitPaint(hand, r(0.036), mix(hand, fingers, 0.8), r(0.028), skin);
+    else if (one.umpire && !plain) kitPaint(hand, r(0.034), mix(hand, fingers, 0.8), r(0.028), skin);
     if (padded) {
       // Pads: broad and flat in front of the shin, over the knee and onto the boot.
       const front = add(ZERO, j.hipFacing ?? j.facing, 0.045);
       const top = add(mix(knee, hip, one.batter ? 0.24 : 0.1), front);
-      kitPaint(top, r(0.074), add(knee, front), r(0.084), GLOVE, across, 1.34);
-      kitPaint(add(knee, front), r(0.084), add(ankle, front, 0.8), r(0.064), GLOVE, across, 1.34);
+      melted(
+        0.016,
+        [
+          [0, 2],
+          [0, 2],
+        ],
+        () => {
+          kitPaint(top, r(0.066), add(knee, front), r(0.076), GLOVE, across, 1.34);
+          kitPaint(add(knee, front), r(0.076), add(ankle, front, 0.8), r(0.06), GLOVE, across, 1.34);
+        },
+      );
       // From behind, the straps round his calf.
       if (!plain)
         for (const k of [0.12, 0.42, 0.72]) {

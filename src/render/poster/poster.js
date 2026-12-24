@@ -1,5 +1,5 @@
 import { context, program, texture, target, FULLSCREEN } from "../../engine/gl.js";
-import { CAPSULE_FLOATS, Capsules, capsuleMesh } from "./solids.js";
+import { CAPSULE_FLOATS, CAPSULE_TEXELS, Capsules, SHAPES_ACROSS, capsuleMesh } from "./solids.js";
 import { capsuleArray, depthTarget, depthTexture, faceArray } from "./poster-buffers.js";
 import { buildScenery, groundOf } from "./poster-ground.js";
 import { POSTER_LENS, cameraMatrix, closePinhole, lightMatrix, unit } from "./lens.js";
@@ -23,12 +23,12 @@ const SAMPLES = 4;
 const FAR = { close: 95, moving: 135 };
 /** Extra rows of sky printed above the frame, for the camera to tilt up into. */
 const ABOVE = 120;
-const PEOPLE = 1400;
+const PEOPLE = 1408;
 
 /** How finely it's printed: "full", or "light" for a slower machine. */
 const QUALITY = {
-  full: { w: 1280, h: 720, shadows: 2048, round: 12, rings: 3 },
-  light: { w: 800, h: 450, shadows: 1024, round: 8, rings: 2 },
+  full: { w: 1280, h: 720, shadows: 2048, round: 16, rings: 3, waists: 4 },
+  light: { w: 800, h: 450, shadows: 1024, round: 10, rings: 2, waists: 2 },
 };
 
 /**
@@ -86,7 +86,13 @@ class Poster {
     const still = capsules.data.subarray(0, capsules.count * CAPSULE_FLOATS);
     this.still = { ...capsuleArray(gl, capsuleMesh(9, 2), still, gl.STATIC_DRAW), count: capsules.count };
     this.stillPlain = { ...capsuleArray(gl, capsuleMesh(6, 1), still, gl.STATIC_DRAW), count: capsules.count };
-    this.moving = capsuleArray(gl, capsuleMesh(q.round, q.rings), this.people.data, gl.DYNAMIC_DRAW);
+    this.moving = capsuleArray(gl, capsuleMesh(q.round, q.rings, q.waists), this.people.data, gl.DYNAMIC_DRAW);
+
+    // The players' shapes again as a texture, for the ones that melt into each other (shaders.js).
+    this.shapes = texture(gl, SHAPES_ACROSS, (PEOPLE * CAPSULE_TEXELS) / SHAPES_ACROSS, {
+      internal: gl.RGBA32F,
+      type: gl.FLOAT,
+    });
 
     this.shadowMap = depthTexture(gl, q.shadows, q.shadows, true);
     this.shade = depthTarget(gl, q.shadows, q.shadows, [], this.shadowMap);
@@ -133,7 +139,7 @@ class Poster {
   drawCapsules(p, set, count) {
     p.i("kind", 1);
     this.gl.bindVertexArray(set.vao);
-    this.gl.drawArraysInstanced(this.gl.TRIANGLES, 0, set.corners, count);
+    this.gl.drawElementsInstanced(this.gl.TRIANGLES, set.corners, this.gl.UNSIGNED_SHORT, 0, count);
   }
 
   /** The scenery for a view, printed now or kept from before. */
@@ -189,7 +195,7 @@ class Poster {
 
   printScenery(p, view, matrix, capsules) {
     const { gl } = this;
-    p.use();
+    this.solid(p);
     this.printing(p, view);
     p.m("view", matrix);
     p.f("turned", view.turned ? -1 : 1);
@@ -214,6 +220,14 @@ class Poster {
     gl.bindVertexArray(this.faces.vao);
     gl.drawArrays(gl.TRIANGLES, 0, this.faces.corners);
     this.drawCapsules(p, capsules, capsules.count);
+  }
+
+  /** Start on a program that draws solid shapes. Always with the shapes' texture, which it mustn't be without. */
+  solid(p) {
+    p.use();
+    p.tex("shapes", 5, this.shapes);
+    p.i("melting", p === this.programs.depth ? 1 : 2);
+    return p;
   }
 
   /** What every inked surface needs to know: the inks, the light and both shadow maps. */
@@ -241,7 +255,7 @@ class Poster {
     this.groundView = lightMatrix(lightFor(view.time, view.way), [0, 0, MID_PITCH], GROUND_HALF);
     this.groundShade.bind();
     gl.clear(gl.DEPTH_BUFFER_BIT);
-    depth.use();
+    this.solid(depth);
     depth.m("view", this.groundView);
     depth.f("turned", view.turned ? -1 : 1);
     depth.i("kind", 0);
@@ -264,10 +278,14 @@ class Poster {
     this.shadeGround(view);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.moving.buffer);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, people.data, 0, people.count * CAPSULE_FLOATS);
+    gl.activeTexture(gl.TEXTURE5);
+    gl.bindTexture(gl.TEXTURE_2D, this.shapes);
+    const rows = Math.ceil((people.count * CAPSULE_TEXELS) / SHAPES_ACROSS);
+    if (rows) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, SHAPES_ACROSS, rows, gl.RGBA, gl.FLOAT, people.data);
     this.lightView = lightMatrix(lightFor(view.time, view.way), [centre.x, 0, centre.z], half);
     this.shade.bind();
     gl.clear(gl.DEPTH_BUFFER_BIT);
-    depth.use();
+    this.solid(depth);
     depth.m("view", this.lightView);
     depth.f("turned", 1);
     this.drawCapsules(depth, this.moving, this.casting ?? people.count);
@@ -276,7 +294,7 @@ class Poster {
 
   printPeople(view, matrix) {
     const { people } = this.programs;
-    people.use();
+    this.solid(people);
     this.printing(people, view);
     people.m("view", matrix);
     people.f("turned", 1);

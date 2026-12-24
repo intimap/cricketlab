@@ -2,7 +2,10 @@ import { drawCut, drawLine, fillCircle, fillPolygon } from "../../engine/screen.
 import { PAD, PAD_SHADE } from "../kit.js";
 import { drawLimbBands, drawMergedBands } from "./limb-chain.js";
 import { limbBands, toneFacing, tones } from "./figure-light.js";
+import { rings, shell } from "./figure-rings.js";
 import { add3, cross3, dot3, length3, mix3, mul3, sub3, unit3, v3 } from "./vec3.js";
+
+export { shell };
 
 /**
  * The body of a figure on the shared skeleton, drawn from its joints in 3D (rig/figure-draw.js projects it
@@ -15,8 +18,8 @@ import { add3, cross3, dot3, length3, mix3, mul3, sub3, unit3, v3 } from "./vec3
  * sun's side of the screen), shirt, pants, skin, boot, glove (tones), trim (a colour), umpire, padded, keeper }.
  */
 
-/** Sides to each ring round the trunk: enough to turn smoothly, few enough to shade in bands. */
-const SIDES = 10;
+/** Bigger than this (px a metre) he's drawn smooth. */
+const SMOOTH_FROM = 26;
 const SOLE = "#d8d7cd";
 
 /**
@@ -29,12 +32,12 @@ const SHAPE = {
   chest: 1.0,
   chestDepth: 0.12,
   waist: 0.03,
-  shoulder: -0.012,
-  yoke: 0.125,
-  deltoid: 0.057,
+  shoulder: -0.02,
+  yoke: 0.115,
+  deltoid: 0.05,
   hem: [0.05, 0.112],
   arm: [0.05, 0.05, 0.036, 0.045, 0.029],
-  sleeve: [0.057, 0.061],
+  sleeve: [0.05, 0.061],
   leg: [0.086, 0.081, 0.054, 0.06, 0.05],
   padThigh: [0.086, 0.08, 0.06],
 };
@@ -55,70 +58,11 @@ function squareTo(dir, bone) {
 }
 
 /**
- * A ring round the trunk at `c`, in the plane square to `up`: half-width `w` along `across` (or, where that
- * runs along the spine, as he'd be across facing `ahead`: lying on his side), half-depth `d`. Its points
- * start on the same side as the ring before it, so the faces between them don't twist.
- */
-function ring(c, across, up, w, d, ahead, before = null) {
-  const u = unit3(up);
-  let a = sub3(across, mul3(u, dot3(across, u)));
-  a = unit3(length3(a) < 0.5 * length3(across) ? cross3(ahead, u) : a, v3(1, 0, 0));
-  if (before && dot3(a, before.a) < 0) a = mul3(a, -1);
-  const forward = cross3(u, a);
-  const pts = [];
-  for (let i = 0; i < SIDES; i++) {
-    const turn = (i / SIDES) * Math.PI * 2;
-    pts.push(add3(c, add3(mul3(a, w * Math.cos(turn)), mul3(forward, d * Math.sin(turn)))));
-  }
-  return { c, up: u, a, pts };
-}
-
-/** Rings in a run, each turned to match the one before (see ring). */
-function rings(specs) {
-  const out = [];
-  for (const [c, across, up, w, d, ahead, slope] of specs) out.push({ ...ring(c, across, up, w, d, ahead, out.at(-1)), slope });
-  return out;
-}
-
-/**
- * A face through `pts` with its normal pointing away from `inside`. Its tone goes by the way it faces round
- * the body (square to `along`, if given), so the shading runs in bands down his side as a painted sprite's does.
- */
-function face(pts, inside, along = null) {
-  const mid = mul3(pts.reduce(add3, v3(0, 0, 0)), 1 / pts.length);
-  let n = unit3(cross3(sub3(pts[1], pts[0]), sub3(pts.at(-1), pts[0])));
-  if (dot3(n, sub3(mid, inside)) < 0) n = mul3(n, -1);
-  const round = along ? unit3(sub3(n, mul3(along, dot3(n, along))), n) : n;
-  return { pts, mid, n, round };
-}
-
-/** The faces of a run of rings, closed over the top or the bottom ring if asked. */
-export function shell(rings, caps = {}) {
-  const faces = [];
-  for (let r = 0; r + 1 < rings.length; r++) {
-    const lo = rings[r];
-    const hi = rings[r + 1];
-    const axis = mix3(lo.c, hi.c, 0.5);
-    // A band marked `slope` (over the shoulders, under the seat) takes the light on its slope.
-    const along = lo.slope ? null : unit3(sub3(hi.c, lo.c));
-    for (let i = 0; i < SIDES; i++) {
-      const j = (i + 1) % SIDES;
-      faces.push(face([lo.pts[i], lo.pts[j], hi.pts[j], hi.pts[i]], axis, along));
-    }
-  }
-  const top = rings.at(-1);
-  const bottom = rings[0];
-  if (caps.top) faces.push(face(top.pts, sub3(top.c, top.up)));
-  if (caps.bottom) faces.push(face(bottom.pts, add3(bottom.c, bottom.up)));
-  return faces;
-}
-
-/**
  * The trunk as two shells: his trousers from the seat to the belt, and his shirt from its hem (an umpire's
  * coat hangs lower) round the waist, the ribs and over the shoulders to the collar. The lower rings follow
  * the hips' turn, the upper the shoulders', so he twists through the waist and bends with his back.
  */
-export function trunkShells(s, k, umpire = false) {
+export function trunkShells(s, k, umpire = false, smooth = false) {
   const shape = SHAPE;
   const lowUp = unit3(sub3(s.chest, s.pelvis));
   const chestUp = s.chestUp ?? unit3(sub3(s.neck, s.chest));
@@ -131,38 +75,44 @@ export function trunkShells(s, k, umpire = false) {
   const at = (p, dir, m) => add3(p, mul3(dir, m * k));
   const hipsAhead = s.hipFacing ?? s.facing;
   // The seat no wider than where his thighs meet it, so they make the line of his hips.
-  const pants = rings([
-    [at(s.pelvis, lowUp, -0.09), hipAcross, lowUp, hipHalf + 0.01 * k, 0.095 * k, hipsAhead],
-    [at(s.pelvis, lowUp, 0.06), hipAcross, lowUp, hipHalf + 0.04 * k, 0.1 * k, hipsAhead],
-  ]);
+  const pants = rings(
+    [
+      [at(s.pelvis, lowUp, -0.09), hipAcross, lowUp, hipHalf + 0.01 * k, 0.095 * k, hipsAhead],
+      [at(s.pelvis, lowUp, 0.06), hipAcross, lowUp, hipHalf + 0.04 * k, 0.1 * k, hipsAhead],
+    ],
+    smooth,
+  );
   // The collar square to the chest like the shoulders under it (the neck rises from it at its own angle), and
   // above them even when his arms go up over his head and lift them round his neck.
   const hem = umpire ? [-0.13, 0.06, 0.118] : [-0.01, ...shape.hem];
   const loose = s.cloth?.hem ?? v3(0, 0, 0);
-  const shoulders = at(mix3(s.shoulderL, s.shoulderR, 0.5), chestUp, -0.042);
+  const shoulders = at(mix3(s.shoulderL, s.shoulderR, 0.5), chestUp, -0.05);
   const collar = add3(s.neck, mul3(chestUp, Math.max(0.045 * k, dot3(sub3(shoulders, s.neck), chestUp) + 0.05 * k)));
-  const shirt = rings([
-    [at(add3(s.pelvis, loose), lowUp, hem[0]), hipAcross, lowUp, hipHalf + hem[1] * k, hem[2] * k, hipsAhead],
+  const shirt = rings(
     [
-      at(add3(s.pelvis, mul3(loose, 0.3)), lowUp, 0.16),
-      add3(hipAcross, across),
-      add3(lowUp, chestUp),
-      hipHalf + shape.waist * k,
-      0.104 * k,
-      s.facing,
+      [at(add3(s.pelvis, loose), lowUp, hem[0]), hipAcross, lowUp, hipHalf + hem[1] * k, hem[2] * k, hipsAhead],
+      [
+        at(add3(s.pelvis, mul3(loose, 0.3)), lowUp, 0.16),
+        add3(hipAcross, across),
+        add3(lowUp, chestUp),
+        hipHalf + shape.waist * k,
+        0.104 * k,
+        s.facing,
+      ],
+      [at(s.chest, chestUp, 0.05), across, chestUp, collarbone * shape.chest, shape.chestDepth * k, s.facing],
+      [shoulders, shoulderAcross, chestUp, span + shape.shoulder * k, 0.088 * k, s.facing, true],
+      [mix3(shoulders, collar, 0.62), shoulderAcross, chestUp, shape.yoke * k, 0.076 * k, s.facing, true],
+      [collar, shoulderAcross, chestUp, 0.064 * k, 0.058 * k, s.facing],
     ],
-    [at(s.chest, chestUp, 0.05), across, chestUp, collarbone * shape.chest, shape.chestDepth * k, s.facing],
-    [shoulders, shoulderAcross, chestUp, span + shape.shoulder * k, 0.088 * k, s.facing, true],
-    [mix3(shoulders, collar, 0.62), shoulderAcross, chestUp, shape.yoke * k, 0.076 * k, s.facing, true],
-    [collar, shoulderAcross, chestUp, 0.064 * k, 0.058 * k, s.facing],
-  ]);
+    smooth,
+  );
   return { pants: shell(pants, { bottom: true }), shirt: shell(shirt, { top: true }) };
 }
 
 /** The trunk: the inside of the shirt (seen up under its hem), the trousers, the shirt, the shoulders' round. */
 export function drawTrunk(pen) {
   const s = pen.skeleton;
-  const { pants, shirt } = trunkShells(s, pen.k, pen.umpire);
+  const { pants, shirt } = trunkShells(s, pen.k, pen.umpire, pen.ppm >= SMOOTH_FROM);
   const near = (f) => dot3(f.n, pen.toCamera) > 0;
   const far = (p) => -dot3(p, pen.toCamera);
   const back = (a, b) => far(b.mid) - far(a.mid);
@@ -172,7 +122,7 @@ export function drawTrunk(pen) {
   const square = Math.abs(far(shoulders[0]) - far(shoulders[1])) < 0.05;
   const cap = (p) => {
     // Down off the top of the joint, so the shoulder slopes into the arm.
-    const at = pen.screen(add3(p, mul3(s.chestUp ?? v3(0, 1, 0), -0.014 * pen.k)));
+    const at = pen.screen(add3(p, mul3(s.chestUp ?? v3(0, 1, 0), -0.024 * pen.k)));
     fillCircle(at.x, at.y, Math.max(1, SHAPE.deltoid * pen.thick * pen.ppm), pen.shirt.base);
   };
   if (!square) cap(shoulders[0]);
@@ -335,10 +285,11 @@ export function drawArm(pen, side, opts = {}) {
   else {
     const inner = squareTo(sub3(hand, elbow), sub3(elbow, shoulder));
     const biceps = add3(mix3(shoulder, elbow, 0.42), mul3(inner, 0.006));
-    limb(pen, [shoulder, biceps, elbow, mix3(elbow, hand, 0.28), hand], SHAPE.arm, pen.skin);
+    limb(pen, [mix3(shoulder, elbow, 0.25), biceps, elbow, mix3(elbow, hand, 0.28), hand], SHAPE.arm, pen.skin);
     const hem = add3(mix3(shoulder, elbow, 0.7), mul3(s.cloth?.[`sleeve${side}`] ?? v3(0, 0, 0), 0.5));
     const sleeve = SHAPE.sleeve;
-    limb(pen, [shoulder, hem], sleeve, pen.shirt);
+    // From a little under the joint, so the shoulder rounds off into the sleeve.
+    limb(pen, [add3(shoulder, mul3(s.chestUp ?? v3(0, 1, 0), -0.02 * pen.k)), hem], sleeve, pen.shirt);
     if (pen.ppm >= 28) hemLine(pen, shoulder, hem, sleeve[1]);
     if ((pen.kit.extras ?? []).includes("sweatbands")) {
       const band = tones(pen.kit.cap2 ?? pen.kit.cap);

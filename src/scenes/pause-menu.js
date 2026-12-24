@@ -1,5 +1,5 @@
 import { updateAudioMix, drawAudioMix } from "./audio-mix.js";
-import { COLORS, WIDTH, fillRect, drawPanel } from "../engine/screen.js";
+import { drawChosen, COLORS, WIDTH, fillRect, drawPanel } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { keys, mouse } from "../engine/input.js";
 import { toggleMute, isMuted } from "../engine/audio.js";
@@ -299,7 +299,7 @@ export class PauseMenu {
     items.forEach((item, i) => {
       const y = top + 22 + i * ROW_H;
       const selected = i === this.sel;
-      if (selected) fillRect(MENU_X + 6, y - 4, MENU_W - 12, 15, "#24563a");
+      if (selected) drawChosen(MENU_X + 6, y - 4, MENU_W - 12, 15);
       const label =
         item === "SOUND"
           ? `SOUND: ${isMuted() ? "OFF" : "ON"}`

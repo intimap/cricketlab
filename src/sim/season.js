@@ -235,6 +235,10 @@ export function leaders(season, n = 5) {
   return { bat, bowl };
 }
 
+/** The last round with every match played: its fixtures, or undefined. */
+export const lastRound = (season) =>
+  [...season.rounds, ...season.finals].reverse().find((round) => round.every((f) => season.results[f.id]));
+
 /** A round's name: ROUND 3, SEMI-FINALS, GRAND FINAL. */
 export function roundName(season, round = season.round) {
   const regular = season.rounds.length;

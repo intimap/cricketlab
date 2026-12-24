@@ -42,10 +42,12 @@ const SWAPS = {
   "#fbfbf4": PAPER,
 };
 
-/** Another look's own colours and panels in place of the inks (engine/y2k-ui.js), or null: { colour, panel }. */
+/** Another look's own colours and panels in place of the inks (engine/y2k-ui.js), or null: { colour, panel, bar }. */
 let skin = null;
 export const setSkin = (other) => (skin = other);
 export const skinned = () => skin !== null;
+/** The picked row's bar as the skin draws it; false if there's no skin. */
+export const skinBar = (...at) => (skin ? (skin.bar(...at), true) : false);
 
 const known = new Map();
 /** A colour as it's printed. */

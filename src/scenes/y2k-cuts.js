@@ -1,5 +1,6 @@
 import { ctx, lastPicture } from "../engine/screen.js";
 import { drawReplayLogo, drawSweep, LOGO } from "../render/y2k/wipes.js";
+import { playWipe } from "./y2k-sounds.js";
 import { y2kWanted } from "./look-setting.js";
 
 /**
@@ -47,6 +48,7 @@ export function watchCuts(scene, dt) {
   held.height = last.height;
   held.getContext("2d").drawImage(last, 0, 0);
   cut = { ...next, t: 0 };
+  playWipe(next.kind);
 }
 
 /** Over the finished frame. */

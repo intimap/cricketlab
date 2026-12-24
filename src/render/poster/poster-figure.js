@@ -1,3 +1,4 @@
+import { addFace } from "./poster-face.js";
 import { dressed } from "../rig/cloth.js";
 import { BUILDS } from "../skins.js";
 import { PAINT, add, colour, mix } from "./solids.js";
@@ -17,7 +18,8 @@ const cross = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z
 
 /**
  * one: { joints, kit, headwear ("cap", "hat", "helmet" or "bare"), umpire?, batter?, keeper?,
- *        bat? (the way a carried bat points), plain? (far off: the fingers and features left out) }
+ *        bat? (the way a carried bat points), plain? (far off: the fingers and features left out),
+ *        face? (close enough to look at: poster-face.js) }
  */
 export function addFigure(out, one) {
   const { kit, plain } = one;
@@ -162,7 +164,8 @@ function addHead(out, one, r, skin) {
   const put = (a, ra, b, rb, c, side, wide) => out.add(a, r(ra), b, r(rb), PAINT.kit, c, side, wide);
   put(at(-0.05, 0.018), 0.07, at(0.035, 0), 0.09, skin);
   put(at(0, 0.1), 0.016, at(-0.02, 0.108), 0.018, skin);
-  if (!one.plain && one.headwear !== "helmet")
+  if (one.face) addFace(at, put, { skin, hair });
+  else if (!one.plain && one.headwear !== "helmet")
     for (const s of [-1, 1]) put(at(0.008, 0.093, 0.034 * s), 0.012, at(0.008, 0.093, 0.034 * s), 0.012, BLACK);
   // A beard or moustache in his hair's colour.
   if (kit.beard && kit.beard !== "none" && kit.beard !== "stubble") {

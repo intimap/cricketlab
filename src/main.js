@@ -9,6 +9,7 @@ import { loadLettering } from "./engine/lettering.js";
 import { setSkin } from "./engine/print.js";
 import { Y2K_SKIN } from "./engine/y2k-ui.js";
 import { drawWipe, watchCuts } from "./scenes/y2k-cuts.js";
+import { tickSounds } from "./scenes/y2k-sounds.js";
 import { posterWanted, y2kWanted } from "./scenes/look-setting.js";
 import { lettersFineness } from "./scenes/poster-press.js";
 import { Menu } from "./scenes/menu.js";
@@ -76,6 +77,7 @@ class Game {
       this.scene.update(dt);
       touch(this.scene.touchMode, this.scene.touchEpoch, this.scene.touchCalls ?? []);
       watchCuts(this.scene, dt);
+      tickSounds(!(this.scene instanceof MatchScene));
       this.scene.draw();
       drawWipe();
       present();

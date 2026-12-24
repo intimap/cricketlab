@@ -78,5 +78,19 @@ function y2kPanel(g, x, y, w, h, fill) {
   g.restore();
 }
 
+/** The picked row's bar: orange, brightest at its left, fading away. */
+function y2kBar(g, x, y, w, h) {
+  const paint = g.createLinearGradient(x, 0, x + w, 0);
+  paint.addColorStop(0, "#c84a00");
+  paint.addColorStop(0.7, "#7a2c00");
+  paint.addColorStop(1, "rgba(122,44,0,0.35)");
+  g.fillStyle = paint;
+  g.fillRect(x, y, w, h);
+  g.fillStyle = "#ffb860";
+  g.fillRect(x, y, 3, h);
+  g.fillStyle = "rgba(255,220,170,0.4)";
+  g.fillRect(x, y, w, 0.8);
+}
+
 /** For engine/print.js setSkin. */
-export const Y2K_SKIN = { colour: y2kColour, panel: y2kPanel };
+export const Y2K_SKIN = { colour: y2kColour, panel: y2kPanel, bar: y2kBar };

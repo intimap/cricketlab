@@ -39,12 +39,18 @@ function pictureOf(cfg, images) {
 /** Draw the chosen ground's picture in its frame, with its name under it. */
 export function drawGroundPreview(cfg, images, now) {
   const { x, y, w, h } = PREVIEW;
+  drawPanel(x - 4, y - 4, w + 8, h + 20);
+  drawPreviewAt(cfg, images, now, PREVIEW);
+  drawText(GROUNDS[cfg.ground]?.name ?? "", x + w / 2, y + h + 5, { align: "center", color: COLORS.gold });
+}
+
+/** Just the picture, filling { x, y, w, h }. */
+export function drawPreviewAt(cfg, images, now, { x, y, w, h }) {
   // The poster look's is printed with the menu's backdrop.
   const print = posterWanted() ? coverFor(cfg) : null;
   const pic = print ? null : pictureOf(cfg, images);
   const fresh = !!pic || !!print?.fresh;
   if (pic) shown = pic;
-  drawPanel(x - 4, y - 4, w + 8, h + 20);
   const picture = print?.preview ?? shown;
   if (picture) {
     ctx.save();
@@ -54,5 +60,4 @@ export function drawGroundPreview(cfg, images, now) {
   } else fillRect(x, y, w, h, "#0d2318");
   if (!fresh && Math.floor(now * 3) % 2 === 0)
     drawText("DRAWING...", x + w / 2, y + h / 2 - 3, { align: "center", ...TEXT.secondary });
-  drawText(GROUNDS[cfg.ground]?.name ?? "", x + w / 2, y + h + 5, { align: "center", color: COLORS.gold });
 }

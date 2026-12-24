@@ -8,6 +8,8 @@ import { keys, onKeyDown } from "../engine/input.js";
 import { sfx } from "../engine/audio.js";
 import { load, save } from "../engine/storage.js";
 import { addScore, readScores } from "../engine/scores.js";
+import { y2kWanted } from "./look-setting.js";
+import { drawY2kScores } from "./y2k-scores.js";
 import { NAME_MAX, NAME_CHARS, cleanName, boardFor, sortEntries, validEntry } from "../sim/leaderboard.js";
 import { CLASSICS } from "../sim/formats.js";
 import { TEXT, hint } from "../render/text-styles.js";
@@ -175,8 +177,41 @@ export class ScoreboardScene {
     }
   }
 
+  /** How to type a name, in two lines. */
+  get help() {
+    const touch = matchMedia("(pointer: coarse)").matches;
+    return touch
+      ? ["KEYBOARD = TYPE IT  UP/DOWN = LETTER  RIGHT = NEXT  LEFT = BACK", "OK = SAVE"]
+      : [
+          hint(["KEYS", "TYPE IT"], ["UP/DOWN", "LETTER"], ["RIGHT", "NEXT"], ["LEFT", "BACK"]),
+          hint(["ENTER", "SAVE"], ["ESC", "DON'T SAVE"]),
+        ];
+  }
+
+  /** Where the player's own row is in the table (-1: nowhere). */
+  get mine() {
+    return this.rows.findIndex((r) => r.id === this.mineId);
+  }
+
+  /** The rows on screen as [row, place]: the top of the table, and the player's own at the foot if it's further down. */
+  get shown() {
+    const { rows, mine } = this;
+    const top = rows.slice(0, SHOWN).map((r, i) => [r, i]);
+    return mine >= SHOWN ? [...top.slice(0, SHOWN - 1), [rows[mine], mine]] : top;
+  }
+
+  /** Who sees these scores. */
+  get note() {
+    if (this.savedShared === false && this.shared) return "YOUR SCORE IS SAVED ON THIS DEVICE ONLY (NO PERMISSION TO SHARE)";
+    return this.shared ? "SHARED SCOREBOARD: EVERYONE PLAYING THIS GAME SEES THESE" : "SCORES ON THIS DEVICE ONLY";
+  }
+
   draw() {
     drawBackdrop(this.game, 0.72);
+    if (y2kWanted()) {
+      const { shown, mine, note, help } = this;
+      return drawY2kScores(this, { title: boardTitle(this.cfg), shown, mine, note, help });
+    }
     drawDisplayText("HIGH SCORES", WIDTH / 2, 8, { scale: 4, palette: "title", align: "center" });
     drawText(boardTitle(this.cfg), WIDTH / 2, 50, { align: "center", ...TEXT.body });
     if (this.phase === "entry") this.drawEntry();
@@ -214,14 +249,7 @@ export class ScoreboardScene {
       fillRect(x + 2, 182, box - 4, 2, i < this.name.length ? COLORS.gold : "#2c6b45");
       if (this.name[i]) drawText(this.name[i], x + box / 2, 165, { scale: 2, align: "center", ...TEXT.body });
     }
-    const touch = matchMedia("(pointer: coarse)").matches;
-    const help = touch
-      ? ["KEYBOARD = TYPE IT  UP/DOWN = LETTER  RIGHT = NEXT  LEFT = BACK", "OK = SAVE"]
-      : [
-          hint(["KEYS", "TYPE IT"], ["UP/DOWN", "LETTER"], ["RIGHT", "NEXT"], ["LEFT", "BACK"]),
-          hint(["ENTER", "SAVE"], ["ESC", "DON'T SAVE"]),
-        ];
-    help.forEach((line, i) => drawText(line, WIDTH / 2, 204 + i * 12, { align: "center", ...TEXT.secondary }));
+    this.help.forEach((line, i) => drawText(line, WIDTH / 2, 204 + i * 12, { align: "center", ...TEXT.secondary }));
     drawText(`UP TO ${NAME_MAX} LETTERS`, WIDTH / 2, 248, { align: "center", ...TEXT.secondary });
   }
 
@@ -234,11 +262,7 @@ export class ScoreboardScene {
     drawText("RESULT", cols.result, head, { ...TEXT.header });
     drawText("SCORE", cols.score, head, { ...TEXT.header });
 
-    const rows = this.rows;
-    const mine = rows.findIndex((r) => r.id === this.mineId);
-    // The top of the table, and the player's own row at the foot if it's further down.
-    let shown = rows.slice(0, SHOWN).map((r, i) => [r, i]);
-    if (mine >= SHOWN) shown = [...shown.slice(0, SHOWN - 1), [rows[mine], mine]];
+    const { rows, mine, shown } = this;
     if (!rows.length) drawText("NO SCORES YET. BE THE FIRST!", WIDTH / 2, 150, { align: "center", ...TEXT.body });
     shown.forEach(([r, i], n) => {
       const y = head + 16 + n * ROW_H;
@@ -254,13 +278,7 @@ export class ScoreboardScene {
       drawText(r.score, cols.score, y, { color });
     });
 
-    const note =
-      this.savedShared === false && this.shared
-        ? "YOUR SCORE IS SAVED ON THIS DEVICE ONLY (NO PERMISSION TO SHARE)"
-        : this.shared
-          ? "SHARED SCOREBOARD: EVERYONE PLAYING THIS GAME SEES THESE"
-          : "SCORES ON THIS DEVICE ONLY";
-    drawText(note, WIDTH / 2, 300, { align: "center", ...TEXT.secondary });
+    drawText(this.note, WIDTH / 2, 300, { align: "center", ...TEXT.secondary });
     drawText(hint(["ENTER", "MENU"]), WIDTH / 2, 334, { align: "center", ...TEXT.cta });
   }
 }

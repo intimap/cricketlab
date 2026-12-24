@@ -1,6 +1,7 @@
 import { COLORS, WIDTH, fillRect, drawPanel, drawBar } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { TEXT, hint } from "./text-styles.js";
+import { drawPanelTitle } from "./panel-title.js";
 
 /**
  * The box that asks before downloading the commentary voices (scenes/voice-setting.js): what it costs, that
@@ -22,7 +23,7 @@ function lines(list, y) {
 export function drawVoiceBox(box, progress, phone, t = 0) {
   fillRect(0, 0, WIDTH, 360, "rgba(0,0,0,0.5)");
   drawPanel(BOX.x, BOX.y, BOX.w, BOX.h, COLORS.green, COLORS.gold2);
-  drawText("COMMENTARY VOICES", WIDTH / 2, BOX.y + 12, { align: "center", ...TEXT.panelTitle });
+  drawPanelTitle("COMMENTARY VOICES", WIDTH / 2, BOX.y + 12);
   const size = box.size ? `${Math.round(box.size)} MB` : "ABOUT 20 MB";
   if (box.stage === "ask") {
     lines(

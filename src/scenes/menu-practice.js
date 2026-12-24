@@ -60,26 +60,32 @@ export function updatePractice(menu) {
   }
 }
 
+/** What the page shows: the squad, the rows, and the rows of the sheet to light. */
+export function practicePage(cfg) {
+  const state = stateOf(cfg);
+  const { batter, bowler } = state.settings;
+  return { team: state.team, rows: practiceRows(state, "menu"), marks: { [batter]: BAT_MARK, [bowler]: BOWL_MARK } };
+}
+
+/** What RANDOM means, and that it can all change in the session. */
+export const practiceNote = (cfg) =>
+  cfg.mode === "bat"
+    ? "RANDOM IS HIS OWN CHOICE. ESC > PRACTICE CHANGES IT ALL AS YOU GO"
+    : "ESC > PRACTICE CHANGES WHO BATS, WHO BOWLS OR THE PITCH AS YOU GO";
+
 export function drawPractice(menu) {
   const cfg = menu.cfg;
-  const state = stateOf(cfg);
-  const { settings: s, team } = state;
+  const { team, rows, marks } = practicePage(cfg);
   const left = (WIDTH - SHEET.w - GAP - PANEL_W) / 2;
   drawTeamSheet(team, left, TOP, {
     label: "THE SQUAD",
     active: false,
     now: menu.t,
-    marks: { [s.batter]: BAT_MARK, [s.bowler]: BOWL_MARK },
+    marks,
   });
-  const rows = practiceRows(state, "menu");
   const x = left + SHEET.w + GAP;
   drawPracticePanel(x, TOP, PANEL_W, SHEET.h, { title: "IN THE NETS", rows, sel: menu.prow ?? 0, now: menu.t });
-  // Under the rows: what RANDOM means, and that it can all change in the session.
-  const note =
-    cfg.mode === "bat"
-      ? "RANDOM IS HIS OWN CHOICE. ESC > PRACTICE CHANGES IT ALL AS YOU GO"
-      : "ESC > PRACTICE CHANGES WHO BATS, WHO BOWLS OR THE PITCH AS YOU GO";
-  wrapText(note, 46).forEach((line, i) =>
+  wrapText(practiceNote(cfg), 46).forEach((line, i) =>
     drawText(line, x + PANEL_W / 2, TOP + SHEET.h - 26 + i * 10, { align: "center", ...TEXT.secondary }),
   );
   drawText(

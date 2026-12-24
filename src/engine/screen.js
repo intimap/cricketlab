@@ -1,7 +1,7 @@
 // The game draws into a fixed 640x360 offscreen canvas, which is scaled up
 // (pixelated) onto the visible canvas once per frame, or through the CRT pass (engine/crt.js).
 import { createCrt, crtEnabled, throughGlass } from "./crt.js";
-import { inkFor, overprint, printPanel, smoothEllipse, smoothLine, smoothPolygon, smoothRing } from "./print.js";
+import { inkFor, overprint, printPanel, smoothEllipse, smoothLine, smoothPolygon, smoothRing, skinBar } from "./print.js";
 
 export const WIDTH = 640;
 export const HEIGHT = 360;
@@ -300,6 +300,11 @@ export function drawPanel(x, y, w, h, fill = COLORS.green, border = COLORS.gold)
   fillRect(x, y, w, h, border);
   fillRect(x + 1, y + 1, w - 2, h - 2, COLORS.black);
   fillRect(x + 2, y + 2, w - 4, h - 4, fill);
+}
+
+/** The bar behind the row that's picked. */
+export function drawChosen(x, y, w, h) {
+  if (!printed() || !skinBar(ctx, x, y, w, h)) fillRect(x, y, w, h, "#24563a");
 }
 
 /** Horizontal meter filled to `value` (0..1). */

@@ -1,6 +1,7 @@
-import { COLORS, fillRect, drawPanel } from "../engine/screen.js";
+import { drawChosen, COLORS, fillRect, drawPanel } from "../engine/screen.js";
 import { drawText, textWidth } from "../engine/text.js";
 import { TEXT } from "./text-styles.js";
+import { drawPanelTitle } from "./panel-title.js";
 
 /**
  * A settings panel: practice's, on the menu's practice page (scenes/menu-practice.js) and in a session's Esc
@@ -16,13 +17,13 @@ const VALUE_X = 84;
 
 export function drawPracticePanel(x, y, w, h, { title, rows, sel, now, step = PRACTICE_PANEL_STEP }) {
   drawPanel(x, y, w, h, "#0d2318");
-  drawText(title, x + w / 2, y + 5, { align: "center", ...TEXT.panelTitle });
+  drawPanelTitle(title, x + w / 2, y + 5);
   fillRect(x + 8, y + 21, w - 16, 1, "#2c6b45");
   const top = y + 28;
   rows.forEach(([, label, value], i) => {
     const ry = top + i * step;
     const selected = sel === i;
-    if (selected) fillRect(x + 6, ry - 4, w - 12, step - 1, "#24563a");
+    if (selected) drawChosen(x + 6, ry - 4, w - 12, step - 1);
     const color = selected ? COLORS.gold : COLORS.cream;
     if (!label) {
       drawText(value, x + w / 2, ry, { align: "center", color });

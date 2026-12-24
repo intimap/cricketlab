@@ -2,14 +2,18 @@ import { WIDTH, HEIGHT, ctx, fillRect, layUnder } from "../engine/screen.js";
 import { sampleGameBatterMotion } from "../render/batter/batter-motion-all.js";
 import { UNITS_PER_METRE } from "../render/batter/batter-skeleton.js";
 import { GROUNDS } from "../render/grounds.js";
+import { figureJoints } from "../render/figures.js";
 import { playerKit } from "../render/kit.js";
+import { kitsFor } from "../render/match-kits.js";
 import { lookFrom } from "../render/poster/lens.js";
+import { addFigure } from "../render/poster/poster-figure.js";
 import { addStumps } from "../render/poster/poster-props.js";
 import { teamKit } from "../render/skins.js";
+import { playerRating } from "../sim/ratings.js";
 import { CREASE, PITCH_LENGTH } from "../sim/geometry.js";
 import { STRIKER_X } from "./batter-pose.js";
 import { squad } from "./menu-teams.js";
-import { addBatting } from "./poster-people.js";
+import { addBatting, standing } from "./poster-people.js";
 import { pressFor, viewFor } from "./poster-press.js";
 
 /**
@@ -62,6 +66,50 @@ export function drawY2kBackdrop(game, wash) {
   else drawRings(now, camera.cx, camera.cy);
   drawTicks(now);
   return true;
+}
+
+/** A side's best player: who stands for it on the teams page. */
+export const starOf = (team) => team.players.reduce((best, p) => (playerRating(p) > playerRating(best) ? p : best));
+
+/** How far each stands from the middle (m), and the way he's turned towards the other (degrees). */
+const APART = 0.33;
+const TURNED = 24;
+
+/** Behind the teams page: the two sides' best players side by side on the pitch, in the kits they'd wear. */
+export function drawY2kFaceOff(game, sides) {
+  const { cfg } = game.menu;
+  const map = (GROUNDS[cfg.ground] ?? GROUNDS.parklands).venue;
+  const poster = map && pressFor(map);
+  if (!poster) return;
+  const now = performance.now() / 1000;
+  const { people } = poster;
+  people.clear();
+  poster.casting = null;
+  const kits = kitsFor(cfg, ...sides);
+  sides.forEach((team, i) => {
+    const way = i ? 1 : -1;
+    const kit = playerKit(kits[team.abbr], starOf(team));
+    // From the bowler's end the world's x runs the other way: the player's own side is on the left.
+    const joints = standing(
+      figureJoints({ kit, pose: "stand", rest: i ? "hips" : "sides", phase: now + i * 1.7 }, 180 + way * TURNED),
+      -way * APART,
+      CREASE,
+    );
+    addFigure(people, { joints, kit, headwear: "cap", face: true });
+  });
+  const drift = Math.sin(now * 0.4) * 0.3;
+  const eye = { x: drift, y: 1.15, z: CREASE + 5.6 };
+  const camera = { ...lookFrom(eye, { x: 0, y: 0.92, z: CREASE }), cx: WIDTH / 2, cy: 208 };
+  const view = {
+    ...viewFor(map, { time: cfg.light, pitch: cfg.pitch }),
+    way: -1,
+    turned: true,
+    camera,
+    above: false,
+    near: true,
+  };
+  layUnder(poster.drawMoving({ ...view, rows: HEIGHT, shade: { centre: { x: 0, z: CREASE }, half: 9 } }));
+  drawTicks(now);
 }
 
 /** Broken rings turning round him, as if he were being scanned. */

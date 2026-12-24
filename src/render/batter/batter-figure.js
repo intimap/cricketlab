@@ -1,5 +1,6 @@
 import { drawHand } from "../rig/figure-body.js";
 import { drawFigureParts, figureParts, figurePen } from "../rig/figure-draw.js";
+import { dressed } from "../rig/cloth.js";
 import { JOINTS } from "../rig/skeleton.js";
 import { add3, cross3, dot3, mul3, sub3, unit3, v3 } from "../rig/vec3.js";
 import { facingAt } from "./batter-trunk.js";
@@ -80,7 +81,7 @@ const mean = (pen, a, b) => (pen.depth(a) + pen.depth(b)) / 2;
  * The bat and his gloves go in at their own depth among his limbs, the gloves round the handle.
  */
 export function drawBatterFigure(sk, kit, place, bat) {
-  const f = batterFigure(sk);
+  const f = dressed(kit, batterFigure(sk));
   const view = {
     root: { x: place.x, y: place.y },
     ppm: place.scale * UNITS_PER_METRE,

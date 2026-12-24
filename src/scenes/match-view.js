@@ -46,6 +46,7 @@ import { raining } from "./match-light.js";
 import { drawRain, drawCovers } from "../render/rain.js";
 import { drawBallRing } from "../render/ball-ring.js";
 import { assistOf } from "./assists.js";
+import { wearing } from "../render/rig/cloth.js";
 import { bowlerSkeleton } from "../render/bowler/bowler-skeleton.js";
 import { drawBowlerRig } from "../render/bowler/bowler-draw.js";
 import { closeArt, drawCloseBoard } from "./venue-view.js";
@@ -195,7 +196,12 @@ function drawClose(scene) {
     if (closeDepth(one.z) < -1) return;
     const p = projectClose(one.x, 0, one.z);
     const ppm = Math.min(closePixelsPerMetre(one.z), NEAR_PIXELS_PER_METRE);
-    drawFigure(p.x, p.y, one.height * ppm, { lookAt, ...one, back: fromBowler && one.z > MID_PITCH });
+    drawFigure(p.x, p.y, one.height * ppm, {
+      lookAt,
+      ...one,
+      kit: wearing(one.kit, one.role, scene.now),
+      back: fromBowler && one.z > MID_PITCH,
+    });
   };
   const sprites = closeCast(scene).map((one) => ({
     z: one.z,
@@ -351,7 +357,7 @@ function drawBowler(scene, bowler, kit, w) {
   // The ball is in his hand until it's bowled.
   const ball = scene.cur?.delivery ? null : BALL_IN_HAND[scene.ballKind];
   const view = { root, ppm, line: bowler.rig.line, sx, away: closeFromBowlerEnd() ? -1 : 1, mirror: bowler.rig.arm };
-  drawBowlerRig(skeleton, kit, view, { ball });
+  drawBowlerRig(skeleton, wearing(kit, "bowler", scene.now), view, { ball });
 }
 
 const BALL_IN_HAND = { red: "#b3262b", pink: "#e86aa0", white: "#f4f2ea" };

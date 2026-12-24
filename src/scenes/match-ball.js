@@ -240,6 +240,8 @@ export function completeBall(scene) {
   beats.onResult(scene, calls, done.rec);
   const wicket = done.rec.wicket;
   if (wicket) {
+    // When it fell on the ball's clock: the bowler's celebration runs from it (render/bowler-motion.js).
+    cur.wonAt = cur.t;
     playBroadcast("wicket");
     const batter = scene.inn.bat[wicket.batter].p;
     // The broadcast renderer reads the completed dismissal and score.

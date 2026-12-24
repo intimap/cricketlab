@@ -367,8 +367,12 @@ src/
                         the pelvis drops to keep planted feet on the turf (plantedPelvis); the spine bends in two at the
                         chest, the neck and head stay up as he leans, shoulders ride up their collarbones (shoulderFor)
       extremities.js    beyond the wrists and ankles: the fingers, and each foot's heel, ball and toes (flat when planted)
-      figure-poses.js   fielders', keeper's, umpires' and runners' poses (stand, run, sprint, crouches, throw, dive, catch...)
+      figure-poses.js   fielders', keeper's, umpires' and runners' poses by name, put on the shared skeleton
       figure-moves.js   the standing pose and the moves with a phase (throw, dive, catch) as eased keyframes
+      figure-life.js    standing, crouching, the keeper coming up, appeals and celebrations, moving by the clock
+      figure-gait.js    walk, run and sprint, and each player's own way of running (by build, height and name)
+      figure-blend.js   easing one pose into the next, strides that never jump, the bowler out of his action
+      cloth.js          loose cloth: shirt tail, sleeves and trouser legs trailing the movement, in both looks
       figure-draw.js    any skeleton drawn in pixel style: the parts in depth order, the bat, the outline once he's big enough
       figure-body.js    the trunk as shaded rings round the bending spine, legs and arms through the muscles' swell,
                         the seat and thigh tops as one shape (drawHips), mitten hands with a thumb, boots with a sole,
@@ -390,6 +394,7 @@ src/
       batter-figure.js  the striker on the shared figure drawing (render/rig/): his skeleton as the shared one, gloves
                         round the handle, his bat over him
       batter-poses.js   legacy stances, pose blending and whole-body reach
+      batter-trunk.js   his two-part spine, collarbones and the way his elbows bend, side-on to the bowler
       batter-skeleton.js  canonical XYZ joints, fixed-length 3D IK, planted feet and rigid hand grip; sized from render/rig/,
                         and named as the shared skeleton's joints in metres (batterJoints)
       batter-projection.js  either close-camera view of the same skeleton, limb depth order and bat faces
@@ -503,6 +508,7 @@ src/
     poster-cover.js   what's behind the menus: a poster of the chosen ground, printed once and kept (or the pixel painting)
     poster-board.js   the live score on its grounds' scoreboards
     wide-cast.js      everyone on the ground, as data, for poster-field.js
+    figure-life.js    which waiting or celebrating pose each player's in, and his clock, for every view
     replay-cameras.js the free camera's shots in a POSTER replay, and turning it with the arrows or a drag
     match-wide.js     the wide view: the whole ground with everyone as small figures
     venue-view.js     a map-built ground in the match: the bowling end, each view's picture, the live scoreboard
@@ -521,7 +527,7 @@ src/
 netlify/
   functions/scores.mjs  the shared high-score service on Netlify (/api/scores)
   score-table.mjs       its tables: checks scores, keeps each table's best 200, safe against saves at once
-tools/                frame sheets (bowler-sheet.mjs, tools/sheets/figure-sheet.html for every figure pose, tools/sheets/batter-sheet.html for the striker's strokes, tools/sheets/text-sheet.html for every text style in groups, tools/sheets/kit-ramps.html for every kit's and skin's tones, ground-sheet.mjs for every view of a map-built ground, with tools/sheets/; ground-templates.mjs and fit-painted.mjs for painting over one), balance reports (sim-report.mjs; bowling-report.mjs for the player's bowling, batting-report.mjs for his batting, test-report.mjs for Tests, weather-report.mjs per weather), one-file build, art generators (tools/art/), the commentary voice listening test (tools/voice-test/, models fetched by fetch-voices.sh, the game's voice/ packed by pack-voice.py), tests (*.test.mjs), batter-snaps.mjs (animation jolts)
+tools/                frame sheets (bowler-sheet.mjs, tools/sheets/figure-sheet.html for every figure pose, tools/sheets/batter-sheet.html for the striker's strokes, tools/sheets/body-sheet.html for anyone in the poster's shapes from any side, tools/sheets/text-sheet.html for every text style in groups, tools/sheets/kit-ramps.html for every kit's and skin's tones, ground-sheet.mjs for every view of a map-built ground, with tools/sheets/; ground-templates.mjs and fit-painted.mjs for painting over one), balance reports (sim-report.mjs; bowling-report.mjs for the player's bowling, batting-report.mjs for his batting, test-report.mjs for Tests, weather-report.mjs per weather), one-file build, art generators (tools/art/), the commentary voice listening test (tools/voice-test/, models fetched by fetch-voices.sh, the game's voice/ packed by pack-voice.py), tests (*.test.mjs), batter-snaps.mjs (animation jolts)
 ```
 
 The rule of thumb: `sim/` knows nothing about the screen, `engine/` knows nothing about cricket, and
@@ -572,7 +578,7 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   and angles); `render/bowler/bowler-action.js` turns it into a pose. Review it with `node tools/bowler-sheet.mjs <dir>`
   (with a local server running) and **G** for slow motion in a match.
 - **Fielder, keeper and umpire animation:** the poses and moves in `render/rig/figure-poses.js` and
-  `render/rig/figure-moves.js` (metres, [right, up, forward] for a figure facing the batter's end); which pose a
+  `render/rig/figure-moves.js`, those that run by the clock in `render/rig/figure-life.js`, running in `render/rig/figure-gait.js` (metres, [right, up, forward] for a figure facing the batter's end); which pose a
   fielder's state shows zoomed in is `closeMove` in `scenes/match-wide.js`. Review them on
   `tools/sheets/figure-sheet.html` (with a local server running; `?rows=THROW,DIVE&px=150`). How they're drawn (the
   shapes, kit and shading) is `render/rig/figure-body.js` and `figure-head.js`; each colour's tones are

@@ -79,6 +79,8 @@ export function playerKit(teamKit, player) {
   const look = player?.look ?? {};
   return {
     ...teamKit,
+    // Whose habits he runs with (render/rig/figure-gait.js).
+    name: player?.name,
     skin: look.skin ?? teamKit.skin,
     hair: look.hair ?? HAIR,
     hairStyle: look.hairStyle ?? "short",

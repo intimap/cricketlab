@@ -8,6 +8,7 @@ import { playerKit } from "../render/sprites.js";
 import { STRIKER_X } from "./batter-pose.js";
 import { LEFT_CREASE } from "./match-striker.js";
 import { NON_STRIKER_Z, nonStrikerDepth, bowlerState } from "./match-positions.js";
+import { runnerStrides } from "./figure-life.js";
 import { closeWalker, closeWalking } from "./walk-out.js";
 
 /**
@@ -42,7 +43,9 @@ export function closeCast(scene) {
     height: 1.78,
     kit: { ...scene.kitBowl, cap: "#f4f4f0" },
     pose: out ? "outFinger" : "stand",
-    phase: 0,
+    // The finger goes up over a moment (render/rig/figure-life.js outFinger); otherwise he stands and watches.
+    phase: out ? scene.phaseT - (scene.phase === "decision" ? 0 : 0.5) : scene.now,
+    rest: "front",
     umpire: true,
   });
   const nonStrikerX = nonStrikerAcross(scene);
@@ -64,7 +67,7 @@ export function closeCast(scene) {
         height: kit.height,
         kit,
         pose: down ? "dive" : moving ? "run" : "stand",
-        phase: scene.now * 3.5 + i,
+        phase: moving && !down ? runnerStrides(scene, i, kit) : scene.now + 6 * i,
         bat: true,
         heading: moving && r.target !== null ? Math.sign(r.target - r.progress) : 0,
       });
@@ -82,6 +85,7 @@ export function closeCast(scene) {
       height: kit.height,
       kit,
       pose: "stand",
+      phase: scene.now + 6,
       bat: true,
       ...(coming ? { ...walking.look, facing: closeFromBowlerEnd() ? 180 : 0 } : {}),
     });
@@ -97,6 +101,7 @@ export function closeCast(scene) {
     pose: bowler.pose,
     phase: bowler.phase,
     rig: bowler.rig,
+    from: bowler.from,
     motion: bowler,
   });
   // A new striker walks in to his guard (scenes/walk-out.js), then takes it.

@@ -1,5 +1,7 @@
 import { add3, v3 } from "./vec3.js";
 import { trunk, leg, arm, skeletonOf, plantedPelvis, shoulderFor, RAD } from "./skeleton.js";
+import * as life from "./figure-life.js";
+import { walk, run, sprint, PLAIN_STRIDE } from "./figure-gait.js";
 import { pose, ELBOWS_BACK, ELBOWS_OUT, THROW, DIVE, CATCH, keyframes, mixSpecs } from "./figure-moves.js";
 
 export { mixSpecs };
@@ -16,122 +18,15 @@ export { mixSpecs };
  *           (degrees pointed), fingers: [left, right] ([right, up, forward, weight]) }.
  */
 
-/** Walking, running at the camera, or sprinting side-on: legs and arms swinging against each other. */
-function gait(phase, g) {
-  const a = phase * Math.PI * 2;
-  const s = Math.sin(a);
-  const c = Math.cos(a);
-  // A foot lifts as it swings forward (and its heel kicks up behind, running).
-  const lift = (forward, back) => g.lift * Math.max(0, forward) + g.heel * Math.max(0, back);
-  // His weight goes over whichever foot is down (the left while it moves back under him, cos < 0), the hips
-  // turning with the leading leg and the shoulders against them.
-  return pose({
-    pelvis: [g.sway * c, g.height - g.bob * Math.abs(c), 0.04 * g.lean],
-    hips: g.twist * s,
-    shoulders: -g.twist * 0.7 * s,
-    pitch: g.lean * 10,
-    roll: -g.sway * c * 60,
-    feet: [
-      [-0.12, lift(c, -s), g.stride * s],
-      [0.12, lift(-c, s), -g.stride * s],
-    ],
-    hands: [
-      [-0.22, g.hand, -g.swing * s + g.carry],
-      [0.22, g.hand, g.swing * s + g.carry],
-    ],
-    // Heel to toe: the foot ahead lands on its heel, toes up; the one behind pushes off its toes.
-    toes: [g.push * Math.max(0, -s) - g.strike * Math.max(0, s), g.push * Math.max(0, s) - g.strike * Math.max(0, -s)],
-  });
-}
-const WALK = {
-  push: 15,
-  strike: 8,
-  sway: 0.035,
-  twist: 6,
-  stride: 0.22,
-  lift: 0.07,
-  heel: 0.03,
-  height: 0.97,
-  bob: 0.02,
-  lean: 0.2,
-  swing: 0.15,
-  hand: 0.8,
-  carry: 0.02,
-};
-const RUN = {
-  push: 30,
-  strike: 10,
-  sway: 0.02,
-  twist: 9,
-  stride: 0.32,
-  lift: 0.22,
-  heel: 0.12,
-  height: 0.95,
-  bob: 0.04,
-  lean: 1,
-  swing: 0.24,
-  hand: 1.02,
-  carry: 0.12,
-};
-const SPRINT = {
-  push: 40,
-  strike: 6,
-  sway: 0.012,
-  twist: 12,
-  stride: 0.55,
-  lift: 0.3,
-  heel: 0.28,
-  height: 0.95,
-  bob: 0.05,
-  lean: 1.4,
-  swing: 0.32,
-  hand: 1.0,
-  carry: 0.1,
-};
-
 const POSES = {
-  stand: () => pose({}),
-  walk: (p) => gait(p, WALK),
-  run: (p) => ({ ...gait(p, RUN), bat: [0, -0.5, 1] }),
-  sprint: (p) => gait(p, SPRINT),
-  // Crouched behind the stumps, gloves together low in front.
-  keeper: () =>
-    pose({
-      pelvis: [0, 0.52, 0],
-      pitch: 28,
-      look: [0, -12],
-      // Gloves open to the ball, fingers forward and down.
-      fingers: [
-        [0, -0.3, 1, 0.6],
-        [0, -0.3, 1, 0.6],
-      ],
-      feet: [
-        [-0.32, 0, 0.04],
-        [0.32, 0, 0.04],
-      ],
-      hands: [
-        [-0.07, 0.36, 0.45],
-        [0.07, 0.36, 0.45],
-      ],
-      elbows: ELBOWS_OUT,
-    }),
-  // A fielder set as the bowler runs in: knees bent, hands on his thighs.
-  ready: () =>
-    pose({
-      pelvis: [0, 0.82, 0],
-      pitch: 30,
-      // Bent over, but his eyes up on the batter.
-      look: [0, -15],
-      feet: [
-        [-0.28, 0, 0],
-        [0.28, 0, 0],
-      ],
-      hands: [
-        [-0.17, 0.62, 0.3],
-        [0.17, 0.62, 0.3],
-      ],
-      elbows: ELBOWS_OUT,
-    }),
+  stand: (t, own, rest) => life.standing(t, rest),
+  walk,
+  run,
+  sprint,
+  keeper: (t) => life.keeper(t),
+  // Come up from his crouch with the ball.
+  keeperUp: (t) => mixSpecs(life.keeper(t), life.KEEPER_UP, 1),
+  ready: (t) => life.ready(t),
   bound: () =>
     pose({
       pelvis: [0, 1.15, 0],
@@ -159,45 +54,11 @@ const POSES = {
         [-0.15, 0.75, 0.5],
       ],
     }),
-  // Arms up, bouncing on his toes.
-  celebrate: (p) => {
-    const hop = 0.08 * Math.max(0, Math.sin(p * Math.PI * 2));
-    return pose({
-      pelvis: [0, 0.98 + hop, 0],
-      feet: [
-        [-0.16, hop, 0],
-        [0.16, hop, 0],
-      ],
-      hands: [
-        [-0.42, 2.08 + hop, 0.1],
-        [0.42, 2.08 + hop, 0.1],
-      ],
-      elbows: ELBOWS_OUT,
-    });
-  },
-  appeal: () =>
-    pose({
-      pelvis: [0, 0.92, 0.05],
-      pitch: 12,
-      feet: [
-        [-0.2, 0, 0.15],
-        [0.2, 0, -0.1],
-      ],
-      hands: [
-        [-0.2, 2.12, 0.28],
-        [0.45, 1.2, 0.35],
-      ],
-      elbows: ELBOWS_OUT,
-    }),
-  // The umpire's finger: his right arm straight up.
-  outFinger: () =>
-    pose({
-      hands: [
-        [-0.26, 0.78, 0.03],
-        [0.14, 2.1, 0.16],
-      ],
-      elbows: [ELBOWS_BACK[0], ELBOWS_OUT[1]],
-    }),
+  celebrate: (t, own, rest) => life.celebrate(t, rest),
+  // The bowler's own celebration.
+  wicket: (t, own) => life.wicket(t, own),
+  appeal: (t) => life.appeal(t),
+  outFinger: (t) => life.outFinger(t),
   // A batter flat out for his crease: low, legs trailing, the bat stretched out ahead along the turf.
   dive: () =>
     pose({
@@ -229,13 +90,17 @@ const POSES = {
 /** Every pose the figures know. */
 export const FIGURE_POSES = Object.keys(POSES);
 
-/** The spec for `name` at `phase` (0..1 for moves, a running cycle count for gaits); unknown names stand. */
-export function figureSpec(name, phase = 0) {
-  return (POSES[name] ?? POSES.stand)(phase);
+/**
+ * The spec for `name` at `phase`: 0..1 through a throw, dive or catch, strides for a gait, seconds for the rest
+ * (rig/figure-life.js). `own` is how he runs (rig/figure-gait.js strideOf), `rest` how he stands or celebrates.
+ * Unknown names stand.
+ */
+export function figureSpec(name, phase = 0, own = PLAIN_STRIDE, rest = undefined) {
+  return (POSES[name] ?? POSES.stand)(phase, own, rest);
 }
 
 /** The spec mirrored left for right: a dive to his left, say. */
-function mirrorSpec(s) {
+export function mirrorSpec(s) {
   const flip = ([r, ...rest]) => [-r, ...rest];
   return {
     ...s,
@@ -259,8 +124,8 @@ function mirrorSpec(s) {
  * face `facing` degrees (rig/skeleton.js: 0 towards the batter's end, 90 towards +x), mirrored if `side` is -1. Positions are from the ground under him; `bat` is the way a carried bat points.
  * `tweak`: an optional change to the spec before it's built (a walk-out's hands to his helmet: render/walk-out-poses.js).
  */
-export function figureSkeleton(name, phase, body, facing = 0, side = 1, tweak = null) {
-  let spec = figureSpec(name, phase);
+export function figureSkeleton(name, phase, body, facing = 0, side = 1, tweak = null, own, rest) {
+  let spec = figureSpec(name, phase, own, rest);
   if (tweak) spec = tweak(spec);
   if (side < 0) spec = mirrorSpec(spec);
   const k = body.k;
@@ -294,7 +159,7 @@ export function figureSkeleton(name, phase, body, facing = 0, side = 1, tweak = 
 }
 
 /** Every joint and direction turned `deg` about the vertical through the ground point. */
-function turned(s, deg) {
+export function turned(s, deg) {
   if (!deg) return s;
   const c = Math.cos(deg * RAD);
   const n = Math.sin(deg * RAD);

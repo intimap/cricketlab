@@ -5,6 +5,7 @@ import { BODY } from "./body.js";
 import { drawArm, drawLeg, drawTrunk, limb } from "./figure-body.js";
 import { drawHead } from "./figure-head.js";
 import { lightingFor, tones } from "./figure-light.js";
+import { dressed } from "./cloth.js";
 import { JOINTS } from "./skeleton.js";
 import { length3, mix3, sub3 } from "./vec3.js";
 
@@ -38,7 +39,7 @@ const OUTLINE_SHADE = 0.62;
 const SELECTIVE = { lit: 0.34, dark: 0.72 };
 
 export function drawRigFigure(skeleton, kit, view, opts = {}) {
-  const pen = figurePen(skeleton, kit, view, opts);
+  const pen = figurePen(dressed(kit, skeleton), kit, view, opts);
   groundShadow(view.root.x, view.root.y, 0.32 * view.ppm, 0.08 * view.ppm, 0.3);
   const parts = figureParts(pen, opts);
   const points = JOINTS.map((name) => pen.screen(skeleton[name]));

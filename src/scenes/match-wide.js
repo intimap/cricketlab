@@ -16,6 +16,7 @@ import { shadowSlope } from "../render/lighting.js";
 import { drawWideArt, drawWideBoard } from "./venue-view.js";
 import { drawSideStumps } from "../render/side-stumps.js";
 import { TEXT } from "../render/text-styles.js";
+import { celebrating, flowing, idling, keeping, stridesOf } from "./figure-life.js";
 import { fieldJog } from "./team-walk-out.js";
 
 /** The wide view: the whole ground from the stands, with everyone on it as small figures. */
@@ -29,6 +30,8 @@ const CLOSE_POSE = {
   keeper: "keeper",
   batter: "stand",
   celebrate: "celebrate",
+  wicket: "wicket",
+  appeal: "appeal",
   throw: "throw",
   dive: "fieldDive",
   down: "down",
@@ -48,25 +51,31 @@ const JOINTED_FROM = 14;
 function wideFigure(x, y, s, pose, cap, phase, opts = {}, kit = null) {
   const height = s * 11.6;
   const named = opts.close ?? CLOSE_POSE[pose];
-  if (!kit || height < JOINTED_FROM || !named) return drawTinyFigure(x, y, s, pose, cap, phase, opts);
+  if (!kit || height < JOINTED_FROM || !named)
+    return drawTinyFigure(x, y, s, pose === "wicket" ? "celebrate" : pose, cap, phase, opts);
   // Running across the screen he's drawn side-on, facing the way he's going.
   const h = opts.heading;
   const across = pose === "run" && !opts.bat && h && Math.abs(h.x) >= Math.abs(h.y) * 0.7;
-  drawFigure(x, y, height, {
+  const doing = {
     kit,
     pose: across ? "sprint" : named,
     phase: opts.closePhase ?? phase,
+    rest: opts.rest,
+    tweak: opts.tweak,
+    side: opts.side,
+  };
+  drawFigure(x, y, height, {
+    ...(opts.flow ? opts.flow(doing) : doing),
     bat: opts.bat,
     umpire: opts.umpire,
     keeper: opts.keeper,
-    side: opts.side,
     lookAt: opts.lookAt,
     flip: across && h.x < 0,
   });
 }
 
 /** A fielder's jointed pose where it says more than his small figure's: a set crouch, a throw, a dive, a take. */
-function closeMove(f, pose, t, ball) {
+function closeMove(scene, f, pose, t, ball) {
   const since = t - f.stateAt;
   const keeper = f.role === "keeper";
   if (pose === "throw") return { close: "throw", closePhase: since / THROW_TIME, keeper };
@@ -78,9 +87,13 @@ function closeMove(f, pose, t, ball) {
   // Hands up for the ball as he takes it (a catch, a stop or the keeper's take), before anything else.
   if ((f.state === "hold" || f.state === "celebrate") && since < GATHER_TIME)
     return { close: "catch", closePhase: since / GATHER_TIME, keeper };
-  if (pose === "keeper" && !keeper) return { close: "ready", keeper };
-  return { keeper };
+  if (pose === "celebrate") return { ...moving(celebrating(scene, f, since)), keeper };
+  if (pose === "keeper" && keeper) return { ...moving(keeping(scene)), keeper };
+  if (pose === "run") return { keeper };
+  return { ...moving({ ...idling(scene, f.idx), pose: pose === "keeper" ? "ready" : "stand" }), keeper };
 }
+/** A pose with its clock (scenes/figure-life.js) as wideFigure takes it. */
+const moving = ({ pose, phase, ...rest }) => ({ close: pose, closePhase: phase, ...rest });
 const SLEDGE_TIME = 2.4;
 
 /** A fielder's heading (sim/fielder-motion.js) as a direction on screen, from a metre ahead of him. */
@@ -120,9 +133,9 @@ export function drawWide(scene) {
   // Umpires.
   const umpire = { ...scene.kitBowl, cap: "#f4f4f0" };
   add((activeWicketSide(scene) === "around" ? 1.2 : -1.2) * w, 0, PITCH_LENGTH + 2.4, (x, y, s) =>
-    wideFigure(x, y, s, "idle", "#f4f4f0", 0, { umpire: true, lookAt }, umpire),
+    wideFigure(x, y, s, "idle", "#f4f4f0", scene.now, { umpire: true, rest: "front", lookAt }, umpire),
   );
-  add(-26, 0, 1, (x, y, s) => wideFigure(x, y, s, "idle", "#f4f4f0", 0, { umpire: true, lookAt }, umpire));
+  add(-26, 0, 1, (x, y, s) => wideFigure(x, y, s, "idle", "#f4f4f0", scene.now, { umpire: true, rest: "front", lookAt }, umpire));
 
   if (live && (scene.phase === "flight" || scene.phase === "after" || scene.phase === "return")) {
     for (const f of live.fielders) {
@@ -130,8 +143,8 @@ export function drawWide(scene) {
       const kit = playerKit(scene.kitBowl, f.player);
       // Which way he's running on screen, and his strides: about two a second, a touch quicker flat out.
       const heading = pose === "run" ? screenHeading(f) : null;
-      const strides = scene.now * (1.8 + 0.06 * (f.curSpeed ?? 0)) + f.idx * 0.37;
-      const move = closeMove(f, pose, live.t, live.ball);
+      const strides = stridesOf(scene, f, kit);
+      const move = { ...closeMove(scene, f, pose, live.t, live.ball), flow: (one) => flowing(scene, f, one) };
       add(f.pos.x, 0, f.pos.z, (x, y, s) => wideFigure(x, y, s, pose, cap, strides, { ...field, heading, ...move }, kit));
     }
     for (const r of live.runners) {
@@ -188,7 +201,8 @@ export function drawWide(scene) {
       );
     };
     const keeper = keeperSpot(scene.spinner);
-    const keeperSet = (x, y, s) => wideFigure(x, y, s, "keeper", cap, 0, { ...field, keeper: true }, scene.kitBowl);
+    const keeperSet = (x, y, s) =>
+      wideFigure(x, y, s, "keeper", cap, 0, { ...field, ...moving(keeping(scene)), keeper: true }, scene.kitBowl);
     if (jog) jogging(keeper, 0, keeperSet);
     else add(keeper.x, 0, keeper.z, keeperSet);
     const bowler = bowlerState(scene);
@@ -204,7 +218,8 @@ export function drawWide(scene) {
         return;
       }
       add(at.x, 0, at.z, (x, y, s) => {
-        const set = walk >= 1 ? { close: "ready" } : null;
+        const still = walk <= 0 || walk >= 1;
+        const set = still && moving({ ...idling(scene, i), pose: walk >= 1 ? "ready" : "stand" });
         wideFigure(
           x,
           y,
@@ -221,9 +236,9 @@ export function drawWide(scene) {
     if (!jog) {
       const striker = playerKit(scene.kitBat, inn.bat[inn.striker]?.p);
       const nonStriker = playerKit(scene.kitBat, inn.bat[inn.nonStriker]?.p);
-      add(-0.6, 0, CREASE, (x, y, s) => wideFigure(x, y, s, "batter", scene.kitBat.cap, 0, batting, striker));
+      add(-0.6, 0, CREASE, (x, y, s) => wideFigure(x, y, s, "batter", scene.kitBat.cap, scene.now, batting, striker));
       add(nonStrikerX, 0, nonStrikerDepth(scene), (x, y, s) =>
-        wideFigure(x, y, s, "batter", scene.kitBat.cap, 0, batting, nonStriker),
+        wideFigure(x, y, s, "batter", scene.kitBat.cap, scene.now, batting, nonStriker),
       );
     }
   }

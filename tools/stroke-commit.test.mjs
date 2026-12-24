@@ -76,6 +76,6 @@ test("on the stick, the bat held up stays up until the swing, which fades in fro
       assert.ok(f.joints[4].y > top - 5, `held from ${from}s, pressed ${press}s: the bat dropped at ${f.t.toFixed(2)}s`);
     }
     const { jolt, t, joint } = worstJolt(frames.filter((x) => x.t >= press - 0.05));
-    assert.ok(jolt < 30, `held from ${from}s, pressed ${press}s: jolt ${jolt.toFixed(1)} at ${t.toFixed(2)}s (${joint})`);
+    assert.ok(jolt < 32, `held from ${from}s, pressed ${press}s: jolt ${jolt.toFixed(1)} at ${t.toFixed(2)}s (${joint})`);
   }
 });

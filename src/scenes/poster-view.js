@@ -9,6 +9,8 @@ import { PAINT } from "../render/poster/solids.js";
 import { CREASE, PITCH_LENGTH } from "../sim/geometry.js";
 import { keeperSpot } from "../sim/field.js";
 import { walkInSpot } from "../sim/fielder-motion.js";
+import { celebrating, flowing, idling, keeping, stridesOf } from "./figure-life.js";
+import { wearing } from "../render/rig/cloth.js";
 import { STRIKER_X } from "./batter-pose.js";
 import { ballPast, ballPosition, closeCast, stumpsBroken } from "./close-cast.js";
 import { walkInShare } from "./match-positions.js";
@@ -35,7 +37,7 @@ export function drawPoster(scene, tilt) {
   if (scene.phase !== "rain") {
     for (const one of closeCast(scene))
       if (one.role === "striker") addStriker(people, scene);
-      else if (closeDepth(one.z) > NEAREST) addPerson(people, one, w, fromBowler);
+      else if (closeDepth(one.z) > NEAREST) addPerson(people, one, w, fromBowler, scene.now);
     addFielders(people, scene, w);
     for (const bit of scene.particles) if (!bit.wide) addBit(people, { x: bit.x * w, y: Math.max(0.02, bit.y), z: bit.z });
     addStumps(people, 0, stumpsBroken(scene, 0));
@@ -46,7 +48,7 @@ export function drawPoster(scene, tilt) {
   watchPace("still");
 }
 
-function addPerson(people, one, w, fromBowler) {
+function addPerson(people, one, w, fromBowler, now) {
   const x = one.x * w;
   let joints;
   if (one.rig) {
@@ -61,7 +63,7 @@ function addPerson(people, one, w, fromBowler) {
   }
   addFigure(people, {
     joints,
-    kit: one.kit,
+    kit: wearing(one.kit, one.role, now),
     umpire: one.umpire,
     batter: one.bat,
     bat: one.bat ? joints.bat : null,
@@ -69,28 +71,33 @@ function addPerson(people, one, w, fromBowler) {
   });
 }
 
-const FIELDER_POSES = { idle: "stand", keeper: "ready" };
-
 /** The fielders who can be seen beyond the pitch, and the keeper from the bowler's end. */
 function addFielders(people, scene, w) {
   const { cur, inn } = scene;
   const live = cur?.contactDone ? cur.play?.live : null;
   const kit = scene.kitBowl;
   const spots = live
-    ? live.fielders.filter((f) => f.role === "field").map((f) => ({ ...f.pos, pose: fielderPose(f, live.t, scene.phase) }))
+    ? live.fielders.filter((f) => f.role === "field").map((f) => ({ f, ...f.pos, pose: fielderPose(f, live.t, scene.phase) }))
     : inn.placements.map((p) => ({
         ...walkInSpot(p.pos, walkInShare(scene)),
         pose: scene.phase === "flight" ? "ready" : "stand",
       }));
   const behind = live ? live.fielders[0].pos : keeperSpot(scene.spinner);
   const gathering = live && fielderPose(live.fielders[0], live.t, scene.phase);
-  spots.push({ ...behind, pose: gathering || (scene.phase === "flight" ? "ready" : "stand"), keeper: true });
+  spots.push({ f: live?.fielders[0], ...behind, pose: gathering || "keeper", keeper: true });
   const goal = live ? live.ball.pos : { x: STRIKER_X, z: CREASE };
   spots.forEach((f, i) => {
     if (closeDepth(f.z) < FIELDERS_FROM) return;
-    const pose = FIELDER_POSES[f.pose] ?? f.pose;
     const facing = (Math.atan2((f.x - goal.x) * w, f.z - goal.z) * 180) / Math.PI;
-    const one = { kit: { hair: "#3b2a1e", ...kit, height: 1.82 }, pose, phase: scene.now * 2.4 + i * 0.37 };
+    const own = { kit: { hair: "#3b2a1e", ...kit, height: 1.82 } };
+    const doing =
+      f.pose === "keeper" && f.keeper
+        ? keeping(scene)
+        : f.pose === "celebrate"
+          ? celebrating(scene, f.f, live.t - f.f.stateAt)
+          : { ...idling(scene, i), pose: f.pose === "idle" ? "stand" : f.pose === "keeper" ? "ready" : f.pose };
+    if (f.pose === "run") doing.phase = stridesOf(scene, f.f, own.kit);
+    const one = f.f ? flowing(scene, f.f, { ...own, ...doing }) : { ...own, ...doing };
     const x = f.x * w;
     addFigure(people, {
       joints: standing(figureJoints(one, facing), x, f.z),

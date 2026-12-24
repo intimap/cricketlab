@@ -16,8 +16,9 @@ export const STAND = {
     [0.15, 0, 0],
   ],
   hands: [
-    [-0.26, 0.78, 0.03],
-    [0.26, 0.78, 0.03],
+    // A little bent, as arms hang: dead straight they'd look like a doll's.
+    [-0.25, 0.83, 0.09],
+    [0.25, 0.83, 0.09],
   ],
   // The finer parts (rig/skeleton.js): the head's turn and nod (degrees), each foot pointed past relaxed
   // (degrees), and where the fingers are drawn ([right, up, forward] and how strongly): hanging, they droop.

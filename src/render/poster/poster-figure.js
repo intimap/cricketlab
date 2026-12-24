@@ -1,3 +1,4 @@
+import { dressed } from "../rig/cloth.js";
 import { BUILDS } from "../skins.js";
 import { PAINT, add, colour, mix } from "./solids.js";
 
@@ -19,7 +20,8 @@ const cross = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z
  *        bat? (the way a carried bat points), plain? (far off: the fingers and features left out) }
  */
 export function addFigure(out, one) {
-  const { joints: j, kit, plain } = one;
+  const { kit, plain } = one;
+  const j = dressed(kit, one.joints);
   const size = (kit.height ?? 1.82) / 1.82;
   const stout = 1 + ((BUILDS[kit.build] ?? 1) - 1) * 1.2;
   const r = (m) => m * size;
@@ -29,24 +31,33 @@ export function addFigure(out, one) {
   const skin = colour(kit.skin);
   const kitPaint = (a, ra, b, rb, c, side, wide) => out.add(a, ra, b, rb, PAINT.kit, c, side, wide);
   const { across } = j;
+  const hanging = (part) => j.cloth?.[part] ?? ZERO;
   // The trunk: hips, waist, ribs and shoulders, each wider than it's deep.
   kitPaint(j.hipL, thick(0.098), j.hipR, thick(0.098), pants);
-  kitPaint(mix(j.pelvis, j.chest, 0.12), thick(0.112), mix(j.pelvis, j.chest, 0.7), thick(0.106), shirt, across, 1.62);
-  kitPaint(mix(j.pelvis, j.chest, 0.55), thick(0.105), mix(j.chest, j.neck, 0.55), thick(0.112), shirt, across, 1.62);
-  kitPaint(j.shoulderL, r(0.072), j.shoulderR, r(0.072), shirt);
+  // The shirt hangs loose from the ribs, its tail trailing after him (render/rig/cloth.js).
+  const tail = add(mix(j.pelvis, j.chest, one.umpire ? -0.32 : 0.02), hanging("hem"), 1);
+  kitPaint(tail, thick(0.114), mix(j.pelvis, j.chest, 0.7), thick(0.108), shirt, across, 1.58);
+  kitPaint(mix(j.pelvis, j.chest, 0.55), thick(0.108), mix(j.chest, j.neck, 0.5), thick(0.11), shirt, across, 1.6);
+  // Shoulders sloping down from the neck into the arms.
+  const yoke = add(j.neck, j.chestUp ?? j.up, r(0.002));
+  for (const s of ["L", "R"]) kitPaint(yoke, r(0.071), add(j["shoulder" + s], j.chestUp ?? j.up, r(-0.012)), r(0.058), shirt);
   kitPaint(j.neck, r(0.055), mix(j.neck, j.head, 0.7), r(0.052), skin);
   const padded = one.batter || one.keeper;
   for (const s of ["L", "R"]) {
     const [hip, knee, ankle] = [j["hip" + s], j["knee" + s], j["ankle" + s]];
     kitPaint(hip, thick(0.1), knee, r(0.068), pants);
-    kitPaint(knee, r(0.069), ankle, r(0.052), pants);
+    kitPaint(knee, r(0.069), add(ankle, hanging("leg" + s), 0.8), r(0.058), pants);
     kitPaint(j["heel" + s], r(0.04), j["ball" + s], r(0.042), WHITE);
     if (!plain) kitPaint(j["ball" + s], r(0.04), j["toe" + s], r(0.028), WHITE);
     const [shoulder, elbow, hand, fingers] = [j["shoulder" + s], j["elbow" + s], j["hand" + s], j["fingers" + s]];
-    const cuff = mix(shoulder, elbow, 0.72);
-    kitPaint(shoulder, thick(0.07), cuff, thick(0.062), shirt);
-    kitPaint(cuff, r(0.043), elbow, r(0.041), skin);
-    kitPaint(elbow, r(0.042), hand, r(0.031), skin);
+    // A short sleeve wider at its hem than at the shoulder (an umpire's coat goes to his wrists).
+    const cuff = add(mix(shoulder, elbow, one.umpire ? 1 : 0.7), hanging("sleeve" + s), 0.7);
+    kitPaint(shoulder, thick(0.057), cuff, thick(one.umpire ? 0.05 : 0.061), shirt);
+    kitPaint(mix(shoulder, elbow, 0.6), r(0.045), elbow, r(0.041), skin);
+    // The forearm's swell below the elbow, then lean to the wrist.
+    const swell = mix(elbow, hand, 0.3);
+    kitPaint(elbow, r(0.041), swell, r(0.045), one.umpire ? shirt : skin);
+    kitPaint(swell, r(0.045), hand, r(0.031), one.umpire ? shirt : skin);
     if (padded) kitPaint(hand, r(0.055), mix(hand, fingers, 0.7), r(0.056), one.keeper ? KEEPER_GLOVE : GLOVE);
     else if (!plain) kitPaint(hand, r(0.036), mix(hand, fingers, 0.8), r(0.028), skin);
     if (padded) {

@@ -1,7 +1,7 @@
 import { drawCut, drawLine, fillCircle, fillPolygon } from "../../engine/screen.js";
 import { PAD, PAD_SHADE } from "../kit.js";
 import { drawLimbBands, drawMergedBands } from "./limb-chain.js";
-import { limbBands, shadedDisc, toneFacing, tones } from "./figure-light.js";
+import { limbBands, toneFacing, tones } from "./figure-light.js";
 import { add3, cross3, dot3, length3, mix3, mul3, sub3, unit3, v3 } from "./vec3.js";
 
 /**
@@ -20,19 +20,21 @@ const SIDES = 10;
 const SOLE = "#d8d7cd";
 
 /**
- * The body's proportions, a 16-bit sprite's: a chest broader than the waist (a V from the shoulders), round
- * deltoids, the biceps and forearm swelling either side of a lean elbow, the thigh into a narrower knee and the
- * calf below it, and the trousers loose enough to break over the boot. Radii and offsets in metres.
+ * The body's proportions: a chest a little broader than the waist, shoulders sloping from the neck (the yoke)
+ * into the arms, a shirt with room at the waist and in the sleeve, the biceps and forearm swelling either side of
+ * a lean elbow, the thigh into a narrower knee and the calf below it, and the trousers loose enough to break over
+ * the boot. Radii and offsets in metres.
  */
 const SHAPE = {
-  chest: 1.06,
-  chestDepth: 0.118,
-  waist: -0.012,
-  shoulder: 0.006,
-  deltoid: 0.07,
-  hem: [0.064, 0.114],
-  arm: [0.054, 0.05, 0.034, 0.047, 0.028],
-  sleeve: [0.064, 0.057],
+  chest: 1.0,
+  chestDepth: 0.12,
+  waist: 0.03,
+  shoulder: -0.012,
+  yoke: 0.125,
+  deltoid: 0.057,
+  hem: [0.05, 0.112],
+  arm: [0.05, 0.05, 0.036, 0.045, 0.029],
+  sleeve: [0.057, 0.061],
   leg: [0.086, 0.081, 0.054, 0.06, 0.05],
   padThigh: [0.086, 0.08, 0.06],
 };
@@ -136,14 +138,23 @@ export function trunkShells(s, k, umpire = false) {
   // The collar square to the chest like the shoulders under it (the neck rises from it at its own angle), and
   // above them even when his arms go up over his head and lift them round his neck.
   const hem = umpire ? [-0.13, 0.06, 0.118] : [-0.01, ...shape.hem];
-  const shoulders = at(mix3(s.shoulderL, s.shoulderR, 0.5), chestUp, -0.035);
-  const collar = add3(s.neck, mul3(chestUp, Math.max(0.025 * k, dot3(sub3(shoulders, s.neck), chestUp) + 0.02 * k)));
+  const loose = s.cloth?.hem ?? v3(0, 0, 0);
+  const shoulders = at(mix3(s.shoulderL, s.shoulderR, 0.5), chestUp, -0.042);
+  const collar = add3(s.neck, mul3(chestUp, Math.max(0.045 * k, dot3(sub3(shoulders, s.neck), chestUp) + 0.05 * k)));
   const shirt = rings([
-    [at(s.pelvis, lowUp, hem[0]), hipAcross, lowUp, hipHalf + hem[1] * k, hem[2] * k, hipsAhead],
-    [at(s.pelvis, lowUp, 0.16), add3(hipAcross, across), add3(lowUp, chestUp), hipHalf + shape.waist * k, 0.095 * k, s.facing],
+    [at(add3(s.pelvis, loose), lowUp, hem[0]), hipAcross, lowUp, hipHalf + hem[1] * k, hem[2] * k, hipsAhead],
+    [
+      at(add3(s.pelvis, mul3(loose, 0.3)), lowUp, 0.16),
+      add3(hipAcross, across),
+      add3(lowUp, chestUp),
+      hipHalf + shape.waist * k,
+      0.104 * k,
+      s.facing,
+    ],
     [at(s.chest, chestUp, 0.05), across, chestUp, collarbone * shape.chest, shape.chestDepth * k, s.facing],
     [shoulders, shoulderAcross, chestUp, span + shape.shoulder * k, 0.088 * k, s.facing, true],
-    [collar, shoulderAcross, chestUp, 0.07 * k, 0.06 * k, s.facing],
+    [mix3(shoulders, collar, 0.62), shoulderAcross, chestUp, shape.yoke * k, 0.076 * k, s.facing, true],
+    [collar, shoulderAcross, chestUp, 0.064 * k, 0.058 * k, s.facing],
   ]);
   return { pants: shell(pants, { bottom: true }), shirt: shell(shirt, { top: true }) };
 }
@@ -160,8 +171,9 @@ export function drawTrunk(pen) {
   const shoulders = [s.shoulderL, s.shoulderR].sort((a, b) => far(b) - far(a));
   const square = Math.abs(far(shoulders[0]) - far(shoulders[1])) < 0.05;
   const cap = (p) => {
-    const at = pen.screen(p);
-    shadedDisc(at.x, at.y, Math.max(1, SHAPE.deltoid * pen.thick * pen.ppm), pen.shirt, pen.side);
+    // Down off the top of the joint, so the shoulder slopes into the arm.
+    const at = pen.screen(add3(p, mul3(s.chestUp ?? v3(0, 1, 0), -0.014 * pen.k)));
+    fillCircle(at.x, at.y, Math.max(1, SHAPE.deltoid * pen.thick * pen.ppm), pen.shirt.base);
   };
   if (!square) cap(shoulders[0]);
   // (Too small to see up under it, he goes without.)
@@ -213,8 +225,10 @@ export function drawLeg(pen, side) {
     limb(pen, [top, thigh, knee], SHAPE.padThigh, pen.pants);
     drawPad(pen, hip, knee, ankle, shinFront);
   } else {
-    const calf = add3(mix3(knee, ankle, 0.3), mul3(shinFront, -0.012));
-    limb(pen, [top, thigh, knee, calf, ankle], SHAPE.leg, pen.pants);
+    // The trousers hang loose below the knee (rig/cloth.js).
+    const loose = s.cloth?.[`leg${side}`] ?? v3(0, 0, 0);
+    const calf = add3(add3(mix3(knee, ankle, 0.3), mul3(shinFront, -0.012)), mul3(loose, 0.5));
+    limb(pen, [top, thigh, knee, calf, add3(ankle, mul3(loose, 0.7))], SHAPE.leg, pen.pants);
     crease(pen, hip, knee, ankle, add3(thighFront, shinFront));
   }
   drawBoot(pen, ankle, heel, ball, toe);
@@ -322,7 +336,7 @@ export function drawArm(pen, side, opts = {}) {
     const inner = squareTo(sub3(hand, elbow), sub3(elbow, shoulder));
     const biceps = add3(mix3(shoulder, elbow, 0.42), mul3(inner, 0.006));
     limb(pen, [shoulder, biceps, elbow, mix3(elbow, hand, 0.28), hand], SHAPE.arm, pen.skin);
-    const hem = mix3(shoulder, elbow, 0.7);
+    const hem = add3(mix3(shoulder, elbow, 0.7), mul3(s.cloth?.[`sleeve${side}`] ?? v3(0, 0, 0), 0.5));
     const sleeve = SHAPE.sleeve;
     limb(pen, [shoulder, hem], sleeve, pen.shirt);
     if (pen.ppm >= 28) hemLine(pen, shoulder, hem, sleeve[1]);

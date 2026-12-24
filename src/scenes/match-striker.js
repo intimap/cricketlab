@@ -8,6 +8,7 @@ import {
   closeFromBowlerEnd,
   viewFacing,
 } from "../render/camera.js";
+import { wearing } from "../render/rig/cloth.js";
 import { BATTER_POSES, solveBatterRig, lerpPose, drawBatter, playerKit } from "../render/sprites.js";
 import { STRIKER_X, STRIKER_SCREEN_X, readyPose, strikerStroke, footworkOf, chargeOf } from "./batter-pose.js";
 
@@ -158,7 +159,7 @@ export function strikerNow(scene, placeOf = strikerPlace) {
   // His own look; taller players are drawn bigger. A power swing's bat glows red as it comes down.
   const own = playerKit(scene.kitBat, inn.bat[inn.striker].p);
   const glow = powerGlow(cur, t);
-  const kit = glow > 0 ? { ...own, batGlow: glow } : own;
+  const kit = wearing(glow > 0 ? { ...own, batGlow: glow } : own, "striker", scene.now);
   const place = placeOf(scene, kit, fromBowler, footworkOf(scene, cur, t));
   let pose = readyPose(scene, cur, t);
   if (cur) {

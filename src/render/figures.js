@@ -1,5 +1,8 @@
 import { bodyFor } from "./rig/body.js";
-import { figureSkeleton } from "./rig/figure-poses.js";
+import { figureSkeleton, turned } from "./rig/figure-poses.js";
+import { mixJoints, overOrigin } from "./rig/figure-blend.js";
+import { strideOf } from "./rig/figure-gait.js";
+import { bowlerSkeleton } from "./bowler/bowler-skeleton.js";
 import { drawRigFigure } from "./rig/figure-draw.js";
 
 // The wide view's tiny figures live in tiny-figures.js; older callers import them from here.
@@ -12,21 +15,37 @@ export { setFigureLight } from "./rig/figure-light.js";
 /** Poses seen side-on, facing the way he's going across the screen. */
 const SIDE_ON = new Set(["sprint"]);
 
-/** His joints in the pose `opts` asks for (see drawFigure), turned to face `facing` degrees. */
-export function figureJoints(opts, facing) {
-  const { kit } = opts;
+/**
+ * His joints in the pose `opts` asks for (see drawFigure), turned to face `facing` degrees. A bowler breaking out of
+ * his action (opts.from: { rig, k }, render/bowler-motion.js) is `k` of the way from it, his run-up's way `ahead`.
+ */
+export function figureJoints(opts, facing, ahead = 0) {
+  const { kit, from } = opts;
   const body = bodyFor(kit.height ?? 1.82, kit.build ?? "average");
-  return figureSkeleton(opts.pose, opts.phase ?? 0, body, facing, opts.side ?? 1, opts.tweak);
+  const joints = figureSkeleton(
+    opts.pose,
+    opts.phase ?? 0,
+    body,
+    facing,
+    opts.side ?? 1,
+    opts.tweak,
+    opts.own ?? strideOf(kit),
+    opts.rest,
+  );
+  if (!from) return joints;
+  const { action, arm } = from.rig;
+  const before = overOrigin(bowlerSkeleton(action, kit.height, kit.build), action.pelvis, arm);
+  return { ...joints, ...mixJoints(turned(before, ahead), joints, from.k) };
 }
 
 /**
  * A full-size figure on the shared skeleton (render/rig/), feet at (x, y), `height` pixels tall, facing the
  * camera unless `back` (seen from behind) or a side-on pose.
- * opts: { kit, pose (render/rig/figure-poses.js), phase (a gait's cycles, or 0..1 through a move), umpire?,
+ * opts: { kit, pose (render/rig/figure-poses.js), phase (a gait's strides, 0..1 through a move, else seconds), umpire?,
  *         bat? (a batter: pads, helmet, his bat), keeper?, back?, flip? (a side-on pose facing left),
  *         side? (-1: a dive to his left), lookAt? (a screen point his eyes follow), facing? (degrees: 0 to the
  *         camera, 180 away, -90 facing right on screen; the walk-outs), tweak? (a change to the pose's spec:
- *         render/walk-out-poses.js), headwear? ("bare", "cap", "hat" or "helmet" in place of the usual) }
+ *         render/walk-out-poses.js), rest? (how he stands or celebrates: rig/figure-life.js), headwear? ("bare", "cap", "hat" or "helmet" in place of the usual) }
  */
 export function drawFigure(x, y, height, opts) {
   const kit = opts.kit;
@@ -36,7 +55,7 @@ export function drawFigure(x, y, height, opts) {
   // A batter diving along the pitch is turned a little, so he isn't all foreshortened.
   const turn = opts.pose === "dive" ? 35 : 0;
   const facing = opts.facing ?? (SIDE_ON.has(opts.pose) ? (back !== !!opts.flip ? 90 : -90) : back ? 180 - turn : turn);
-  const skeleton = figureJoints(opts, facing);
+  const skeleton = figureJoints(opts, facing, back ? 180 : 0);
   drawRigFigure(
     skeleton,
     kit,

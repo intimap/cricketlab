@@ -70,10 +70,10 @@ const GRASSY = { green: 0.42, dust: 0, cracked: 0 };
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 const SKY = new Set(["cloud", "sky", "rays", "halo", "sun"]);
 
-/** The inks for a time, a weather, a pitch and a ground (its map's name): { floats (for the shader), named, cloud, soft }. */
-export function inksFor(time, weather = "sunny", pitch = "dust", place = "") {
+/** The inks for a time, a weather, a pitch and a ground (its map's name), from the poster's pots or another look's: { floats (for the shader), named, cloud, soft }. */
+export function inksFor(time, weather = "sunny", pitch = "dust", place = "", pots = PRINTINGS) {
   const w = weatherOf(weather);
-  const named = Object.fromEntries(Object.entries(PRINTINGS[time] ?? PRINTINGS.midday).map(([k, h]) => [k, rgb(h)]));
+  const named = Object.fromEntries(Object.entries(pots[time] ?? pots.midday).map(([k, h]) => [k, rgb(h)]));
   for (const [k, h] of Object.entries(PLACES[place] ?? {}))
     named[k] = mix(named[k], rgb(h), (SKY.has(k) ? LOCAL_SKY : LOCAL)[time] ?? 1);
   if (time === "evening" && DUSKS[place]) [named.sky, named.rays, named.cloud] = DUSKS[place].map(rgb);

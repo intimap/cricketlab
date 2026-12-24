@@ -12,6 +12,8 @@ import { PARKLANDS_MAP } from "../src/render/venue/parklands-map.js";
 import { GROUNDS, GROUND_CHOICES } from "../src/render/grounds.js";
 import { tvPinhole, tvWideCamera } from "../src/render/venue/venue-cameras.js";
 import { GATE_GAP, gateOf } from "../src/render/venue/venue-map.js";
+import { rawInksFor } from "../src/render/raw/raw-inks.js";
+import { rawFor } from "../src/engine/raw-ui.js";
 import { inkFor } from "../src/engine/print.js";
 import { COLORS } from "../src/engine/screen.js";
 import { TEAMS, TEAM_IDS } from "../src/sim/team-list.js";
@@ -25,6 +27,17 @@ function printed(fromBowler, p) {
   const at = (row) => m[row] * p.x + m[4 + row] * p.y + m[8 + row] * p.z + m[12 + row];
   return { x: 320 + (320 * at(0)) / at(3), y: 180 - (180 * at(1)) / at(3) };
 }
+
+test("the Y2K look has a colour for every ink at every time of day, and for each of the game's own greens and golds", () => {
+  for (const time of ["midday", "afternoon", "evening", "night"]) {
+    const { floats } = rawInksFor(time, "overcast", "green");
+    assert.equal(floats.length, INKS.length * 3);
+    assert.ok(floats.every((v) => v >= 0 && v <= 1));
+  }
+  for (const name of ["green", "cream", "gold", "gold2", "red", "grey", "dim", "blue", "mint"])
+    assert.notEqual(rawFor(COLORS[name]), COLORS[name], name);
+  assert.equal(rawFor("#123456"), "#123456");
+});
 
 test("the poster draws the pitch exactly where the game's markers go", () => {
   try {

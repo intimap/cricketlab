@@ -4,7 +4,8 @@ import { capsuleArray, depthTarget, depthTexture, faceArray } from "./poster-buf
 import { buildScenery, groundOf } from "./poster-ground.js";
 import { POSTER_LENS, cameraMatrix, closePinhole, lightMatrix, unit } from "./lens.js";
 import { MID_PITCH } from "../../sim/geometry.js";
-import * as shaders from "./shaders.js";
+import * as inked from "./shaders.js";
+import * as raw from "../raw/raw-shaders.js";
 
 /**
  * The poster look's printer, on the graphics card. For the close view, whose camera stands still, the scenery is
@@ -25,9 +26,10 @@ const FAR = { close: 95, moving: 135 };
 const ABOVE = 120;
 const PEOPLE = 1408;
 
-/** How finely it's printed: "full", or "light" for a slower machine. */
+/** How finely it's printed: "full", or "light" for a slower machine; or "raw", another look altogether (render/raw/). */
 const QUALITY = {
   full: { w: 1280, h: 720, shadows: 2048, round: 16, rings: 3, waists: 4 },
+  raw: { w: 426, h: 240, shadows: 512, round: 7, rings: 1, waists: 1, samples: 0, melting: 1, raw: true },
   light: { w: 800, h: 450, shadows: 1024, round: 10, rings: 2, waists: 2 },
 };
 
@@ -65,6 +67,8 @@ class Poster {
     canvas.width = q.w;
     canvas.height = q.h;
     canvas.addEventListener("webglcontextlost", () => (this.lost = true));
+    canvas.pixelated = !!q.raw;
+    const shaders = q.raw ? { ...inked, ...raw } : inked;
     const make = (vs, fs) => program(gl, vs, fs);
     this.programs = {
       scenery: make(shaders.SOLID_VERTEX, shaders.SCENERY_FRAGMENT),
@@ -125,7 +129,7 @@ class Poster {
     ]) {
       const r = gl.createRenderbuffer();
       gl.bindRenderbuffer(gl.RENDERBUFFER, r);
-      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, SAMPLES, format, q.w, q.h);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, q.samples ?? SAMPLES, format, q.w, q.h);
       gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, r);
     }
     return (this.smooth = f);
@@ -226,7 +230,8 @@ class Poster {
   solid(p) {
     p.use();
     p.tex("shapes", 5, this.shapes);
-    p.i("melting", p === this.programs.depth ? 1 : 2);
+    p.i("melting", p === this.programs.depth ? 1 : (this.q.melting ?? 2));
+    if (this.q.raw) p.f("snap", p === this.programs.depth ? 0 : this.q.w / 2, this.q.h / 2);
     return p;
   }
 

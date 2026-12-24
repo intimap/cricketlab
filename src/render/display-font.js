@@ -1,4 +1,4 @@
-import { ctx, fillRect, printed } from "../engine/screen.js";
+import { ctx, fillRect, printed, rawNow } from "../engine/screen.js";
 import { HEAVY, letteringReady, lineWidth, setLine, sizeForCaps } from "../engine/lettering.js";
 import { GLYPHS, GLYPH_ROWS, SPACE_CELLS } from "./display-glyphs.js";
 
@@ -29,6 +29,20 @@ export const DISPLAY_PALETTES = {
   // Creams, for neutral news (END OF OVER, the replay tag).
   cream: { top: "#fffaf0", line: "#d8cfb4", low: "#f0e4c0", base: "#c2b48c", edge: "#1f1a10" },
 };
+
+/** The same in the Y2K look: polished metal, each with the sky in its top half and a dark horizon under it. */
+const CHROME = {
+  title: { top: "#c4dcff", line: "#ffffff", low: "#3c68c8", base: "#a8c8ff", edge: "#040a24" },
+  four: { top: "#a0f0ff", line: "#ffffff", low: "#0a80d8", base: "#7ce4ff", edge: "#02122e" },
+  six: { top: "#ffa0f0", line: "#ffffff", low: "#b020d0", base: "#ff90f0", edge: "#1c0430" },
+  out: { top: "#ffb0a0", line: "#ffffff", low: "#e01830", base: "#ff8878", edge: "#2a0208" },
+  lbw: { top: "#e4ecff", line: "#ffffff", low: "#7c90c0", base: "#d0dcf8", edge: "#0a1024" },
+  notOut: { top: "#e0ffa0", line: "#ffffff", low: "#5cb800", base: "#ccff78", edge: "#0c2000" },
+  gold: { top: "#ffe0a0", line: "#ffffff", low: "#f07800", base: "#ffcc70", edge: "#2a0e00" },
+  cream: { top: "#e4ecff", line: "#ffffff", low: "#7c90c0", base: "#d0dcf8", edge: "#0a1024" },
+};
+/** How far the Y2K look's letters lean, as a share of their height. */
+const LEAN = 0.26;
 
 /** The palette for a banner's text colour (engine/screen.js COLORS), so a banner keeps its colour in this font. */
 const PALETTE_OF = {
@@ -127,8 +141,11 @@ export function drawDisplayText(text, x, y, { scale = 4, palette = "title", alig
     const w = posterWidth(text, scale);
     return drawPosterText(text.toUpperCase(), align === "center" ? x - w / 2 : align === "right" ? x - w : x, y, scale, palette);
   }
-  const p = typeof palette === "string" ? DISPLAY_PALETTES[palette] : palette;
+  const chrome = rawNow();
+  const p = typeof palette === "string" ? (chrome ? CHROME : DISPLAY_PALETTES)[palette] : palette;
   const s = Math.max(1, Math.round(scale));
+  // Each row a little further right than the one below it.
+  const lean = (r) => (chrome ? Math.round((GLYPH_ROWS / 2 - r) * s * LEAN) : 0);
   const { width, ink } = gridOf(text);
   const left = Math.round(align === "center" ? x - ((width + 2) * s) / 2 : align === "right" ? x - (width + 2) * s : x);
   const top = Math.round(y);
@@ -138,7 +155,7 @@ export function drawDisplayText(text, x, y, { scale = 4, palette = "title", alig
     for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (inked(r - 1 + dr, c - 1 + dc)) return true;
     return false;
   };
-  const edge = (r, start, n) => fillRect(left + start * s, top + r * s, n * s, s, p.edge);
+  const edge = (r, start, n) => fillRect(left + start * s + lean(r - 1), top + r * s, n * s, s, p.edge);
   runs(GLYPH_ROWS + 2, width + 2, near, (r, start, n) => {
     edge(r, start, n);
     edge(r + 1, start, n);
@@ -146,7 +163,7 @@ export function drawDisplayText(text, x, y, { scale = 4, palette = "title", alig
   // The fill, row by row: the top colour, the line across, the lower colour, the base.
   const line = Math.max(1, Math.round(s / 3));
   runs(GLYPH_ROWS, width, inked, (r, start, n) => {
-    const px = left + (start + 1) * s;
+    const px = left + (start + 1) * s + lean(r);
     const py = top + (r + 1) * s;
     fillRect(px, py, n * s, s, r < LINE_ROW ? p.top : r === BASE_ROW ? p.base : p.low);
     if (r === LINE_ROW) fillRect(px, py, n * s, line, p.line);

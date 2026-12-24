@@ -1,6 +1,7 @@
 // The game draws into a fixed 640x360 offscreen canvas, which is scaled up
 // (pixelated) onto the visible canvas once per frame, or through the CRT pass (engine/crt.js).
 import { createCrt, crtEnabled, throughGlass } from "./crt.js";
+import { rawFor, rawPanel } from "./raw-ui.js";
 import { inkFor, overprint, printPanel, smoothEllipse, smoothLine, smoothPolygon, smoothRing } from "./print.js";
 
 export const WIDTH = 640;
@@ -100,6 +101,14 @@ export function setPrinted(on, most = 3) {
 /** Is what's drawn now being printed? (Not on a scratch canvas: those are pixel art.) */
 export const printed = () => fine > 1 && ctx === bufferCtx;
 
+let raw = false;
+/** The Y2K look's panels and colours (engine/raw-ui.js), from the next thing drawn. */
+export const setRaw = (on) => (raw = on);
+/** Is what's drawn now in it? (Not on a scratch canvas.) */
+export const rawNow = () => raw && ctx === bufferCtx;
+/** A colour as the look that's on shows it. */
+export const shown = (color) => (printed() ? inkFor(color) : rawNow() ? rawFor(color) : color);
+
 /** Whether the picture is going through the CRT pass right now. */
 const crtShowing = () => !!crt && crtEnabled();
 
@@ -176,7 +185,7 @@ export const underlaid = () => under !== null;
 function lay(g, w, h) {
   if (under) {
     const { canvas, a, d, e, f } = under;
-    g.imageSmoothingEnabled = true;
+    g.imageSmoothingEnabled = !canvas.pixelated;
     // Shaken or zoomed, it's drawn still first, so no edge of it shows a gap.
     if (a !== 1 || e || f) g.drawImage(canvas, 0, 0, w, h);
     g.drawImage(canvas, (e * w) / WIDTH, (f * h) / HEIGHT, w * a, h * d);
@@ -214,7 +223,7 @@ export function toGameCoords(event) {
 }
 
 export function fillRect(x, y, w, h, color) {
-  ctx.fillStyle = printed() ? inkFor(color) : color;
+  ctx.fillStyle = shown(color);
   ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 }
 
@@ -225,7 +234,7 @@ export function plot(x, y, color) {
 /** Pixel line drawn as a run of size x size squares. */
 export function drawLine(x0, y0, x1, y1, size, color) {
   if (printed()) return smoothLine(ctx, x0, y0, x1, y1, size, inkFor(color));
-  ctx.fillStyle = color;
+  ctx.fillStyle = shown(color);
   const steps = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
   const half = Math.floor(size / 2);
   for (let i = 0; i <= steps; i++) {
@@ -237,7 +246,7 @@ export function drawLine(x0, y0, x1, y1, size, color) {
 
 export function fillCircle(cx, cy, radius, color) {
   if (printed()) return smoothEllipse(ctx, cx, cy, radius, radius, inkFor(color));
-  ctx.fillStyle = color;
+  ctx.fillStyle = shown(color);
   const r = Math.max(0.5, radius);
   for (let dy = -Math.ceil(r); dy <= Math.ceil(r); dy++) {
     const half = Math.floor(Math.sqrt(Math.max(0, r * r - dy * dy)));
@@ -248,7 +257,7 @@ export function fillCircle(cx, cy, radius, color) {
 
 export function fillEllipse(cx, cy, rx, ry, color) {
   if (printed()) return smoothEllipse(ctx, cx, cy, rx, ry, inkFor(color));
-  ctx.fillStyle = color;
+  ctx.fillStyle = shown(color);
   for (let dy = -Math.ceil(ry); dy <= Math.ceil(ry); dy++) {
     const k = 1 - (dy * dy) / (ry * ry || 1);
     if (k < 0) continue;
@@ -260,7 +269,7 @@ export function fillEllipse(cx, cy, rx, ry, color) {
 /** Scanline fill of a polygon given as [{x, y}], snapped to the pixel grid. */
 export function fillPolygon(points, color) {
   if (printed()) return smoothPolygon(ctx, points, inkFor(color));
-  ctx.fillStyle = color;
+  ctx.fillStyle = shown(color);
   const ys = points.map((p) => p.y);
   const top = Math.round(Math.min(...ys));
   const bottom = Math.round(Math.max(...ys));
@@ -283,7 +292,7 @@ export function fillPolygon(points, color) {
 
 export function strokeEllipse(cx, cy, rx, ry, color) {
   if (printed()) return smoothRing(ctx, cx, cy, rx, ry, inkFor(color));
-  ctx.fillStyle = color;
+  ctx.fillStyle = shown(color);
   const steps = Math.ceil((rx + ry) * 3);
   for (let i = 0; i < steps; i++) {
     const a = (i / steps) * Math.PI * 2;
@@ -294,6 +303,7 @@ export function strokeEllipse(cx, cy, rx, ry, color) {
 /** Framed box: gold border, black inner line, filled body. */
 export function drawPanel(x, y, w, h, fill = COLORS.green, border = COLORS.gold) {
   if (printed()) return printPanel(ctx, x, y, w, h, inkFor(fill), inkFor(border));
+  if (rawNow()) return rawPanel(ctx, Math.round(x), Math.round(y), Math.round(w), Math.round(h), rawFor(fill));
   fillRect(x, y, w, h, border);
   fillRect(x + 1, y + 1, w - 2, h - 2, COLORS.black);
   fillRect(x + 2, y + 2, w - 4, h - 4, fill);

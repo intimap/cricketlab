@@ -2,8 +2,9 @@ import { load, save } from "../engine/storage.js";
 import { createPoster } from "../render/poster/poster.js";
 import { canBuild } from "../render/poster/poster-ground.js";
 import { inksFor } from "../render/poster/inks.js";
+import { rawInksFor } from "../render/raw/raw-inks.js";
 import { effectsSetting } from "./effects-auto.js";
-import { posterFailed, posterWanted } from "./look-setting.js";
+import { posterFailed, posterWanted, rawWanted } from "./look-setting.js";
 import { raining } from "./match-light.js";
 import { bowlingEnd } from "./venue-view.js";
 
@@ -17,6 +18,7 @@ let press = null;
 
 /** "light" on SIMPLE effects, or where AUTO has found the full print too slow (watchPace). */
 function quality() {
+  if (rawWanted()) return "raw";
   const setting = effectsSetting();
   if (setting === "auto") return load("posterAuto", "full");
   return setting === "full" ? "full" : "light";
@@ -41,13 +43,15 @@ export function posterOn(scene) {
   return posterWanted() && canBuild(map) && !!pressFor(map);
 }
 
+const inksNow = (...light) => (rawWanted() ? rawInksFor(...light) : inksFor(...light));
+
 /** A view of a map's ground with nothing going on: at `time`, on a fresh `pitch`, in fair weather. */
 export const viewFor = (map, { time, pitch }) => ({
   key: `cover ${time} ${pitch}`,
   time,
   rough: [],
   cracks: pitch === "cracked",
-  inks: inksFor(time, "sunny", pitch, map.name),
+  inks: inksNow(time, "sunny", pitch, map.name),
 });
 
 /** What the printer needs to know about the ground, the light and the camera's end. */
@@ -62,7 +66,7 @@ export function viewOf(scene, fromBowler) {
   const type = pitch.type.id ?? scene.cfg.pitch;
   // Rain has stopped play: the covers are on.
   const covered = scene.phase === "rain";
-  const key = [time, weather, fromBowler, turned, type, covered, ...rough.map((r) => r.strength)].join();
+  const key = [rawWanted(), time, weather, fromBowler, turned, type, covered, ...rough.map((r) => r.strength)].join();
   if (lastView?.key !== key)
     lastView = {
       key,
@@ -73,7 +77,7 @@ export function viewOf(scene, fromBowler) {
       rough,
       cracks: type === "cracked",
       covered,
-      inks: inksFor(time, weather, type, scene.ground.venue.name),
+      inks: inksNow(time, weather, type, scene.ground.venue.name),
     };
   const wet = raining(scene) ? scene.now : 0;
   // A replay fills the frame: there's no scoreboard over its foot.

@@ -9,7 +9,7 @@ import { directWide } from "./wide-director.js";
 /**
  * The match scene's side of a ground built from a map (render/venue/): which end the bowling is from (the
  * views turn with it each over), the close and wide backgrounds for the moment, and the live score on the
- * ground's scoreboard. Grounds made from paintings fall straight through to their single pictures.
+ * ground's scoreboard.
  */
 
 /** Milliseconds a frame spent drawing a venue's views ahead of need (render/venue/venue-build.js). */
@@ -18,7 +18,7 @@ const WORK_MS = 6;
 /** A ground built from a map's art for the scene, relit from its own light (the same at every effects level). */
 export function venueArt(scene, pitch) {
   const ground = scene.ground;
-  return ground.venue ? venueGround(ground, scene.game.images, pitch, scene.lightBase, { ballKind: scene.ballKind }) : null;
+  return venueGround(ground, scene.game.images, pitch, scene.lightBase, { ballKind: scene.ballKind });
 }
 
 /**
@@ -55,7 +55,7 @@ export function venueWants(scene) {
     ["wide", end],
   ];
   if (scene.view === "wide") close.reverse();
-  const gate = scene.ground?.venue && gateOf(scene.ground.venue) ? [["gate", 0]] : [];
+  const gate = gateOf(scene.ground.venue) ? [["gate", 0]] : [];
   // A walk-out wants its gate camera straight after what's on screen (its fielders' shot gives it the time).
   if (scene.phase === "walkout") return [close[0], ...gate, close[1], ["close", far ^ 1], ["wide", end ^ 1]];
   return [...close, ["close", far ^ 1], ["wide", end ^ 1], ["near", end], ["near", end ^ 1], ["side", end], ...gate];
@@ -63,17 +63,12 @@ export function venueWants(scene) {
 
 /** The close view's background canvas (drawn 24 px up). */
 export function closeArt(scene) {
-  const art = scene.groundArt;
-  return art.closeFor ? art.closeFor(closeFar(scene)) : art.close;
+  return scene.groundArt.closeFor(closeFar(scene));
 }
 
-/** The wide view's background: a painting, or the venue's picture through the camera's window. */
+/** The wide view's background: the venue's picture through the camera's window. */
 export function drawWideArt(scene) {
   const art = scene.groundArt;
-  if (!art.wideFor) {
-    ctx.drawImage(art.wide, 0, 0, WIDTH, HEIGHT);
-    return;
-  }
   const end = bowlingEnd(scene);
   const v = wideViewNow();
   const w = WIDTH / v.zoom;
@@ -121,7 +116,7 @@ export function drawGroundScoreboard(board, inn) {
     else drawText(score, Math.round(mid - textWidth(score) / 2), y, { color: board.top, shadow: null });
     return;
   }
-  // A bigger face (a venue's, close up) spaces its two lines out; the painted ones keep theirs.
+  // A bigger face (close up) spaces its two lines out.
   const gap = board.h > 22 ? Math.round((board.h - 18) / 3) : 0;
   line(inn.batTeam.abbr, `${inn.runs}/${inn.wkts}`, board.y + 1 + gap, board.top);
   if (inn.target !== null) line(inn.bowlTeam.abbr, String(inn.target - 1), board.y + 11 + gap * 2, board.bottom);

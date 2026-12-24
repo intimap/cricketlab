@@ -11,7 +11,7 @@ import { resultEntry, boardFor, BOARD_PATTERN } from "../src/sim/leaderboard.js"
 import { fitsBox } from "../src/render/booth.js";
 
 const newTest = (seed, human = "bat") =>
-  new Match(australia(), england(), "green", 0, new Rng(seed), human, { test: true, ground: "lords" });
+  new Match(australia(), england(), "green", 0, new Rng(seed), human, { test: true, ground: "abbeyfield" });
 
 /** Play the current innings out on the computer. */
 function playInnings(m) {
@@ -19,7 +19,7 @@ function playInnings(m) {
 }
 
 test("a Test day is 90 overs less the rain, with lunch, tea and stumps", () => {
-  const clock = new TestClock(new Rng(3), "lords");
+  const clock = new TestClock(new Rng(3), "abbeyfield");
   const quota = clock.quota;
   assert.equal(quota, DAY_OVERS - clock.lostToday);
   const breaks = [];
@@ -30,7 +30,7 @@ test("a Test day is 90 overs less the rain, with lunch, tea and stumps", () => {
 });
 
 test("the clock runs out after five days", () => {
-  const clock = new TestClock(new Rng(5), "theG");
+  const clock = new TestClock(new Rng(5), "ironbark");
   for (let i = 0; i < TEST_DAYS * DAY_OVERS && !clock.finished; i++) clock.overBowled();
   assert.ok(clock.finished);
   assert.equal(clock.oversLeft, 0);
@@ -126,7 +126,7 @@ test("weather is rolled for limited-overs games, and rain cuts the overs", () =>
   let cut = 0;
   for (let seed = 1; seed <= 80; seed++) {
     const m = createMatch(
-      { format: "match", mode: "bat", pitch: "green", overs: 50, ground: "lords", team: "AUS", opponent: "ENG" },
+      { format: "match", mode: "bat", pitch: "green", overs: 50, ground: "abbeyfield", team: "AUS", opponent: "ENG" },
       new Rng(seed),
     );
     assert.ok(WEATHER[m.weather.id]);
@@ -137,15 +137,15 @@ test("weather is rolled for limited-overs games, and rain cuts the overs", () =>
       assert.ok(m.overs >= 25 && m.overs < 50);
     }
   }
-  assert.ok(cut > 0, "no rain in 80 games at Lord's");
-  const short = createMatch({ format: "match", mode: "bat", pitch: "green", overs: 5, ground: "lords" }, new Rng(1));
+  assert.ok(cut > 0, "no rain in 80 games at Abbeyfield");
+  const short = createMatch({ format: "match", mode: "bat", pitch: "green", overs: 5, ground: "abbeyfield" }, new Rng(1));
   assert.equal(short.overs, 5);
 });
 
 test("a showery day often stays showery", () => {
   const rng = new Rng(23);
   let same = 0;
-  for (let i = 0; i < 200; i++) if (rollWeather(rng, "lords", { id: "rain" }).id === "rain") same++;
+  for (let i = 0; i < 200; i++) if (rollWeather(rng, "abbeyfield", { id: "rain" }).id === "rain") same++;
   assert.ok(same > 110, `${same}`);
 });
 

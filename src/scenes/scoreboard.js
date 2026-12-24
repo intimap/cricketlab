@@ -175,7 +175,7 @@ export class ScoreboardScene {
   }
 
   draw() {
-    ctx.drawImage(this.game.images.wide, 0, 0, WIDTH, HEIGHT);
+    ctx.drawImage(this.game.images["menu-backdrop"], 0, 0, WIDTH, HEIGHT);
     fillRect(0, 0, WIDTH, HEIGHT, "rgba(6,18,10,0.72)");
     drawDisplayText("HIGH SCORES", WIDTH / 2, 8, { scale: 4, palette: "title", align: "center" });
     drawText(boardTitle(this.cfg), WIDTH / 2, 50, { align: "center", ...TEXT.body });

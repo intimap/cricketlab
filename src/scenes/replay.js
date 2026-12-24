@@ -240,12 +240,12 @@ export function replayAngle(scene) {
   return scene.closeEnd === "bat" ? "FROM BEHIND THE BOWLER" : "FROM BEHIND THE BATTER";
 }
 
-/** The wide camera's window pulled in towards the ball (grounds whose camera can zoom: render/camera.js). */
+/** The wide camera's window pulled in towards the ball (render/camera.js). */
 function onTheBall(scene, f) {
   const v = f.wideView;
-  const cam = scene.ground.wide?.camera;
+  const cam = scene.ground.wide.camera;
   const ball = f.cur.play?.live?.ball;
-  if (!cam?.project || !ball) return v;
+  if (!ball) return v;
   const p = cam.project(ball.pos.x * viewFacing(), ball.pos.y, ball.pos.z);
   const zoom = Math.min(3, Math.max(1.6, v.zoom * 1.5));
   const cx = v.cx + (p.x - v.cx) * 0.7;

@@ -28,18 +28,3 @@ export const HOME_GROUND_IDS = Object.values(HOME_GROUNDS).map((h) => h.id);
 
 /** A team's home ground id, or null. */
 export const homeGroundOf = (team) => HOME_GROUNDS[team]?.id ?? null;
-
-/** Each home ground into GROUNDS, made from a map-built ground (`base`: the setup they share) and the TV camera. */
-export function addHomeGrounds(grounds, base, close, wideCamera) {
-  for (const { id, map, pitch } of Object.values(HOME_GROUNDS))
-    grounds[id] = {
-      ...base,
-      hidden: false,
-      name: map.name,
-      ends: map.ends,
-      venue: map,
-      close: { ...close },
-      wide: { camera: wideCamera },
-      ...(pitch ? { defaultPitch: pitch } : {}),
-    };
-}

@@ -13,7 +13,7 @@ import { drawSpeechBubble } from "../render/hud.js";
 import { nonStrikerDepth, bowlerState, walkInShare, runnerSpot } from "./match-positions.js";
 import { setShadowCast } from "../render/sprites.js";
 import { shadowSlope } from "../render/lighting.js";
-import { drawWideArt, drawWideBoard, drawGroundScoreboard } from "./venue-view.js";
+import { drawWideArt, drawWideBoard } from "./venue-view.js";
 import { drawSideStumps } from "../render/side-stumps.js";
 import { TEXT } from "../render/text-styles.js";
 import { fieldJog } from "./team-walk-out.js";
@@ -100,7 +100,6 @@ export function drawWide(scene) {
   const w = viewFacing();
   setShadowCast(casts.length === 1 ? shadowSlope(projectWide, 0, MID_PITCH, 1.8, 13, { ...casts[0], x: casts[0].x * w }) : null);
   const inn = scene.inn;
-  if (scene.ground.wide.scoreboard) drawGroundScoreboard(scene.ground.wide.scoreboard, inn);
   drawWideBoard(scene);
   const cur = scene.cur;
   const live = cur?.play?.live;

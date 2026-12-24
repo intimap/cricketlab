@@ -152,7 +152,7 @@ Each computer batter has a hidden weakness (loose outside off, a compulsive hook
 
 ```
 index.html            page shell
-assets/               venue art: each ground's layers for the close and wide views, wide perimeters, the MCG stadium
+assets/               the few images: layers painted over the map-built grounds (venues/), the clouds and the menus' backdrop
 src/
   main.js             boot, asset loading, game loop, scene switching
   assets.js           every image the game loads, by id
@@ -288,16 +288,14 @@ src/
     commentary-pack/  the commentary pack's factual ball calls (v1/ball_calls.json)
   render/             drawing, no game rules in here
     camera.js         projections for the close (either end) and wide views
-    stadium-camera.js the MCG stadium image's measured wide projection
-    grounds.js        grounds as data: stripe layout, colours, pitch looks, which paintings to use
+    grounds.js        grounds as data: each one's map, name and ends, the square's colours, pitch looks
     home-grounds.js   each team's home ground (built from its map), and the pitch it usually has
-    ground.js         the layer compositor: builds each view's background from a ground's data
-    ground-paint.js   the compositor's kit: pitch sizes, colour helpers, noise, scenery layers, cracks
+    ground.js         the close view's field: outfield, pitch, creases and far stumps through the close camera
+    ground-paint.js   the ground painter's kit: pitch sizes, colour helpers, noise, clouds, cracks
     near-stumps.js    the stumps behind the batter in the close view, upright or broken, drawn through the close camera
     side-stumps.js    the stumps through the side-on replay camera, standing or knocked back
     walk-out.js       a batter walking out: through the gate camera, and the caption with his name and a stat
     walk-out-poses.js the walk-outs' batters: gloves and helmet on as he walks, jogging in, the out batter's raised bat or bowed head
-    stadium-ground.js a ground built round a stadium image (the MCG's wide view)
     poster/           the POSTER look: every view from solid shapes in flat inks (WebGL2)
       poster.js         the printer: the close view's scenery printed once and kept (`draw`), a moving camera's afresh (`drawMoving`)
       lens.js           its camera, in camera.js's terms (setCloseLens), so markers land where it draws
@@ -581,23 +579,11 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   (`node tools/weather-report.mjs`); the scene's side in `scenes/match-test.js`. Rain stopping play in `sim/rain.js`
   and `scenes/match-rain.js`; how each weather looks in `render/weather-look.js`; when the light changes in
   `scenes/match-light.js`.
-- **Ground art:** Parklands has no images: it's drawn from a map (see "Making a ground from a map"
-  below), and the City Bowl (a stadium), Bayside Oval (on the foreshore, with a climate of its own in `sim/weather.js`)
-  and each team's home ground (`src/render/home-grounds.js`; choosing your team on the menu takes you there) are drawn
-  the same way, and these are the grounds on the menu (`ON_MENU` in `src/render/grounds.js`; the others
-  still work and come back by adding them there). The other grounds' images live in `assets/` (layer art in `assets/close/`), listed by id in `src/assets.js`;
-  grounds pick their layers in `src/render/grounds.js` (`hidden: true` keeps a ground off the menu; The Oval is
-  hidden for now). `tools/art/make_scenery.py` regenerates the
-  Parklands close-view layers. `python3 tools/art/make_lords.py` regenerates Lord's six close/wide scenery layers
-  (requires Pillow). `python3 tools/art/make_scg.py` regenerates SCG’s six close/wide layers, with seating
-  tight to the advertising boards (also Pillow). `python3 tools/art/make_lakshmi.py` generates Lakshmi Bluff’s
-  eight Himalayan scenery layers; selecting this ground defaults the pitch to DUST BOWL. `tools/art/make_theg.py` makes The G's close-view layers (in `assets/theg/close/`). `python3 tools/art/make_perimeters.py` generates the five wrapping wide-view rims (the MCG's wide view is its stadium image),
-  reading the boundary ellipse from `src/render/camera.js`. Each ground selects a `wide.perimeter` asset;
-  these layers leave the playing area transparent and keep the full boundary above the HUD. The rim
-  curves around the far side too, with the original pavilion, Media Centre and scoreboard artwork
-  preserved at its existing coordinates. The generator reuses the Lord's and SCG pavilion helpers.
-  The camera uses the same ellipse for fielders, ball positions and inverse field-placement coordinates; the world
-  boundary stays 66 m. A ground with `light` set picks that light on the menu when chosen.
+- **Ground art:** every ground is drawn from a map, with no images needed (see "Making a ground from a map" below):
+  Parklands, the City Bowl (a stadium), Bayside Oval (on the foreshore, with a climate of its own in `sim/weather.js`)
+  and each team's home ground (`src/render/home-grounds.js`; choosing your team on the menu takes you there).
+  `src/render/grounds.js` lists them. The images in `assets/`, listed by id in `src/assets.js`, are the clouds,
+  Bayside's painted-over layers and `menu-backdrop.png` (Parklands from the TV camera, behind the menus).
 - **Commentary voices:** `tools/fetch-voices.sh` downloads Kitten, Piper (British) and Kokoro, the CMU dictionary
   and onnxruntime-web into `tools/voice-test/models/` (not in git; needs python3 with onnx, onnxruntime and numpy),
   then `tools/pack-voice.py` gzips the game's set into `voice/` (Piper int8, about 20 MB in parts under 14 MB).
@@ -737,10 +723,8 @@ the bowling each over. To make another ground this way:
    (`venue-landmarks.js`; the home grounds' maps show them) and `palm` trees
    (`venue-parts.js` lists what each takes). A new kind goes in `venue-parts.js`, and in `venue-light.js`
    `castersOf` if it should throw a shadow.
-2. **Add the ground** (a team's home ground: an entry in `HOME_GROUNDS`, `src/render/home-grounds.js`, does
-   this part) to `src/render/grounds.js` as Parklands (new) is (`parklandsNew`, which signing off
-   copies over Parklands): `venue: <MAP>`, its `ends`, and
-   `wide: { camera: tvWideCamera() }`, and put it in `ON_MENU`; its commentary lines as a `venue` case in
+2. **Add the ground**: a team's home ground is an entry in `HOME_GROUNDS` (`src/render/home-grounds.js`); any other
+   goes in `GROUNDS` (`src/render/grounds.js`) as `fromMap(<MAP>)`, which puts it on the menu. Then its commentary lines as a `venue` case in
    `sim/lines/scene.json` (and the case in `sim/situations.js`), and its weather in `sim/weather.js` if it has its own.
 3. **Look at it**: `node tools/ground-sheet.mjs <dir> <ground> [white|red] [weather] [lights]` (with the
    page served on port 8000) draws every view, end and time of day on one sheet, and says how long each
@@ -763,9 +747,3 @@ the bowling each over. To make another ground this way:
    snapped to a palette, with a before-and-after preview (leave off `--install` to look first; `--remove`
    takes it out again). Painted layers are relit with the rest; one painted before the map changed is left
    out until it's repainted. Keep them under 3 MB a ground (a fully painted ground, every view, is about 2 MB).
-
-### The MCG (off the menu)
-
-Its wide view is one stadium image (`assets/theg/wide/afternoon-stadium.png`) seen through a camera measured to it
-(`render/stadium-camera.js`), with the field, ring and pitch drawn through the same projection
-(`render/stadium-ground.js`). Add `theG` to `ON_MENU` in `render/grounds.js` to play it.

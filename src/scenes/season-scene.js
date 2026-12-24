@@ -108,7 +108,7 @@ export class SeasonScene {
   }
 
   draw() {
-    ctx.drawImage(this.game.images.wide, 0, 0, WIDTH, HEIGHT);
+    ctx.drawImage(this.game.images["menu-backdrop"], 0, 0, WIDTH, HEIGHT);
     fillRect(0, 0, WIDTH, HEIGHT, "rgba(6,18,10,0.7)");
     drawDisplayText("SEASON", WIDTH / 2, 8, { scale: 4, palette: "title", align: "center" });
     if (this.page === "results") return this.drawResults();

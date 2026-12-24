@@ -17,7 +17,7 @@ import { PAL } from "../src/render/venue/venue-materials.js";
 import { GROUNDS } from "../src/render/grounds.js";
 import { LIGHTS } from "../src/render/light.js";
 
-const ground = GROUNDS.parklandsNew;
+const ground = GROUNDS.parklands;
 const pitch = { type: { id: "green" }, wear: 0, roughPatches: [] };
 const same = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
 const pixel = (pic, x, y) => Array.from(pic.rgba.slice((y * pic.w + x) * 4, (y * pic.w + x) * 4 + 3));
@@ -199,15 +199,7 @@ test("the grounds' painted layers exist, fit their maps, and stay under 3 MB a g
   }
 });
 
-test("signed off: Parklands (new) has taken over the old Parklands' id and name; the map-built grounds are the menu", async () => {
-  const { signOffParklands } = await import("../src/render/grounds.js");
-  const grounds = { ...GROUNDS };
-  signOffParklands(grounds);
-  assert.equal(grounds.parklands.venue, PARKLANDS_MAP);
-  assert.equal(grounds.parklands.name, GROUNDS.parklands.name);
-  assert.ok(grounds.parklandsNew.hidden);
-  assert.ok(!grounds.parklands.hidden);
-  // Signed off: Parklands is the one built from the map, and the menu offers the grounds built from maps.
+test("Parklands comes first on the menu and is where a new player starts", async () => {
   const { GROUND_CHOICES, DEFAULT_GROUND } = await import("../src/render/grounds.js");
   assert.equal(GROUNDS.parklands.venue, PARKLANDS_MAP);
   assert.equal(GROUNDS.parklands.name, "PARKLANDS OVAL");

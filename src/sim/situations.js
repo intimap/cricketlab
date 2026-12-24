@@ -210,10 +210,6 @@ export const SITUATIONS = {
   // --- The ground, the weather, the intervals, the rain, the umpire and the wrap-up (scene.json). ---
   venue: {
     cases: [
-      "theG",
-      "lords",
-      "scg",
-      "lakshmi",
       "parklands",
       "cityBowl",
       "bayside",

@@ -38,9 +38,7 @@ class Game {
     drawText("LOADING...", WIDTH / 2, HEIGHT / 2, { align: "center" });
     present();
 
-    const assets = await loadAssets(loadImage);
-    const close = assets["ground-close"];
-    this.images = { ...assets, close, wide: assets["ground-wide"] };
+    this.images = await loadAssets(loadImage);
     this.menu = new Menu(this);
     warmScores();
     // Voice left on last time: load it in the background (the files are kept by the browser).

@@ -279,7 +279,7 @@ function boardRect(map, view, end) {
 
 /**
  * A venue ground's art for the match scene, drawn as each view and end is first needed:
- *   closeFor(far)        the close view's canvas looking at end `far` (drawn 24 px up, like the paintings)
+ *   closeFor(far)        the close view's canvas looking at end `far` (drawn 24 px up, like the match's)
  *   wideFor(end)         the TV camera's whole-ground frame at 2x, for the bowling end
  *   nearFor(end)         the middle of it at 3x (HI_REGION), or null until it's been drawn
  *   sideFor(end)         the side-on camera's frame at 2x, or null until it's been drawn

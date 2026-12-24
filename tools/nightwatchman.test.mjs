@@ -9,7 +9,7 @@ import { australia, england } from "../src/sim/teams.js";
 test("a nightwatchman goes in ahead of the top order, and the order keeps every player once", () => {
   let seen = 0;
   for (let seed = 1; seed <= 12; seed++) {
-    const m = new Match(australia(), england(), "green", 0, new Rng(seed), "bat", { test: true, ground: "lords" });
+    const m = new Match(australia(), england(), "green", 0, new Rng(seed), "bat", { test: true, ground: "abbeyfield" });
     for (;;) {
       while (!m.inn.isOver) {
         const before = m.inn.bat.map((b) => b.p.name);

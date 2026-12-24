@@ -11,7 +11,7 @@ import { GROUNDS } from "./grounds.js";
  */
 
 /** Written in capitals whatever's round them. */
-const ACRONYMS = ["LBW", "DRS", "TV", "T20", "ODI", "MCG", "SCG", "OK", "DJ", "KG", "BK", "DDS", "UK", "NZ", "SA", "WI", "SL"];
+const ACRONYMS = ["LBW", "DRS", "TV", "T20", "ODI", "OK", "DJ", "KG", "BK", "DDS", "UK", "NZ", "SA", "WI", "SL"];
 /** Proper words that aren't anyone's name here. */
 const ALWAYS = [
   ..."MELBOURNE SYDNEY LONDON AUSTRALIAN ENGLISH INDIAN PAKISTANI KIWI KIWIS AUSSIE AUSSIES ASHES".split(" "),

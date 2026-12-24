@@ -76,10 +76,6 @@ export const NO_WEATHER = { swing: 1, seam: 1, pace: 1, bounce: 1, turn: 1, wear
 
 /** How likely each weather is at a ground (by ground id), out of the total. */
 const CLIMATES = {
-  lords: { sunny: 3, overcast: 4, humid: 1, hot: 1, rain: 3 },
-  lakshmi: { sunny: 3, overcast: 3, humid: 1, hot: 1, rain: 2 },
-  theG: { sunny: 4, overcast: 2, humid: 1, hot: 3, rain: 1 },
-  scg: { sunny: 4, overcast: 1, humid: 3, hot: 2, rain: 1 },
   // By the water: fewer hot days, more grey and close ones, so the ball swings more often.
   bayside: { sunny: 3, overcast: 3, humid: 3, hot: 1, rain: 1 },
   // The home grounds (render/home-grounds.js), each with its country's weather.

@@ -244,7 +244,7 @@ export class Menu {
   }
 
   draw() {
-    ctx.drawImage(this.game.images.wide, 0, 0, WIDTH, HEIGHT);
+    ctx.drawImage(this.game.images["menu-backdrop"], 0, 0, WIDTH, HEIGHT);
     fillRect(0, 0, WIDTH, HEIGHT, "rgba(6,18,10,0.55)");
     const bob = Math.round(Math.sin(this.t * 2) * 2);
     drawDisplayText("BITWICKET", WIDTH / 2, 12 + bob, { scale: 6, palette: "title", align: "center" });

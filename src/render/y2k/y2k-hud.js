@@ -1,6 +1,7 @@
 import { WIDTH, HEIGHT, ctx } from "../../engine/screen.js";
 import { drawText, textWidth, wrapText } from "../../engine/text.js";
 import { TEXT } from "../text-styles.js";
+import { changed, glide, opened, settle, spring } from "./y2k-motion.js";
 import { drawCells } from "./y2k-parts.js";
 
 /**
@@ -75,6 +76,25 @@ const enamel = (y, h, color) => {
   ctx.fill();
 };
 
+/** How long (s) a figure takes to roll over to a new one. */
+const ROLL = 0.32;
+
+/** Words in a window (x, y, w, h) that roll up out of it when they change, lit for a moment: `draw(words, dy)`. */
+function rolling(key, words, x, y, w, h, draw) {
+  const { t, was } = changed(key, words);
+  if (t > ROLL * 3) return draw(words, 0);
+  const k = settle(t, ROLL);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  ctx.fillStyle = `rgba(255,150,40,${0.75 * (1 - t / (ROLL * 3))})`;
+  ctx.fillRect(x, y, w, h);
+  if (k < 1) draw(was, -h * k);
+  draw(words, h * (1 - k));
+  ctx.restore();
+}
+
 /** The score, top right: the side on its own colour, the score in metal, the overs beneath. */
 export function drawY2kScore(inn, x, y, w, h) {
   ctx.save();
@@ -89,7 +109,9 @@ export function drawY2kScore(inn, x, y, w, h) {
   const middle = x + 41 + (w - 41) / 2;
   // Plain bright figures: metal is hard to read at a glance this small.
   const scale = textWidth(score, 2) > w - 50 ? 1.6 : 2;
-  drawText(score, middle, y + 5 + (2 - scale) * 4, { align: "center", ...TEXT.value, ...TEXT.overPlay, scale });
+  rolling(`score ${inn.batTeam.abbr}`, score, x + 42, y + 1, w - 43, 20, (words, dy) =>
+    drawText(words, middle, y + 5 + (2 - scale) * 4 + dy, { align: "center", ...TEXT.value, ...TEXT.overPlay, scale }),
+  );
   const more = inn.target !== null ? `  T ${inn.target}` : "";
   drawText(`OV ${inn.oversText}${more}`, middle, y + 23, { align: "center", ...TEXT.highlight });
 }
@@ -139,8 +161,16 @@ export function drawY2kStriker(x, y, w) {
 /** The over's balls as lit studs, right-aligned as render/over-balls.js lays them out. */
 export function drawY2kBalls(entries, x, y, step) {
   ctx.save();
+  // The ball just bowled drops in.
+  const bowled = entries.filter(Boolean).length;
+  const news = changed("over's balls", entries.join());
   entries.forEach((label, i) => {
     const [cx, cy] = [x + i * step + 7.5, y + 3];
+    const grown = i === bowled - 1 && news.t < 0.4 ? 2.2 - 1.2 * spring(news.t, 0.4) : 1;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(grown, grown);
+    ctx.translate(-cx, -cy);
     const big = label === "4" || label === "6";
     const extra = label === "WD" || label === "NB";
     const color = !label
@@ -186,12 +216,14 @@ export function drawY2kBalls(entries, x, y, step) {
       drawText(label, 0, -3.5, { align: "center", ...TEXT.value, shadow: null });
       ctx.restore();
     } else if (label) drawText(label, cx, y - 0.4, { align: "center", ...TEXT.value, shadow: null });
+    ctx.restore();
   });
   ctx.restore();
 }
 
 /** Bat against ball, top left: a needle on two rows of cells, orange to the bat's end and red to the ball's. */
-export function drawY2kPressure({ x, top, w, h, balance, atBat, atBall, pulse, tag }) {
+export function drawY2kPressure({ x, top, w, h, balance: now, atBat, atBall, pulse, tag }) {
+  const balance = glide("pressure", now, { rate: 5 });
   ctx.save();
   const edge = atBat ? ORANGE : atBall ? RED : RIM;
   glass(x, top, w, h, 0, 7, edge);
@@ -317,57 +349,4 @@ export function drawY2kRadar(cx, cy, rx, ry, blips) {
     ctx.globalAlpha = 1;
   }
   ctx.restore();
-}
-
-/** How fast (km/h) fills the speed gun's cells. */
-const FLAT_OUT = 160;
-
-/** The speed gun: the figure in metal, a row of cells like a rev counter's, and what the ball did under it. */
-export function drawY2kSpeed(kmh, lines, x, y, w, h) {
-  ctx.save();
-  glass(x, y, w, h, 7, 0);
-  ctx.fillStyle = ORANGE;
-  ctx.fillRect(x + 1, y + h, w - 1, 1.6);
-  ctx.restore();
-  drawText(`${kmh} KM/H`, x + w / 2 + 2, y + 3, { align: "center", ...TEXT.highlight, scale: 2 });
-  drawCells(x + 9, y + 19, w - 16, 4, Math.max(0.04, (kmh - 40) / (FLAT_OUT - 40)), {
-    cells: 18,
-    color: kmh > 140 ? RED : kmh > 110 ? AMBER : LIME,
-  });
-  lines.forEach((line, i) => drawText(line, x + w / 2 + 2, y + 26 + i * 9, { align: "center", ...TEXT.body }));
-}
-
-/** What someone in the middle says: a lit caption with its tail on him. */
-export function drawY2kSaying(text, x, y) {
-  const lines = wrapText(text, 28, "field");
-  const w = Math.max(...lines.map((l) => textWidth(l, 1, "field"))) + 18;
-  const h = lines.length * 9 + 6;
-  const left = Math.max(3, Math.min(WIDTH - w - 3, x - w / 2));
-  const top = Math.max(3, y - h - 6);
-  const tail = Math.max(left + 12, Math.min(left + w - 14, x));
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(left + 5, top);
-  ctx.lineTo(left + w, top);
-  ctx.lineTo(left + w - 5, top + h);
-  ctx.lineTo(tail + 4, top + h);
-  ctx.lineTo(tail, top + h + 5);
-  ctx.lineTo(tail - 4, top + h);
-  ctx.lineTo(left, top + h);
-  ctx.closePath();
-  ctx.fillStyle = down(top, h, [
-    [0, "rgba(240,246,255,0.96)"],
-    [0.5, "rgba(206,220,246,0.94)"],
-    [0.52, "rgba(182,200,236,0.94)"],
-    [1, "rgba(226,236,255,0.95)"],
-  ]);
-  ctx.fill();
-  ctx.strokeStyle = NAVY;
-  ctx.lineWidth = 0.8;
-  ctx.stroke();
-  leaning(left + 1.5, top + 1, 6, h - 2, 4.6, 3);
-  ctx.fillStyle = ORANGE;
-  ctx.fill();
-  ctx.restore();
-  lines.forEach((line, i) => drawText(line, left + 11, top + 3.5 + i * 9, { color: NAVY, shadow: null, font: "field" }));
 }

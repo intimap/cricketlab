@@ -176,6 +176,45 @@ function standing(x, z, angle) {
   };
 }
 
+/** How long (s) he goes round his little habits at his mark. */
+const HABITS = 7;
+/** 0 before `a` and after `b`, 1 between, eased over half a second. */
+const spell = (t, a, b) => smooth(clamp((t - a) / 0.5)) * (1 - smooth(clamp((t - b + 0.5) / 0.5)));
+
+/**
+ * At his mark at `now` (s), before he runs in: he shines the ball on his trousers, brings it up in both hands to set his
+ * grip, then lets his arms hang and rocks on his feet. `pose`: him standing there.
+ */
+function waiting(pose, now) {
+  const t = ((now % HABITS) + HABITS) % HABITS;
+  const shine = spell(t, 0.2, 3);
+  const grip = spell(t, 3.1, 5.4);
+  const rub = Math.sin(t * 13) * 0.07 * shine;
+  const rock = Math.sin((t * 4 * Math.PI) / HABITS);
+  const { hand } = pose.arm;
+  const { frontHand } = pose;
+  return {
+    ...pose,
+    pelvis: { ...pose.pelvis, x: pose.pelvis.x + 0.025 * rock },
+    shoulders: 7 * shine + 2 * rock,
+    pitch: pose.pitch + 5 * shine + 3 * grip,
+    curl: pose.curl + 6 * grip + 4 * shine,
+    frontHand: {
+      r: frontHand.r + 0.2 * grip,
+      up: frontHand.up + 0.27 * grip,
+      fwd: frontHand.fwd + 0.22 * grip,
+    },
+    arm: {
+      ...pose.arm,
+      hand: {
+        r: hand.r + 0.06 * shine - 0.1 * grip,
+        up: hand.up - 0.12 * shine + rub + 0.13 * grip,
+        fwd: hand.fwd - 0.02 * shine + 0.12 * grip,
+      },
+    },
+  };
+}
+
 /** Blend two poses (k = 0 is a, 1 is b): every number eased across. */
 function blend(a, b, k) {
   const mix = (x, y) =>
@@ -186,9 +225,10 @@ function blend(a, b, k) {
 
 /**
  * The pose at `tr` seconds from release for bowling style `id`. `runTime`: how long the run-up is before the
- * take-off (s; his mark is that far back). Before the run starts he stands at his mark.
+ * take-off (s; his mark is that far back). Before the run starts he stands at his mark, with his habits if `now` (s, any
+ * steady clock) is given.
  */
-export function bowlerAction(id, tr, runTime) {
+export function bowlerAction(id, tr, runTime, now = null) {
   const keys = keysOf(id);
   const takeoff = keys.times[0];
   const last = keys.times[keys.times.length - 1];
@@ -202,7 +242,10 @@ export function bowlerAction(id, tr, runTime) {
   let pose = gait(id, keys, tau, runTime);
   if (tr > takeoff) pose = blend(pose, keyed(keys, tr), smooth((tr - takeoff) / BLEND));
   const fromStart = runTime - tau;
-  if (fromStart < START) pose = blend(standing(0, pose.pelvis.z, pose.arm.angle), pose, smooth(clamp(fromStart / START)));
+  if (fromStart < START) {
+    const still = standing(0, pose.pelvis.z, pose.arm.angle);
+    pose = blend(now === null ? still : waiting(still, now), pose, smooth(clamp(fromStart / START)));
+  }
   return pose;
 }
 

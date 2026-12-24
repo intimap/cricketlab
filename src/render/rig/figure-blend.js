@@ -28,12 +28,12 @@ export function eased(key, now, one) {
   if (one.side < 0) spec = mirrorSpec(spec);
   const last = seen.get(key);
   const going = last && now >= last.now && now - last.now < GAP;
-  const same = going && last.pose === one.pose;
+  const same = going && last.pose === one.pose && last.rest === one.rest;
   const from = same ? last.from : going ? last.shown : null;
   const since = same ? last.since : now;
   const k = from ? (now - since) / (one.ease ?? EASE) : 1;
   const shown = k < 1 ? mixSpecs(whole(from), whole(spec), k * k * (3 - 2 * k)) : spec;
-  seen.set(key, { now, pose: one.pose, from: k < 1 ? from : null, since, shown });
+  seen.set(key, { now, pose: one.pose, rest: one.rest, from: k < 1 ? from : null, since, shown });
   return { ...one, side: 1, tweak: () => shown };
 }
 

@@ -1,6 +1,7 @@
-import { WIDTH, COLORS } from "../../engine/screen.js";
+import { WIDTH, COLORS, ctx } from "../../engine/screen.js";
 import { drawText, textWidth, wrapText } from "../../engine/text.js";
 import { TEXT } from "../text-styles.js";
+import { comingIn, glide, opened } from "./y2k-motion.js";
 import { drawBox, drawCells, drawSlab } from "./y2k-parts.js";
 
 /** The Y2K look's lists of choices: the title page's buttons, and the settings pages' closer rows. */
@@ -21,15 +22,18 @@ function drawValue(value, x, y, on, now, align = "left") {
 export function drawTitleRows(rows, sel, isButton, blurb, now) {
   const [x, w, h, step] = [22, 268, 19, 23];
   const top = 304 - rows.length * step;
-  rows.forEach(([key, label, value], i) => {
+  const t = opened("title rows");
+  const row = ([key, label, value], i) => {
     const on = i === sel;
-    const [left, y] = [x + (on ? 10 : 0) - i * 3 + rows.length * 3, top + i * step];
+    // The one picked slides out from the rest.
+    const [left, y] = [x + glide(`title ${i}`, on ? 10 : 0, { rate: 18 }) - i * 3 + rows.length * 3, top + i * step];
     drawSlab(left, y, w, h, on);
     if (isButton(key))
       return void drawText(value, left + w / 2, y + 6, { align: "center", color: on ? COLORS.white : COLORS.cream });
     drawText(label, left + 16, y + 6, { color: on ? COLORS.white : COLORS.dim });
     drawValue(value, left + w / 2 + 28, y + 6, on, now, "center");
-  });
+  };
+  rows.forEach((one, i) => comingIn(ctx, t, i * 2, () => row(one, i), -60));
   wrapText(blurb, 62).forEach((line, i) => drawText(line, 26, 310 + i * 10, { ...TEXT.body, outline: COLORS.shade }));
 }
 
@@ -40,15 +44,21 @@ export function drawSettingRows(rows, sel, isButton, { x, y, w, now, name }) {
   const step = 17;
   const settings = rows.filter(([key]) => !isButton(key));
   drawBox(x, y, w, 20 + settings.length * step + 3, name);
-  settings.forEach(([, label, value], i) => {
+  const t = opened(`rows ${name}`);
+  // The light slides from one row to the next.
+  if (sel < settings.length) drawSlab(x + 5, y + 19 + glide(`picked ${name}`, sel, { rate: 22 }) * step, w - 10, step - 2, true);
+  const row = ([, label, value], i) => {
     const on = i === sel;
     const ry = y + 19 + i * step;
-    if (on) drawSlab(x + 5, ry, w - 10, step - 2, true);
     drawText(label, x + 16, ry + 4, { color: on ? COLORS.white : COLORS.dim });
     drawValue(value, x + 110, ry + 4, on, now);
     if (LEVELS[value])
-      drawCells(x + w - 76, ry + 4, 56, 7, LEVELS[value] / 3, { cells: 3, color: on ? COLORS.white : "#5fe0ff" });
-  });
+      drawCells(x + w - 76, ry + 4, 56, 7, glide(`level ${name} ${i}`, LEVELS[value] / 3), {
+        cells: 3,
+        color: on ? COLORS.white : "#5fe0ff",
+      });
+  };
+  settings.forEach((one, i) => comingIn(ctx, t, i, () => row(one, i)));
   const foot = y + 20 + settings.length * step + 8;
   const buttons = rows.slice(settings.length);
   const each = w / buttons.length;

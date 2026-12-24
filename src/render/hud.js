@@ -10,7 +10,8 @@ import { drawPanelTitle } from "./panel-title.js";
 import { skinned } from "../engine/print.js";
 import { drawY2kCard } from "./y2k/y2k-card.js";
 import { drawY2kMoment } from "./y2k/y2k-moments.js";
-import { drawY2kRadar, drawY2kSaying, drawY2kScore } from "./y2k/y2k-hud.js";
+import { drawY2kSaying } from "./y2k/y2k-callouts.js";
+import { drawY2kRadar, drawY2kScore } from "./y2k/y2k-hud.js";
 
 /** The announcements' size in the display font (px a cell): letters as tall as the captions' were. */
 const ANNOUNCE_SCALE = 3;

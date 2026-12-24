@@ -1,3 +1,4 @@
+import { livelySeats } from "./y2k-crowd-shader.js";
 import { CLOTH } from "./y2k-cloth.js";
 import { FLARES, FLARE_VERTEX } from "./y2k-flares.js";
 import { MODEL_SURFACE } from "./y2k-model-shader.js";
@@ -52,7 +53,7 @@ vec3 hazed(vec3 c, vec3 at) {
 }`;
 
 /** People in the seats show from further off than in the poster, or a stadium looks empty. */
-const FULL_SEATS = SURFACE.replace("smoothstep(0.3, 0.62,", "smoothstep(1.0, 2.6,");
+const FULL_SEATS = livelySeats(SURFACE).replace("smoothstep(0.3, 0.62,", "smoothstep(1.0, 2.6,");
 
 const LIT = `
   vec3 lit, shaded, n = facing(normal); int paint = int(ink.w + 0.5);
@@ -120,6 +121,7 @@ void main() {
 }`;
 
 /** The players' models (y2k-models.js), lit the same way, with the shade their sheets hold in the hollows. */
+export { CROWD_VERTEX } from "./y2k-crowd-shader.js";
 export { MODEL_VERTEX } from "./y2k-model-shader.js";
 export const MODEL_FRAGMENT = `
 in vec3 world; in vec3 normal; out vec4 colour; uniform float push;

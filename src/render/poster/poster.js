@@ -90,6 +90,8 @@ class Poster {
     };
     if (q.y2k) {
       this.models = this.people.models = new Models(gl);
+      this.programs.crowd = make(shaders.CROWD_VERTEX, shaders.MOVING_FRAGMENT);
+      this.programs.crowdDepth = make(shaders.CROWD_VERTEX, shaders.DEPTH_FRAGMENT);
       this.programs.models = make(shaders.MODEL_VERTEX, shaders.MODEL_FRAGMENT);
       this.programs.modelsDepth = make(shaders.MODEL_VERTEX, shaders.DEPTH_FRAGMENT);
     }
@@ -131,6 +133,7 @@ class Poster {
     this.faces = { vao: faceArray(gl, scenery.faces), corners: scenery.corners };
     const { capsules } = scenery;
     if (this.extras) this.extras.seats = seatsIn(map, capsules, scenery.seats);
+    this.extras?.raise(scenery, parts?.fans);
     const still = capsules.data.subarray(0, capsules.count * CAPSULE_FLOATS);
     this.still = { ...capsuleArray(gl, capsuleMesh(9, 2), still, gl.STATIC_DRAW), count: capsules.count };
     this.stillPlain = { ...capsuleArray(gl, capsuleMesh(6, 1), still, gl.STATIC_DRAW), count: capsules.count };
@@ -230,6 +233,22 @@ class Poster {
 
   printScenery(p, view, matrix, capsules) {
     const { gl } = this;
+    this.telling(p, view, matrix);
+    p.i("kind", 0);
+    gl.bindVertexArray(this.faces.vao);
+    gl.drawArrays(gl.TRIANGLES, 0, this.faces.corners);
+    this.drawCapsules(p, capsules, capsules.count);
+  }
+
+  /** The people watching, who are never still: over the scenery, as they're the only part of it that moves. */
+  printCrowd(view, matrix) {
+    const { crowd, moving } = this.programs;
+    const now = view.crowd ?? { clock: performance.now() / 1000, excited: 0.06, wave: [0, 0] };
+    this.extras?.drawCrowd((p) => this.telling(p, view, matrix), crowd, moving, now);
+  }
+
+  /** Tell a program that draws the ground about the view, the light and the state of the pitch. */
+  telling(p, view, matrix) {
     this.solid(p);
     this.printing(p, view);
     p.m("view", matrix);
@@ -251,11 +270,7 @@ class Poster {
     const way = view.turned ? -1 : 1;
     p.f("shore", Math.sin(a) * way, Math.cos(a) * way, shore?.sand ?? 0, shore?.sea ?? 0);
     p.f("paved", paved ? 1 : 0);
-    if (view.moving) p.f("cutaway", view.above ? this.cutaway : 0);
-    p.i("kind", 0);
-    gl.bindVertexArray(this.faces.vao);
-    gl.drawArrays(gl.TRIANGLES, 0, this.faces.corners);
-    this.drawCapsules(p, capsules, capsules.count);
+    p.f("cutaway", view.moving && view.above ? this.cutaway : 0);
   }
 
   /** Start on a program that draws solid shapes. Always with the shapes' texture, which it mustn't be without. */
@@ -298,6 +313,12 @@ class Poster {
     gl.bindVertexArray(this.faces.vao);
     gl.drawArrays(gl.TRIANGLES, 0, this.faces.corners);
     this.drawCapsules(depth, this.stillPlain, this.stillPlain.count);
+    const told = (p) => {
+      this.solid(p);
+      p.m("view", this.groundView);
+      p.f("turned", view.turned ? -1 : 1);
+    };
+    this.extras?.drawCrowd(told, this.programs.crowdDepth, depth);
   }
 
   /** Send this frame's players over, and print their shadows: `half` m each way round `centre`. */
@@ -412,8 +433,10 @@ class Poster {
     lay.m("lightView", this.lightView);
     this.fullscreen();
     gl.depthFunc(gl.LEQUAL);
+    const matrix = cameraMatrix(view.camera, -tilt);
+    this.printCrowd(view, matrix);
     if (marks) this.layMarks(marks);
-    this.printPeople(view, cameraMatrix(view.camera, -tilt));
+    this.printPeople(view, matrix);
     return this.pull({ ...view, tilt });
   }
 
@@ -433,6 +456,7 @@ class Poster {
     gl.clear(gl.DEPTH_BUFFER_BIT);
     this.printSky(view, 0, 360);
     this.printScenery(this.programs.moving, view, matrix, view.near ? this.still : this.stillPlain);
+    this.printCrowd(view, matrix);
     this.printPeople(view, matrix);
     gl.disable(gl.SCISSOR_TEST);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.smooth);

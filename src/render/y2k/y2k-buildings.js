@@ -2,6 +2,7 @@ import { frame } from "../venue/venue-geometry.js";
 import { at, glass } from "../poster/scenery.js";
 import { MID_PITCH } from "../../sim/geometry.js";
 import { PAINT, colour } from "../poster/solids.js";
+import { seatFan } from "./y2k-crowd.js";
 import { modelFile } from "./y2k-files.js";
 
 /**
@@ -17,17 +18,6 @@ const GABLE = 8;
 const TOWER = 5;
 /** A stand this wide or more has a gable in the middle of its roof. */
 const LONG = 26;
-
-/** Who's in the crowd: how they sit (a seat's people, and those on a bank), and the colours they come in. */
-const SITTING = ["fanSits", "fanHat", "fanSits", "fanClaps", "fanHat", "fanCheers"];
-const LOUNGING = ["fanSits", "fanHat", "fanStands", "fanSits", "fanClaps", "fanJumps"];
-const STANDING = new Set(["fanStands", "fanJumps"]);
-const SHIRTS = ["#efe8d4", "#c8433a", "#2f6fb0", "#f2c230", "#3a8a4a", "#e6e6ea", "#d88a5a", "#2a3346", "#7fb2d8", "#8a3a5c"].map(
-  colour,
-);
-const SKINS = ["#e2ab86", "#c98f68", "#a06a44", "#734628", "#f0c4a4"].map(colour);
-const HAIRS = ["#2a1c14", "#1a1412", "#5a3a22", "#a87c44", "#8a8a88"].map(colour);
-const LEGS = ["#2e3c5a", "#4a4038", "#8a8070", "#23252c"].map(colour);
 
 const own = (rgb) => [PAINT.kit, rgb];
 
@@ -71,22 +61,9 @@ export function buildingsFor(map) {
   /** Only what's behind the front is as deep as the building: what stands out from it keeps its size. */
   const back = (z, k) => (z > 0 ? z * k : z);
 
-  /** One of the crowd at plan point `p`, `y` up, facing the middle. */
-  const person = (s, p, y, grass) => {
-    const any = (list) => list[Math.floor(s.dice() * list.length)];
-    const way = (Math.atan2(-p.x, -p.z) * 180) / Math.PI + (s.dice() - 0.5) * 30;
-    const wears = { shirt: any(SHIRTS), skin: any(SKINS), hair: any(HAIRS), legs: any(LEGS), team: any(SHIRTS) };
-    const tall = 0.98 + s.dice() * 0.2;
-    const inks = extras.paints.map((name) => own(wears[name] ?? STEEL));
-    const pose = any(grass ? LOUNGING : SITTING);
-    // On the grass there's no seat: they sit down on it.
-    const foot = grass && !STANDING.has(pose) ? y - 0.3 : y;
-    put(s, pose, frame(p, way), 0, (x, up, z) => [x * 1.12, foot + up * tall, z], 0, inks);
-    s.seats.push({ x: p.x, y: y + 1, z: p.z + MID_PITCH });
-  };
-
   return {
-    person,
+    person: seatFan,
+    fans: { meshes, paints: extras.paints },
     sightscreen(s, p, c, way, usual) {
       usual(s, p, c, way);
       // Its pale frame, on wheels.

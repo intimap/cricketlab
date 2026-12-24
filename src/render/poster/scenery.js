@@ -17,6 +17,9 @@ export class Scenery {
   /** Where a look's own people sit: { x, y, z } in the world. */
   seats = [];
   seed = 1;
+  /** A look's own crowd (render/y2k/y2k-crowd.js), and the slopes of seats, kept apart if its people move. */
+  fans = [];
+  slopes = this.faces;
   /** How much fuller the seats are than each part asks for. */
   packed = 1;
   /** A look's own way of drawing somebody in the crowd, if it has one. */
@@ -35,7 +38,8 @@ export class Scenery {
     // Facing the middle of the ground, whichever way its corners were given (the shader turns it to the camera).
     const inward = -a[0] * n[0] + (6 - a[1]) * n[1] - (a[2] - MID_PITCH) * n[2] < 0 ? -1 : 1;
     n = n.map((k) => (k / l) * inward);
-    for (const p of [a, b, c, a, c, d]) this.faces.push(...p, ...n, ...rgb, paint);
+    const into = paint === PAINT.seats ? this.slopes : this.faces;
+    for (const p of [a, b, c, a, c, d]) into.push(...p, ...n, ...rgb, paint);
   }
 
   /** A box, its front's middle at plan point `c`, facing `bearing`. */

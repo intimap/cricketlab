@@ -1,3 +1,4 @@
+import { raising } from "./reactions.js";
 import { teamWalkDue, startTeamWalk } from "./team-walk-out.js";
 import { activeWicketSide } from "./bowling-side.js";
 import { bowlingGeometry, armOf } from "../sim/bowling-side.js";
@@ -301,6 +302,8 @@ export function flashEye(scene, { before, after }) {
 export function afterDuration(scene) {
   const rec = scene.cur?.done?.rec;
   if (!rec) return 1;
+  // (Time for a batter who's reached fifty to raise his bat.)
+  if (raising(scene, scene.cur.play?.striker)) return 3.4;
   return rec.wicket ? WICKET_PAUSE : rec.boundary ? 2 : 1;
 }
 

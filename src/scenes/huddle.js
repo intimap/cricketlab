@@ -1,4 +1,5 @@
 import { viewFacing } from "../render/camera.js";
+import { MID_PITCH } from "../sim/geometry.js";
 import { bowlerState } from "./match-positions.js";
 
 /**
@@ -22,6 +23,12 @@ export function heroOf(live, how) {
   return live.fielders[idx] ?? live.fielders.find((f) => f.role === "bowler");
 }
 
+/**
+ * The way he turns as they come to him, from `at` (the world), and so where a camera on him wants to be: back towards the
+ * middle, the crowd behind him, or down the ground if he's in it. In radians.
+ */
+export const turnedTo = (at) => (Math.hypot(at.x, at.z - MID_PITCH) > 14 ? Math.atan2(-at.x, MID_PITCH - at.z) : 0.4);
+
 /** Move them on `dt` s. */
 export function gatherRound(scene, dt) {
   const { cur, phaseT } = scene;
@@ -31,6 +38,7 @@ export function gatherRound(scene, dt) {
   const w = viewFacing();
   const bowler = hero.role === "bowler" ? bowlerState(scene) : null;
   const centre = bowler ? { x: bowler.x * w, z: bowler.z } : { x: hero.pos.x, z: hero.pos.z };
+  hero.hailed = turnedTo({ x: centre.x * w, z: centre.z });
   const coming = live.fielders.filter((f) => f.state === "celebrate" && f !== hero);
   if (bowler) step(hero, centre, dt, 7);
   // Each takes the side of the ring he comes from, the angles then shared out evenly.

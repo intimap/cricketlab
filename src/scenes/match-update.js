@@ -1,3 +1,4 @@
+import { heroCamera } from "./hero-camera.js";
 import { gatherRound } from "./huddle.js";
 import { updateVoice } from "./commentary-voice.js";
 import { keys } from "../engine/input.js";
@@ -141,6 +142,7 @@ export function updateMatch(scene, dt) {
       break;
   }
 
+  scene.camera = scene.phase === "replay" ? null : heroCamera(scene);
   tapeFrame(scene);
   stepEffects(scene, dt);
 }

@@ -138,11 +138,12 @@ const BOARDS = ["#1c2a42", "#ececE6", "#c43a32", "#1c2a42", "#e8be3c", "#2c6e48"
 );
 
 /** `packed`: how full the seats are; `parts`: a look's own builders for some kinds of part (given the usual one last);
- * `more(scenery, map)` adds what only one look has. The ground from its map: { faces, corners, capsules }, the way it lies when the bowling is from end 0. */
+ * `more(scenery, map)` adds what only one look has. The ground from its map: { faces, corners, capsules, seats, and `fans` and `slopes` if they move }, the way it lies when the bowling is from end 0. */
 export function buildScenery(map, { packed = 1, parts = {}, more } = {}) {
   const s = new Scenery();
   s.packed = packed;
   s.own = parts.person ?? null;
+  if (s.own) s.slopes = [];
   const wide = map.parts.some((p) => p.kind === "shore" || p.kind === "ridge") ? SHEET.horizon : SHEET.trees;
   // The turf, one sheet: the shader draws the mowing, the pitch and its lines on it, and any beach and sea.
   s.quad([-wide, 0, -wide], [wide, 0, -wide], [wide, 0, wide], [-wide, 0, wide], PAINT.turf);
@@ -164,7 +165,9 @@ export function buildScenery(map, { packed = 1, parts = {}, more } = {}) {
   });
   if (gate) for (const side of [-gap, gap]) s.post(polar(start + side, radius), 0.09, height + 0.25, 0.09, PAINT.paper);
   more?.(s, map);
-  return { faces: new Float32Array(s.faces), corners: s.faces.length / CORNER_FLOATS, capsules: s.capsules, seats: s.seats };
+  const { capsules, seats, fans } = s;
+  const slopes = s.own ? new Float32Array(s.slopes) : null;
+  return { faces: new Float32Array(s.faces), corners: s.faces.length / CORNER_FLOATS, capsules, seats, fans, slopes };
 }
 
 /** What the turf's sheet is told about a map: is it paved past the fence, and its beach { bearing, sand, sea } if any. */

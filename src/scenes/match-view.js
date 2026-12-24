@@ -271,7 +271,10 @@ function drawPosterWide(scene) {
   if (!scene.camera) drawPosterBoards(scene, camera);
   if (skinned()) drawFlashes(scene, camera, bowlingEnd(scene) === 1);
   if (scene.phase === "fieldEdit") drawPlaceNames(scene);
+  // Through a camera of its own, the names go where that shows the players (a replay has seen to it already).
+  const restore = scene.camera && !scene.replaying ? borrowWideCamera(...labelCamera(scene.camera)) : null;
   drawWideLabels(scene);
+  restore?.();
 }
 
 /** The poster's close view (scenes/poster-view.js) (the markers on its ground) under the same ring and mini-map. */

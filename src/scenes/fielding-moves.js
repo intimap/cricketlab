@@ -19,9 +19,12 @@ const LIE = 0.3;
 const UP = { slow: 0.62, quick: 0.42 };
 /** Bringing the ball in (s), and how long he holds it out in front of him if there's no throw to make. */
 const GATHER = 0.42;
-/** The least time a throw's wind-up is shown over, and its follow-through (s). */
-const WIND_UP = 0.2;
+/** His arm starts back this long before he's ready to throw; the least the rest of the wind-up takes; the follow-through (s). */
+const READY = 0.16;
+const WIND_UP = 0.12;
 const FOLLOW = 0.5;
+/** Moves over this fast are come to this quickly (s: render/rig/figure-blend.js). */
+const QUICK = 0.1;
 /** Nearer than this (m) he flicks it in underarm. */
 const FLICK_FROM = 13;
 /** Breaking the stumps: how long it takes (s) and how much of that's before they go. */
@@ -69,9 +72,9 @@ export function fieldingMove(cur, live, f) {
   return null;
 }
 
-/** Where he looks with the ball in hand: the end he'll throw to, or the striker's stumps. */
+/** Where he looks with the ball in hand: the end he'll throw to. */
 function watching(live, f) {
-  const to = live.ball.throwing?.to ?? ENDS[live.runners.some((r) => r.target === 0) ? 0 : 1];
+  const to = nextEnd(live, f);
   return Math.hypot(to.x - f.pos.x, to.z - f.pos.z) > 1.5 ? towards(f.pos, to) : undefined;
 }
 
@@ -90,28 +93,43 @@ function diving(live, f, note) {
   const since = live.t - (note.at - DIVE_FOR);
   if (since < 0) return null;
   const { way, side } = note.dive;
-  if (since < DIVE) return { pose: "fieldDive", phase: since / DIVE, way, side };
-  const has = live.ball.held === f.idx && !live.dead;
-  const lie = has ? 0.04 : LIE;
+  if (since < DIVE) return { pose: "fieldDive", phase: since / DIVE, way, side, ease: QUICK };
+  // With the ball he's up and looking to throw; without it he takes his time (and once he's hurrying, he hurries).
+  note.quick ||= live.ball.held === f.idx && !live.dead;
+  const lie = note.quick ? 0.04 : LIE;
   if (since < DIVE + lie) return { pose: "down", phase: 1, way, side };
-  const up = has ? UP.quick : UP.slow;
+  const up = note.quick ? UP.quick : UP.slow;
   const k = (since - DIVE - lie) / up;
   return k < 1 && !(f.state === "throw") ? { pose: "getUp", phase: k, way, side } : null;
 }
 
 /** Winding up, letting go as the ball does, and following through; close in, an underarm flick. */
 function throwingNow(live, f, notes) {
-  const { throwing } = live.ball;
-  const mine = throwing?.fielder === f.idx ? throwing : null;
-  // (It's still his throw once the ball's got there.)
-  if (mine) notes.threw = { idx: f.idx, t0: mine.t0, dist: mine.dist, to: { x: mine.to.x, z: mine.to.z } };
-  const it = notes.threw;
-  if (it?.idx !== f.idx || (f.state !== "throw" && f.state !== "crowHop")) return null;
+  const { throwing, held, atEnd } = live.ball;
+  if (throwing?.fielder === f.idx) {
+    // (It's still his throw once the ball's got there.)
+    const { t0, dist, to } = throwing;
+    notes.threw = { idx: f.idx, t0, from: Math.min(f.stateAt, t0 - WIND_UP) - READY, dist, to: { x: to.x, z: to.z } };
+  }
+  let it = notes.threw?.idx === f.idx && (f.state === "throw" || f.state === "crowHop") ? notes.threw : null;
+  // With it in his hands and about to throw, he's already drawing his arm back.
+  if (!it && held === f.idx && atEnd === null && !live.dead && live.t > live.pickupAt - READY) {
+    const to = nextEnd(live, f);
+    const dist = Math.hypot(to.x - f.pos.x, to.z - f.pos.z);
+    it = { t0: live.pickupAt + WIND_UP, from: live.pickupAt - READY, dist, to };
+  }
+  if (!it) return null;
   const u = live.t - it.t0;
   if (u > FOLLOW) return null;
-  const wind = Math.max(WIND_UP, it.t0 - f.stateAt);
-  const phase = u < 0 ? RELEASE * clamp(1 + u / wind) : RELEASE + (1 - RELEASE) * (u / FOLLOW);
-  return { pose: it.dist < FLICK_FROM ? "flick" : "throw", phase, way: towards(f.pos, it.to) };
+  const phase = u < 0 ? RELEASE * clamp((live.t - it.from) / (it.t0 - it.from)) : RELEASE + (1 - RELEASE) * (u / FOLLOW);
+  return { pose: it.dist < FLICK_FROM ? "flick" : "throw", phase, ease: QUICK, way: towards(f.pos, it.to) };
+}
+
+/** The end he's most likely to throw to: where a batter's running to, or the nearer. */
+function nextEnd(live, f) {
+  const running = live.runners.filter((r) => r.target !== null);
+  const far = (e) => Math.hypot(ENDS[e].x - f.pos.x, ENDS[e].z - f.pos.z) + (running.some((r) => r.target === e) ? 0 : 30);
+  return ENDS[far(0) < far(1) ? 0 : 1];
 }
 
 /** The keeper, or whoever took the throw, whipping the bails off. */

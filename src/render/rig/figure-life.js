@@ -158,7 +158,11 @@ export function celebrate(t, way = 0) {
         ]
       : way === 2
         ? [-1, 1].map((s) => [s * (0.05 + 0.24 * (0.5 + 0.5 * wave(t, 0.42))), 2.02 + hop, 0.24])
-        : ARMS_UP.map(([r, up, fwd], i) => [r + 0.05 * side, up + 0.05 * (i ? side : -side) + hop, fwd + 0.05 * wave(t, 0.67)]);
+        : ARMS_UP.map(([r, up, fwd], i) => {
+            // One fist then the other, thrown up from the shoulder, his arms swaying apart as he bounces.
+            const down = 0.3 * Math.max(0, wave(t + i * 0.36, 0.72));
+            return [r * (1 + 0.18 * side) + 0.07 * side, up - down + hop, fwd + 0.5 * down + 0.05 * wave(t, 1.3)];
+          });
   return pose({
     pelvis: [0.02 * side, 0.97 + hop - sink, 0],
     hips: 5 * side,
@@ -241,7 +245,21 @@ export function wicket(t, own) {
     ],
     elbows: ELBOWS_OUT,
   });
-  const landing = mixSpecs(leap, roar, smooth(0.8, 1.25, u));
+  // Then his arms out wide for the others as they get to him, and back to it.
+  const open = smooth(1.7, 2.1, u) * (0.62 + 0.38 * wave(t, 2.8));
+  const welcome = pose({
+    pelvis: [0.03 * s, 0.93, 0],
+    shoulders: 14 * s,
+    pitch: -3,
+    look: [-10 * s, -8],
+    feet: roar.feet,
+    hands: [
+      [-0.74, 1.62 + 0.08 * s, 0.2],
+      [0.74, 1.62 - 0.08 * s, 0.2],
+    ],
+    elbows: ELBOWS_OUT,
+  });
+  const landing = mixSpecs(mixSpecs(leap, roar, smooth(0.8, 1.25, u)), welcome, open);
   return mixSpecs(flying, landing, smooth(-0.24, 0.14, u));
 }
 

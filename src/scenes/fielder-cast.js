@@ -4,6 +4,7 @@ import { joining } from "../render/rig/figure-signals.js";
 import { playerKit } from "../render/sprites.js";
 import { fielderPose } from "../render/tiny-figures.js";
 import { fieldingMove } from "./fielding-moves.js";
+import { raising } from "./reactions.js";
 import { celebrating, facing, flowing, idling, keeping, moving } from "./figure-life.js";
 
 /**
@@ -19,7 +20,7 @@ const RUE = 4.2;
 /** { kit, pose, phase, way: { x, z } (the way he faces in the world), ... }; `w` turns the sim's x into the world's; `seen`: where he's drawn, if that's not where he is. */
 export function fielderCast(scene, f, live, w, seen = null) {
   const kit = playerKit(scene.kitBowl, f.player);
-  const doing = now(scene, f, live, kit, seen ?? { x: f.pos.x * w, z: f.pos.z });
+  const doing = now(scene, f, live, kit, seen ?? { x: f.pos.x * w, z: f.pos.z }, w);
   const { ball } = live;
   // With nothing to do, his eyes and his chest stay on the ball.
   const way = doing.way ?? { x: ball.pos.x - f.pos.x, z: ball.pos.z - f.pos.z };
@@ -27,7 +28,7 @@ export function fielderCast(scene, f, live, w, seen = null) {
   return { ...flowing(scene, f, one), way: facing(`fielder${f.idx}`, scene.now, { x: way.x * w, z: way.z }) };
 }
 
-function now(scene, f, live, kit, at) {
+function now(scene, f, live, kit, at, w) {
   const run = moving(scene, `fielder${f.idx}`, kit, at, { speed: f.curSpeed, start: f.idx * 0.37 });
   const heading = f.heading == null ? undefined : { x: Math.sin(f.heading), z: Math.cos(f.heading) };
   const move = fieldingMove(scene.cur, live, f);
@@ -42,14 +43,17 @@ function now(scene, f, live, kit, at) {
   if (doing === "celebrate") {
     if (f.joining) return { ...run, way: heading, tweak: (spec) => joining(run.tweak(spec)) };
     if (f.joined) return { pose: "huddle", phase: scene.now, way: { x: f.joined.x - f.pos.x, z: f.joined.z - f.pos.z } };
-    return celebrating(scene, f, since);
+    // Whoever got him turns to the others.
+    const hailed = f.hailed != null && scene.phase === "after" ? { x: Math.sin(f.hailed) * w, z: Math.cos(f.hailed) } : undefined;
+    return { ...celebrating(scene, f, since), way: hailed };
   }
   if (doing === "run" || run.own.speed > 1.2)
     return f.curSpeed > STILL || run.own.speed > STILL ? { ...run, way: heading } : idle(scene, f);
   if (doing === "dive" || doing === "down") return { pose: "down", phase: 1 };
   const rueing = missed(live, f);
   if (rueing !== null) return { pose: "rueful", phase: rueing };
-  if (scene.phase === "after" && scene.cur.done?.rec.wicket) return { pose: "applaud", phase: scene.phaseT + f.idx * 0.13 };
+  if (scene.phase === "after" && (scene.cur.done?.rec.wicket || raising(scene, scene.cur.play.striker)))
+    return { pose: "applaud", phase: scene.phaseT + f.idx * 0.13 };
   if (f.role === "keeper" && doing !== "idle") return keeping(scene);
   return doing === "idle" ? idle(scene, f) : { ...idling(scene, f.idx), pose: "ready" };
 }

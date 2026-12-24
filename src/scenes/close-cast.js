@@ -122,11 +122,21 @@ export function closeCast(scene) {
   return cast;
 }
 
+/** Bowled, the ball goes on past the stumps it's hit, slower, bouncing to a stop (the ball in play stops at them). */
+function offStumps({ t, play }) {
+  const { x, y, z } = play.live.ball.pos;
+  const since = Math.max(0, t - play.res.start.t);
+  const far = 1 - Math.exp(-since * 1.8);
+  const fall = since * 3.1;
+  const hop = Math.abs(Math.cos(Math.min(fall, 7))) * Math.exp(-since * 1.7);
+  return { x: x + 0.9 * far, y: Math.max(0.036, y * hop), z: z - 4.2 * far };
+}
+
 /** Where the ball is (striker's frame), or null before it's bowled. */
 export function ballPosition(scene) {
   const cur = scene.cur;
   if (!cur || !cur.delivery) return null;
-  if (cur.play && cur.contactDone) return { ...cur.play.live.ball.pos };
+  if (cur.play && cur.contactDone) return cur.play.res.bowled ? offStumps(cur) : { ...cur.play.live.ball.pos };
   const samples = cur.delivery.samples;
   const p = sampleAtTime(samples, Math.min(cur.t, samples[samples.length - 1].t));
   return { x: p.x, y: p.y, z: p.z };

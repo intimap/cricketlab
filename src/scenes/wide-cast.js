@@ -13,7 +13,7 @@ import { runnerCast, trudging } from "./runner-cast.js";
 import { nonStrikerDepth, bowlerState, runnerSpot, walkInShare } from "./match-positions.js";
 import { fielderCast } from "./fielder-cast.js";
 import { idling, keeping, moving } from "./figure-life.js";
-import { dejected, umpireNow, waiting } from "./reactions.js";
+import { dejected, raising, umpireNow, waiting, walkingOff } from "./reactions.js";
 import { fieldJog } from "./team-walk-out.js";
 
 /**
@@ -21,9 +21,6 @@ import { fieldJog } from "./team-walk-out.js";
  * where each is, which way he faces and what he's doing. The pixel wide view (scenes/match-wide.js) draws its
  * small figures from the same state.
  */
-
-/** How fast (m/s) somebody out walks off. */
-const WALK_OFF = 1.5;
 
 /**
  * [{ x, z (the world, m), way: { x, z } (the way he faces), kit, pose, phase, side, umpire, keeper, bat }],
@@ -107,25 +104,21 @@ const plain = (kit) => ({ hair: "#3b2a1e", height: 1.82, ...kit });
 function batting(scene, i, r, live, standX, world, add, w) {
   const { cur, inn } = scene;
   const out = cur.done?.rec.wicket?.batter === r.bat;
-  if (i === 0 && r.progress <= LEFT_CREASE && !out) return add({ x: 0, z: 0 }, { role: "striker" });
+  if (i === 0 && r.progress <= LEFT_CREASE && !out && !raising(scene, r.bat)) return add({ x: 0, z: 0 }, { role: "striker" });
   const kit = playerKit(scene.kitBat, inn.bat[r.bat]?.p);
   const one = { kit, bat: true, struck: i === 0 };
-  const from = scene.walkOff;
-  if (out && !from) return add(world(runnerSpot(scene, live, r, standX)), { ...one, ...dejected(scene) });
   if (out) {
-    const at = world(runnerSpot(scene, live, r, standX));
-    const gone = Math.max(0, scene.now - from.t0) * WALK_OFF;
     // A look back and his head goes down; then off towards the pavilion.
-    const off = { x: (-30 - from.x) * w, z: 75 - from.z };
-    const far = Math.hypot(off.x, off.z);
-    const there = { x: at.x + (off.x / far) * gone, z: at.z + (off.z / far) * gone };
-    if (!gone) return add(at, { ...one, ...dejected(scene) });
-    const walk = moving(scene, `off${i}`, kit, there, { speed: 0 });
-    return add(there, { ...one, ...walk, tweak: (spec) => trudging(walk.tweak(spec)), way: off });
+    const off = walkingOff(scene, w);
+    if (!off) return add(world(runnerSpot(scene, live, r, standX)), { ...one, ...dejected(scene) });
+    const walk = moving(scene, `off${i}`, kit, off.at, { speed: 0 });
+    return add(off.at, { ...one, ...walk, tweak: (spec) => trudging(walk.tweak(spec)), way: off.way });
   }
   const at = world(runnerSpot(scene, live, r, standX));
   const running = runnerCast(scene, live, r, i, kit, at);
   if (running) return add(at, { ...one, ...running });
+  const raised = raising(scene, r.bat);
+  if (raised) return add(at, { ...one, ...raised, struck: true, way: { x: -30 * w, z: 75 } });
   add(at, { ...one, ...waiting(scene, i) });
 }
 

@@ -67,7 +67,7 @@ function addField(poster, scene, camera) {
   const { people } = poster;
   const w = viewFacing();
   const live = scene.cur?.play?.live;
-  const held = live?.ball.held ?? -1;
+  const held = live ? inHand(live) : -1;
   let hand = null;
   for (const [i, one] of wideCast(scene).entries()) {
     const from = people.count;
@@ -117,11 +117,14 @@ function addField(poster, scene, camera) {
   if (past.length) addStreak(people, p, past, camera, scene.spinner && !scene.cur.contactDone);
 }
 
+/** Who has the ball (-1: nobody): it's still in his hand until he lets go of a throw. */
+const inHand = ({ t, ball }) => (ball.throwing && t < ball.throwing.t0 ? ball.throwing.fielder : ball.held);
+
 /** The ball in the world, or null when somebody has it (or it isn't in play). */
 function ballInField(scene, w) {
   const live = scene.cur?.play?.live;
   if (!["flight", "after", "return"].includes(scene.phase)) return null;
-  if (live?.ball.held >= 0) return null;
+  if (live && scene.cur.contactDone && inHand(live) >= 0) return null;
   const throwing = live?.ball.throwing;
   if (throwing) {
     const k = Math.min(1, Math.max(0, (live.t - throwing.t0) / (throwing.t1 - throwing.t0)));

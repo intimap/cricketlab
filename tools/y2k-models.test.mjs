@@ -26,7 +26,8 @@ test("the players' models have the game's bones, and every piece the wardrobe as
 
 test("every piece the buildings ask for is in the ground's file", () => {
   const { meshes, extras } = file("y2k-ground");
-  const wanted = [...source("y2k-buildings").matchAll(/"((?:pav|stand|fan)[A-Z]\w+|scoreboard)"/g)].map((m) => m[1]);
+  const asked = source("y2k-buildings") + source("y2k-crowd");
+  const wanted = [...asked.matchAll(/"((?:pav|stand|fan)[A-Z]\w+|scoreboard)"/g)].map((m) => m[1]);
   assert.ok(wanted.length > 10);
   for (const name of wanted) assert.ok(meshes[name], name);
   for (const { attributes } of Object.values(meshes)) assert.ok(Math.max(...attributes._PAINT.data) < extras.paints.length);

@@ -321,6 +321,7 @@ src/
     y2k/              the Y2K look: the poster's scenery and players as an early-2000s console drew them
       y2k-shaders.js    what differs from the poster's shaders: soft light and shadows, blurred textures, haze, a glow on what's bright
       y2k-inks.js       its colours at each time of day
+      wipes.js          its television graphics: the blades that wipe between pictures, the spinning logo before a replay
       chrome-text.js    its big letters: leaning, polished metal, with a glow
     venue/            grounds built from a map of the ground, drawn through the game's cameras (Parklands, the City Bowl,
                       Bayside Oval and the teams' home grounds)
@@ -514,6 +515,7 @@ src/
     poster-field.js   its wide view, and the replays' free camera
     poster-gate.js    its walk-outs, through the gate
     poster-cover.js   what's behind the menus: a poster of the chosen ground, printed once and kept (or the pixel painting)
+    y2k-cuts.js       when the Y2K look's wipes play: a new screen, a walk-out, a replay and back
     y2k-title.js      what's behind them in the Y2K look: your opener playing strokes, live, as the camera swings round him
     poster-board.js   the live score on its grounds' scoreboards
     wide-cast.js      everyone on the ground, as data, for poster-field.js

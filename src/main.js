@@ -8,6 +8,7 @@ import { loadAssets, FONT_URLS } from "./assets.js";
 import { loadLettering } from "./engine/lettering.js";
 import { setSkin } from "./engine/print.js";
 import { Y2K_SKIN } from "./engine/y2k-ui.js";
+import { drawWipe, watchCuts } from "./scenes/y2k-cuts.js";
 import { posterWanted, y2kWanted } from "./scenes/look-setting.js";
 import { lettersFineness } from "./scenes/poster-press.js";
 import { Menu } from "./scenes/menu.js";
@@ -74,7 +75,9 @@ class Game {
       if (keys.pressed("KeyM")) toggleMute();
       this.scene.update(dt);
       touch(this.scene.touchMode, this.scene.touchEpoch, this.scene.touchCalls ?? []);
+      watchCuts(this.scene, dt);
       this.scene.draw();
+      drawWipe();
       present();
       endFrame();
       requestAnimationFrame(frame);

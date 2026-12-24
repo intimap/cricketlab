@@ -194,6 +194,9 @@ export function framePicture() {
   return joined;
 }
 
+/** The last frame shown, as it was before the CRT, until the next is presented. */
+export const lastPicture = () => (crtShowing() && joined ? joined : screen);
+
 /** Copy the frame buffer to the visible canvas (through the CRT, if it's on). */
 export function present() {
   const tube = crtShowing();

@@ -553,7 +553,7 @@ src/
     booth-beats.js    who says what when: the caller on the HUD line through each ball, the box's remarks around it
     commentary-level.js  the COMMENTARY setting: FULL, QUIET or CALLS ONLY
     walkout-level.js  the WALK-OUTS setting: ON, BATTERS ONLY or OFF
-    look-setting.js   the LOOK setting: PIXEL, POSTER or Y2K
+    look-setting.js   the LOOK setting: Y2K or POSTER (PIXEL is parked: only for browsers that can't draw the others)
     voice-setting.js  the VOICE setting (TEXT ONLY / VOICE AND TEXT), its download box's input, REMOVE VOICES
     commentary-voice.js  the commentary spoken: each voice's speaker, big calls cut in, calls next, chat in gaps
     bowling-side.js   per-bowler side selection and setup controls

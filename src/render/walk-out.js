@@ -3,6 +3,8 @@ import { drawText, textWidth } from "../engine/text.js";
 import { drawDisplayText, displaySize, displayHas } from "./display-font.js";
 import { drawFigure } from "./figures.js";
 import { TEXT, skipHint } from "./text-styles.js";
+import { skinned } from "../engine/print.js";
+import { drawY2kArrival } from "./y2k/y2k-moments.js";
 import { HUD_Y } from "./score-bar.js";
 
 /**
@@ -60,9 +62,14 @@ export function facingOnCamera(cam, heading) {
 /**
  * The caption: the name in the title font (the text font for a letter it lacks), the stat under it, and the
  * skip hint. Centred at the top, dropping in `t` s into the walk-out.
- * `tag`: a word on a gold chip under it (NIGHTWATCHMAN, DEBUT), or null.
+ * `tag`: a word on a gold chip under it (NIGHTWATCHMAN, DEBUT), or null. `bust`: his portrait, for the Y2K look.
  */
-export function drawWalkOutCaption(name, stat, t, skippable, tag = null) {
+export function drawWalkOutCaption(name, stat, t, skippable, tag = null, bust = null) {
+  if (skinned()) {
+    drawY2kArrival(name, stat, t - CAPTION_AT, { bust, tag });
+    if (skippable) drawSkip();
+    return;
+  }
   const k = Math.min(1, Math.max(0, (t - CAPTION_AT) / SLIDE));
   if (k <= 0) return;
   const ease = 1 - (1 - k) * (1 - k);
@@ -83,5 +90,7 @@ export function drawWalkOutCaption(name, stat, t, skippable, tag = null) {
     fillRect(Math.round(mid - tw / 2), y + 38, tw, 12, COLORS.gold);
     drawText(tag, mid, y + 41, { align: "center", color: COLORS.black });
   }
-  if (skippable && k >= 1) drawText(skipHint(), WIDTH - 8, HUD_Y - 12, { align: "right", ...TEXT.hint, ...TEXT.overPlay });
+  if (skippable && k >= 1) drawSkip();
 }
+
+const drawSkip = () => drawText(skipHint(), WIDTH - 8, HUD_Y - 12, { align: "right", ...TEXT.hint, ...TEXT.overPlay });

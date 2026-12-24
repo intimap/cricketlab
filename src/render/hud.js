@@ -9,6 +9,8 @@ import { TEXT, skipHint } from "./text-styles.js";
 import { drawPanelTitle } from "./panel-title.js";
 import { skinned } from "../engine/print.js";
 import { drawY2kCard } from "./y2k/y2k-card.js";
+import { drawY2kMoment } from "./y2k/y2k-moments.js";
+import { drawY2kRadar, drawY2kSaying, drawY2kScore } from "./y2k/y2k-hud.js";
 
 /** The announcements' size in the display font (px a cell): letters as tall as the captions' were. */
 const ANNOUNCE_SCALE = 3;
@@ -23,6 +25,7 @@ export const SCORE_BOX = { w: 132, h: 33 };
 export function drawScoreBox(inn) {
   const x = WIDTH - 4 - SCORE_BOX.w;
   const y = 4;
+  if (skinned()) return drawY2kScore(inn, x, y, SCORE_BOX.w, SCORE_BOX.h);
   drawPanel(x, y, SCORE_BOX.w, SCORE_BOX.h, inn.batTeam.colour, COLORS.gold2);
   drawText(`${inn.batTeam.abbr} ${inn.runs}/${inn.wkts}`, x + SCORE_BOX.w / 2, y + 5, {
     ...TEXT.bigValue,
@@ -36,10 +39,23 @@ export function drawScoreBox(inn) {
   });
 }
 
+/** Everyone on that map, for the Y2K look's: { x, y, kind }. */
+function blipsOn(cx, cy, { fielders, runners, ball, keeper }) {
+  const blip = (kind) => (p) => ({
+    kind,
+    x: cx + ((p.x * viewFacing()) / BOUNDARY) * 40,
+    y: cy + ((MID_PITCH - p.z) / BOUNDARY) * 30,
+  });
+  const blips = [...fielders.map(blip("field")), ...(keeper ? [blip("keeper")(keeper)] : []), ...runners.map(blip("bat"))];
+  if (ball && distFromCentre(ball.x, ball.z) < 70) blips.push(blip("ball")(ball));
+  return blips;
+}
+
 /** Top-down ground map: fielders, keeper, batters and the ball. */
 export function drawMiniMap(left, top, fielders, runners, ball, keeper) {
   const cx = left + 40;
   const cy = top + 30;
+  if (skinned()) return drawY2kRadar(cx, cy, 40, 30, blipsOn(cx, cy, { fielders, runners, ball, keeper }));
   fillEllipse(cx, cy, 42, 32, "rgba(10,20,10,0.55)");
   fillEllipse(cx, cy, 40, 30, "rgba(40,110,60,0.75)");
   strokeEllipse(cx, cy, 40, 30, COLORS.cream);
@@ -69,12 +85,13 @@ export function drawMiniMap(left, top, fielders, runners, ball, keeper) {
  * They pop in over the first 0.15s and vanish in the last 0.25s.
  */
 export function drawBanners(banners, now) {
+  const taken = [];
   for (const b of banners) {
     const age = now - b.t0;
     if (age < 0 || age > b.dur) continue;
     const grow = age < 0.15 ? 0.6 + (age / 0.15) * 0.4 : 1;
     const scale = Math.max(2, Math.round((b.scale ?? 5) * grow));
-    const y = b.y ?? 110;
+    const y = skinned() ? clearOf(taken, b.y ?? 110, (b.scale ?? 5) * 8 + (b.sub ? 12 : 0)) : (b.y ?? 110);
     const x = b.x ?? WIDTH / 2;
     const fade = age > b.dur - 0.25 ? (b.dur - age) / 0.25 : 1;
     if (fade <= 0.05) continue;
@@ -181,6 +198,7 @@ export function drawScorecard(inn, x, y, w, h, title) {
 
 /** Comic speech bubble whose tail points down at (x, y). */
 export function drawSpeechBubble(text, x, y) {
+  if (skinned()) return drawY2kSaying(text, x, y);
   const lines = wrapText(text, 28, "field");
   const w = Math.max(...lines.map((l) => textWidth(l, 1, "field"))) + 8;
   const h = lines.length * 9 + 5;
@@ -206,11 +224,21 @@ export function drawSpeechBubble(text, x, y) {
   lines.forEach((line, i) => drawText(line, left + 4, top + 3 + i * 9, { color: COLORS.ink, shadow: null, font: "field" }));
 }
 
+/** The Y2K look's banners stand clear of each other: where each goes, given what's `taken` ([top, bottom] px) already. */
+function clearOf(taken, y, h) {
+  let top = y;
+  for (const [from, to] of [...taken].sort((a, b) => a[0] - b[0])) if (top < to && top + h > from) top = to + 3;
+  taken.push([top, top + h]);
+  return top;
+}
+
 /**
  * The big announcements (FOUR!, SIX!, WICKET!, LBW!, OUT, NOT OUT) in the display font (render/display-font.js)
  * and its palette for each, near the top with the same pop as a caption, the line and the skip hint under them.
+ * For the Y2K look's: `t` s since it began, and a `bust` of whoever it's about (render/y2k/y2k-moments.js).
  */
-export function drawDisplayBanner(title, palette, sub, pop = 1, skippable = false) {
+export function drawDisplayBanner(title, palette, sub, pop = 1, skippable = false, { t, bust } = {}) {
+  if (skinned()) return drawY2kMoment(title, palette, sub, { t, bust, skippable });
   const scale = Math.min(ANNOUNCE_SCALE, Math.max(1, Math.floor(584 / displaySize(title, 1).w)));
   const y = 40 + Math.round((1 - pop) * 8);
   drawDisplayText(title, WIDTH / 2, y, { scale, palette, align: "center" });

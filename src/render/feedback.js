@@ -1,6 +1,8 @@
 import { ctx, fillRect, COLORS } from "../engine/screen.js";
 import { TEXT } from "./text-styles.js";
 import { drawText } from "../engine/text.js";
+import { inkFor, skinned } from "../engine/print.js";
+import { drawY2kTiming } from "./y2k/y2k-meters.js";
 
 /**
  * Arcade feedback, drawn: the batting timing meter and its callout, floating words over the striker
@@ -32,6 +34,19 @@ export function drawTimingMeter(x, y, timing, fade) {
   const toX = (v) => Math.round(left + ((Math.max(-SPAN, Math.min(SPAN, v)) + SPAN) / (2 * SPAN)) * w);
   ctx.save();
   ctx.globalAlpha = fade;
+  if (skinned()) {
+    const call = timingCallout(timing);
+    drawY2kTiming({
+      x: left,
+      y,
+      w,
+      timed: [toX(-1), toX(1)],
+      perfect: [toX(-PERFECT_TIMING), toX(PERFECT_TIMING)],
+      mark: toX(timing),
+      call: { text: call.text, color: inkFor(call.color) },
+    });
+    return ctx.restore();
+  }
   fillRect(left - 1, y - 1, w + 2, 7, COLORS.black);
   fillRect(left, y, w, 5, "#203a2a");
   fillRect(toX(-1), y, toX(1) - toX(-1), 5, "#3d6e4a");

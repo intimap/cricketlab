@@ -27,6 +27,7 @@ import { drawPoster } from "./poster-view.js";
 import { drawPosterField, labelCamera } from "./poster-field.js";
 import { drawPosterBoards } from "./poster-board.js";
 import { drawFlashes } from "./y2k-flashes.js";
+import { drawImpacts } from "./y2k-impacts.js";
 import { posterOn } from "./poster-press.js";
 import { POSTER_LENS, closePinhole } from "../render/poster/lens.js";
 import { HUD_Y, drawScoreBar, drawScoreBox, drawMiniMap, drawBanners } from "../render/hud.js";
@@ -284,6 +285,7 @@ function drawPosterClose(scene, tilt) {
   drawPosterBoards(scene);
   if (skinned()) drawFlashes(scene, closePinhole(closeFromBowlerEnd()), bowlingEnd(scene) === 1);
   if (scene.phase !== "rain") {
+    if (skinned()) drawImpacts(scene, ballOnScreen);
     const ball = ballPosition(scene);
     if (ball && ball.z >= 0) {
       const { p, radius } = ballOnScreen(ball);

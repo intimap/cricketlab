@@ -4,6 +4,7 @@ import { walkoutStat } from "../sim/walkout-stats.js";
 import { gateOf } from "../render/venue/venue-map.js";
 import { gateCamera } from "../render/venue/venue-cameras.js";
 import { playerKit } from "../render/kit.js";
+import { playerBust } from "../render/y2k/y2k-busts.js";
 import { drawGateWalk, drawWalkOutCaption } from "../render/walk-out.js";
 import { newBatterLook, outBatterLook, RAISE_BAT_FROM } from "../render/walk-out-poses.js";
 import { homeGroundOf } from "../render/home-grounds.js";
@@ -146,6 +147,7 @@ export function startWalkOut(scene) {
         name: p.name.toUpperCase(),
         stat: pickStat(scene, ctx),
         tag: TAGS[kase] ?? null,
+        bust: playerBust(p.name, playerKit(scene.kitBat, p), "helmet"),
         jog: jogsIn(scene, ctx),
         walkers: [{ striker: idx === inn.striker, kit: playerKit(scene.kitBat, p) }],
         passing: gone ? { kit: playerKit(scene.kitBat, gone.p), runs: gone.runs } : null,
@@ -291,5 +293,5 @@ export function drawWalkOutPicture(scene) {
 /** The caption over it, sliding in again for each shot. */
 export function drawWalkOutOverlay(scene) {
   const shot = walkShot(scene);
-  if (shot) drawWalkOutCaption(shot.name, shot.stat, shot.t, scene.phaseT > SKIP_AFTER, shot.tag);
+  if (shot) drawWalkOutCaption(shot.name, shot.stat, shot.t, scene.phaseT > SKIP_AFTER, shot.tag, shot.bust);
 }

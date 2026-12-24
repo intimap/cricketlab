@@ -2,6 +2,8 @@ import { COLORS, drawPanel, fillRect } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { clamp } from "../math.js";
 import { TEXT } from "./text-styles.js";
+import { skinned } from "../engine/print.js";
+import { drawY2kPressure } from "./y2k/y2k-hud.js";
 
 /**
  * The top-left meter: PRESSURE, BAT vs BALL. One bar with a marker that starts in the middle; the striker's
@@ -47,6 +49,7 @@ export function drawBatterMeters({
   const atBat = batVsBall(eye, pressure) >= AT_END;
   const atBall = batVsBall(eye, pressure) <= -AT_END;
   const pulse = Math.floor(now * 4) % 2 === 0;
+  if (skinned()) return drawY2kPressure({ x, top, w, h, balance, atBat, atBall, pulse, tag });
   drawPanel(x, top, w, h, "rgba(10,28,18,0.88)", atBat ? BAT_COLOUR : atBall ? BALL_COLOUR : COLORS.gold2);
   drawText("PRESSURE", x + w / 2, top + 5, { align: "center", ...TEXT.section });
 

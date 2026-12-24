@@ -111,11 +111,16 @@ function addShirt({ out, one, j, r, thick, shirt, trim, hanging, melted }) {
     for (const s of SIDES) out.add(yoke, r(0.056), rounded(s), r(0.046), PAINT.kit, shirt, across);
     for (const s of SIDES) out.add(rounded(s), thick(0.048), cuff(s), thick(umpire ? 0.044 : 0.056), PAINT.sleeve, shirt, across);
   });
-  // The collar, in the trim.
-  if (!one.plain) out.add(add(j.neck, up, r(0.034)), r(0.078), add(j.neck, up, r(0.046)), r(0.07), PAINT.kit, trim, across, 1.08);
+  if (one.plain) return;
+  // Cuffs and collar, in the trim.
+  for (const s of umpire ? [] : SIDES) {
+    const [end, up_] = [cuff(s), mix(cuff(s), j["shoulder" + s], 0.1)];
+    out.add(end, thick(0.0585), up_, thick(0.0575), PAINT.kit, trim, across);
+  }
+  out.add(add(j.neck, up, r(0.034)), r(0.078), add(j.neck, up, r(0.046)), r(0.07), PAINT.kit, trim, across, 1.08);
 }
 
-function addBoot({ out, j, r, melted }, s) {
+function addBoot({ out, one, j, r, trim, melted }, s) {
   const [heel, ball, toe] = ["heel", "ball", "toe"].map((part) => j[part + s]);
   const ranges = [
     [0, 3],
@@ -125,7 +130,7 @@ function addBoot({ out, j, r, melted }, s) {
   melted(0.012, ranges, () => {
     out.add(heel, r(0.037), ball, r(0.041), PAINT.boot, WHITE);
     out.add(ball, r(0.041), toe, r(0.029), PAINT.boot, WHITE);
-    out.add(add(heel, j.up, r(0.03)), r(0.034), mix(heel, j["ankle" + s], 0.8), r(0.04), PAINT.boot, WHITE);
+    out.add(add(heel, j.up, r(0.03)), r(0.034), mix(heel, j["ankle" + s], 0.8), r(0.04), PAINT.boot, one.umpire ? WHITE : trim);
   });
 }
 
@@ -137,10 +142,12 @@ function addArm({ out, one, j, r, thick, skin, shirt, melted }, s) {
   const [arm, paint] = umpire ? [shirt, PAINT.kit] : [skin, PAINT.skin];
   const swell = mix(elbow, hand, 0.28);
   const n = gloved || umpire || plain ? 4 : 5;
+  // (A long sleeve is as wide at the elbow as where it starts.)
+  const bend = r(umpire ? 0.043 : 0.036);
   melted(0.01, Array(n).fill([0, n]), () => {
     out.add(mix(shoulder, elbow, 0.58), thick(0.038), mix(shoulder, elbow, 0.72), thick(0.043), paint, arm);
-    out.add(mix(shoulder, elbow, 0.72), thick(0.043), elbow, r(0.036), paint, arm);
-    out.add(elbow, r(0.036), swell, r(0.042), paint, arm);
+    out.add(mix(shoulder, elbow, 0.72), thick(0.043), elbow, bend, paint, arm);
+    out.add(elbow, bend, swell, r(0.042), paint, arm);
     out.add(swell, r(0.042), hand, r(0.026), paint, arm);
     if (n === 5) out.add(hand, r(0.028), mix(hand, fingers, 0.55), r(0.032), PAINT.skin, skin, j.facing, 1.25);
   });
@@ -194,13 +201,23 @@ function addHead({ out, one, j, r, skin, trim }) {
   const put = (a, ra, b, rb, paint, c, wide = 1) => out.add(a, r(ra), b, r(rb), paint, c, right, wide);
   // The neck, thicker into the shoulders.
   out.add(add(j.neck, j.chestUp ?? j.up, r(-0.02)), r(0.066), mix(j.neck, j.head, 0.75), r(0.052), PAINT.skin, skin);
+  // (Everyone's jaw, brow and nose are a little their own.)
+  const own = (salt) => (((kit.number ?? 7) * 37 + (kit.height ?? 1.8) * 1000 * salt) % 97) / 97 - 0.5;
   // The face: jaw to brow in one, narrower than it's deep, its features painted on by the shader.
   const face = FACES[kit.beard ?? "none"] ?? PAINT.beard;
-  put(at(-0.066, 0.026), 0.056, at(0.028, 0.004), 0.091, face, skin, 0.9);
+  put(at(-0.066 - 0.012 * own(3), 0.026 + 0.01 * own(5)), 0.056 + 0.012 * own(7), at(0.028, 0.004), 0.091, face, skin, 0.9);
   if (kit.beard === "long") put(at(-0.09, 0.045), 0.04, at(-0.14, 0.05), 0.022, PAINT.hair, hair);
   if (!plain) {
     // The nose, from between the eyes to its tip, and the ears.
-    put(at(0.004, 0.088), 0.008, at(-0.024, 0.104), 0.0135, PAINT.skin, skin, 1.15);
+    put(
+      at(0.004, 0.088),
+      0.008,
+      at(-0.024 - 0.012 * own(11), 0.104 + 0.012 * own(13)),
+      0.0135 + 0.004 * own(17),
+      PAINT.skin,
+      skin,
+      1.15,
+    );
     for (const s of [-1, 1]) put(at(0.012, -0.006, 0.083 * s), 0.016, at(-0.02, 0.002, 0.079 * s), 0.011, PAINT.skin, skin, 0.7);
   }
   if (headwear === "helmet") {

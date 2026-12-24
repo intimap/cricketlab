@@ -4,6 +4,9 @@ import { clamp } from "../math.js";
 import { hitsStumps } from "../sim/delivery.js";
 import { projectClose } from "./camera.js";
 import { drawBroadcastBanner, drawDisplayBanner } from "./hud.js";
+import { skinned } from "../engine/print.js";
+import { playerKit } from "./kit.js";
+import { playerBust } from "./y2k/y2k-busts.js";
 import { drawReplayTag } from "./replay-overlay.js";
 import { TEXT, hint } from "./text-styles.js";
 
@@ -61,7 +64,10 @@ export function drawMatchBroadcast(scene) {
       // The call first, in words; then the verdict, in the display font.
       if (scene.phaseT < TRACKING_TIME + 1.5)
         drawBroadcastBanner(changed ? "DECISION OVERTURNED" : "ORIGINAL DECISION STANDS", out ? COLORS.red : SAFE, sub, 1);
-      else drawDisplayBanner(out ? "OUT" : "NOT OUT", out ? "out" : "notOut", sub, 1);
+      else {
+        const t = scene.phaseT - TRACKING_TIME - 1.5;
+        drawDisplayBanner(out ? "OUT" : "NOT OUT", out ? "out" : "notOut", sub, 1, false, { t });
+      }
     }
   }
   const rec = cur?.done?.rec;
@@ -81,6 +87,7 @@ export function drawMatchBroadcast(scene) {
       `${how}${batter.p.short.toUpperCase()} ${batter.runs} (${batter.balls})`,
       Math.min(1, scene.phaseT / 0.15),
       scene.phaseT >= CELEBRATION_HOLD,
+      { t: scene.phaseT, bust: skinned() ? playerBust(batter.p.name, playerKit(scene.kitBat, batter.p), "helmet") : null },
     );
   }
 }

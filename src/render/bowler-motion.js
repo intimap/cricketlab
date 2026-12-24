@@ -29,7 +29,7 @@ export function bowlerPose(scene, side) {
     // His run line eases in from the side of his mark to the crease.
     const k = clamp((at + runupDur) / runupDur);
     const line = at >= times.takeoff ? lane.bodyX : lane.startX + (lane.bodyX - lane.startX) * k * k * (3 - 2 * k);
-    const action = bowlerAction(style, at, runTime);
+    const action = bowlerAction(style, at, runTime, scene.now ?? 0);
     return { x: line - action.pelvis.x * arm, z: action.pelvis.z, rig: { action, line, style, arm } };
   };
   const breaking = breakingOut(scene, cur, acting, arm);

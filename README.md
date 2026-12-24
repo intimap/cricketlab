@@ -305,6 +305,7 @@ src/
     walk-out-poses.js the walk-outs' batters: gloves and helmet on as he walks, jogging in, the out batter's raised bat or bowed head
     poster/           the POSTER look: every view from solid shapes in flat inks (WebGL2)
       poster.js         the printer: the close view's scenery printed once and kept (`draw`), a moving camera's afresh (`drawMoving`)
+      poster-tell.js    what the printer tells its programs first: the light, the inks, the state of the ground
       poster-buffers.js its textures and lists of shapes on the graphics card
       lens.js           its camera, in camera.js's terms (setCloseLens), so markers land where it draws
       inks.js           the four printings (times of day), and what weather, the pitch and the ground do to them
@@ -337,14 +338,17 @@ src/
       y2k-teams.js      its team sheet, and the VS between two
       y2k-season.js     its ladder, next match, results and leading players
       y2k-card.js       its scorecard
-      y2k-hud.js        its dashboard in a match: score, strip, radar, pressure, speed gun, what's said in the middle
+      y2k-hud.js        its dashboard in a match: score, strip, radar, pressure
+      y2k-callouts.js   what pops up over play: the speed gun, and what's said in the middle
+      y2k-motion.js     how its screens move: gliding values, what's just changed, lists coming in a row at a time
       y2k-meters.js     its timing meters: the release, the swing, the run bar
       y2k-moments.js    its announcements and the walk-outs' captions
       y2k-busts.js      its portraits: the commentators and the players, each rendered once and kept
       y2k-bust-shader.js  the head and shoulders they're made from
       y2k-boot.js       its start-up picture
       y2k-signs.js      the advertising boards (invented sponsors: SIGNS)
-      y2k-crowd.js      where the crowd's seats are, for the flashes, and how full they are
+      y2k-crowd.js      the crowd: modelled people drawn many times over, only those in the picture; and where they sit, for the flashes
+      y2k-crowd-shader.js how they move: swaying, getting up, jumping, a Mexican wave (how excited they are is scenes/crowd-life.js)
       y2k-flares.js     the sun and floodlights in the lens
       y2k-extras.js     what those need from the poster's press: the signs' sheet, the last picture for the replays' smear
       wipes.js          its television graphics: the blades that wipe between pictures, the spinning logo before a replay
@@ -405,6 +409,8 @@ src/
       figure-moves.js   the standing pose and the moves with a phase (throw, dive, catch) as eased keyframes
       figure-life.js    standing, crouching, the keeper coming up, appeals and celebrations, moving by the clock
       figure-gait.js    walk, run and sprint, and each player's own way of running (by build, height and name)
+      figure-fielding.js a fielder's moves: taking, diving, getting up, throwing over and under, breaking the stumps
+      figure-signals.js umpires' signals, applause, a raised bat, the huddle, a batter who's out
       figure-blend.js   easing one pose into the next, strides that never jump, the bowler out of his action
       cloth.js          loose cloth: shirt tail, sleeves and trouser legs trailing the movement, in both looks
       figure-draw.js    any skeleton drawn in pixel style: the parts in depth order, the bat, the outline once he's big enough
@@ -535,6 +541,8 @@ src/
     batter-stroke.js  presentation-only selection (named as sim/strokes.js names it) and the attack/block/leave clocks
     match-view.js     drawing for the match scene: the close and wide views (drawPicture, the field alone, for replays too)
     close-cast.js     who and what is in the close view just now, as data both looks draw from
+    hero-camera.js    the close-ups after a ball: the bowler celebrating, the batter going, a raised bat, the umpire's six
+    crowd-life.js     how excited the crowd is, moment by moment
     poster-press.js   the POSTER look's printer for this match: which, how fine, and steps down when slow
     poster-people.js  its people, put in the world from the game's skeletons
     poster-view.js    its close view
@@ -554,6 +562,13 @@ src/
     y2k-song.js       the notes of its menu music
     poster-board.js   the live score on its grounds' scoreboards
     wide-cast.js      everyone on the ground, as data, for poster-field.js
+    fielder-cast.js   what each fielder's doing: running, going for the ball, applauding, joining the huddle
+    fielding-moves.js his hands and dives timed to the ball in play
+    runner-cast.js    the batters running: sliding the bat in, turning, diving, trudging off
+    reactions.js      who applauds, raises a bat or walks off, and when
+    umpire-signals.js what each umpire's signalling
+    huddle.js         the side running in to whoever got the wicket
+    stumps-fall.js    stumps and bails knocked over
     figure-life.js    which waiting or celebrating pose each player's in, and his clock, for every view
     replay-cameras.js the free camera's shots in a POSTER replay, and turning it with the arrows or a drag
     match-wide.js     the wide view: the whole ground with everyone as small figures
@@ -573,7 +588,7 @@ src/
 netlify/
   functions/scores.mjs  the shared high-score service on Netlify (/api/scores)
   score-table.mjs       its tables: checks scores, keeps each table's best 200, safe against saves at once
-tools/                frame sheets (bowler-sheet.mjs, tools/sheets/figure-sheet.html for every figure pose, tools/sheets/batter-sheet.html for the striker's strokes, tools/sheets/body-sheet.html for anyone in the poster's shapes from any side, tools/sheets/text-sheet.html for every text style in groups, tools/sheets/kit-ramps.html for every kit's and skin's tones, ground-sheet.mjs for every view of a map-built ground, with tools/sheets/; ground-templates.mjs and fit-painted.mjs for painting over one), balance reports (sim-report.mjs; bowling-report.mjs for the player's bowling, batting-report.mjs for his batting, test-report.mjs for Tests, weather-report.mjs per weather), one-file build, the Y2K look's models (tools/blender/: make-models.py for the players from body.py and kit.py, make-buildings.py for the grounds from buildings.py), art generators (tools/art/), the commentary voice listening test (tools/voice-test/, models fetched by fetch-voices.sh, the game's voice/ packed by pack-voice.py), tests (*.test.mjs), batter-snaps.mjs (animation jolts)
+tools/                frame sheets (bowler-sheet.mjs, tools/sheets/figure-sheet.html for every figure pose, tools/sheets/batter-sheet.html for the striker's strokes, tools/sheets/motion-sheet.html for any move as a strip of frames (rows in motion-rows.js), tools/sheets/body-sheet.html for anyone in the poster's shapes from any side, tools/sheets/text-sheet.html for every text style in groups, tools/sheets/kit-ramps.html for every kit's and skin's tones, ground-sheet.mjs for every view of a map-built ground, with tools/sheets/; ground-templates.mjs and fit-painted.mjs for painting over one), balance reports (sim-report.mjs; bowling-report.mjs for the player's bowling, batting-report.mjs for his batting, test-report.mjs for Tests, weather-report.mjs per weather), one-file build, the Y2K look's models (tools/blender/: make-models.py for the players from body.py and kit.py, make-buildings.py for the grounds from buildings.py), art generators (tools/art/), the commentary voice listening test (tools/voice-test/, models fetched by fetch-voices.sh, the game's voice/ packed by pack-voice.py), tests (*.test.mjs), batter-snaps.mjs (animation jolts)
 ```
 
 The rule of thumb: `sim/` knows nothing about the screen, `engine/` knows nothing about cricket, and

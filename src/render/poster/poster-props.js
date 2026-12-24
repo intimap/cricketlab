@@ -32,9 +32,15 @@ export function addBat(out, bat, glow = 0, trim = HANDLE, plain = false) {
   out.add(bat.grip[0], 0.019, bat.grip[bat.grip.length - 1], 0.019, PAINT.kit, HANDLE);
 }
 
-/** A set of stumps at world z, standing or knocked over (as render/near-stumps.js has them). */
-export function addStumps(out, z, broken) {
-  if (!broken) {
+/** The middle stump out of the ground: how long it's in the air (s), how high (m), how far it goes and its turns. */
+const FLIGHT = { time: 0.62, high: 0.55, far: 1.7, turns: 1.25 };
+
+/**
+ * A set of stumps at world z, standing (`fall` null) or knocked over: `fall` { since (s), hard } has the outer two
+ * rocking back, and when they were hit hard enough (bowled) the middle one cartwheeling out of the ground.
+ */
+export function addStumps(out, z, fall) {
+  if (!fall) {
     for (const x of STUMP_X) out.add({ x, y: 0, z }, STUMP, { x, y: STUMP_HEIGHT - 0.01, z }, STUMP, PAINT.wood);
     out.add(
       { x: STUMP_X[0], y: STUMP_HEIGHT + 0.014, z },
@@ -50,9 +56,30 @@ export function addStumps(out, z, broken) {
     const tip = { x: x + Math.sin(sideways) * STUMP_HEIGHT, y: Math.cos(sideways) * STUMP_HEIGHT * 0.95, z: z + away * back };
     out.add({ x, y: 0, z }, STUMP, tip, STUMP, PAINT.wood);
   };
-  lean(STUMP_X[0], -0.35, 0.12);
-  lean(STUMP_X[2], 0.28, 0.2);
-  out.add({ x: -0.06, y: 0.03, z: z - away * 0.25 }, STUMP, { x: 0.3, y: 0.03, z: z - away * 0.9 }, STUMP, PAINT.wood);
+  const { since = 9, hard = true } = fall;
+  // Knocked past where they'll settle, and rocking back to it.
+  const rock = (1 - Math.exp(-since * 26)) * (1 + 0.5 * Math.exp(-since * 7) * Math.cos(since * 30));
+  const how = hard ? 1 : 0.4;
+  lean(STUMP_X[0], -0.35 * rock * how, 0.12 * rock);
+  lean(STUMP_X[2], 0.28 * rock * how, 0.2 * rock);
+  if (!hard) return lean(STUMP_X[1], 0.05 * rock, 0.16 * rock);
+  const k = Math.min(1, since / FLIGHT.time);
+  const half = STUMP_HEIGHT / 2;
+  const angle = k * (FLIGHT.turns * Math.PI * 2);
+  const mid = {
+    x: 0.22 * k,
+    y: half + (0.03 - half) * k + 4 * FLIGHT.high * k * (1 - k),
+    z: z + away * FLIGHT.far * k,
+  };
+  // (It ends flat: a turn and a quarter from upright.)
+  const [up, along] = [Math.cos(angle) * half, Math.sin(angle) * half * away];
+  out.add(
+    { x: mid.x - 0.04, y: Math.max(0.03, mid.y - up), z: mid.z - along },
+    STUMP,
+    { x: mid.x + 0.04, y: Math.max(0.03, mid.y + up), z: mid.z + along },
+    STUMP,
+    PAINT.wood,
+  );
 }
 
 /** A bail or a splinter in the air. */

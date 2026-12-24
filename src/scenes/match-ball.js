@@ -1,3 +1,4 @@
+import { raising } from "./reactions.js";
 import { teamWalkDue, startTeamWalk } from "./team-walk-out.js";
 import { activeWicketSide } from "./bowling-side.js";
 import { bowlingGeometry, armOf } from "../sim/bowling-side.js";
@@ -54,6 +55,8 @@ export const GROUND_WEAR_STEPS = 40;
 /** How long the scene lingers after a wicket (then its replay, then the new batter's walk-out: scenes/walk-out.js). */
 const WICKET_PAUSE = 5;
 const MAX_SLEDGES = 3;
+/** How fast the fielders jog back to their marks (m/s). */
+const JOG_BACK = 4.2;
 const SLEDGE_GAP = 1.5;
 
 export function nextBall(scene) {
@@ -299,6 +302,8 @@ export function flashEye(scene, { before, after }) {
 export function afterDuration(scene) {
   const rec = scene.cur?.done?.rec;
   if (!rec) return 1;
+  // (Time for a batter who's reached fifty to raise his bat.)
+  if (raising(scene, scene.cur.play?.striker)) return 3.4;
   return rec.wicket ? WICKET_PAUSE : rec.boundary ? 2 : 1;
 }
 
@@ -306,10 +311,11 @@ export function afterDuration(scene) {
 export function updateReturn(scene, dt) {
   const live = scene.cur.play.live;
   live.t += dt;
-  let moving = false;
+  let farthest = 0;
   for (const f of live.fielders) {
-    if (f.state === "celebrate" && scene.phaseT < 0.6) continue;
+    if (f.state === "celebrate" && scene.phaseT < 0.4) continue;
     f.state = "idle";
+    f.joining = f.joined = null;
     const home =
       f.role === "bowler"
         ? { x: bowlingGeometry(scene.spinner, activeWicketSide(scene), armOf(scene.inn.bowler.p.bowl)).startX * 0.8, z: 24 }
@@ -317,14 +323,17 @@ export function updateReturn(scene, dt) {
     const dx = home.x - f.pos.x;
     const dz = home.z - f.pos.z;
     const dist = Math.hypot(dx, dz);
+    farthest = Math.max(farthest, dist);
     if (dist > 0.2) {
-      moving = true;
-      const step = Math.min(dist, 11 * dt);
+      const step = Math.min(dist, JOG_BACK * dt);
+      f.heading = Math.atan2(dx, dz);
       f.pos.x += (dx / dist) * step;
       f.pos.z += (dz / dist) * step;
     }
   }
-  if ((!moving && scene.phaseT > 0.5) || scene.phaseT > (scene.view === "wide" ? 1.8 : 0.6) || keys.pressed("Space")) {
+  // (He needn't get all the way: the next ball starts him there.)
+  live.homeIn ??= Math.max(0.5, farthest / 11);
+  if (scene.phaseT > live.homeIn || scene.phaseT > (scene.view === "wide" ? 1.8 : 0.6) || keys.pressed("Space")) {
     const applied = scene.cur.done.applied;
     if (applied.rain) {
       stopForRain(scene, applied.rain);

@@ -5,6 +5,7 @@ import { playerRating, teamRatings } from "../../sim/ratings.js";
 import { styleName } from "../../sim/teams.js";
 import { drawTeamFlag } from "../team-flag.js";
 import { TEXT } from "../text-styles.js";
+import { changed, comingIn, glide, opened } from "./y2k-motion.js";
 import { drawCells, drawBox, drawMetal, drawStripe } from "./y2k-parts.js";
 
 /**
@@ -37,6 +38,8 @@ export function drawY2kSheet(team, x, y, { label, active = false, now = 0, marks
     ctx.strokeRect(x - 1.5, y - 1.5, w + 3, h + 3);
     drawPicker(x + w - 14, y + 8, now);
   }
+  // A new team's players come in one after another.
+  const t = Math.min(opened(`sheet ${label}`), changed(`team ${label}`, team.name).t);
   drawTeamFlag(team, x + 10, y + 22);
   // As big as fits: a club's name is longer than a country's.
   const name = team.name.toUpperCase();
@@ -49,10 +52,13 @@ export function drawY2kSheet(team, x, y, { label, active = false, now = 0, marks
   ].entries()) {
     const left = x + 10 + i * 106;
     drawText(what, left, y + 51, { ...TEXT.secondary });
-    drawCells(left + (i ? 32 : 28), y + 51, 48, 7, value / 100, { cells: 7, color: i ? "#b6ff3a" : "#5fe0ff" });
+    drawCells(left + (i ? 32 : 28), y + 51, 48, 7, glide(`${label} ${what}`, value / 100, { rate: 9, from: 0 }), {
+      cells: 7,
+      color: i ? "#b6ff3a" : "#5fe0ff",
+    });
     drawText(String(value), left + 98, y + 51, { align: "right", ...TEXT.value });
   }
-  team.players.forEach((p, i) => {
+  const player = (p, i) => {
     const row = y + TOP + i * ROW;
     drawStripe(x + 2, row - 5, w - 4, ROW, i);
     if (marks[i]) {
@@ -68,7 +74,8 @@ export function drawY2kSheet(team, x, y, { label, active = false, now = 0, marks
     drawCells(x + 129, row + 8.5, 13, 1.6, rating / 100, { cells: 1, color: rating >= 85 ? "#ffb020" : "#5fe0ff" });
     if (p.blade) drawText(bladeLabel(p.blade), x + 145, row, { ...TEXT.secondary });
     drawText(jobOf(p), x + w - 6, row, { align: "right", color: p.keeper ? COLORS.gold : COLORS.dim });
-  });
+  };
+  team.players.forEach((p, i) => comingIn(ctx, t, i, () => player(p, i), x < 320 ? -18 : 18));
 }
 
 /** Up and down change the team. */

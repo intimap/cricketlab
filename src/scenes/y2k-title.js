@@ -1,5 +1,5 @@
 import { WIDTH, HEIGHT, ctx, fillRect, layUnder } from "../engine/screen.js";
-import { sampleGameBatterMotion } from "../render/batter/batter-motion-all.js";
+import { BATTER_CLIPS, sampleGameBatterMotion } from "../render/batter/batter-motion-all.js";
 import { UNITS_PER_METRE } from "../render/batter/batter-skeleton.js";
 import { GROUNDS } from "../render/grounds.js";
 import { figureJoints } from "../render/figures.js";
@@ -7,11 +7,14 @@ import { playerKit } from "../render/kit.js";
 import { kitsFor } from "../render/match-kits.js";
 import { lookFrom } from "../render/poster/lens.js";
 import { addFigure } from "../render/poster/poster-figure.js";
-import { addStumps } from "../render/poster/poster-props.js";
+import { addBall, addStumps } from "../render/poster/poster-props.js";
+import { eased } from "../render/rig/figure-blend.js";
 import { teamKit } from "../render/skins.js";
+import { striding } from "../render/walk-out-poses.js";
 import { playerRating } from "../sim/ratings.js";
 import { CREASE, PITCH_LENGTH } from "../sim/geometry.js";
-import { STRIKER_X } from "./batter-pose.js";
+import { RIG_BLEND_OUT, strokeTimeline } from "./batter-blend.js";
+import { STRIKER_X, waitingPose } from "./batter-pose.js";
 import { squad } from "./menu-teams.js";
 import { addBatting, standing } from "./poster-people.js";
 import { pressFor, viewFor } from "./poster-press.js";
@@ -22,13 +25,20 @@ import { pressFor, viewFor } from "./poster-press.js";
  * rings and ticks of its menus over the top.
  */
 
-/** The strokes he goes through: each from `from` to `to` s round contact, held a moment at the end. */
+/** The strokes he goes through, where the ball comes to him and which way it goes off the bat (m/s: right, up, forward). */
 const STROKES = [
-  { clip: "loftedStraightDrive", from: -0.7, to: 0.5 },
-  { clip: "pull", from: -0.7, to: 0.5 },
-  { clip: "coverDrive", from: -0.7, to: 0.5 },
+  { clip: "loftedStraightDrive", off: [-1, 13, 20] },
+  { clip: "coverDrive", off: [12, 1.5, 20] },
+  { clip: "pull", off: [-24, 6, 4] },
+  { clip: "squareDrive", off: [22, 1.5, 7] },
 ];
-const EACH = 3.4;
+/** One every so often (s), met this long after he takes guard for it, the swing begun this long before that. */
+const EACH = 3.5;
+const MET = 1.4;
+const SWING = 0.55;
+/** The ball on its way to him (m/s), and its seconds in the air after he's hit it. */
+const PACE = 26;
+const GONE = 1.1;
 /** The camera: how far off (m), how high, how far it swings either side of the bowler's end (rad) and how fast. */
 const ORBIT = { away: 4.6, high: 1.25, swing: 0.75, rate: 0.28 };
 /** He stands this far right of the middle (px), clear of the choices. */
@@ -47,8 +57,9 @@ export function drawY2kBackdrop(game, wash) {
   addStumps(people, PITCH_LENGTH, false);
   const team = squad(cfg.team);
   const kit = playerKit(teamKit(team, true), team.players[0]);
-  const { clip, from, to } = STROKES[Math.floor(now / EACH) % STROKES.length];
-  const pose = sampleGameBatterMotion(clip, Math.min(to, from + (now % EACH) * 0.8));
+  const stroke = STROKES[Math.floor(now / EACH) % STROKES.length];
+  const t = (now % EACH) - MET;
+  const pose = strokeAt(stroke.clip, t, now);
   addBatting(people, { pose, kit, place: { x: STRIKER_X, z: CREASE, size: kit.height / 1.82 / UNITS_PER_METRE } }, 1);
   const a = Math.sin(now * ORBIT.rate) * ORBIT.swing;
   const eye = { x: STRIKER_X + Math.sin(a) * ORBIT.away, y: ORBIT.high, z: CREASE + Math.cos(a) * ORBIT.away };
@@ -61,11 +72,32 @@ export function drawY2kBackdrop(game, wash) {
     above: false,
     near: true,
   };
+  const ball = ballAt(stroke.off, t);
+  if (ball) addBall(people, ball, camera);
   layUnder(poster.drawMoving({ ...view, rows: HEIGHT, shade: { centre: { x: 0, z: CREASE }, half: 9 } }));
   if (wash) fillRect(0, 0, WIDTH, HEIGHT, `rgba(4,10,36,${wash})`);
   else drawRings(now, camera.cx, camera.cy);
   drawTicks(now);
   return true;
+}
+
+/** Him `t` s from the ball: waiting in his stance, through the stroke and its finish, and back to wait for the next. */
+function strokeAt(clip, t, now) {
+  const { end } = BATTER_CLIPS[clip];
+  const calm = Math.min(1, Math.max(0, (-SWING - t) / 0.3, (t - end - RIG_BLEND_OUT) / 0.3));
+  if (t < -SWING || t > end + RIG_BLEND_OUT) return waitingPose(now, calm);
+  return strokeTimeline(clip, t, SWING, waitingPose(now, 0), (rel) =>
+    sampleGameBatterMotion(clip, rel, { windowBeforeContact: SWING }),
+  );
+}
+
+/** The ball `t` s from meeting the bat, coming down the pitch or on its way off it as `off`; null when it's out of sight. */
+function ballAt([across, up, forward], t) {
+  if (t > GONE || t < -0.6) return null;
+  const from = { x: 0.12, y: 0.55, z: CREASE + 0.75 };
+  // (On a good length: it pitches a few metres in front of him.)
+  if (t < 0) return { x: from.x, y: 0.04 + Math.abs(0.51 + t * 3.2) * (t < -0.16 ? 1.6 : 1), z: from.z - PACE * t };
+  return { x: from.x + across * t, y: from.y + up * t - 4.9 * t * t * 0.8, z: from.z + forward * t };
 }
 
 /** A side's best player: who stands for it on the teams page. */
@@ -74,6 +106,27 @@ export const starOf = (team) => team.players.reduce((best, p) => (playerRating(p
 /** How far each stands from the middle (m), and the way he's turned towards the other (degrees). */
 const APART = 0.33;
 const TURNED = 24;
+/** A new side's player walks in from this far out (m) over this long (s). */
+const WALK_ON = { from: 1.5, time: 0.75 };
+/** How they stand about, a few seconds each. */
+const RESTS = ["sides", "hips", "front"];
+const REST = 5;
+/** Who's up on each side and since when. */
+const up = [null, null];
+
+/** Which way he's facing, where he is and what he's doing, for side `i`'s player. */
+function posing(i, name, kit, now) {
+  if (up[i]?.name !== name || now - up[i].seen > 1) up[i] = { name, since: now, seen: now };
+  up[i].seen = now;
+  const t = now - up[i].since;
+  const left = 1 - Math.min(1, t / WALK_ON.time);
+  if (left > 0) {
+    const out = WALK_ON.from * left * (0.35 + 0.65 * left);
+    return { out, turned: 90 - (90 - TURNED) * (1 - left) ** 3, look: { ...striding(kit, 2, t), kit } };
+  }
+  const rest = RESTS[(Math.floor((now + i * 2.5) / REST) + i) % RESTS.length];
+  return { out: 0, turned: TURNED, look: { kit, pose: "stand", rest, phase: now + i * 1.7 } };
+}
 
 /** Behind the teams page: the two sides' best players side by side on the pitch, in the kits they'd wear. */
 export function drawY2kFaceOff(game, sides) {
@@ -88,11 +141,13 @@ export function drawY2kFaceOff(game, sides) {
   const kits = kitsFor(cfg, ...sides);
   sides.forEach((team, i) => {
     const way = i ? 1 : -1;
-    const kit = playerKit(kits[team.abbr], starOf(team));
+    const star = starOf(team);
+    const kit = playerKit(kits[team.abbr], star);
+    const { out, turned, look } = posing(i, star.name, kit, now);
     // From the bowler's end the world's x runs the other way: the player's own side is on the left.
     const joints = standing(
-      figureJoints({ kit, pose: "stand", rest: i ? "hips" : "sides", phase: now + i * 1.7 }, 180 + way * TURNED),
-      -way * APART,
+      figureJoints({ ...look, ...eased(`faceoff${i}`, now, look) }, 180 + way * turned),
+      -way * (APART + out),
       CREASE,
     );
     addFigure(people, { joints, kit, headwear: "cap", face: true });

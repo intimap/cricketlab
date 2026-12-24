@@ -3,6 +3,7 @@ import { drawText } from "../../engine/text.js";
 import { HEAVY, lineWidth, sizeForCaps } from "../../engine/lettering.js";
 import { TEXT } from "../text-styles.js";
 import { drawChrome } from "./chrome-text.js";
+import { opened, settle } from "./y2k-motion.js";
 
 /**
  * What the Y2K look's pages are built from (y2k-menu.js, y2k-teams.js, y2k-season.js, y2k-scores.js): the metal
@@ -42,6 +43,9 @@ const ON = [
   [1, "#e06a10"],
 ];
 
+/** How often (s) a light runs across the button that's picked, and how long it takes. */
+const GLINT = { every: 2.4, time: 0.5 };
+
 /** A button: a leaning plate, lit orange when it's the one picked; `slant` leans it more or less than usual. */
 export function drawSlab(x, y, w, h, on, slant) {
   ctx.save();
@@ -56,6 +60,13 @@ export function drawSlab(x, y, w, h, on, slant) {
   ctx.strokeStyle = on ? "#ffe2b0" : "rgba(170,196,240,0.6)";
   ctx.lineWidth = on ? 1 : 0.6;
   ctx.stroke();
+  const k = on ? ((performance.now() / 1000) % GLINT.every) / GLINT.time : 1;
+  if (k < 1) {
+    ctx.clip();
+    plate(x - 40 + (w + 40) * k, y, 34, h, 0.7);
+    ctx.fillStyle = "rgba(255,255,255,0.38)";
+    ctx.fill();
+  }
   ctx.restore();
 }
 
@@ -68,13 +79,15 @@ export function drawMetal(words, x, base, caps, { palette = "silver", align = "l
 
 /** A page's heading along the top: its name in metal, what it's about on the right, and a rule under both. */
 export function drawHeading(title, about = "") {
-  drawMetal(title, 18, 37, 20, { palette: "title" });
+  // The name comes in from the side as the rule under it runs out across the page.
+  const k = settle(opened(`heading ${title}`), 0.35);
+  drawMetal(title, 18 - 90 * (1 - k), 37, 20, { palette: "title" });
   if (about) drawText(about, WIDTH - 18, 30, { align: "right", ...TEXT.body });
   ctx.save();
   plate(12, 44, 64, 4);
   ctx.fillStyle = "#ff7a10";
   ctx.fill();
-  plate(78, 44, WIDTH - 90, 4);
+  plate(78, 44, Math.max(4, (WIDTH - 90) * k), 4);
   const fade = ctx.createLinearGradient(78, 0, WIDTH, 0);
   fade.addColorStop(0, "#dfeaff");
   fade.addColorStop(1, "rgba(63,124,224,0.35)");

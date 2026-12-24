@@ -9,7 +9,7 @@ import { mix3, v3 } from "./vec3.js";
  */
 
 /** How long (s) one pose takes to give way to the next, and the longest gap between frames that's still one move. */
-const EASE = 0.18;
+const EASE = 0.24;
 const GAP = 0.25;
 
 /** The parts of a spec a pose may leave out, as the skeleton takes them. */
@@ -18,7 +18,8 @@ const whole = (spec) => ({ bat: [0, -1, 0.18], curl: spec.pitch * 0.4, ...spec }
 const seen = new Map();
 
 /**
- * `one` ({ pose, phase, side?, tweak?, own (rig/figure-gait.js strideOf), rest? }) at `now`, as the same figure with
+ * `one` ({ pose, phase, side?, tweak?, own (rig/figure-gait.js strideOf), rest?, ease? (s, for
+ * something too quick to come to slowly) }) at `now`, as the same figure with
  * a tweak that eases him out of whatever `key` was doing before.
  */
 export function eased(key, now, one) {
@@ -27,12 +28,12 @@ export function eased(key, now, one) {
   if (one.side < 0) spec = mirrorSpec(spec);
   const last = seen.get(key);
   const going = last && now >= last.now && now - last.now < GAP;
-  const same = going && last.pose === one.pose;
+  const same = going && last.pose === one.pose && last.rest === one.rest;
   const from = same ? last.from : going ? last.shown : null;
   const since = same ? last.since : now;
-  const k = from ? (now - since) / EASE : 1;
+  const k = from ? (now - since) / (one.ease ?? EASE) : 1;
   const shown = k < 1 ? mixSpecs(whole(from), whole(spec), k * k * (3 - 2 * k)) : spec;
-  seen.set(key, { now, pose: one.pose, from: k < 1 ? from : null, since, shown });
+  seen.set(key, { now, pose: one.pose, rest: one.rest, from: k < 1 ? from : null, since, shown });
   return { ...one, side: 1, tweak: () => shown };
 }
 

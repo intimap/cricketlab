@@ -1,0 +1,73 @@
+import { clamp } from "../math.js";
+import { viewFacing } from "../render/camera.js";
+import { lookFrom } from "../render/poster/lens.js";
+import { bowlingGeometry, armOf } from "../sim/bowling-side.js";
+import { PITCH_LENGTH } from "../sim/geometry.js";
+import { activeWicketSide } from "./bowling-side.js";
+import { heroOf, turnedTo } from "./huddle.js";
+import { posterOn } from "./poster-press.js";
+import { raising, walkingOff } from "./reactions.js";
+
+/**
+ * The camera down on the grass once a big ball is over, as television has it: in on whoever got the wicket as the side
+ * runs to him, then the batter trudging off; the umpire's arms going up for a six; a batter raising his bat. The
+ * POSTER and Y2K looks only (their ground can be seen from anywhere), with the camera on AUTO.
+ */
+
+/** When each cut comes (s after the ball's dead). */
+const CUT = { celebrating: 0.9, leaving: 3.3, umpire: 0.8, raising: 0.7 };
+/** How quickly it keeps up with whoever it's on (1/s). */
+const FOLLOW = 7;
+/**
+ * How each shot's framed: the camera this far off (m) and high, looking this far up him (they're kept low in the frame,
+ * clear of the banner), through this lens (px), drifting round him (radians a second).
+ */
+const FRAMED = {
+  celebrating: { dist: 8, high: 1.7, up: 1.42, f: 740, drift: 0.16 },
+  leaving: { dist: 7.4, high: 1.4, up: 1.62, f: 640, drift: 0.05 },
+  raising: { dist: 8.4, high: 1.25, up: 1.82, f: 640, drift: 0.14 },
+  umpire: { dist: 9, high: 1.4, up: 1.92, f: 640, drift: 0.06 },
+};
+
+/** The shot wanted now: { name (as FRAMED), at: { x, z } (the world), way (radians: where the camera is from him) }, or null. */
+function shotNow(scene) {
+  const { cur, phase, phaseT } = scene;
+  const rec = cur?.done?.rec;
+  const live = cur?.play?.live;
+  if (phase !== "after" || !rec || !live || scene.nets) return null;
+  const w = viewFacing();
+  const world = (p) => ({ x: p.x * w, z: p.z });
+  if (rec.wicket) {
+    const off = phaseT > CUT.leaving && walkingOff(scene, w);
+    // In front of him as he goes, backing away.
+    if (off) return { name: "leaving", at: off.at, way: Math.atan2(off.way.x, off.way.z) + 0.45 };
+    const at = world(heroOf(live, rec.wicket.how).pos);
+    return phaseT > CUT.celebrating ? { name: "celebrating", at, way: turnedTo(at) + 0.5 } : null;
+  }
+  const r = live.runners.find((one) => raising(scene, one.bat));
+  if (r)
+    return phaseT > CUT.raising ? { name: "raising", at: world(live.runnerPos(r)), way: Math.atan2(-30 * w, 75) + 0.3 } : null;
+  if (rec.boundary !== 6 || phaseT < CUT.umpire) return null;
+  const { umpireX } = bowlingGeometry(scene.spinner, activeWicketSide(scene), armOf(scene.inn.bowler?.p.bowl));
+  // From his own side of the stumps, so the bowler's not in the way.
+  return { name: "umpire", at: { x: umpireX, z: PITCH_LENGTH + 2.4 }, way: Math.PI - 0.55 * Math.sign(umpireX) };
+}
+
+let on = null;
+
+/** The camera for this frame (render/poster/lens.js) with the name of its `shot`, or null to leave it to the usual ones. */
+export function heroCamera(scene) {
+  const shot = scene.cam === "auto" ? shotNow(scene) : null;
+  if (!shot || !posterOn(scene)) return (on = null);
+  // A new shot is a cut: the camera's set where that begins, and only drifts from there.
+  if (on?.name !== shot.name || on.cur !== scene.cur)
+    on = { ...shot, ...FRAMED[shot.name], cur: scene.cur, from: scene.now, last: scene.now };
+  const k = 1 - Math.exp(-FOLLOW * clamp(scene.now - on.last, 0, 0.1));
+  on.last = scene.now;
+  on.at = { x: on.at.x + (shot.at.x - on.at.x) * k, z: on.at.z + (shot.at.z - on.at.z) * k };
+  const t = scene.now - on.from;
+  const way = on.way + on.drift * t;
+  const dist = on.dist * (1 - 0.05 * Math.min(4, t));
+  const eye = { x: on.at.x + Math.sin(way) * dist, y: on.high, z: on.at.z + Math.cos(way) * dist };
+  return { ...lookFrom(eye, { x: on.at.x, y: on.up, z: on.at.z }, on.f), shot: on.name };
+}

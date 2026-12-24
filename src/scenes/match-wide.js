@@ -311,13 +311,21 @@ function drawChirp(scene, live) {
   drawSpeechBubble(chirp.text, p.x, p.y - 16 * p.s - 4);
 }
 
+/** Where a wicket's banner ends, with room for a bubble under it (px). */
+const UNDER_BANNER = 172;
+
 function drawSledges(scene, live) {
+  // (In on the celebrations, their words would be over their faces.)
+  if (scene.camera?.shot === "celebrating") return;
   for (const sl of scene.sledges) {
     const age = scene.now - sl.t0;
     if (age < 0 || age > SLEDGE_TIME) continue;
     const f = live.fielders[sl.fielder];
     if (!f) continue;
     const p = projectWide(f.pos.x, 0, f.pos.z);
-    drawSpeechBubble(sl.text, p.x, p.y - 16 * p.s - 4);
+    // Down on the field with them, only what's in the picture, and under the wicket's banner.
+    const close = scene.camera && !scene.replaying;
+    if (close && (p.s <= 0 || p.x < 20 || p.x > 620)) continue;
+    drawSpeechBubble(sl.text, p.x, Math.max(p.y - 16 * p.s - 4, close ? UNDER_BANNER : 0));
   }
 }

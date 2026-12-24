@@ -75,6 +75,8 @@ export class MatchScene {
   /** Flying bails and stump splinters. */
   particles = [];
   walkOff = null;
+  /** A camera down on the field for the moment (scenes/hero-camera.js), or null. */
+  camera = null;
   /** The walk-out on now (scenes/walk-out.js), and the stats its captions have shown this match. */
   walkOut = null;
   walkStats = new Set();

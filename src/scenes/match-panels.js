@@ -6,7 +6,7 @@ import { WEAKNESS_NAMES } from "../sim/scouting.js";
 import { drawChosen, WIDTH, COLORS, fillRect, drawPanel, drawBar } from "../engine/screen.js";
 import { inkFor, skinned } from "../engine/print.js";
 import { drawBust, playerBust } from "../render/y2k/y2k-busts.js";
-import { drawY2kSpeed } from "../render/y2k/y2k-hud.js";
+import { drawY2kSpeed } from "../render/y2k/y2k-callouts.js";
 import { drawY2kRelease } from "../render/y2k/y2k-meters.js";
 import { drawText, wrapText } from "../engine/text.js";
 import { clamp } from "../math.js";

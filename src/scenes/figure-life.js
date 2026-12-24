@@ -1,6 +1,6 @@
 import { clamp } from "../math.js";
 import { eased, strideCount } from "../render/rig/figure-blend.js";
-import { strideOf } from "../render/rig/figure-gait.js";
+import { cadenceAt, leaning, RUNNING, strideOf } from "../render/rig/figure-gait.js";
 import { risen, RUN_ON } from "../render/rig/figure-life.js";
 import { wearing } from "../render/rig/cloth.js";
 import { sampleAtTime } from "../sim/delivery.js";
@@ -20,17 +20,86 @@ export const idling = (scene, i) => ({ phase: scene.now + i * 2.37, rest: RESTS[
 /** A fielder with the ball in play, eased out of what he was doing before (render/rig/figure-blend.js). */
 export function flowing(scene, f, one) {
   const key = `fielder${f.idx}`;
-  return eased(key, scene.now, { ...one, own: strideOf(one.kit), kit: wearing(one.kit, key, scene.now) });
+  return eased(key, scene.now, { ...one, own: one.own ?? strideOf(one.kit), kit: wearing(one.kit, key, scene.now) });
 }
 
-/** Strides run by now, in his own rhythm: about two a second, a touch quicker flat out. */
+const ways = new Map();
+/** How quickly he turns to face something new (1/s). */
+const TURN = 13;
+
+/** The way `key` faces now, a unit { x, z }: turning towards `way` rather than flicking round to it. */
+export function facing(key, now, way) {
+  const want = Math.atan2(way.x, way.z);
+  const last = ways.get(key);
+  const gap = last ? now - last.now : -1;
+  let angle = want;
+  if (gap >= 0 && gap < LOOK) {
+    const left = Math.atan2(Math.sin(want - last.angle), Math.cos(want - last.angle));
+    angle = last.angle + left * (1 - Math.exp(-gap * TURN));
+  }
+  ways.set(key, { now, angle });
+  return { x: Math.sin(angle), z: Math.cos(angle) };
+}
+
+const paces = new Map();
+/** The longest gap (s) between looks at him that still says how fast he's going, and how long a change takes to show (s). */
+const LOOK = 0.25;
+const SETTLE = 0.09;
+/** Getting away or pulling up this hard (m/s per s), he leans right into it; and the most he banks into a turn (degrees). */
+const HARD = 5.5;
+const MOST_BANK = 16;
+
+/**
+ * How `key` is moving, from where he's seen to be: { speed (m/s), surge (-1..1, pulling up to getting away), bank
+ * (degrees, to his right) }, smoothed over a moment. `speed` first sight of him, until he's seen to move.
+ */
+export function pacing(key, now, at, speed = 0) {
+  const last = paces.get(key);
+  const gap = last ? now - last.now : -1;
+  if (gap === 0) return last;
+  let next = { now, x: at.x, z: at.z, speed, way: null, surge: 0, bank: 0 };
+  if (gap > 0 && gap < LOOK) {
+    const dx = at.x - last.x;
+    const dz = at.z - last.z;
+    const seen = Math.hypot(dx, dz) / gap;
+    const k = 1 - Math.exp(-gap / SETTLE);
+    const speedNow = last.speed + (seen - last.speed) * k;
+    const way = seen > 0.5 ? Math.atan2(dx, dz) : last.way;
+    const turned = way === null || last.way === null ? 0 : Math.atan2(Math.sin(way - last.way), Math.cos(way - last.way));
+    // A turn at speed pulls him over as it would a bicycle: tan(bank) = speed x rate of turn / gravity.
+    const bank = Math.atan((speedNow * (turned / gap)) / 9.8) * (180 / Math.PI) * 0.7;
+    next = {
+      ...next,
+      speed: speedNow,
+      way,
+      surge: last.surge + (clamp((speedNow - last.speed) / gap / HARD, -1, 1) - last.surge) * k,
+      bank: last.bank + (clamp(bank, -MOST_BANK, MOST_BANK) - last.bank) * k,
+    };
+  }
+  paces.set(key, next);
+  return next;
+}
+
+/**
+ * Someone on the move, `key` at `at` (the world, m): the pose, phase and stride of a walk, run or sprint at the speed
+ * he's really going, leaning into it. `speed`: his, if it's known before he's been seen to move.
+ */
+export function moving(scene, key, kit, at, { speed = 0, start = 0 } = {}) {
+  const pace = pacing(key, scene.now, at, speed);
+  const own = { ...strideOf(kit), speed: pace.speed };
+  return {
+    pose: "run",
+    phase: strideCount(key, scene.now, cadenceAt(pace.speed, own), start),
+    own,
+    tweak: (spec) => leaning(spec, pace),
+  };
+}
+
+/** The strides alone, for the pixel look's small figures (scenes/match-wide.js). */
 export function stridesOf(scene, f, kit) {
-  const rate = (1.8 + 0.06 * (f.curSpeed ?? 0)) * strideOf(kit).cadence;
-  return strideCount(`fielder${f.idx}`, scene.now, rate, f.idx * 0.37);
+  const own = strideOf(kit);
+  return strideCount(`fielder${f.idx}`, scene.now, cadenceAt(f.curSpeed || RUNNING, own), f.idx * 0.37);
 }
-
-/** A batter's strides running between the wickets. */
-export const runnerStrides = (scene, i, kit) => strideCount(`runner${i}`, scene.now, 3.5 * strideOf(kit).cadence, i);
 
 /** How a fielder enjoys a wicket, and since when: the bowler (who's had his run by now) leaps, the rest vary. */
 export function celebrating(scene, f, since) {

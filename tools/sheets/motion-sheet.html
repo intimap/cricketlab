@@ -1,0 +1,87 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Motion strips</title>
+    <style>
+      body {
+        margin: 0;
+        background: #101828;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="sheet" width="1708"></canvas>
+    <script type="module">
+      // Everyone's moves as strips of frames, left to right, on the Y2K look's models: what tools/sheets/figure-sheet.html
+      // shows in pixels, but near enough to judge weight, feet and hands. ?rows=run,throw picks rows, ?turn=0 faces
+      // them to the camera (90 side on), ?look=poster for the poster's own bodies.
+      import { createPoster } from "../../src/render/poster/poster.js";
+      import { GROUNDS } from "../../src/render/grounds.js";
+      import { lookFrom } from "../../src/render/poster/lens.js";
+      import { addFigure } from "../../src/render/poster/poster-figure.js";
+      import { figureJoints } from "../../src/render/figures.js";
+      import { standing } from "../../src/scenes/poster-people.js";
+      import { playerKit } from "../../src/render/kit.js";
+      import { teamKit } from "../../src/render/skins.js";
+      import { TEAMS } from "../../src/sim/team-list.js";
+      import { viewFor } from "../../src/scenes/poster-press.js";
+      import { loadModels } from "../../src/render/y2k/y2k-files.js";
+      import { MOTION_ROWS } from "./motion-rows.js";
+
+      const params = new URLSearchParams(location.search);
+      const look = params.get("look") ?? "y2k";
+      if (look === "y2k") await loadModels();
+      const only = params.get("rows")?.split(",");
+      const rows = MOTION_ROWS.filter((r) => !only || only.includes(r.name));
+      const turn = params.has("turn") ? Number(params.get("turn")) : null;
+      // Ten frames a strip, printed five at a time so each is a couple of hundred pixels tall.
+      const HALF = 854;
+      const TALL = 270;
+      const FRAMES = 10;
+      const APART = 1.5;
+      const sheet = document.getElementById("sheet");
+      sheet.height = TALL * rows.length;
+      const g = sheet.getContext("2d");
+      const map = GROUNDS.parklands.venue;
+      const poster = createPoster(map, look);
+      const view = viewFor(map, { time: "afternoon", pitch: "green" });
+      const team = TEAMS.AUS();
+      const kit = playerKit(teamKit(team, true), team.players[2]);
+      const middle = 30;
+      const camera = { ...lookFrom({ x: 0, y: 1.9, z: middle + 40 }, { x: 0, y: 0.95, z: middle }), cx: 320, cy: 108, f: 3400 };
+      const shade = { centre: { x: 0, z: middle }, half: 6 };
+      rows.forEach((row, r) => {
+        for (const half of [0, 1]) {
+          const { people } = poster;
+          people.clear();
+          poster.casting = null;
+          for (let i = 0; i < FRAMES / 2; i++) {
+            const one = { kit, ...row.at((i + (half * FRAMES) / 2) / (FRAMES - 1)) };
+            const joints = standing(figureJoints(one, 180 - (turn ?? row.turn ?? 90)), (2 - i) * APART, middle);
+            addFigure(people, {
+              joints,
+              kit,
+              umpire: one.umpire,
+              keeper: one.keeper,
+              batter: one.bat,
+              bat: one.bat ? joints.bat : null,
+              headwear: one.umpire ? "hat" : one.bat ? "helmet" : "cap",
+            });
+          }
+          const picture = poster.drawMoving({ ...view, way: -1, turned: true, camera, above: false, near: true, shade });
+          const { width, height } = picture;
+          const cut = (width * TALL) / HALF;
+          g.drawImage(picture, 0, 0, width, Math.min(cut, height), half * HALF, r * TALL, HALF, TALL);
+        }
+        g.fillStyle = "#fff";
+        g.font = "bold 20px sans-serif";
+        g.fillText(row.name, 8, r * TALL + 22);
+      });
+      document.title = "ready";
+    </script>
+  </body>
+</html>

@@ -7,8 +7,9 @@ import { addBall, addBit, addStreak, addStumps, addUnder } from "../render/poste
 import { tvPinhole } from "../render/venue/venue-cameras.js";
 import { CREASE, PITCH_LENGTH } from "../sim/geometry.js";
 import { STRIKER_X } from "./batter-pose.js";
-import { ballPast, ballPosition, stumpsBroken } from "./close-cast.js";
-import { addStriker, bowling, standing, STREAK } from "./poster-people.js";
+import { ballPast, ballPosition } from "./close-cast.js";
+import { stumpsFall } from "./stumps-fall.js";
+import { addStriker, bowling, outOfStroke, standing, STREAK } from "./poster-people.js";
 import { pressFor, viewOf, watchPace } from "./poster-press.js";
 import { wearing } from "../render/rig/cloth.js";
 import { wideCast } from "./wide-cast.js";
@@ -66,7 +67,7 @@ function addField(poster, scene, camera) {
   const { people } = poster;
   const w = viewFacing();
   const live = scene.cur?.play?.live;
-  const held = live?.ball.held ?? -1;
+  const held = live ? inHand(live) : -1;
   let hand = null;
   for (const [i, one] of wideCast(scene).entries()) {
     const from = people.count;
@@ -80,9 +81,10 @@ function addField(poster, scene, camera) {
       people.swell(from, at, bigger);
       continue;
     }
+    const fromStroke = (joints) => (one.struck ? outOfStroke(joints, scene.now) : joints);
     const joints = one.rig
       ? bowling(one.rig, one.kit)
-      : standing(figureJoints(one, (Math.atan2(-one.way.x, -one.way.z) * 180) / Math.PI), one.x, one.z);
+      : fromStroke(standing(figureJoints(one, (Math.atan2(-one.way.x, -one.way.z) * 180) / Math.PI), one.x, one.z));
     if (one.rig || holding) hand = joints.fingersR;
     addFigure(people, {
       joints,
@@ -97,9 +99,8 @@ function addField(poster, scene, camera) {
     });
     people.swell(from, at, bigger);
   }
-  const broken = scene.side?.broken ?? [stumpsBroken(scene, 0), stumpsBroken(scene, 1)];
-  addStumps(people, 0, broken[0]);
-  addStumps(people, PITCH_LENGTH, broken[1]);
+  addStumps(people, 0, stumpsFall(scene, 0));
+  addStumps(people, PITCH_LENGTH, stumpsFall(scene, 1));
   for (const bit of scene.particles) addBit(people, { x: bit.x * w, y: Math.max(0.02, bit.y), z: bit.z });
   // The ball itself, its shadow and its streak throw no shadows: under it is where it's judged from.
   poster.casting = people.count;
@@ -116,11 +117,14 @@ function addField(poster, scene, camera) {
   if (past.length) addStreak(people, p, past, camera, scene.spinner && !scene.cur.contactDone);
 }
 
+/** Who has the ball (-1: nobody): it's still in his hand until he lets go of a throw. */
+const inHand = ({ t, ball }) => (ball.throwing && t < ball.throwing.t0 ? ball.throwing.fielder : ball.held);
+
 /** The ball in the world, or null when somebody has it (or it isn't in play). */
 function ballInField(scene, w) {
   const live = scene.cur?.play?.live;
   if (!["flight", "after", "return"].includes(scene.phase)) return null;
-  if (live?.ball.held >= 0) return null;
+  if (live && scene.cur.contactDone && inHand(live) >= 0) return null;
   const throwing = live?.ball.throwing;
   if (throwing) {
     const k = Math.min(1, Math.max(0, (live.t - throwing.t0) / (throwing.t1 - throwing.t0)));

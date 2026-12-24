@@ -1,3 +1,5 @@
+import { heroCamera } from "./hero-camera.js";
+import { gatherRound } from "./huddle.js";
 import { updateVoice } from "./commentary-voice.js";
 import { keys } from "../engine/input.js";
 import { REVIEW_END } from "../render/match-broadcast.js";
@@ -92,6 +94,7 @@ export function updateMatch(scene, dt) {
       scene.updateFlight(dt);
       if (skipCelebration(scene)) break;
       const wicket = !!scene.cur?.done?.rec.wicket;
+      if (wicket && scene.cur.play?.live && !scene.nets) gatherRound(scene, dt);
       if (scene.nets) {
         // Take your time over the coach's verdict.
         if (scene.phaseT > 0.6 && (keys.pressed("Space") || keys.pressed("Enter"))) scene.setPhase("return");
@@ -139,6 +142,7 @@ export function updateMatch(scene, dt) {
       break;
   }
 
+  scene.camera = scene.phase === "replay" ? null : heroCamera(scene);
   tapeFrame(scene);
   stepEffects(scene, dt);
 }

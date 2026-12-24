@@ -21,16 +21,40 @@ export const LEAVE_LIFT = 0.22;
 /** Where the striker stands across the crease (just leg side of middle). */
 export const STRIKER_X = -0.14;
 
-/** Stance before the ball: an occasional bat tap, a trigger movement as the bowler delivers, then his stride. */
+/** How long (s) he goes round his little habits in the stance, and how quick a tap of the bat is. */
+const HABITS = 5.6;
+const TAP = 0.3;
+const bumpAt = (t, at, long) => (t > at && t < at + long ? Math.sin((Math.PI * (t - at)) / long) ** 2 : 0);
+
+/**
+ * Waiting in his stance at `now` (s), `much` of the way (0..1): sinking into his knees and rocking from foot to foot,
+ * two taps of the bat, then the front foot lifted and set again. It dies away as the ball's bowled, so he's still for it.
+ */
+export function waitingPose(now, much = 1) {
+  const { stance } = BATTER_POSES;
+  if (much <= 0) return stance;
+  const t = ((now % HABITS) + HABITS) % HABITS;
+  const tap = (bumpAt(t, 0.5, TAP) + bumpAt(t, 0.95, TAP)) * much;
+  const rock = Math.sin((2 * Math.PI * t) / (HABITS / 2)) * much;
+  return {
+    ...stance,
+    angle: stance.angle + 14 * tap,
+    py: stance.py - 1.5 * tap,
+    lean: stance.lean + 0.7 * rock,
+    drop: (0.8 + 0.8 * Math.sin((2 * Math.PI * t) / (HABITS / 4))) * much,
+    frontLift: 2.2 * bumpAt(t, 3.4, 0.45) * much,
+  };
+}
+
+/** Stance before the ball: his habits, a trigger movement as the bowler delivers, then his stride. */
 export function readyPose(scene, cur, t) {
   if (cur && t > -0.35) {
-    const pose = lerpPose(BATTER_POSES.stance, BATTER_POSES.trigger, easeOut((t + 0.35) / 0.2));
+    const pose = lerpPose(waitingPose(scene.now, 1 - (t + 0.35) / 0.2), BATTER_POSES.trigger, easeOut((t + 0.35) / 0.2));
     const { feet, made } = strideMade(scene, cur, t);
     const stood = made > 0 ? lerpPose(pose, { ...pose, ...PRESS[feet.stride] }, easeOut(made)) : pose;
     return { ...stood, ...footLifts(feet?.stride, made, acrossStep(scene, cur, t)) };
   }
-  const tap = Math.max(0, Math.sin(scene.now * 2.6)) ** 8;
-  return { ...BATTER_POSES.stance, angle: BATTER_POSES.stance.angle + 12 * tap };
+  return waitingPose(scene.now);
 }
 
 /** How high (rig units, about 2 cm each) a foot comes off the ground in a stride, and in a step across. */

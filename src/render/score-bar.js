@@ -12,13 +12,17 @@ const GAP = 10;
 
 /** Fit names and delivery descriptions, keeping scores and figures intact. */
 function fit(text, width) {
-  if (textWidth(text) <= width) return text;
+  // (A hair over is only the sums being rounded.)
+  if (textWidth(text) <= width + 0.01) return text;
   let short = text;
   while (short.length && textWidth(short + "..") > width) short = short.slice(0, -1);
   return short ? short + ".." : "";
 }
 
 function playerLabel(player, figures, width) {
+  // Tried whole first: set as one line it's a hair narrower than its parts.
+  const whole = `${player.short.toUpperCase()} ${figures}`;
+  if (textWidth(whole) <= width + 0.01) return whole;
   const nameWidth = width - textWidth(figures) - textWidth(" ");
   const name = fit(player.short.toUpperCase(), nameWidth);
   return name ? `${name} ${figures}` : figures;

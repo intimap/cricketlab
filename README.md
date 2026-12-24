@@ -171,7 +171,7 @@ src/
     font-field.js     the field font: wide, thin capitals for words that pop up over the play
     print.js          the printed frame (the POSTER look): the inks the pixel colours turn into, smooth shapes, panels, paper grain
     y2k-ui.js         the Y2K look's panels, and the colours the pixel look's turn into
-    lettering.js      its typeface (assets/fonts/): loading, measuring and setting a line
+    lettering.js      its typefaces, a set for each look (assets/fonts/): loading, measuring and setting a line
     silhouette.js     cast shadows: a sprite's shape sheared onto the ground, all of a frame's in one layer
     bug-report.js     test builds: F1 freezes the frame and sends a note, a marked box and the game's state to the artifact database
     outline.js        a sprite drawn with a 1px outline round its whole shape: one colour, or each edge a shade
@@ -584,6 +584,8 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   `PARTS` (`poster-ground.js`) too, or that ground stays pixel. The words and panels are the pixel look's own drawing calls
   on a finer sheet: their inks and shapes are in `engine/print.js`, their typeface in `engine/lettering.js`.
   The typeface is Jost by indestructible type* (SIL Open Font Licence, `assets/fonts/jost-OFL.txt`), cut down to Latin.
+  The Y2K look's are Orbitron (headings) and Michroma (everything else), under the same licence (`assets/fonts/orbitron-OFL.txt`,
+  `assets/fonts/michroma-OFL.txt`), also only their Latin letters.
 - **What's shown on screen:** `scenes/match-view.js` (the close view) and `match-wide.js`, `match-striker.js`,
   `match-panels.js` and `render/`.
 - **Bug reports (test builds):** F1 in the play-test artifact saves `bugReports/<id>` (note, marked box, build stamp,

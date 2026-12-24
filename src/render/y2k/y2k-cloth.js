@@ -14,7 +14,7 @@ float ridges(vec2 round_, float z, float often, float slant) {
 // How far the cloth stands out here (about -1 to 1).
 float folds(int paint, vec2 round_, float z) {
   float left = long_ - z;
-  if (paint == PAINT_thigh) return ridges(round_, z, 34.0, 2.6 * sign(round_.y)) * (near(left, 0.12) * 0.8 + near(z - 0.02, 0.11) * 0.8) + (noise(round_ * 2.4 + z * 2.0) - 0.5) * 0.9;
+  if (paint == PAINT_thigh) return ridges(round_, z, 34.0, 2.6 * sign(round_.y)) * (near(left, 0.12) * 0.8 + near(z - 0.17, 0.06) * 0.8) + (noise(round_ * 2.4 + z * 2.0) - 0.5) * 0.9 * smoothstep(0.08, 0.2, z);
   if (paint == PAINT_shin) return ridges(round_, z, 40.0, 1.6) * (near(z, 0.1) * 0.7 + near(left, 0.12)) + (noise(round_ * 2.2 + z * 3.0 + 7.0) - 0.5) * 0.9;
   if (paint == PAINT_sleeve) return (ridges(round_, z, 42.0, 2.0) * near(left - 0.05, 0.06) * 0.7 + (noise(round_ * 2.6 + z * 5.0) - 0.5) * 0.7) * smoothstep(0.07, 0.13, z);
   if (paint == PAINT_hem || paint == PAINT_shirt) {
@@ -24,7 +24,8 @@ float folds(int paint, vec2 round_, float z) {
     float wander = noise(vec2(on.x * 9.0 + on.y * 22.0, w * 7.0)) * 4.0;
     return (sin(on.x * 40.0 + wander) * smoothstep(-0.06, -0.2, w) * 0.5
       + sin(w * 38.0 - side * 24.0 + wander) * near(w + 0.01, 0.1) * smoothstep(0.02, 0.12, side) * 0.55
-      + sin(w * 26.0 - side * 40.0 + wander) * smoothstep(0.06, 0.15, side) * near(w - 0.13, 0.06) * 0.45);
+      + sin(w * 26.0 - side * 40.0 + wander) * smoothstep(0.06, 0.15, side) * near(w - 0.13, 0.06) * 0.45)
+      * (1.0 - near(w, 0.03));
   }
   return 0.0;
 }
@@ -59,17 +60,28 @@ vec3 painted(int paint, vec3 own, inout vec3 n) {
   if (paint == PAINT_face || paint == PAINT_stubble || paint == PAINT_beard || paint == PAINT_moustache) return mix(own, faced(paint, own), 1.0 - smoothstep(0.008, 0.026, px));
   float h = folds(paint, round_, on.z) * shown;
   // Hollows are painted darker and ridges lighter, as well as catching the light.
-  own *= 1.0 + 0.2 * h;
+  own *= 1.0 + 0.22 * h;
   vec3 dx = dFdx(world), dy = dFdy(world), r1 = cross(dy, n), r2 = cross(n, dx);
   float det = dot(dx, r1);
   n = normalize(abs(det) * n - sign(det) * (dFdx(h) * r1 + dFdy(h) * r2) * 0.011 * shown + 1e-9);
   // Under the shirt, between the legs, in the armpits: where little light gets.
-  if (paint == PAINT_thigh) own *= 1.0 - 0.38 * near(on.z - 0.02, 0.09);
+  if (paint == PAINT_thigh) own *= 1.0 - 0.2 * near(on.z - 0.17, 0.06);
+  if (paint == PAINT_shin) own *= 1.0 - 0.22 * near(on.z - 0.05, 0.05);
+  if (paint == PAINT_hem || paint == PAINT_shirt) {
+    // Broad enough to read from the batting camera: his sides, the small of his back, the line of his spine, and
+    // the light on his shoulder blades.
+    float w = paint == PAINT_hem ? on.z - long_ : on.z, back = smoothstep(0.02, -0.03, on.y);
+    own *= 1.0 - 0.25 * smoothstep(0.6, 1.0, abs(round_.x)) * smoothstep(0.24, 0.1, w);
+    own *= 1.0 - back * (0.2 * near(on.x, 0.02) * smoothstep(-0.1, 0.0, w) * smoothstep(0.24, 0.12, w) + 0.09 * near(w + 0.02, 0.09));
+    own *= 1.0 + back * 0.17 * blob(vec2(abs(on.x), w), vec2(0.075, 0.17), vec2(0.06, 0.08));
+    own *= 1.0 - 0.07 * near(w + 0.03, 0.08) * (1.0 - back);
+    // His chest, and the shade below it.
+    own *= 1.0 + (1.0 - back) * (0.08 * blob(vec2(abs(on.x), w), vec2(0.07, 0.21), vec2(0.075, 0.07)) - 0.12 * blob(vec2(abs(on.x), w), vec2(0.07, 0.1), vec2(0.08, 0.045)));
+  }
   if (paint == PAINT_sleeve) own *= (1.0 - 0.3 * shown * near(left - 0.012, 0.004));
   if (paint == PAINT_shirt) {
     float front = step(0.0, on.y);
-    // The chest and its shade below, the placket down the middle, the panels at the sides.
-    own *= 1.0 + 0.07 * front * blob(vec2(abs(on.x), on.z), vec2(0.07, long_ * 0.75), vec2(0.075, 0.07)) - 0.1 * front * blob(vec2(abs(on.x), on.z), vec2(0.07, long_ * 0.3), vec2(0.075, 0.035));
+    // The placket down the middle.
     own *= 1.0 - 0.32 * front * shown * near(abs(on.x) - 0.011, 0.0028) * step(long_ * 0.45, on.z);
   }
   if (paint == PAINT_hem) own *= 1.0 - 0.25 * shown * near(on.z + 0.008, 0.003);

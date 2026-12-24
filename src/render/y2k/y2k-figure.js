@@ -67,7 +67,7 @@ function addTrousers({ out, j, r, thick, pants, hanging, melted }) {
     out.add(knee, r(0.066), ankle, r(0.066), PAINT.shin, pants, across);
   };
   const thigh = (s) =>
-    out.add(mix(j["hip" + s], j.pelvis, 0.3), thick(0.085), j["knee" + s], r(0.064), PAINT.thigh, pants, across);
+    out.add(mix(j["hip" + s], j.pelvis, 0.34), thick(0.08), j["knee" + s], r(0.064), PAINT.thigh, pants, across);
   const cheek = (s) => mix(j["hip" + s], j.pelvis, 0.3);
   const ranges = [
     [0, 2, 2],
@@ -79,7 +79,7 @@ function addTrousers({ out, j, r, thick, pants, hanging, melted }) {
   melted(0.022, ranges, () => {
     shin("L");
     thigh("L");
-    out.add(cheek("L"), thick(0.082), cheek("R"), thick(0.082), PAINT.kit, pants);
+    out.add(cheek("L"), thick(0.078), cheek("R"), thick(0.078), PAINT.kit, pants);
     thigh("R");
     shin("R");
   });
@@ -90,7 +90,7 @@ function addShirt({ out, one, j, r, thick, shirt, trim, hanging, melted }) {
   const { umpire } = one;
   const { across } = j;
   const up = j.chestUp ?? j.up;
-  const tail = add(mix(j.pelvis, j.chest, umpire ? -0.24 : -0.12), hanging("hem"), 1);
+  const tail = add(mix(j.pelvis, j.chest, umpire ? -0.2 : -0.05), hanging("hem"), 1);
   const waist = mix(j.pelvis, j.chest, 0.62);
   const ribs = mix(j.chest, j.neck, 0.6);
   const yoke = add(j.neck, up, r(-0.012));
@@ -106,8 +106,8 @@ function addShirt({ out, one, j, r, thick, shirt, trim, hanging, melted }) {
     [2, 6, open],
   ];
   melted(0.034, ranges, () => {
-    out.add(tail, thick(umpire ? 0.114 : 0.11), waist, thick(0.084), PAINT.hem, shirt, across, 1.72);
-    out.add(waist, thick(0.084), ribs, thick(0.088), PAINT.shirt, shirt, across, 1.72);
+    out.add(tail, thick(umpire ? 0.11 : 0.104), waist, thick(0.08), PAINT.hem, shirt, across, 1.7);
+    out.add(waist, thick(0.081), ribs, thick(0.092), PAINT.shirt, shirt, across, 1.7);
     for (const s of SIDES) out.add(yoke, r(0.056), rounded(s), r(0.046), PAINT.kit, shirt, across);
     for (const s of SIDES) out.add(rounded(s), thick(0.048), cuff(s), thick(umpire ? 0.044 : 0.056), PAINT.sleeve, shirt, across);
   });

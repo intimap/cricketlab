@@ -29,7 +29,7 @@ const PEOPLE = 1408;
 /** How finely it's printed: "full", or "light" for a slower machine; or "y2k", another look altogether (render/y2k/). */
 const QUALITY = {
   full: { w: 1280, h: 720, shadows: 2048, round: 16, rings: 3, waists: 4 },
-  y2k: { w: 854, h: 480, shadows: 1024, round: 14, rings: 2, waists: 3, y2k: true },
+  y2k: { w: 854, h: 480, shadows: 1024, round: 14, rings: 2, waists: 3, y2k: true, close: [24, 5, 4] },
   y2kLight: { w: 640, h: 360, shadows: 1024, round: 10, rings: 2, waists: 2, y2k: true },
   light: { w: 800, h: 450, shadows: 1024, round: 10, rings: 2, waists: 2 },
 };
@@ -93,6 +93,8 @@ class Poster {
     this.still = { ...capsuleArray(gl, capsuleMesh(9, 2), still, gl.STATIC_DRAW), count: capsules.count };
     this.stillPlain = { ...capsuleArray(gl, capsuleMesh(6, 1), still, gl.STATIC_DRAW), count: capsules.count };
     this.moving = capsuleArray(gl, capsuleMesh(q.round, q.rings, q.waists), this.people.data, gl.DYNAMIC_DRAW);
+    // Rounder, for a camera close enough to see the corners.
+    this.closeUp = q.close ? capsuleArray(gl, capsuleMesh(...q.close), null, 0, this.moving.buffer) : this.moving;
 
     // The players' shapes again as a texture, for the ones that melt into each other (shaders.js).
     this.shapes = texture(gl, SHAPES_ACROSS, (PEOPLE * CAPSULE_TEXELS) / SHAPES_ACROSS, {
@@ -327,7 +329,7 @@ class Poster {
     people.f("turned", 1);
     people.f("hatch", this.q.w / 213);
     people.f("push", this.push);
-    this.drawCapsules(people, this.moving, this.people.count);
+    this.drawCapsules(people, view.near ? this.closeUp : this.moving, this.people.count);
   }
 
   /** Leave the bottom rows alone: the scoreboard covers them (a replay has none). */

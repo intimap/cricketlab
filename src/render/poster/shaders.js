@@ -51,9 +51,6 @@ void main() {
     float blunt = (fused.w == 2.0 && corner.x > 0.99) || (fused.w == 1.0 && corner.x < -0.99) ? 0.2 : 1.0;
     vec3 out_ = side * corner.y * wide.w + deep * corner.z + axis * corner.w * blunt;
     world = mix(endA.xyz, endB.xyz, far) + out_ * mix(endA.w, endB.w, far);
-    // Where on the part this is, for what's painted on it.
-    float broad = mix(endA.w, endB.w, far);
-    on = vec3(corner.y * wide.w * broad, corner.z * broad, far * l + corner.w * broad * blunt); long_ = l;
     normal = side * corner.y / wide.w + deep * corner.z + axis * corner.w;
     ink = capInk;
     // Parts of one garment or limb melt into each other: every corner goes out to the skin they'd share, in two
@@ -69,6 +66,9 @@ void main() {
       if (step_ == 0 && all_ < 1.001) break;
       normal = normalize(n + 1e-6); world += normal * fused.z * log(all_);
     }
+    // Where on the part this is, for what's painted on it: once it's melted, so two that share a skin agree.
+    vec3 from_ = world - endA.xyz;
+    on = vec3(dot(from_, side), dot(from_, deep), dot(from_, axis)); long_ = l;
   }
   world = vec3(world.x * turned, world.y, 10.06 + (world.z - 10.06) * turned);
   normal.xz *= turned;

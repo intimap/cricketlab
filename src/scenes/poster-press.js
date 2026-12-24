@@ -81,7 +81,7 @@ export function viewOf(scene, fromBowler) {
     };
   const wet = raining(scene) ? scene.now : 0;
   // A replay fills the frame: there's no scoreboard over its foot.
-  return { ...lastView, wet, rows: scene.replaying ? 360 : undefined };
+  return { ...lastView, wet, smear: scene.replaying ? 0.4 : 0, rows: scene.replaying ? 360 : undefined };
 }
 
 // --- AUTO: is the full print too much for this machine? ---

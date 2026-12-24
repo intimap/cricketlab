@@ -6,6 +6,9 @@ import { POSTER_LENS, cameraMatrix, closePinhole, lightMatrix, unit } from "./le
 import { MID_PITCH } from "../../sim/geometry.js";
 import * as inked from "./shaders.js";
 import * as y2k from "../y2k/y2k-shaders.js";
+import { Extras } from "../y2k/y2k-extras.js";
+import { PACKED, seatsIn } from "../y2k/y2k-crowd.js";
+import { addBoards } from "../y2k/y2k-signs.js";
 
 /**
  * The poster look's printer, on the graphics card. For the close view, whose camera stands still, the scenery is
@@ -69,6 +72,7 @@ class Poster {
     canvas.width = q.w;
     canvas.height = q.h;
     canvas.addEventListener("webglcontextlost", () => (this.lost = true));
+    this.extras = q.y2k ? new Extras(gl, q, map) : null;
     const shaders = q.y2k ? { ...inked, ...y2k } : inked;
     const make = (vs, fs) => program(gl, vs, fs);
     this.programs = {
@@ -79,16 +83,17 @@ class Poster {
       lay: make(FULLSCREEN, shaders.LAY_FRAGMENT),
       people: make(shaders.SOLID_VERTEX, shaders.PEOPLE_FRAGMENT),
       paper: make(FULLSCREEN, shaders.PAPER_FRAGMENT),
-      pull: make(FULLSCREEN, shaders.PULL_FRAGMENT),
+      pull: make(shaders.PULL_VERTEX ?? FULLSCREEN, shaders.PULL_FRAGMENT),
       marks: make(FULLSCREEN, shaders.MARKS_FRAGMENT),
     };
     this.empty = gl.createVertexArray();
-    const scenery = buildScenery(map);
+    const scenery = buildScenery(map, q.y2k ? { packed: PACKED, more: addBoards } : {});
     this.ground = groundOf(map);
     /** How far out the cutaway starts (m) for a camera above a stadium: just past the fence. */
     this.cutaway = map.parts.some((p) => p.kind === "bowl") ? map.fence.radius + 0.5 : 0;
     this.faces = { vao: faceArray(gl, scenery.faces), corners: scenery.corners };
     const { capsules } = scenery;
+    if (this.extras) this.extras.seats = seatsIn(map, capsules);
     const still = capsules.data.subarray(0, capsules.count * CAPSULE_FLOATS);
     this.still = { ...capsuleArray(gl, capsuleMesh(9, 2), still, gl.STATIC_DRAW), count: capsules.count };
     this.stillPlain = { ...capsuleArray(gl, capsuleMesh(6, 1), still, gl.STATIC_DRAW), count: capsules.count };
@@ -216,6 +221,7 @@ class Poster {
       "roughness",
       new Float32Array(6).map((_, i) => rough[i]?.strength ?? 0),
     );
+    this.extras?.forScenery(p);
     p.f("cracks", view.cracks ? 1 : 0);
     p.f("covered", view.covered ? 1 : 0);
     const { shore, paved } = this.ground;
@@ -373,7 +379,7 @@ class Poster {
     gl.depthFunc(gl.LEQUAL);
     if (marks) this.layMarks(marks);
     this.printPeople(view, cameraMatrix(view.camera, -tilt));
-    return this.pull(view);
+    return this.pull({ ...view, tilt });
   }
 
   /**
@@ -414,8 +420,10 @@ class Poster {
     pull.f("size", q.w, q.h);
     pull.f("paper", ...view.inks.named.paper);
     pull.f("wet", view.wet ?? 0);
+    this.extras?.forPull(pull, view);
     this.fullscreen();
     gl.disable(gl.SCISSOR_TEST);
+    this.extras?.keep(view);
     return this.canvas;
   }
 }

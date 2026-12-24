@@ -13,8 +13,10 @@ const FACE = colour("#c89070");
 
 export class Scenery {
   faces = [];
-  capsules = new Capsules(9000);
+  capsules = new Capsules(14000);
   seed = 1;
+  /** How much fuller the seats are than each part asks for. */
+  packed = 1;
 
   /** Seeded, so the crowd sits in the same seats every time. */
   dice() {
@@ -65,6 +67,7 @@ export class Scenery {
   /** Rows of seats rising away from the field, `full` of people (0..1). */
   terrace(c, bearing, w, d, y0, rise, rows, full) {
     const f = frame(c, bearing);
+    full = Math.min(0.95, full * this.packed);
     for (let i = 0; i < rows; i++) {
       const y = y0 + (rise * (i + 1)) / rows;
       this.block(f.point(0, (d * i) / rows), bearing, w, d / rows, 0, y, PAINT.paper);

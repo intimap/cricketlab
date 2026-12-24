@@ -9,6 +9,7 @@ import * as y2k from "../y2k/y2k-shaders.js";
 import { Extras } from "../y2k/y2k-extras.js";
 import { PACKED, seatsIn } from "../y2k/y2k-crowd.js";
 import { addBoards } from "../y2k/y2k-signs.js";
+import { Models } from "../y2k/y2k-models.js";
 
 /**
  * The poster look's printer, on the graphics card. For the close view, whose camera stands still, the scenery is
@@ -86,6 +87,11 @@ class Poster {
       pull: make(shaders.PULL_VERTEX ?? FULLSCREEN, shaders.PULL_FRAGMENT),
       marks: make(FULLSCREEN, shaders.MARKS_FRAGMENT),
     };
+    if (q.y2k) {
+      this.models = this.people.models = new Models(gl);
+      this.programs.models = make(shaders.MODEL_VERTEX, shaders.MODEL_FRAGMENT);
+      this.programs.modelsDepth = make(shaders.MODEL_VERTEX, shaders.DEPTH_FRAGMENT);
+    }
     this.empty = gl.createVertexArray();
     const scenery = buildScenery(map, q.y2k ? { packed: PACKED, more: addBoards } : {});
     this.ground = groundOf(map);
@@ -303,6 +309,11 @@ class Poster {
     depth.m("view", this.lightView);
     depth.f("turned", 1);
     this.drawCapsules(depth, this.moving, this.casting ?? people.count);
+    if (this.models?.send().length) {
+      this.programs.modelsDepth.use();
+      this.programs.modelsDepth.m("view", this.lightView);
+      this.models.draw(this.programs.modelsDepth);
+    }
     this.push = 0.02 + half * 0.0008;
   }
 
@@ -336,6 +347,13 @@ class Poster {
     people.f("hatch", this.q.w / 213);
     people.f("push", this.push);
     this.drawCapsules(people, view.near ? this.closeUp : this.moving, this.people.count);
+    if (!this.models?.runs?.length) return;
+    const { models } = this.programs;
+    models.use();
+    this.printing(models, view);
+    models.m("view", matrix);
+    models.f("push", this.push);
+    this.models.draw(models);
   }
 
   /** Leave the bottom rows alone: the scoreboard covers them (a replay has none). */

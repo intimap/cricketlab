@@ -76,7 +76,7 @@ function addField(poster, scene, camera) {
     const tall = pixelsPerMetre(camera, { ...at, y: 0 }) * 1.8;
     const bigger = Math.min(SEEN.most, Math.max(1, SEEN.tall / tall));
     if (one.role === "striker") {
-      addStriker(people, scene);
+      addStriker(people, scene, !!people.models && tall < DETAILED);
       people.swell(from, at, bigger);
       continue;
     }

@@ -1,5 +1,6 @@
 import { CLOTH } from "./y2k-cloth.js";
 import { FLARES, FLARE_VERTEX } from "./y2k-flares.js";
+import { MODEL_SURFACE } from "./y2k-model-shader.js";
 import { SIGN_SHADER } from "./y2k-signs.js";
 import { COMMON, LAY_FRAGMENT as FLAT_LAY, PRINT, SHADE, SURFACE } from "../poster/shaders.js";
 
@@ -115,6 +116,27 @@ void main() {
   vec3 c = mix(shaded, lit * 1.06, sun) * (0.9 + 0.16 * n.y);
   float rim = pow(1.0 - max(0.0, dot(n, to)), 3.0);
   c += inks[INK_rays] * rim * 0.2 + inks[INK_tint] * pow(max(0.0, dot(n, normalize(light + to))), 24.0) * (paint == PAINT_shell ? 0.4 : paint >= PAINT_shirt && paint <= PAINT_shin ? 0.04 : 0.16) * open;
+  colour = vec4(hazed(c, world), 1.0);
+}`;
+
+/** The players' models (y2k-models.js), lit the same way, with the shade their sheets hold in the hollows. */
+export { MODEL_VERTEX } from "./y2k-model-shader.js";
+export const MODEL_FRAGMENT = `
+in vec3 world; in vec3 normal; out vec4 colour; uniform float push;
+${COMMON}${PRINT}${SHADE}${SOFT}${CONSOLE}${MODEL_SURFACE}
+void main() {
+  int made = int(one.z + 0.5);
+  vec3 n, lit, shaded, to = normalize(eye - world); float open_;
+  vec3 own = dressedIn(made, n, open_);
+  tones(PAINT_kit, own, world, lit, shaded);
+  // Skin glows a little even in the shade.
+  if (made == MADE_skin) shaded = mix(shaded, lit * vec3(0.95, 0.8, 0.74), 0.55);
+  float open = inLight(ground, groundView, world + n * 0.3) ? softly(shadows, lightView, world + n * push, 1.0) : 0.0;
+  float sun = smoothstep(-0.25, 0.9, dot(n, light)) * mix(0.25, 1.0, open);
+  vec3 c = mix(shaded, lit * 1.08, sun) * (0.88 + 0.18 * n.y) * mix(0.42, 1.0, open_);
+  float rim = pow(1.0 - max(0.0, dot(n, to)), 3.0) * open_;
+  float gloss = made == MADE_shell ? 0.45 : made == MADE_steel ? 0.7 : made == MADE_leather || made == MADE_wood ? 0.14 : made == MADE_skin ? 0.12 : made == MADE_hair ? 0.1 : 0.03;
+  c += inks[INK_rays] * rim * 0.2 + inks[INK_tint] * pow(max(0.0, dot(n, normalize(light + to))), made == MADE_shell ? 40.0 : 20.0) * gloss * open * open_;
   colour = vec4(hazed(c, world), 1.0);
 }`;
 

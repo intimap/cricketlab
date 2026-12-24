@@ -153,7 +153,8 @@ Each computer batter has a hidden weakness (loose outside off, a compulsive hook
 
 ```
 index.html            page shell
-assets/               the few images: layers painted over the map-built grounds (venues/), the clouds and the menus' backdrop
+assets/               the few images: layers painted over the map-built grounds (venues/), the clouds and the menus' backdrop;
+                      the Y2K look's models (models/, built by tools/blender/)
 src/
   main.js             boot, asset loading, game loop, scene switching
   assets.js           every image the game loads, by id
@@ -165,6 +166,7 @@ src/
     analog.js         a second analog stick (a pad's right stick, the touch swing stick), read as how far, not keys
     crt.js            the old-CRT look over the whole picture (WebGL): curved glass, scanlines, phosphor, glow
     gl.js             small WebGL2 helpers: programs, textures, targets
+    glb.js            reads a .glb model file: its meshes and pictures
     crt-settings.js   the CRT look's settings: SHARP/SUBTLE/CLASSIC/STRONG presets or each part LOW/MED/HIGH (CUSTOM)
     text.js           drawing, measuring and wrapping text in the game font
     font-glyphs.js    the text font's letters: bold serif capitals and figures, seven pixels tall, each its own width
@@ -323,6 +325,10 @@ src/
       y2k-shaders.js    what differs from the poster's shaders: soft light and shadows, blurred textures, haze, a glow on what's bright
       y2k-inks.js       its colours at each time of day
       y2k-figure.js     the Y2K look's players: rounder muscle, loose cloth, each part named by its paint
+      y2k-models.js   the players' models (assets/models/, made by tools/blender/) on the graphics card: loading, posing, drawing
+      y2k-bones.js    how the models follow the shared skeleton: a bone for each part, from the built pose to his joints
+      y2k-wardrobe.js what each player wears: which models, in what colours; and the bat
+      y2k-model-shader.js  their shaders: skinning, panels and trim, eyes and beards, shine
       y2k-cloth.js      what's painted on them by the shader: folds, seams, pad ribs, hair and faces
       y2k-parts.js      what its pages are built from: metal headings, leaning buttons, meters, table stripes
       y2k-menu.js       its lists of choices: the title page's buttons and the settings rows

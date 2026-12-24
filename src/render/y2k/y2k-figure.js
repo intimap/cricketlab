@@ -1,6 +1,7 @@
 import { dressed } from "../rig/cloth.js";
 import { BUILDS } from "../skins.js";
 import { PAINT, add, colour, mix } from "../poster/solids.js";
+import { addDressed } from "./y2k-wardrobe.js";
 
 /**
  * A player as the Y2K look models him, on the same skeleton as the poster's (render/poster/poster-figure.js): rounder
@@ -23,6 +24,8 @@ const cross = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z
 export function addModel(out, one) {
   const { kit, plain, umpire } = one;
   const j = dressed(kit, one.joints);
+  // Near enough to see, he's a proper model (y2k-wardrobe.js); far off, or till they're loaded, he's made of capsules.
+  if (!plain && out.models?.ready && addDressed(out.models, one, j)) return;
   const size = (kit.height ?? 1.82) / 1.82;
   const stout = 1 + ((BUILDS[kit.build] ?? 1) - 1) * 1.2;
   const body = {

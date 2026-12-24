@@ -6,6 +6,7 @@ import { batMesh } from "../render/batter/bat-mesh.js";
 import { POSTER_LENS } from "../render/poster/lens.js";
 import { addFigure } from "../render/poster/poster-figure.js";
 import { addBat } from "../render/poster/poster-props.js";
+import { colour } from "../render/poster/solids.js";
 import { CREASE } from "../sim/geometry.js";
 import { STRIKER_X, chargeOf } from "./batter-pose.js";
 import { strikerNow } from "./match-striker.js";
@@ -63,13 +64,14 @@ function strikerSpot(scene, kit, fromBowler, moved) {
   };
 }
 
-export function addStriker(people, scene) {
+/** `plain`: he's too far off for his features to show. */
+export function addStriker(people, scene, plain = false) {
   const now = strikerNow(scene, strikerSpot);
-  if (now) addBatting(people, now, viewFacing());
+  if (now) addBatting(people, now, viewFacing(), plain);
 }
 
 /** A batter in a pose from the strokes' own rig: place { x, z, size (m a rig unit) }, `w` -1 for a left-hander. */
-export function addBatting(people, { pose, kit, place }, w) {
+export function addBatting(people, { pose, kit, place }, w, plain = false) {
   const sk = solveBatterSkeleton({ ...pose, build: kit.build });
   const k = place.size * UNITS_PER_METRE;
   // His rig's x is the off side: a left-hander is the mirror image.
@@ -78,9 +80,10 @@ export function addBatting(people, { pose, kit, place }, w) {
     (p) => ({ x: (place.x - p.x * k) * w, y: p.y * k, z: place.z + p.z * k }),
     (p) => ({ x: -p.x * w, y: p.y, z: p.z }),
   );
-  addFigure(people, { joints, kit, batter: true, headwear: "helmet" });
+  const { x, y, z } = sk.batDir;
+  addFigure(people, { joints, kit, batter: true, headwear: "helmet", grip: { x: -x * w, y: -y, z: -z }, plain });
   const point = (p) => ({ x: (place.x + p.x * place.size) * w, y: p.y * place.size, z: place.z + p.z * place.size });
   const mesh = batMesh(sk);
   const faces = mesh.faces.map((f) => ({ kind: f.kind, points: f.points.map(point) }));
-  addBat(people, { faces, grip: mesh.grip.map(point) }, kit.batGlow);
+  addBat(people, { faces, grip: mesh.grip.map(point) }, kit.batGlow, colour(kit.cap), plain);
 }

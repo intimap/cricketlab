@@ -158,6 +158,27 @@ export function withBatterDepth(pose) {
 }
 
 /**
+ * Opened up to a ball on his legs, `k` (0..1) of the way: hips and shoulders round towards the bowler, never less open
+ * than the stroke has them, the front foot out of the way to leg and pointing up the pitch, the back one turned after it.
+ */
+const OPEN = { hips: 22 * RAD, shoulders: 36 * RAD, frontToe: 60 * RAD, backToe: 25 * RAD, step: 8, hipStep: 2.5 };
+function opened(g, k) {
+  if (!(k > 0)) return g;
+  const round = (turn, to) => turn - k * Math.max(0, turn - to);
+  const point = (yaw, to) => yaw + k * Math.max(0, to - yaw);
+  const leg = (at, by) => ({ ...at, x: at.x - k * by });
+  return {
+    ...g,
+    hipTurn: round(g.hipTurn, OPEN.hips),
+    shoulderTurn: round(g.shoulderTurn, OPEN.shoulders),
+    frontToeYaw: point(g.frontToeYaw, OPEN.frontToe),
+    backToeYaw: point(g.backToeYaw, OPEN.backToe),
+    frontFoot: leg(g.frontFoot, OPEN.step),
+    pelvis: leg(g.pelvis, OPEN.hipStep),
+  };
+}
+
+/**
  * Blend targets before IK, rather than lerping solved knees/elbows and shortening their bones. The bat turns the short
  * way round, or through `turn` (radians) when the caller has kept track of it: mid-swing the short way can change sides.
  */
@@ -228,10 +249,10 @@ const limb = (root, target, upper, lower, way) =>
 
 /**
  * Canonical XYZ skeleton. It is independent of the camera and never changes match physics. `pose.build`
- * (slim, average, stocky) sizes his hips and shoulders.
+ * (slim, average, stocky) sizes his hips and shoulders; `pose.open` (0..1) turns him to a ball on his legs.
  */
 export function solveBatterSkeleton(pose) {
-  const g = poseGoals(pose);
+  const g = opened(poseGoals(pose), pose.open);
   const size = sizesFor(pose.build);
   const originalPelvis = g.pelvis;
   let pelvis = { ...g.pelvis };

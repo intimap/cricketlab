@@ -164,6 +164,7 @@ export function strikerNow(scene, placeOf = strikerPlace) {
   let pose = readyPose(scene, cur, t);
   if (cur) {
     const stroke = strikerStroke(scene, cur, t, fromBowler);
+    const { open } = stroke.pose;
     pose = alignToBall(scene, cur, stroke.pose, t, place);
 
     const play = cur.play;
@@ -174,6 +175,7 @@ export function strikerNow(scene, placeOf = strikerPlace) {
       if (res.padHit) pose = lerpPose(pose, BATTER_POSES.padFlinch, easeOut((t - res.start.t) / 0.12));
       else if (stroke.shotDoneAt !== null && t > stroke.shotDoneAt)
         pose = lerpPose(pose, BATTER_POSES.beaten, easeOut((t - stroke.shotDoneAt) / 0.2));
+      pose = { ...pose, open };
     }
     // Hidden once out (and walking off), or once he's left his crease (drawn as a runner then).
     if (

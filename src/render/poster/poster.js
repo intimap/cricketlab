@@ -236,7 +236,10 @@ class Poster {
   printCrowd(view, matrix) {
     const { crowd, moving } = this.programs;
     const now = view.crowd ?? { clock: performance.now() / 1000, excited: 0.06, wave: [0, 0] };
-    this.extras?.drawCrowd((p) => telling(this, p, view, matrix), crowd, moving, now);
+    this.extras?.drawCrowd((p) => telling(this, p, view, matrix), crowd, moving, now, {
+      matrix,
+      turned: view.turned ? -1 : 1,
+    });
   }
 
   /** The stands', trees' and floodlights' shadows, worked out again only when the light or the end changes. */

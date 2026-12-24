@@ -1,7 +1,7 @@
 import { WIDTH, HEIGHT, ctx } from "../../engine/screen.js";
-import { drawText, textWidth, wrapText } from "../../engine/text.js";
+import { drawText, textWidth } from "../../engine/text.js";
 import { TEXT } from "../text-styles.js";
-import { changed, glide, opened, settle, spring } from "./y2k-motion.js";
+import { changed, glide, settle, spring } from "./y2k-motion.js";
 import { drawCells } from "./y2k-parts.js";
 
 /**
@@ -12,11 +12,9 @@ import { drawCells } from "./y2k-parts.js";
 
 export const ORANGE = "#ff7a10";
 const CYAN = "#5fe0ff";
-const LIME = "#b6ff3a";
 const RED = "#ff3048";
 const AMBER = "#ffa51e";
 const PALE = "#93abdc";
-const NAVY = "#0a1a4c";
 const RIM = "rgba(214,228,255,0.85)";
 
 /** Paint running down from y over h: [[how far (0..1), colour], ...]. */

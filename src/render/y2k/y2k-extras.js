@@ -25,8 +25,9 @@ export class Extras {
     this.slopes = slopes?.length ? { vao: faceArray(gl, slopes), corners: slopes.length / CORNER_FLOATS } : null;
   }
 
-  /** Draw them: `told(program)` gets a program ready with the view and the light. `folk` draws the figures, `flat` the painted seats. */
-  drawCrowd(told, folk, flat, { clock, excited, wave } = STILL) {
+  /** Draw them: `told(program)` gets a program ready with the view and the light. `folk` draws the figures, `flat` the painted seats; `seen`: the camera's { matrix, turned }. */
+  drawCrowd(told, folk, flat, life = STILL, seen = null) {
+    const { clock, excited, wave } = life;
     const { gl, crowd, slopes } = this;
     if (slopes) {
       told(flat);
@@ -38,7 +39,7 @@ export class Extras {
     if (!crowd) return;
     told(folk);
     folk.f("life", clock, excited, ...wave);
-    crowd.draw();
+    crowd.draw(life, seen);
   }
 
   /** For whatever draws the ground. */

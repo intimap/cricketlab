@@ -38,46 +38,107 @@ export function seatFan(s, p, y, grass) {
   s.seats.push({ x: p.x, y: y + 1, z: p.z + MID_PITCH });
 }
 
+/** How excited he has to be to get up, as the shader works it out. */
+const roused = ({ data }) => 0.05 + 0.9 * ((data[4] * 7.31) % 1);
+/** The shader's sums are rougher than these: nobody this close to getting up or sitting down is left out. */
+const NEARLY = 0.002;
+/** They're drawn a wedge of the ground at a time, so the ones behind the camera needn't be. */
+const WEDGES = 12;
+const wedgeOf = ({ data: [x, , z] }) => Math.floor((Math.atan2(x, z - MID_PITCH) / (2 * Math.PI) + 0.5) * WEDGES) % WEDGES;
+
+/** Is any of `box` ([low, high] corners) in the picture? `turned` is -1 with the bowling from the other end. */
+function inPicture([low, high], matrix, turned) {
+  const outside = [0, 0, 0, 0, 0];
+  for (let i = 0; i < 8; i++) {
+    const x = (i & 1 ? high : low)[0] * turned;
+    const y = (i & 2 ? high : low)[1];
+    const z = MID_PITCH + ((i & 4 ? high : low)[2] - MID_PITCH) * turned;
+    const [cx, cy, , w] = [0, 1, 2, 3].map((r) => matrix[r] * x + matrix[4 + r] * y + matrix[8 + r] * z + matrix[12 + r]);
+    [cx < -w, cx > w, cy < -w, cy > w, w < 0].forEach((out, k) => (outside[k] += out));
+  }
+  return outside.every((n) => n < 8);
+}
+
+/** The box round some fans, with room to jump about in: [low, high]. */
+function boxRound(list) {
+  const along = (i, pick, room) => pick(...list.map((f) => f.data[i])) + room;
+  return [[0, 1, 2].map((i) => along(i, Math.min, -1)), [0, 1, 2].map((i) => along(i, Math.max, i === 1 ? 2.8 : 1))];
+}
+
 /** On the graphics card: `meshes` and the names of their `paints` are the ground's model file's. */
 export class Crowd {
   constructor(gl, { meshes, paints }, fans) {
     this.gl = gl;
-    this.runs = [...new Set(fans.map((f) => f.pose))].map((pose) => {
-      const list = fans.filter((f) => f.pose === pose);
-      const { attributes, index } = meshes[pose];
-      const vao = gl.createVertexArray();
-      gl.bindVertexArray(vao);
-      const send = (data, kind = gl.ARRAY_BUFFER) => {
-        gl.bindBuffer(kind, gl.createBuffer());
-        gl.bufferData(kind, data, gl.STATIC_DRAW);
-      };
-      ["POSITION", "NORMAL"].forEach((key, slot) => {
-        const { data, size, type, normalized, stride } = attributes[key];
-        send(data);
-        gl.enableVertexAttribArray(slot);
-        gl.vertexAttribPointer(slot, size, type, normalized, stride, 0);
-      });
-      const { data, stride } = attributes._PAINT;
-      const parts = Array.from({ length: data.length / stride }, (_, i) => PARTS.indexOf(paints[data[i * stride]]));
-      send(new Uint8Array(parts.map((k) => (k < 0 ? PARTS.length : k))));
-      gl.enableVertexAttribArray(2);
-      gl.vertexAttribPointer(2, 1, gl.UNSIGNED_BYTE, false, 0, 0);
-      send(new Float32Array(list.flatMap((f) => f.data)));
-      for (let i = 0; i < 3; i++) {
-        gl.enableVertexAttribArray(3 + i);
-        gl.vertexAttribPointer(3 + i, 4, gl.FLOAT, false, FAN_FLOATS * 4, i * 16);
-        gl.vertexAttribDivisor(3 + i, 1);
-      }
-      send(index, gl.ELEMENT_ARRAY_BUFFER);
-      gl.bindVertexArray(null);
-      return { vao, corners: index.length, count: list.length };
+    const models = Object.fromEntries(
+      [...new Set(fans.map((f) => f.pose))].map((pose) => [pose, this.model(meshes[pose], paints)]),
+    );
+    // In lots: one model, up or down, in one wedge, whoever's drawn soonest first, so a frame only asks for those it needs.
+    const lots = new Map();
+    for (const f of fans) {
+      const key = `${f.pose} ${f.data[6]} ${wedgeOf(f)}`;
+      if (!lots.has(key)) lots.set(key, []);
+      lots.get(key).push(f);
+    }
+    this.lots = [...lots.values()].map((list) => {
+      const up = list[0].data[6] > 0;
+      list.sort((a, b) => (up ? roused(a) - roused(b) : roused(b) - roused(a)));
+      return { ...this.lot(models[list[0].pose], list), up, at: list.map(roused), box: boxRound(list) };
     });
   }
 
-  /** With a program already told about the view and the light. */
-  draw() {
+  send(data, kind = this.gl.ARRAY_BUFFER) {
     const { gl } = this;
-    for (const { vao, corners, count } of this.runs) {
+    const buffer = gl.createBuffer();
+    // (Not over some other shape's list of corners.)
+    gl.bindVertexArray(null);
+    gl.bindBuffer(kind, buffer);
+    gl.bufferData(kind, data, gl.STATIC_DRAW);
+    return buffer;
+  }
+
+  /** One model's corners, sent. */
+  model({ attributes, index }, paints) {
+    const { data, stride } = attributes._PAINT;
+    const parts = Array.from({ length: data.length / stride }, (_, i) => PARTS.indexOf(paints[data[i * stride]]));
+    return {
+      shape: ["POSITION", "NORMAL"].map((key) => ({ ...attributes[key], buffer: this.send(attributes[key].data) })),
+      paint: this.send(new Uint8Array(parts.map((k) => (k < 0 ? PARTS.length : k)))),
+      index: this.send(index, this.gl.ELEMENT_ARRAY_BUFFER),
+      corners: index.length,
+    };
+  }
+
+  /** A model with those it's drawn for. */
+  lot({ shape, paint, index, corners }, list) {
+    const { gl } = this;
+    const who = this.send(new Float32Array(list.flatMap((f) => f.data)));
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const slot = (i, buffer, size, type, normalized, stride, offset = 0) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, size, type, normalized, stride, offset);
+    };
+    shape.forEach(({ buffer, size, type, normalized, stride }, i) => slot(i, buffer, size, type, normalized, stride));
+    slot(2, paint, 1, gl.UNSIGNED_BYTE, false, 0);
+    for (let i = 0; i < 3; i++) {
+      slot(3 + i, who, 4, gl.FLOAT, false, FAN_FLOATS * 4, i * 16);
+      gl.vertexAttribDivisor(3 + i, 1);
+    }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index);
+    gl.bindVertexArray(null);
+    return { vao, corners };
+  }
+
+  /** With a program already told about the view and the light: `excited` and `wave` as it was told, `seen` { matrix, turned } the camera's (all round if none). */
+  draw({ excited, wave }, seen = null) {
+    const { gl } = this;
+    for (const { vao, corners, at, up, box } of this.lots) {
+      if (seen && !inPicture(box, seen.matrix, seen.turned)) continue;
+      // While a wave's going round, anyone might be up.
+      const last = wave[1] > 0 ? -1 : at.findIndex((one) => (up ? one > excited + NEARLY : one < excited - NEARLY));
+      const count = last < 0 ? at.length : last;
+      if (!count) continue;
       gl.bindVertexArray(vao);
       gl.drawElementsInstanced(gl.TRIANGLES, corners, gl.UNSIGNED_SHORT, 0, count);
     }

@@ -35,8 +35,9 @@ vec4 from(int i, vec3 p) {
   float g = max(length(n), 0.3);
   return vec4(n / g, (d - mix(a.w, b.w, k)) / g);
 }
-out vec3 world; out vec3 normal; flat out vec4 ink;
+out vec3 world; out vec3 normal; flat out vec4 ink; out vec3 on; flat out float long_;
 void main() {
+  on = vec3(0); long_ = 0.0;
   if (kind == 0) { world = at; normal = faces; ink = faceInk; }
   else {
     vec3 along = endB.xyz - endA.xyz; float l = length(along);
@@ -50,6 +51,9 @@ void main() {
     float blunt = (fused.w == 2.0 && corner.x > 0.99) || (fused.w == 1.0 && corner.x < -0.99) ? 0.2 : 1.0;
     vec3 out_ = side * corner.y * wide.w + deep * corner.z + axis * corner.w * blunt;
     world = mix(endA.xyz, endB.xyz, far) + out_ * mix(endA.w, endB.w, far);
+    // Where on the part this is, for what's painted on it.
+    float broad = mix(endA.w, endB.w, far);
+    on = vec3(corner.y * wide.w * broad, corner.z * broad, far * l + corner.w * broad * blunt); long_ = l;
     normal = side * corner.y / wide.w + deep * corner.z + axis * corner.w;
     ink = capInk;
     // Parts of one garment or limb melt into each other: every corner goes out to the skin they'd share, in two
@@ -80,7 +84,7 @@ export const PRINT = `
 uniform vec3 light; uniform float soft, lampsLit, farFrom;
 // What a surface looks like in the light (x) and out of it.
 void tones(int paint, vec3 own, vec3 at, out vec3 lit, out vec3 shaded) {
-  if (paint == PAINT_kit) { lit = own * inks[INK_tint]; shaded = mix(own * 0.62, inks[INK_shade], 0.42); }
+  if (paint == PAINT_kit || paint >= PAINT_shirt) { lit = own * inks[INK_tint]; shaded = mix(own * 0.62, inks[INK_shade], 0.42); }
   else if (paint == PAINT_paper) { lit = inks[INK_paper]; shaded = inks[INK_cool]; }
   else if (paint == PAINT_wood) { lit = inks[INK_wood]; shaded = inks[INK_rust]; }
   else if (paint == PAINT_leaf) {

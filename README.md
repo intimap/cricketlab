@@ -322,6 +322,8 @@ src/
     y2k/              the Y2K look: the poster's scenery and players as an early-2000s console drew them
       y2k-shaders.js    what differs from the poster's shaders: soft light and shadows, blurred textures, haze, a glow on what's bright
       y2k-inks.js       its colours at each time of day
+      y2k-figure.js     the Y2K look's players: rounder muscle, loose cloth, each part named by its paint
+      y2k-cloth.js      what's painted on them by the shader: folds, seams, pad ribs, hair and faces
       y2k-parts.js      what its pages are built from: metal headings, leaning buttons, meters, table stripes
       y2k-menu.js       its lists of choices: the title page's buttons and the settings rows
       y2k-teams.js      its team sheet, and the VS between two

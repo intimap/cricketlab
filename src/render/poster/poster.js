@@ -65,6 +65,7 @@ class Poster {
 
   constructor(gl, canvas, map, q) {
     Object.assign(this, { gl, canvas, q });
+    this.people.modelled = !!q.y2k;
     canvas.width = q.w;
     canvas.height = q.h;
     canvas.addEventListener("webglcontextlost", () => (this.lost = true));

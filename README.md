@@ -560,7 +560,7 @@ src/
     batter-pose.js    the striker's pose through a ball: stance, trigger, backlift, strokes, follow-throughs
     batter-blend.js   how a stroke joins the stance either side of it, eased in and out
     batter-stroke.js  presentation-only selection (named as sim/strokes.js names it) and the attack/block/leave clocks
-    batter-line.js    the striker opening up, hips, shoulders and front foot, to a ball on his legs (the picture only)
+    batter-line.js    the striker opening up, hips and shoulders round and front foot across, to a ball on his legs (the picture only)
     match-view.js     drawing for the match scene: the close and wide views (drawPicture, the field alone, for replays too)
     close-cast.js     who and what is in the close view just now, as data both looks draw from
     hero-camera.js    the close-ups after a ball: the bowler celebrating, the batter going, a raised bat, the umpire's six

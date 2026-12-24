@@ -1,7 +1,7 @@
 // The striker opens up to a ball on his legs, before he plays it, and stays side-on for the rest.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { lineSeen, openTo } from "../src/scenes/batter-line.js";
+import { linedUp, lineSeen, openTo } from "../src/scenes/batter-line.js";
 import { solveBatterSkeleton } from "../src/render/batter/batter-skeleton.js";
 import { BATTER_POSES } from "../src/render/batter/batter-rig.js";
 
@@ -38,6 +38,13 @@ test("moving a long way across to leg, the same ball isn't on his legs", () => {
   assert.ok(openTo(scene, cur, 0.4) < openTo(scene, ball(-0.3), 0.4));
 });
 
+test("his front foot steps across, off the ground on the way and planted once he's there", () => {
+  assert.ok(linedUp(scene, ball(-0.35), 0.17).openLift > 2);
+  for (const t of [0, 0.3, 0.5, 0.8, 1.5]) assert.ok(linedUp(scene, ball(-0.35), t).openLift < 0.01, `planted at ${t}`);
+  const pose = { ...BATTER_POSES.trigger, open: 0.5 };
+  assert.ok(solveBatterSkeleton({ ...pose, openLift: 5 }).frontFoot.y > solveBatterSkeleton(pose).frontFoot.y + 4);
+});
+
 test("a sweep gets round its own way", () => {
   assert.equal(openTo(scene, { ...ball(-0.35), swingType: "sweep", swingAt: 0.35 }, 0.5), 0);
 });
@@ -46,7 +53,7 @@ test("opened up, his hips, chest and front foot come round, on legs the same len
   const shut = solveBatterSkeleton(BATTER_POSES.trigger);
   const open = solveBatterSkeleton({ ...BATTER_POSES.trigger, open: 1 });
   assert.ok(shut.hipTurn - open.hipTurn > 0.8 && shut.shoulderTurn - open.shoulderTurn > 0.5);
-  assert.ok(open.frontFoot.x < shut.frontFoot.x - 4 && open.frontToeYaw > 0.8);
+  assert.ok(open.frontFoot.x < shut.frontFoot.x - 15 && open.frontToeYaw > 0.8);
   assert.ok(Math.abs(open.backFoot.x - shut.backFoot.x) < 0.01, "the back foot turns where it is");
   const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
   assert.ok(Math.abs(far(open.frontHip, open.frontKnee) - far(shut.frontHip, shut.frontKnee)) < 0.01);

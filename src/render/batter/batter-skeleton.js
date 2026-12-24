@@ -159,10 +159,10 @@ export function withBatterDepth(pose) {
 
 /**
  * Opened up to a ball on his legs, `k` (0..1) of the way: hips and shoulders round towards the bowler, never less open
- * than the stroke has them, the front foot out of the way to leg and pointing up the pitch, the back one turned after it.
+ * than the stroke has them, the front foot stepped across to leg (`lift` off the ground on the way) and pointing up the pitch, the back one turned after it.
  */
-const OPEN = { hips: 22 * RAD, shoulders: 36 * RAD, frontToe: 60 * RAD, backToe: 25 * RAD, step: 8, hipStep: 2.5 };
-function opened(g, k) {
+const OPEN = { hips: 22 * RAD, shoulders: 36 * RAD, frontToe: 60 * RAD, backToe: 25 * RAD, step: 20, hipStep: 4 };
+function opened(g, k, lift = 0) {
   if (!(k > 0)) return g;
   const round = (turn, to) => turn - k * Math.max(0, turn - to);
   const point = (yaw, to) => yaw + k * Math.max(0, to - yaw);
@@ -173,8 +173,11 @@ function opened(g, k) {
     shoulderTurn: round(g.shoulderTurn, OPEN.shoulders),
     frontToeYaw: point(g.frontToeYaw, OPEN.frontToe),
     backToeYaw: point(g.backToeYaw, OPEN.backToe),
-    frontFoot: leg(g.frontFoot, OPEN.step),
+    frontFoot: { ...leg(g.frontFoot, OPEN.step), y: g.frontFoot.y + lift },
     pelvis: leg(g.pelvis, OPEN.hipStep),
+    // His weight goes with the step: chest and head stay over his hips. His hands stay on the ball's line.
+    chest: leg(g.chest, OPEN.hipStep),
+    head: leg(g.head, OPEN.hipStep),
   };
 }
 
@@ -249,10 +252,10 @@ const limb = (root, target, upper, lower, way) =>
 
 /**
  * Canonical XYZ skeleton. It is independent of the camera and never changes match physics. `pose.build`
- * (slim, average, stocky) sizes his hips and shoulders; `pose.open` (0..1) turns him to a ball on his legs.
+ * (slim, average, stocky) sizes his hips and shoulders; `pose.open` (0..1) turns him to a ball on his legs, `openLift` lifts the foot that steps.
  */
 export function solveBatterSkeleton(pose) {
-  const g = opened(poseGoals(pose), pose.open);
+  const g = opened(poseGoals(pose), pose.open, pose.openLift);
   const size = sizesFor(pose.build);
   const originalPelvis = g.pelvis;
   let pelvis = { ...g.pelvis };

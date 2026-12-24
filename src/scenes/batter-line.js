@@ -37,6 +37,19 @@ export function lineSeen(samples, t) {
   return along > 0 ? a.x + ((b.x - a.x) * (a.z - CONTACT_Z_FRONT)) / along : b.x;
 }
 
+/** The front foot's lift (rig units) halfway through a full step across to leg, or back from it. */
+const STEP_LIFT = 6;
+
+/** How he's lined up at ball time t, for his pose: `open` (0 side-on, 1 all the way) and the stepping foot's lift. */
+export function linedUp(scene, cur, t) {
+  const open = openTo(scene, cur, t);
+  if (!open) return { open, openLift: 0 };
+  // Off the ground while it's moving across, or back, and down for good once he's there.
+  const [out, back] = [clamp((t - WATCH) / SETTLE), clamp((t - scene.arrival("drive") - HOLD) / BACK)];
+  const arc = (k) => 4 * k * (1 - k);
+  return { open, openLift: STEP_LIFT * Math.min(1, open * 2) * Math.max(arc(out), arc(back)) };
+}
+
 /** How far he's opened up at ball time t: 0 side-on, 1 all the way. */
 export function openTo(scene, cur, t) {
   const samples = cur?.delivery?.samples;

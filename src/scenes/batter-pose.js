@@ -7,7 +7,7 @@ import { projectFromStriker } from "../render/camera.js";
 import { BATTER_POSES, lerpPose, reachPose } from "../render/batter/batter-rig.js";
 import { BATTER_CLIPS, sampleGameBatterMotion } from "../render/batter/batter-motion-all.js";
 import { rigStroke } from "./batter-stroke.js";
-import { openTo } from "./batter-line.js";
+import { linedUp } from "./batter-line.js";
 import { strokeTimeline, smooth } from "./batter-blend.js";
 import { swingFrom } from "../sim/step-swing.js";
 export { rigStroke } from "./batter-stroke.js";
@@ -342,5 +342,5 @@ export function strikerStroke(scene, cur, t, fromBowler) {
   const rig = !!stroke && t >= stroke.contactAt - stroke.window;
   if (rig) pose = rigPose(scene, cur, stroke, t, reach, fromBowler);
   if (cur.stepping) pose = fromHeld(scene, cur, rig ? stroke : null, pose, t, reach, fromBowler);
-  return { pose: { ...pose, open: openTo(scene, cur, t) }, rig, shotDoneAt };
+  return { pose: { ...pose, ...linedUp(scene, cur, t) }, rig, shotDoneAt };
 }

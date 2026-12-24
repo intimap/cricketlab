@@ -1,4 +1,4 @@
-import { ctx, fillRect, dy2kPanel, COLORS } from "../engine/screen.js";
+import { ctx, fillRect, drawPanel, COLORS } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { TEXT } from "../render/text-styles.js";
 import { GROUNDS } from "../render/grounds.js";
@@ -44,7 +44,7 @@ export function drawGroundPreview(cfg, images, now) {
   const pic = print ? null : pictureOf(cfg, images);
   const fresh = !!pic || !!print?.fresh;
   if (pic) shown = pic;
-  dy2kPanel(x - 4, y - 4, w + 8, h + 20);
+  drawPanel(x - 4, y - 4, w + 8, h + 20);
   const picture = print?.preview ?? shown;
   if (picture) {
     ctx.save();

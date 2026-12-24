@@ -1,4 +1,4 @@
-import { WIDTH, COLORS, dy2kPanel } from "../engine/screen.js";
+import { WIDTH, COLORS, drawPanel } from "../engine/screen.js";
 import { drawText, wrapText } from "../engine/text.js";
 import { drawPitchMap, pitchDotColour } from "./pitch-map.js";
 import { TEXT, hint } from "./text-styles.js";
@@ -13,7 +13,7 @@ export function drawOverSummary(summary, now) {
   const h = 132;
   const x = (WIDTH - w) / 2 + 40;
   const y = 40;
-  dy2kPanel(x, y, w, h, "rgba(10,28,18,0.94)", COLORS.gold2);
+  drawPanel(x, y, w, h, "rgba(10,28,18,0.94)", COLORS.gold2);
   drawText(summary.title, x + 12, y + 6, { ...TEXT.panelTitle });
   drawText(summary.tally, x + 12, y + 24, { ...TEXT.body });
   // The balls in order, coloured as on the map.

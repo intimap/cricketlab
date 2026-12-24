@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, COLORS, fillRect, dy2kPanel } from "../engine/screen.js";
+import { WIDTH, HEIGHT, COLORS, fillRect, drawPanel } from "../engine/screen.js";
 import { MENU_PAD } from "../engine/gamepad.js";
 
 import { drawText } from "../engine/text.js";
@@ -186,7 +186,7 @@ export class ScoreboardScene {
 
   drawEntry() {
     const e = this.entry;
-    dy2kPanel(90, 70, 460, 200, "#0d2318");
+    drawPanel(90, 70, 460, 200, "#0d2318");
     const level = e.kind === "tie" || e.kind === "draw";
     const color = e.won ? COLORS.gold : level ? COLORS.cream : COLORS.red;
     drawText(
@@ -226,7 +226,7 @@ export class ScoreboardScene {
   }
 
   drawTable() {
-    dy2kPanel(40, 64, 560, 258, "#0d2318");
+    drawPanel(40, 64, 560, 258, "#0d2318");
     const cols = { rank: 76, name: 92, result: 210, score: 470 };
     const head = 74;
     drawText("#", cols.rank, head, { align: "right", ...TEXT.header });

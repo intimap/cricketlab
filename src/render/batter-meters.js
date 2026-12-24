@@ -1,4 +1,4 @@
-import { COLORS, dy2kPanel, fillRect } from "../engine/screen.js";
+import { COLORS, drawPanel, fillRect } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { clamp } from "../math.js";
 import { TEXT } from "./text-styles.js";
@@ -47,7 +47,7 @@ export function drawBatterMeters({
   const atBat = batVsBall(eye, pressure) >= AT_END;
   const atBall = batVsBall(eye, pressure) <= -AT_END;
   const pulse = Math.floor(now * 4) % 2 === 0;
-  dy2kPanel(x, top, w, h, "rgba(10,28,18,0.88)", atBat ? BAT_COLOUR : atBall ? BALL_COLOUR : COLORS.gold2);
+  drawPanel(x, top, w, h, "rgba(10,28,18,0.88)", atBat ? BAT_COLOUR : atBall ? BALL_COLOUR : COLORS.gold2);
   drawText("PRESSURE", x + w / 2, top + 5, { align: "center", ...TEXT.section });
 
   // The bar: dark, a notch at the middle, filled from the middle out to the marker in the side's colour.
@@ -68,7 +68,7 @@ export function drawBatterMeters({
   drawText("BAT", bx, by + PRESSURE_BAR.h + 3, { color: balance > 0.05 ? BAT_COLOUR : COLORS.dim });
   drawText("BALL", bx + bw, by + PRESSURE_BAR.h + 3, { align: "right", color: balance < -0.05 ? BALL_COLOUR : COLORS.dim });
   if (tag) {
-    dy2kPanel(x, top + h + 2, w, 13, "rgba(60,18,10,0.9)", COLORS.red);
+    drawPanel(x, top + h + 2, w, 13, "rgba(60,18,10,0.9)", COLORS.red);
     drawText(tag, x + w / 2, top + h + 5, { align: "center", ...TEXT.highlight });
   }
 }

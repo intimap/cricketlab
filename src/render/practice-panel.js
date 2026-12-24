@@ -1,4 +1,4 @@
-import { COLORS, fillRect, dy2kPanel } from "../engine/screen.js";
+import { COLORS, fillRect, drawPanel } from "../engine/screen.js";
 import { drawText, textWidth } from "../engine/text.js";
 import { TEXT } from "./text-styles.js";
 
@@ -15,7 +15,7 @@ export const PRACTICE_PANEL_STEP = 15;
 const VALUE_X = 84;
 
 export function drawPracticePanel(x, y, w, h, { title, rows, sel, now, step = PRACTICE_PANEL_STEP }) {
-  dy2kPanel(x, y, w, h, "#0d2318");
+  drawPanel(x, y, w, h, "#0d2318");
   drawText(title, x + w / 2, y + 5, { align: "center", ...TEXT.panelTitle });
   fillRect(x + 8, y + 21, w - 16, 1, "#2c6b45");
   const top = y + 28;

@@ -1,4 +1,4 @@
-import { COLORS, fillRect, fillPolygon, dy2kPanel, printed } from "../engine/screen.js";
+import { COLORS, fillRect, fillPolygon, drawPanel, printed } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { drawTeamFlag, FLAG_SIZE } from "./team-flag.js";
 import { styleName } from "../sim/teams.js";
@@ -34,7 +34,7 @@ function roleOf(p) {
  */
 export function drawTeamSheet(team, x, y, { label, active, now, marks = {} }) {
   const { w, h } = SHEET;
-  dy2kPanel(x, y, w, h, active ? "#12321f" : "#0d2318", active ? COLORS.gold : COLORS.gold2);
+  drawPanel(x, y, w, h, active ? "#12321f" : "#0d2318", active ? COLORS.gold : COLORS.gold2);
   drawText(label, x + w / 2, y + 7, { align: "center", color: active ? COLORS.gold : COLORS.dim });
   drawTeamFlag(team, x + 14, y + 20);
   drawText(team.name.toUpperCase(), x + 14 + FLAG_SIZE.w + 10, y + 24, { ...TEXT.bigValue });

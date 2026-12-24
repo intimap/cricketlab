@@ -1,4 +1,4 @@
-import { fillRect, dy2kPanel, printed, COLORS } from "../engine/screen.js";
+import { fillRect, drawPanel, printed, COLORS } from "../engine/screen.js";
 import { drawPosterWeather } from "./poster/poster-badges.js";
 
 /** The weather icon's size in pixels at scale 1 (sim/weather.js ids). */
@@ -51,7 +51,7 @@ export function drawWeatherIcon(id, x, y, px = 1) {
 
 /** The same icon on a small dark tile, so it reads over the ground (the HUD's, beside the score box). */
 export function drawWeatherTile(id, x, y) {
-  dy2kPanel(x, y, ICON.w + 6, ICON.h + 6, "rgba(10,28,18,0.85)", "#8a6d1f");
+  drawPanel(x, y, ICON.w + 6, ICON.h + 6, "rgba(10,28,18,0.85)", "#8a6d1f");
   drawWeatherIcon(id, x + 3, y + 3);
 }
 

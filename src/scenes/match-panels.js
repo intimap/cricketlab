@@ -3,7 +3,7 @@ import { selectedWicketSide } from "./bowling-side.js";
 import { drawSetupPanel } from "../render/bowling-setup.js";
 import { drawBatterMeters, meterAnchors } from "../render/batter-meters.js";
 import { WEAKNESS_NAMES } from "../sim/scouting.js";
-import { WIDTH, COLORS, fillRect, dy2kPanel, drawBar } from "../engine/screen.js";
+import { WIDTH, COLORS, fillRect, drawPanel, drawBar } from "../engine/screen.js";
 import { drawText, wrapText } from "../engine/text.js";
 import { clamp } from "../math.js";
 import { CREASE } from "../sim/geometry.js";
@@ -35,7 +35,7 @@ const GAUGE_AT = { x: 232, y: 200 };
 /**
  * The match's panels over the picture: the bowling setup and choice of bowler, the speed gun, the
  * batter's eye and pressure panel, the coach's card in the nets, the release meter and the arcade
- * feedback (timing meter, floating words). Drawing only; scenes/match-view.js calls dy2kPanels.
+ * feedback (timing meter, floating words). Drawing only; scenes/match-view.js calls drawPanels.
  */
 
 const PANEL_TEXT = { align: "center", ...TEXT.overPlay };
@@ -52,7 +52,7 @@ export function showingWide(scene) {
 export const SPEED_GUN_MAX_H = 42;
 // --- Prompts and panels over either view. ---
 
-export function dy2kPanels(scene) {
+export function drawPanels(scene) {
   const inn = scene.inn;
   if (scene.phase === "setup") drawSetupPanel(scene, selectedWicketSide(scene));
 
@@ -104,7 +104,7 @@ export function dy2kPanels(scene) {
   if (scene.phase === "appeal" && blink) drawText(hint(["H", "APPEAL!"]), WIDTH / 2, 6, { ...PANEL_TEXT, ...TEXT.cta, scale: 2 });
 
   if (scene.phase === "chooseBowler") {
-    dy2kPanel(150, 60, 340, 40 + inn.bowl.length * 22);
+    drawPanel(150, 60, 340, 40 + inn.bowl.length * 22);
     const title = inn.midOver ? `FINISH OVER ${inn.overNo + 1}` : `OVER ${inn.overNo + 1}: YOUR BOWLER`;
     drawText(title, WIDTH / 2, 65, { align: "center", ...TEXT.panelTitle });
     inn.bowl.forEach((b, i) => {
@@ -133,7 +133,7 @@ export function dy2kPanels(scene) {
   }
 
   if (scene.phase === "simSummary") {
-    dy2kPanel(70, 40, 500, 250);
+    drawPanel(70, 40, 500, 250);
     drawText("SIMULATION", WIDTH / 2, 48, { align: "center", ...TEXT.panelTitle });
     const lines = scene.simLines.slice(-18);
     if (!lines.length) drawText("QUIET PASSAGE OF PLAY. NOTHING TO REPORT.", 82, 74, { ...TEXT.body });
@@ -150,7 +150,7 @@ export function dy2kPanels(scene) {
   }
 
   if (scene.phase === "fieldEdit") {
-    dy2kPanel(4, 4, 250, 34, "#0d2318");
+    drawPanel(4, 4, 250, 34, "#0d2318");
     drawText(
       scene.human === "bowl" ? hint(["MOUSE", "DRAG A FIELDER", "DRAG"], ["F", "PRESET"]) : "THE OPPOSITION FIELD",
       10,
@@ -211,7 +211,7 @@ function drawSpeedGun(scene) {
   const h = 24 + shown.length * 9;
   const x = WIDTH - w - 4;
   const y = HUD_Y - h - 3;
-  dy2kPanel(x, y, w, h, "rgba(10,28,18,0.88)", COLORS.gold2);
+  drawPanel(x, y, w, h, "rgba(10,28,18,0.88)", COLORS.gold2);
   drawText(`${Math.round(d.speed * 3.6)} KM/H`, x + w / 2, y + 5, { align: "center", ...TEXT.highlight, scale: 2 });
   shown.forEach((line, i) => drawText(line, x + w / 2, y + 21 + i * 9, { align: "center", ...TEXT.body }));
 }
@@ -244,7 +244,7 @@ function drawCoachCard(scene) {
   const x = 110;
   const y = 34;
   const accent = fb.grade === "good" ? COLORS.mint : fb.grade === "poor" ? COLORS.red : COLORS.gold;
-  dy2kPanel(x, y, 420, h, "rgba(10,28,18,0.92)", accent);
+  drawPanel(x, y, 420, h, "rgba(10,28,18,0.92)", accent);
   const tally = scene.netsTally;
   drawText("COACH", x + 8, y + 5, { color: accent, scale: 2 });
   drawText(`BALL ${tally.balls}  GOOD ${tally.good}`, x + 412, y + 9, { ...TEXT.secondary, align: "right" });

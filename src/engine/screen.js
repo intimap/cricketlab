@@ -292,7 +292,7 @@ export function strokeEllipse(cx, cy, rx, ry, color) {
 }
 
 /** Framed box: gold border, black inner line, filled body. */
-export function dy2kPanel(x, y, w, h, fill = COLORS.green, border = COLORS.gold) {
+export function drawPanel(x, y, w, h, fill = COLORS.green, border = COLORS.gold) {
   if (printed()) return printPanel(ctx, x, y, w, h, inkFor(fill), inkFor(border));
   fillRect(x, y, w, h, border);
   fillRect(x + 1, y + 1, w - 2, h - 2, COLORS.black);

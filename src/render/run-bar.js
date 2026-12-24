@@ -1,4 +1,4 @@
-import { COLORS, fillRect, dy2kPanel } from "../engine/screen.js";
+import { COLORS, fillRect, drawPanel } from "../engine/screen.js";
 import { CREASE, PITCH_LENGTH, RUN_LENGTH } from "../sim/geometry.js";
 import { HUD_Y } from "./score-bar.js";
 import { drawText } from "../engine/text.js";
@@ -28,7 +28,7 @@ const OUT = "#ff5a3c";
 
 export function drawRunBar(bar, now = 0) {
   const { x, y, w, h } = RUN_BAR;
-  dy2kPanel(x, y, w, h, "rgba(10,28,18,0.88)", COLORS.gold2);
+  drawPanel(x, y, w, h, "rgba(10,28,18,0.88)", COLORS.gold2);
   const left = x + 12;
   const right = x + w - 12;
   const at = (z) => Math.round(left + ((z + 0.5) / (PITCH_LENGTH + 1)) * (right - left));

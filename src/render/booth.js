@@ -1,5 +1,5 @@
 import { safeBoothCalls } from "../sim/booth-policy.js";
-import { COLORS, ctx, fillRect, fillEllipse, dy2kPanel, printed } from "../engine/screen.js";
+import { COLORS, ctx, fillRect, fillEllipse, drawPanel, printed } from "../engine/screen.js";
 import { drawText, wrapText } from "../engine/text.js";
 import { COMMENTATORS } from "../sim/commentators.js";
 import { HUD_Y } from "./hud.js";
@@ -126,7 +126,7 @@ function drawCall(call, now) {
   const y = BOX_Y;
   const voice = COMMENTATORS[call.who];
 
-  dy2kPanel(x, y, BOX_W, BOX_H, "#10241a");
+  drawPanel(x, y, BOX_W, BOX_H, "#10241a");
   const spoken = (call.from ?? 0) + Math.max(0, Math.floor((t - (call.cont ? 0 : SLIDE)) * TALK_RATE));
   const talking = spoken < call.text.length;
   // Jaw flaps irregularly while talking, closed once he's finished.

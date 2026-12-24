@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, COLORS, fillRect, fillCircle, fillEllipse, strokeEllipse, dy2kPanel, drawBar } from "../engine/screen.js";
+import { WIDTH, HEIGHT, COLORS, fillRect, fillCircle, fillEllipse, strokeEllipse, drawPanel, drawBar } from "../engine/screen.js";
 import { drawText, textWidth, wrapText } from "../engine/text.js";
 import { clamp } from "../math.js";
 export { PRESSURE_BAR } from "./batter-meters.js";
@@ -20,7 +20,7 @@ export const SCORE_BOX = { w: 132, h: 33 };
 export function drawScoreBox(inn) {
   const x = WIDTH - 4 - SCORE_BOX.w;
   const y = 4;
-  dy2kPanel(x, y, SCORE_BOX.w, SCORE_BOX.h, inn.batTeam.colour, COLORS.gold2);
+  drawPanel(x, y, SCORE_BOX.w, SCORE_BOX.h, inn.batTeam.colour, COLORS.gold2);
   drawText(`${inn.batTeam.abbr} ${inn.runs}/${inn.wkts}`, x + SCORE_BOX.w / 2, y + 5, {
     ...TEXT.bigValue,
     align: "center",
@@ -96,7 +96,7 @@ export function drawBanners(banners, now) {
 
 /** Full scorecard panel: batting card, bowling figures and conditions. */
 export function drawScorecard(inn, x, y, w, h, title) {
-  dy2kPanel(x, y, w, h);
+  drawPanel(x, y, w, h);
   drawText(title, x + w / 2, y + 7, { align: "center", ...TEXT.panelTitle });
   let row = y + 26;
   const dec = inn.declared ? " DEC" : "";

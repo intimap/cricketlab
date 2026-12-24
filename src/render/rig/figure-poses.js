@@ -2,7 +2,9 @@ import { add3, v3 } from "./vec3.js";
 import { trunk, leg, arm, skeletonOf, plantedPelvis, shoulderFor, RAD } from "./skeleton.js";
 import * as life from "./figure-life.js";
 import { walk, run, sprint, PLAIN_STRIDE } from "./figure-gait.js";
-import { pose, ELBOWS_OUT, THROW, DIVE, CATCH, keyframes, mixSpecs } from "./figure-moves.js";
+import * as field from "./figure-fielding.js";
+import * as signals from "./figure-signals.js";
+import { pose, ELBOWS_OUT, mixSpecs } from "./figure-moves.js";
 
 export { mixSpecs };
 
@@ -80,11 +82,29 @@ const POSES = {
       ],
       bat: [0, -0.05, 1],
     }),
-  throw: (p) => keyframes(THROW, p),
-  release: () => keyframes(THROW, 0.45),
-  fieldDive: (p) => keyframes(DIVE, p),
-  down: () => keyframes(DIVE, 1),
-  catch: (p) => keyframes(CATCH, p),
+  throw: field.throwing,
+  flick: field.flicking,
+  release: () => field.throwing(field.RELEASE),
+  fieldDive: field.diving,
+  down: () => field.diving(1),
+  getUp: field.rising,
+  // Hands to the ball, and bringing it in, `rest` m up.
+  take: (t, own, rest) => field.taking(rest),
+  catch: (p, own, rest) => field.gathering(p, rest),
+  breakStumps: field.breaking,
+  // The umpire's signals, and what people make of it all (rig/figure-signals.js).
+  four: signals.signalFour,
+  six: signals.signalSix,
+  wide: signals.signalWide,
+  noBall: signals.signalNoBall,
+  bye: signals.signalBye,
+  legBye: signals.signalLegBye,
+  applaud: signals.applaud,
+  rueful: signals.rueful,
+  huddle: signals.huddle,
+  dismissed: signals.dismissed,
+  raiseBat: signals.raiseBat,
+  leanOnBat: signals.leaning,
 };
 
 /** Every pose the figures know. */

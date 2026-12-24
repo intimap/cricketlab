@@ -1,5 +1,5 @@
 import { pose, keyframes, mixSpecs, ELBOWS_BACK, ELBOWS_OUT, STAND } from "./figure-moves.js";
-import { run } from "./figure-gait.js";
+import { cadenceAt, run, PLAIN_STRIDE } from "./figure-gait.js";
 
 /**
  * People who aren't running, throwing or diving still move: breathing, shifting their weight, bobbing as they
@@ -183,13 +183,14 @@ export function celebrate(t, way = 0) {
 
 /** How long (s) a bowler who's got his man runs on before he jumps. */
 export const RUN_ON = 1.05;
-const WHEEL = { swing: 0.35, stride: 1.05, spring: 1.1 };
+const WHEEL = { swing: 0.3, spring: 1.1, speed: 3.5 };
 
 /** The bowler's own: he runs on with his arms going out, leaps and punches the air, then roars and pumps his fist. */
 export function wicket(t, own) {
-  const running = run(t * 2.3, { ...own, ...WHEEL });
+  const stride = { ...PLAIN_STRIDE, ...own, ...WHEEL };
+  const running = run(t * cadenceAt(WHEEL.speed, stride), stride);
   const s = wave(t, 1.3);
-  const wide = smooth(0.1, 0.45, t);
+  const wide = smooth(0.06, 0.62, t);
   const flying = mixSpecs(
     running,
     {

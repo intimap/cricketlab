@@ -32,23 +32,28 @@ const LIFTED = 0.15;
  */
 export function footOf(knee, ankle, heading, lift, point, body) {
   const shin = unit3(sub3(ankle, knee));
-  // Square to the shin, towards where the foot points, then relaxed a little toes-down.
-  const square = sub3(heading, mul3(shin, dot3(heading, shin)));
+  // Off the front of the shin whichever way that has turned (down as his heel kicks up behind him, and back under
+  // him past that), or square to it towards the heading for a shin out sideways; then relaxed a little toes-down.
+  const fore = dot3(heading, shin);
+  const aside = Math.max(0, 1 - fore * fore - shin.y * shin.y);
+  const front = add3(mul3(heading, -shin.y), mul3(UP, fore));
+  const square = add3(front, mul3(sub3(heading, mul3(shin, fore)), aside));
   const hanging = dot3(square, square) > 1e-6 ? tip(unit3(square), shin, RELAXED) : heading;
   const grounded = 1 - clamp01(lift / LIFTED);
-  let along = unit3(add3(mul3(hanging, 1 - grounded), mul3(heading, grounded)), heading);
-  if (point) along = tip(along, unit3(sub3(mul3(UP, -1), mul3(along, -along.y))), point);
-  return placeFoot(ankle, along, heading, body);
+  const along = unit3(add3(mul3(hanging, 1 - grounded), mul3(heading, grounded)), heading);
+  return placeFoot(ankle, along, heading, body, point);
 }
 
 /**
- * The foot's three points for a direction along it, tipped back up as far as it must be so neither the heel
+ * The foot's three points for a direction along it, pointed `point` degrees further down, then tipped back up as far as it must be so neither the heel
  * nor the ball goes under the turf (worked out exactly, so a planted foot lies dead flat).
  */
-function placeFoot(ankle, along, heading, body) {
-  const flat = unit3(v3(along.x, 0, along.z), heading);
+function placeFoot(ankle, along, heading, body, point) {
+  // Pointing down past straight, his toes are behind his heel, but it's still the same way round.
+  const past = dot3(along, heading) < 0 ? -1 : 1;
+  const flat = unit3(add3(mul3(v3(along.x, 0, along.z), past), mul3(heading, 0.15)), heading);
   // How far the toes point down below level, and the range that keeps the heel and the ball on top.
-  let pitch = Math.asin(Math.max(-1, Math.min(1, -along.y)));
+  let pitch = Math.atan2(-along.y, past * Math.hypot(along.x, along.z)) + point * RAD;
   const h = ankle.y;
   const { ankle: depth, ball, heel } = body;
   const toBall = Math.hypot(depth, ball);

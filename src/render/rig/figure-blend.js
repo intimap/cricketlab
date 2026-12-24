@@ -9,7 +9,7 @@ import { mix3, v3 } from "./vec3.js";
  */
 
 /** How long (s) one pose takes to give way to the next, and the longest gap between frames that's still one move. */
-const EASE = 0.18;
+const EASE = 0.24;
 const GAP = 0.25;
 
 /** The parts of a spec a pose may leave out, as the skeleton takes them. */

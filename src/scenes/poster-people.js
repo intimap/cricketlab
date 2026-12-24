@@ -3,6 +3,8 @@ import { bowlerSkeleton } from "../render/bowler/bowler-skeleton.js";
 import { batterFigure } from "../render/batter/batter-figure.js";
 import { solveBatterSkeleton, UNITS_PER_METRE } from "../render/batter/batter-skeleton.js";
 import { batMesh } from "../render/batter/bat-mesh.js";
+import { mixJoints } from "../render/rig/figure-blend.js";
+import { unit3 } from "../render/rig/vec3.js";
 import { POSTER_LENS } from "../render/poster/lens.js";
 import { addFigure } from "../render/poster/poster-figure.js";
 import { addBat } from "../render/poster/poster-props.js";
@@ -67,7 +69,21 @@ function strikerSpot(scene, kit, fromBowler, moved) {
 /** `plain`: he's too far off for his features to show. */
 export function addStriker(people, scene, plain = false) {
   const now = strikerNow(scene, strikerSpot);
-  if (now) addBatting(people, now, viewFacing(), plain);
+  if (now) stroke = { now: scene.now, joints: addBatting(people, now, viewFacing(), plain) };
+}
+
+/** The striker as he was last seen batting, and how long (s) he takes to come out of that into anything else. */
+let stroke = null;
+const COME_OUT = 0.32;
+
+/** The striker's `joints` in the world as he sets off for a run, or walks off, eased out of his stroke. */
+export function outOfStroke(joints, now) {
+  const since = stroke ? now - stroke.now : -1;
+  if (since < 0 || since >= COME_OUT) return joints;
+  const k = since / COME_OUT;
+  const out = mixJoints(stroke.joints, joints, k * k * (3 - 2 * k));
+  for (const name of DIRECTIONS) if (out[name]) out[name] = unit3(out[name], joints[name]);
+  return out;
 }
 
 /** A batter in a pose from the strokes' own rig: place { x, z, size (m a rig unit) }, `w` -1 for a left-hander. */
@@ -86,4 +102,5 @@ export function addBatting(people, { pose, kit, place }, w, plain = false) {
   const mesh = batMesh(sk);
   const faces = mesh.faces.map((f) => ({ kind: f.kind, points: f.points.map(point) }));
   addBat(people, { faces, grip: mesh.grip.map(point) }, kit.batGlow, colour(kit.cap), plain);
+  return { ...joints, bat: { x: x * w, y, z } };
 }

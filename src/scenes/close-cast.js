@@ -8,7 +8,8 @@ import { playerKit } from "../render/sprites.js";
 import { STRIKER_X } from "./batter-pose.js";
 import { LEFT_CREASE } from "./match-striker.js";
 import { NON_STRIKER_Z, nonStrikerDepth, bowlerState } from "./match-positions.js";
-import { runnerStrides } from "./figure-life.js";
+import { dejected, strikerOut, umpireNow, waiting } from "./reactions.js";
+import { runnerCast } from "./runner-cast.js";
 import { closeWalker, closeWalking } from "./walk-out.js";
 
 /**
@@ -32,23 +33,17 @@ export function closeCast(scene) {
   // The non-striker, umpire and bowler are where they are in the world, whoever is batting.
   const w = viewFacing();
   const live = cur?.play?.live;
-  const rec = cur?.done?.rec;
-  const out =
-    (rec?.wicket && scene.phase === "after" && scene.phaseT > 0.5 && (rec.wicket.how === "lbw" || rec.wicket.how === "caught")) ||
-    (scene.phase === "decision" && cur?.onField);
   cast.push({
     role: "umpire",
     x: bowlingGeometry(scene.spinner, activeWicketSide(scene), armOf(inn.bowler?.p.bowl)).umpireX * w,
     z: 22.6,
     height: 1.78,
     kit: { ...scene.kitBowl, cap: "#f4f4f0" },
-    pose: out ? "outFinger" : "stand",
-    // The finger goes up over a moment (render/rig/figure-life.js outFinger); otherwise he stands and watches.
-    phase: out ? scene.phaseT - (scene.phase === "decision" ? 0 : 0.5) : scene.now,
-    rest: "front",
+    ...umpireNow(scene),
     umpire: true,
   });
   const nonStrikerX = nonStrikerAcross(scene);
+  const out = strikerOut(scene);
   const walking = closeWalking(scene);
   const runners = live && cur.contactDone ? live.runners : null;
   if (runners && (runners[1].target !== null || runners[1].progress < 1)) {
@@ -56,20 +51,21 @@ export function closeCast(scene) {
     // drawn batting). Depths run from the crease to where the non-striker backed up, so nobody jumps.
     for (const [i, r] of runners.entries()) {
       if (i === 0 && r.progress <= LEFT_CREASE) continue;
+      if (i === 0 && out) continue;
       const kit = playerKit(scene.kitBat, inn.bat[r.bat].p);
-      const moving = r.target !== null && live.t >= r.startAt;
-      // Diving for his crease, and down on the turf for a moment after it.
-      const down = r.diving || live.t < (r.downUntil ?? 0);
+      const x = i === 0 ? STRIKER_X + (nonStrikerX - STRIKER_X) * clamp(r.progress / 0.15) : nonStrikerX;
+      const z = CREASE + r.progress * (NON_STRIKER_Z - CREASE);
+      const { way, ...doing } = runnerCast(scene, live, r, i, kit, { x: x * w, z }) ?? waiting(scene, i);
       cast.push({
         role: i ? "nonStriker" : "runner",
-        x: i === 0 ? STRIKER_X + (nonStrikerX - STRIKER_X) * clamp(r.progress / 0.15) : nonStrikerX,
-        z: CREASE + r.progress * (NON_STRIKER_Z - CREASE),
+        x,
+        z,
         height: kit.height,
         kit,
-        pose: down ? "dive" : moving ? "run" : "stand",
-        phase: moving && !down ? runnerStrides(scene, i, kit) : scene.now + 6 * i,
+        ...doing,
+        struck: i === 0,
         bat: true,
-        heading: moving && r.target !== null ? Math.sign(r.target - r.progress) : 0,
+        heading: way?.z ?? 0,
       });
     }
   } else {
@@ -84,8 +80,7 @@ export function closeCast(scene) {
       z: at.z,
       height: kit.height,
       kit,
-      pose: "stand",
-      phase: scene.now + 6,
+      ...waiting(scene),
       bat: true,
       ...(coming ? { ...walking.look, facing: closeFromBowlerEnd() ? 180 : 0 } : {}),
     });
@@ -118,6 +113,11 @@ export function closeCast(scene) {
       bat: true,
       facing: closeFromBowlerEnd() ? 0 : 180,
     });
+  } else if (out) {
+    // Out, and still in the picture: a look back at his stumps, and his head goes down (the walk off is the wide view's).
+    const kit = playerKit(scene.kitBat, inn.bat[cur.play.striker].p);
+    const gone = { ...dejected(scene), struck: true, bat: true, facing: closeFromBowlerEnd() ? 180 : 0 };
+    cast.push({ role: "outBatter", x: STRIKER_X, z: CREASE, height: kit.height, kit, ...gone });
   } else cast.push({ role: "striker", x: STRIKER_X, z: 1.25 });
   return cast;
 }
@@ -151,8 +151,10 @@ export function ballPast(scene, count, step) {
 export function stumpsBroken(scene, end) {
   const cur = scene.cur;
   const rec = cur?.done?.rec;
-  const runOutHere = rec?.wicket?.how === "runout" && cur.play.live.events.some((e) => e.type === "runout" && e.end === end);
+  const live = cur?.contactDone ? cur.play?.live : null;
+  const runOutHere = live?.events.some((e) => e.type === "runout" && e.end === end && e.t <= live.t);
   if (end === 1) return !!runOutHere;
   if (cur?.play?.res?.bowled && cur.contactDone && !cur.delivery.noBall) return true;
+  if (cur?.contactDone && cur.play.live.events.some((e) => e.type === "stumped" && e.t <= cur.play.live.t)) return true;
   return !!(rec?.wicket && (rec.wicket.how === "bowled" || rec.wicket.how === "stumped" || runOutHere));
 }

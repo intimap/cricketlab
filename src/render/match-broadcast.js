@@ -1,4 +1,4 @@
-import { WIDTH, COLORS, fillRect, drawPanel, drawBar } from "../engine/screen.js";
+import { WIDTH, COLORS, fillRect, dy2kPanel, drawBar } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { clamp } from "../math.js";
 import { hitsStumps } from "../sim/delivery.js";
@@ -41,7 +41,7 @@ export function drawMatchBroadcast(scene) {
     const left = scene.inn.reviews[side];
     if (scene.phaseT >= ON_FIELD_TIME && side === (scene.human === "bowl" ? "bowl" : "bat") && left > 0) {
       const secs = scene.reviewTimeLeft;
-      drawPanel(150, 165, 340, 57, "rgba(10,28,18,0.96)", COLORS.gold);
+      dy2kPanel(150, 165, 340, 57, "rgba(10,28,18,0.96)", COLORS.gold);
       drawText(hint(["R", "REVIEW"], ["SPACE", "ACCEPT"]), WIDTH / 2, 175, { align: "center", ...TEXT.cta });
       drawText(`${left} REVIEWS LEFT   ${Math.ceil(secs)} SECONDS`, WIDTH / 2, 190, { align: "center", ...TEXT.body });
       drawBar(162, 207, 316, 4, secs / 10, secs < 3 ? COLORS.red : COLORS.gold);
@@ -91,7 +91,7 @@ function drawTrackingBoxes(lines, time) {
     const ready = time >= 1 + i * 0.6;
     const safe = value.startsWith("OUTSIDE") || value === "MISSING" || value === "GOING OVER" || value === "IN LINE";
     const color = !ready ? COLORS.dim : value === "UMPIRE'S CALL" ? COLORS.gold : safe ? SAFE : COLORS.red;
-    drawPanel(405, 73 + i * 43, 215, 37, "rgba(10,28,18,0.96)", color);
+    dy2kPanel(405, 73 + i * 43, 215, 37, "rgba(10,28,18,0.96)", color);
     drawText(label, 415, 79 + i * 43, { ...TEXT.secondary });
     drawText(ready ? value : "CHECKING...", 512, 92 + i * 43, { align: "center", color });
   });

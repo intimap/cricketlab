@@ -1,4 +1,4 @@
-import { ctx, COLORS, printed, shown } from "./screen.js";
+import { ctx, COLORS, printed } from "./screen.js";
 import { inkFor } from "./print.js";
 import { letteringReady, lineWidth, setLine, typeFor } from "./lettering.js";
 import { GLYPHS, SMALL_GLYPHS, GAP, HEIGHT, CASED_HEIGHT } from "./font-glyphs.js";
@@ -132,10 +132,9 @@ export function drawText(text, x, y, opts = {}) {
     return width;
   }
   left = Math.round(left);
-  const ink = shown(opts.color ?? COLORS.cream);
   y = Math.round(y);
   if (opts.outline) {
-    const outline = renderText(text, shown(opts.outline), scale, cased);
+    const outline = renderText(text, opts.outline, scale, cased);
     const d = Math.max(1, scale / 2);
     // A bevelled word sits on a one-step drop of its outline, as if raised off the screen.
     if (opts.bevel) for (const [dx, dy] of OUTLINE_OFFSETS) ctx.drawImage(outline, left + dx * d + d, y + dy * d + d * 2);
@@ -144,7 +143,7 @@ export function drawText(text, x, y, opts = {}) {
   if (opts.shadow !== null && !opts.outline) {
     ctx.drawImage(renderText(text, opts.shadow ?? "rgba(0,0,0,0.6)", scale, cased), left + 1, y + 1);
   }
-  ctx.drawImage(renderText(text, ink, scale, cased, !!opts.bevel && scale >= 2), left, y);
+  ctx.drawImage(renderText(text, opts.color ?? COLORS.cream, scale, cased, !!opts.bevel && scale >= 2), left, y);
   return width;
 }
 

@@ -1,6 +1,6 @@
 import { getAudioLevels, setAudioLevels } from "../engine/audio.js";
 import { keys, mouse } from "../engine/input.js";
-import { COLORS, WIDTH, fillRect, drawPanel, drawBar } from "../engine/screen.js";
+import { COLORS, WIDTH, fillRect, dy2kPanel, drawBar } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { TEXT, hint } from "../render/text-styles.js";
 
@@ -41,7 +41,7 @@ export function updateAudioMix(menu) {
 }
 
 export function drawAudioMix(menu) {
-  drawPanel(155, 65, 330, 205, COLORS.green, COLORS.gold2);
+  dy2kPanel(155, 65, 330, 205, COLORS.green, COLORS.gold2);
   drawText("AUDIO MIX", WIDTH / 2, 77, { align: "center", ...TEXT.panelTitle });
   const levels = getAudioLevels();
   CHANNELS.forEach(([name, label], i) => {

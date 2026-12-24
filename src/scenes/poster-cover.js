@@ -8,11 +8,11 @@ import { addStumps } from "../render/poster/poster-props.js";
 import { teamKit } from "../render/skins.js";
 import { CREASE, PITCH_LENGTH } from "../sim/geometry.js";
 import { STRIKER_X } from "./batter-pose.js";
-import { posterWanted, rawWanted } from "./look-setting.js";
+import { posterWanted, y2kWanted } from "./look-setting.js";
 import { squad } from "./menu-teams.js";
 import { addBatting } from "./poster-people.js";
 import { pressFor, viewFor } from "./poster-press.js";
-import { drawRawBackdrop } from "./raw-title.js";
+import { drawY2kBackdrop } from "./y2k-title.js";
 
 /**
  * What's behind the menus, the season and the high scores: the painting, or in the poster look a poster of the
@@ -44,7 +44,7 @@ const kept = (canvas) => {
 
 /** The prints for the menu's choices: { cover, preview, fresh (they're for this choice) }, or null before the first. */
 export function coverFor(cfg) {
-  const key = [rawWanted(), cfg.ground, cfg.light, cfg.pitch, cfg.team].join();
+  const key = [y2kWanted(), cfg.ground, cfg.light, cfg.pitch, cfg.team].join();
   const now = performance.now();
   if (key !== wanted.key) wanted = { key, since: now };
   if (prints?.key !== key && (!prints || now - wanted.since > SETTLED)) prints = print(cfg, key) ?? prints;
@@ -84,7 +84,7 @@ function print(cfg, key) {
 
 /** The backdrop under a page of `game`, darkened by `wash` (0..1) so the page can be read over it. */
 export function drawBackdrop(game, wash) {
-  if (rawWanted() && drawRawBackdrop(game, wash)) return;
+  if (y2kWanted() && drawY2kBackdrop(game, wash)) return;
   const print = posterWanted() ? coverFor(game.menu.cfg) : null;
   if (!print) {
     ctx.drawImage(game.images["menu-backdrop"], 0, 0, WIDTH, HEIGHT);
@@ -107,7 +107,7 @@ export function drawBackdrop(game, wash) {
 
 /** The title page shows the poster whole, with a band along its foot for the small print. */
 export function drawTitleBand() {
-  if (rawWanted()) return;
+  if (y2kWanted()) return;
   fillRect(MARGIN, 339, WIDTH - 2 * MARGIN, HEIGHT - MARGIN - 339, COLORS.green);
   fillRect(MARGIN, 338, WIDTH - 2 * MARGIN, 1, COLORS.cream);
 }

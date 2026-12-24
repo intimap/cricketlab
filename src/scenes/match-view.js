@@ -37,7 +37,7 @@ import { NEAR_PIXELS_PER_METRE, walkInShare, runnerSpot } from "./match-position
 import { drawWide, drawWideLabels, drawPlaceNames } from "./match-wide.js";
 import { gradeFrame } from "../render/lighting.js";
 import { castShadows, closeStreak, lightFigures } from "./match-shadows.js";
-import { showingWide, SPEED_GUN_MAX_H, drawPanels, drawFeedback } from "./match-panels.js";
+import { showingWide, SPEED_GUN_MAX_H, dy2kPanels, drawFeedback } from "./match-panels.js";
 import { drawWeatherTile, ICON } from "../render/weather-icon.js";
 import { drawWindTile, WIND_TILE } from "../render/wind-tile.js";
 import { windInOver, windKmh, isCalm } from "../sim/wind.js";
@@ -153,7 +153,7 @@ export function drawMatch(scene) {
   if (booth && !over) drawBooth(scene.booth, scene.now, scene.commentary);
   drawBanners(scene.banners, scene.now);
   if (scene.phase === "walkout") drawWalkOutOverlay(scene);
-  drawPanels(scene);
+  dy2kPanels(scene);
   // Where the batters are along the pitch while the ball's in play.
   const runBar = runBarOf(scene);
   if (runBar) drawRunBar(runBar, scene.now);

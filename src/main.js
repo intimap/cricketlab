@@ -1,15 +1,4 @@
-import {
-  WIDTH,
-  HEIGHT,
-  COLORS,
-  initScreen,
-  setPrinted,
-  setRaw,
-  present,
-  framePicture,
-  toGameCoords,
-  fillRect,
-} from "./engine/screen.js";
+import { WIDTH, HEIGHT, COLORS, initScreen, setPrinted, present, framePicture, toGameCoords, fillRect } from "./engine/screen.js";
 import { drawText } from "./engine/text.js";
 import { initInput, keys, endFrame } from "./engine/input.js";
 import { initTouch } from "./engine/touch.js";
@@ -17,7 +6,9 @@ import { pollGamepads } from "./engine/gamepad.js";
 import { unlockAudio, toggleMute } from "./engine/audio.js";
 import { loadAssets, FONT_URLS } from "./assets.js";
 import { loadLettering } from "./engine/lettering.js";
-import { printWanted, rawWanted } from "./scenes/look-setting.js";
+import { setSkin } from "./engine/print.js";
+import { Y2K_SKIN } from "./engine/y2k-ui.js";
+import { posterWanted, y2kWanted } from "./scenes/look-setting.js";
 import { lettersFineness } from "./scenes/poster-press.js";
 import { Menu } from "./scenes/menu.js";
 import { MatchScene } from "./scenes/match.js";
@@ -77,8 +68,8 @@ class Game {
         return requestAnimationFrame(frame);
       }
       // Before anything measures its words: the poster look is printed, not pixels.
-      setPrinted(printWanted(), lettersFineness());
-      setRaw(rawWanted());
+      setPrinted(posterWanted(), lettersFineness());
+      setSkin(y2kWanted() ? Y2K_SKIN : null);
       pollGamepads(this.scene.padBinding);
       if (keys.pressed("KeyM")) toggleMute();
       this.scene.update(dt);

@@ -1,4 +1,4 @@
-import { fillRect, drawLine, fillPolygon, drawPanel, printed, COLORS } from "../engine/screen.js";
+import { fillRect, drawLine, fillPolygon, dy2kPanel, printed, COLORS } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { TEXT } from "./text-styles.js";
 import { groundDirection } from "./camera.js";
@@ -30,7 +30,7 @@ for (let i = 2; i < 8; i++) ARROWS.push(turn(ARROWS[i - 2]));
  * { x, z } in the world, `view` "close" or "wide": the arrow turns with the camera.
  */
 export function drawWindTile(wind, kmh, view, x, y) {
-  drawPanel(x, y, WIND_TILE.w, WIND_TILE.h, "rgba(10,28,18,0.85)", "#8a6d1f");
+  dy2kPanel(x, y, WIND_TILE.w, WIND_TILE.h, "rgba(10,28,18,0.85)", "#8a6d1f");
   const d = groundDirection(view, wind.x, wind.z);
   if (printed()) {
     // Drawn at the wind's own angle.

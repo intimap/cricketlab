@@ -1,4 +1,4 @@
-import { COLORS, WIDTH, fillRect, drawPanel, drawBar } from "../engine/screen.js";
+import { COLORS, WIDTH, fillRect, dy2kPanel, drawBar } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { TEXT, hint } from "./text-styles.js";
 
@@ -21,7 +21,7 @@ function lines(list, y) {
 /** `box`: the open box's state; `progress` 0..1; `phone`: show the lag warning. */
 export function drawVoiceBox(box, progress, phone, t = 0) {
   fillRect(0, 0, WIDTH, 360, "rgba(0,0,0,0.5)");
-  drawPanel(BOX.x, BOX.y, BOX.w, BOX.h, COLORS.green, COLORS.gold2);
+  dy2kPanel(BOX.x, BOX.y, BOX.w, BOX.h, COLORS.green, COLORS.gold2);
   drawText("COMMENTARY VOICES", WIDTH / 2, BOX.y + 12, { align: "center", ...TEXT.panelTitle });
   const size = box.size ? `${Math.round(box.size)} MB` : "ABOUT 20 MB";
   if (box.stage === "ask") {

@@ -170,7 +170,7 @@ src/
     font-glyphs.js    the text font's letters: bold serif capitals and figures, seven pixels tall, each its own width
     font-field.js     the field font: wide, thin capitals for words that pop up over the play
     print.js          the printed frame (the POSTER look): the inks the pixel colours turn into, smooth shapes, panels, paper grain
-    raw-ui.js         the Y2K look's panels, and the colours the pixel look's turn into
+    y2k-ui.js         the Y2K look's panels, and the colours the pixel look's turn into
     lettering.js      its typeface (assets/fonts/): loading, measuring and setting a line
     silhouette.js     cast shadows: a sprite's shape sheared onto the ground, all of a frame's in one layer
     bug-report.js     test builds: F1 freezes the frame and sends a note, a marked box and the game's state to the artifact database
@@ -318,9 +318,10 @@ src/
       poster-flags.js   the teams' flags
       poster-badges.js  the commentators' faces and the weather icons
       scenery.js        what they're all built with: quads, blocks, terraces of people, points round the ground
-    raw/              the Y2K look: the poster's scenery and players as a turn-of-the-century console drew them
-      raw-shaders.js    what differs from the poster's shaders: wobbly corners, texels, haze, 15-bit dithered colour
-      raw-inks.js       its colours at each time of day
+    y2k/              the Y2K look: the poster's scenery and players as an early-2000s console drew them
+      y2k-shaders.js    what differs from the poster's shaders: soft light and shadows, blurred textures, haze, a glow on what's bright
+      y2k-inks.js       its colours at each time of day
+      chrome-text.js    its big letters: leaning, polished metal, with a glow
     venue/            grounds built from a map of the ground, drawn through the game's cameras (Parklands, the City Bowl,
                       Bayside Oval and the teams' home grounds)
       venue-map.js      the map's format: its frame, bearings, the ends turning with the bowling, fingerprints, the players' gate
@@ -513,7 +514,7 @@ src/
     poster-field.js   its wide view, and the replays' free camera
     poster-gate.js    its walk-outs, through the gate
     poster-cover.js   what's behind the menus: a poster of the chosen ground, printed once and kept (or the pixel painting)
-    raw-title.js      what's behind them in the Y2K look: your opener playing strokes, live, as the camera swings round him
+    y2k-title.js      what's behind them in the Y2K look: your opener playing strokes, live, as the camera swings round him
     poster-board.js   the live score on its grounds' scoreboards
     wide-cast.js      everyone on the ground, as data, for poster-field.js
     figure-life.js    which waiting or celebrating pose each player's in, and his clock, for every view
@@ -558,9 +559,9 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
 - **AI tactics:** `sim/ai.js`.
 - **Fielding and running:** `sim/ball-in-play.js`; the batters' running in `sim/running.js`; fielders' movement,
   choices, catching and throwing in `sim/fielder-motion.js`, `fielder-ai.js`, `fielder-catch.js` and `fielder-throw.js`.
-- **The Y2K look:** colours in `render/raw/raw-inks.js` (the ground and players) and `engine/raw-ui.js` (panels and
-  words), its big letters in `render/display-font.js` (CHROME), textures, haze and wobble in `render/raw/raw-shaders.js`,
-  its resolution in `render/poster/poster.js` (QUALITY `raw`). Everything else is the POSTER look's.
+- **The Y2K look:** colours in `render/y2k/y2k-inks.js` (the ground and players) and `engine/y2k-ui.js` (panels and
+  words), its big letters in `render/y2k/chrome-text.js`, light, textures and haze in `render/y2k/y2k-shaders.js`,
+  its resolution in `render/poster/poster.js` (QUALITY `y2k`). Everything else is the POSTER look's.
 - **The POSTER look:** colours in `render/poster/inks.js` (a ground's own in `place-inks.js`), shapes in
   `poster-figure.js` and `poster-ground.js`, who's in it in `scenes/close-cast.js` and `wide-cast.js`, the replays'
   camera shots in `scenes/replay-cameras.js`. It covers every ground; a new kind of part in a map needs drawing in

@@ -1,5 +1,4 @@
-import { ctx, rawNow } from "../engine/screen.js";
-import { drawText, textWidth } from "../engine/text.js";
+import { ctx } from "../engine/screen.js";
 import { HEAVY, letteringReady, lineWidth, setLine, sizeForCaps } from "../engine/lettering.js";
 import { closeFromBowlerEnd } from "../render/camera.js";
 import { closePinhole, pictured } from "../render/poster/lens.js";
@@ -9,7 +8,7 @@ import { MID_PITCH } from "../sim/geometry.js";
 import { bowlingEnd } from "./venue-view.js";
 
 /**
- * The live score on the poster grounds' scoreboards: set in type (or the Y2K look's pixel letters) on each board's face as the camera sees it.
+ * The live score on the poster grounds' scoreboards: set in type on each board's face as the camera sees it.
  * Not in a free replay, where someone could stand in front of it.
  */
 
@@ -27,8 +26,6 @@ const FACES = {
 /** How much of the board's width a line may take, and the narrowest face worth writing on (px). */
 const FILLS = 0.74;
 const READABLE = 22;
-/** The pixel font's capitals are this many rows tall. */
-const ROWS = 7;
 
 function linesFor(inn) {
   const second = inn.target !== null ? `${inn.bowlTeam.abbr} ${inn.target - 1}` : `OV ${inn.oversText}`;
@@ -71,15 +68,6 @@ function write(p, [left, right, up], lines) {
     left.y,
   );
   FACES[p.style === "screen" ? "screen" : "board"].forEach(({ foot, caps, ink }, i) => {
-    if (rawNow()) {
-      const row = Math.min(caps / ROWS, (p.width * FILLS) / textWidth(lines[i]));
-      ctx.save();
-      ctx.translate((p.width - textWidth(lines[i]) * row) / 2, -foot - ROWS * row);
-      ctx.scale(row, row);
-      drawText(lines[i], 0, 0, { color: ink, shadow: null });
-      ctx.restore();
-      return;
-    }
     const size = sizeForCaps(caps);
     const wide = lineWidth(lines[i], size, HEAVY);
     const fit = Math.min(1, (p.width * FILLS) / wide);

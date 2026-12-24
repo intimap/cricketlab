@@ -13,11 +13,8 @@ float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32)
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }`;
 
-/**
- * Solid shapes: flat faces (kind 0) and capsules (kind 1). `turned` -1 swaps the ground's ends. Another look can
- * declare more (`extras`) and add to the end of it (`last`): render/raw/raw-shaders.js.
- */
-export const solidVertex = (extras = "", last = "") => `${extras}
+/** Solid shapes: flat faces (kind 0) and capsules (kind 1). `turned` -1 swaps the ground's ends. */
+export const SOLID_VERTEX = `
 layout(location = 0) in vec3 at; layout(location = 1) in vec3 faces; layout(location = 2) in vec4 faceInk;
 layout(location = 3) in vec4 endA; layout(location = 4) in vec4 endB; layout(location = 5) in vec4 capInk; layout(location = 6) in vec4 wide;
 layout(location = 7) in vec4 corner; layout(location = 8) in vec4 fused;
@@ -77,8 +74,7 @@ void main() {
     vec4 nearer = view * vec4(world + normalize(eye - world) * 0.045, 1.0);
     gl_Position.z = nearer.z / nearer.w * gl_Position.w;
   }
-${last}}`;
-export const SOLID_VERTEX = solidVertex();
+}`;
 
 export const PRINT = `
 uniform vec3 light; uniform float soft, lampsLit, farFrom;

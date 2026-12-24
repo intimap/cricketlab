@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, COLORS, fillRect, drawPanel, printed } from "../engine/screen.js";
+import { WIDTH, HEIGHT, COLORS, fillRect, dy2kPanel, printed } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { keys } from "../engine/input.js";
 import { sfx } from "../engine/audio.js";
@@ -119,7 +119,7 @@ export class SeasonScene {
 
   drawLadder(x, y) {
     const s = this.season;
-    drawPanel(x, y, 300, 186, "#0d2318");
+    dy2kPanel(x, y, 300, 186, "#0d2318");
     const title =
       s.round === 0 ? "THE LADDER" : s.round <= s.rounds.length ? `LADDER AFTER ${roundName(s, s.round - 1)}` : "FINAL LADDER";
     drawText(title, x + 150, y + 5, { align: "center", ...TEXT.panelTitle });
@@ -145,7 +145,7 @@ export class SeasonScene {
 
   drawNext(x, y) {
     const s = this.season;
-    drawPanel(x, y, 280, 186, "#0d2318");
+    dy2kPanel(x, y, 280, 186, "#0d2318");
     drawText(`YOU: ${short(s.club)}`, x + 140, y + 5, { align: "center", ...TEXT.highlight, scale: 2 });
     const fixture = playerFixture(s);
     let line = y + 26;
@@ -184,7 +184,7 @@ export class SeasonScene {
     const s = this.season;
     const all = [...s.rounds, ...s.finals];
     const last = [...all].reverse().find((round) => round.every((f) => s.results[f.id]));
-    drawPanel(20, 62, 600, 200, "#0d2318");
+    dy2kPanel(20, 62, 600, 200, "#0d2318");
     if (!last) {
       drawText("NO RESULTS YET", WIDTH / 2, 150, { align: "center", ...TEXT.secondary });
       return this.drawBack();
@@ -210,7 +210,7 @@ export class SeasonScene {
   /** The season's top five run-scorers and wicket-takers. */
   drawStats() {
     const { bat, bowl } = leaders(this.season);
-    drawPanel(20, 62, 600, 200, "#0d2318");
+    dy2kPanel(20, 62, 600, 200, "#0d2318");
     drawText("MOST RUNS", 170, 72, { align: "center", ...TEXT.section });
     drawText("MOST WICKETS", 470, 72, { align: "center", ...TEXT.section });
     const row = (i) => 92 + i * 30;

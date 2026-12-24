@@ -33,5 +33,5 @@ const POTS = {
   },
 }; // prettier-ignore
 
-/** As inksFor. (No ground has colours of its own yet.) */
-export const rawInksFor = (time, weather, pitch) => inksFor(time, weather, pitch, "", POTS);
+/** As inksFor. Each ground has the colours of its own that it has in the poster look. */
+export const y2kInksFor = (time, weather, pitch, place) => inksFor(time, weather, pitch, place, POTS);

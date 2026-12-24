@@ -1,5 +1,5 @@
 import { updateAudioMix, drawAudioMix } from "./audio-mix.js";
-import { COLORS, WIDTH, fillRect, drawPanel } from "../engine/screen.js";
+import { COLORS, WIDTH, fillRect, dy2kPanel } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { keys, mouse } from "../engine/input.js";
 import { toggleMute, isMuted } from "../engine/audio.js";
@@ -294,7 +294,7 @@ export class PauseMenu {
     fillRect(0, 0, WIDTH, 360, "rgba(0,0,0,0.45)");
     const items = this.shown ?? this.items;
     const top = menuTop(items);
-    drawPanel(MENU_X, top, MENU_W, 22 + items.length * ROW_H + 6, "#0d2318");
+    dy2kPanel(MENU_X, top, MENU_W, 22 + items.length * ROW_H + 6, "#0d2318");
     drawText("PAUSED", WIDTH / 2, top + 7, { align: "center", ...TEXT.highlight });
     items.forEach((item, i) => {
       const y = top + 22 + i * ROW_H;
@@ -326,7 +326,7 @@ export class PauseMenu {
   }
 
   drawHelp() {
-    drawPanel(20, 18, 600, 296, "#0d2318");
+    dy2kPanel(20, 18, 600, 296, "#0d2318");
     PAGES.forEach((p, i) => {
       const x = TABS_X + i * TAB_W;
       const on = i === this.page;

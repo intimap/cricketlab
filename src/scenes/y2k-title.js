@@ -30,7 +30,7 @@ const ORBIT = { away: 4.6, high: 1.25, swing: 0.75, rate: 0.28 };
 /** He stands this far right of the middle (px), clear of the choices. */
 const TO_THE_RIGHT = 160;
 
-export function drawRawBackdrop(game, wash) {
+export function drawY2kBackdrop(game, wash) {
   const { cfg } = game.menu;
   const map = (GROUNDS[cfg.ground] ?? GROUNDS.parklands).venue;
   const poster = map && pressFor(map);

@@ -1,4 +1,4 @@
-import { WIDTH, COLORS, drawPanel } from "../engine/screen.js";
+import { WIDTH, COLORS, dy2kPanel } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { drawWeatherIcon, ICON } from "./weather-icon.js";
 import { TEXT, hint } from "./text-styles.js";
@@ -12,7 +12,7 @@ const PANEL = { x: 150, y: 34, w: 340, h: 196 };
 export function drawWeatherReport(report, now) {
   const { x, y, w, h } = PANEL;
   const mid = x + w / 2;
-  drawPanel(x, y, w, h, "rgba(10,28,18,0.94)", COLORS.gold2);
+  dy2kPanel(x, y, w, h, "rgba(10,28,18,0.94)", COLORS.gold2);
   drawText(report.title, mid, y + 8, { align: "center", ...TEXT.panelTitle });
   drawText(report.ground, mid, y + 26, { align: "center", ...TEXT.secondary });
   // The icon large on the left, the weather beside it.
@@ -41,7 +41,7 @@ export function drawRainReport(report, now) {
   const h = 34 + report.lines.length * 12 + 16;
   const x = (WIDTH - w) / 2;
   const y = 30;
-  drawPanel(x, y, w, h, "rgba(10,20,28,0.92)", COLORS.blue);
+  dy2kPanel(x, y, w, h, "rgba(10,20,28,0.92)", COLORS.blue);
   drawWeatherIcon("rain", x + 10, y + 8, 1);
   drawText("RAIN STOPS PLAY", WIDTH / 2, y + 8, { align: "center", ...TEXT.bigValue });
   report.lines.forEach((line, i) => drawText(line, WIDTH / 2, y + 30 + i * 12, { align: "center", ...TEXT.body }));

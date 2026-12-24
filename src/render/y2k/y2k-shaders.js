@@ -1,0 +1,153 @@
+import { COMMON, LAY_FRAGMENT as FLAT_LAY, PRINT, SHADE, SURFACE } from "../poster/shaders.js";
+
+/**
+ * The Y2K look: the poster's scenery and players (render/poster/) drawn as an early-2000s console did. Rounded models with
+ * soft shading and a rim of sky light, blurred photograph-like textures, soft shadows, haze over the distance
+ * and a glow round whatever's bright. Only what differs from the poster's shaders is here; poster.js uses the rest.
+ */
+
+/** A shadow with a soft edge: how much of the light gets to `at`, 0..1, from samples `spread` texels apart. */
+const SOFT = `
+float softly(highp sampler2DShadow map, mat4 view, vec3 at, float spread) {
+  vec3 q = (view * vec4(at, 1.0)).xyz * 0.5 + 0.5;
+  if (any(lessThan(q, vec3(0.0))) || any(greaterThan(q, vec3(1.0)))) return 1.0;
+  float texel = spread / float(textureSize(map, 0).x), lit = 0.0;
+  // The four corners: if they agree, that's the answer for all but the edges of a shadow.
+  for (int i = 0; i < 4; i++) lit += texture(map, vec3(q.xy + (vec2(i & 1, i >> 1) * 2.0 - 1.0) * texel, q.z - 0.0012));
+  if (lit < 0.01 || lit > 3.99) return lit / 4.0;
+  for (int i = 0; i < 5; i++) lit += texture(map, vec3(q.xy + vec2(i % 2 * (i - 2), (1 - i % 2) * (i / 2 - 1)) * texel, q.z - 0.0012));
+  return lit / 9.0;
+}`;
+
+/** Textures on what's built and what grows, and the haze. Needs world and eye. */
+const CONSOLE = `
+// How much lighter or darker the texture is here. Too small to see, it fades out.
+float grain(int paint, vec3 at, vec3 n, bool turf) {
+  vec2 t = abs(n.y) > 0.7 ? at.xz : vec2(abs(n.x) > abs(n.z) ? at.z : at.x, at.y);
+  vec2 f = fwidth(t); float px = max(f.x, f.y);
+  float fine = 1.0 - smoothstep(0.04, 0.22, px), broad = 1.0 - smoothstep(0.25, 1.6, px);
+  if (turf) return 1.0 + (noise(t * vec2(17.0, 11.0)) - 0.5) * 0.34 * fine + (noise(t * 3.1 + 5.0) - 0.5) * 0.18 * broad + (noise(t * 0.33) - 0.5) * 0.14;
+  float k = 1.0 + (noise(t * 6.0) - 0.5) * 0.14 * fine + (noise(t * 0.7 + 3.0) - 0.5) * 0.16;
+  if (paint == PAINT_leaf) return k * (0.78 + 0.44 * mix(0.5, noise(t * 1.6 + 9.0) * 0.6 + noise(t * 4.3) * 0.4, broad));
+  if (paint == PAINT_brick || paint == PAINT_stone) {
+    float row = floor(t.y * 2.4);
+    vec2 b = abs(fract(vec2(t.x * 0.9 + mod(row, 2.0) * 0.5, t.y * 2.4)) - 0.5);
+    k *= 1.0 - 0.24 * (1.0 - smoothstep(0.1, 0.5, px)) * smoothstep(0.38, 0.48, max(b.x + 0.04, b.y));
+  }
+  return k;
+}
+// (From the high TV camera there's none: everything's a long way off.)
+vec3 hazed(vec3 c, vec3 at) {
+  float d = length(at - eye);
+  return eye.y > 100.0 ? c : mix(c, mix(inks[INK_rays], inks[INK_sky], 0.2), 0.62 * smoothstep(60.0, 380.0, d));
+}`;
+
+/** People in the seats show from further off than in the poster, or a stadium looks empty. */
+const FULL_SEATS = SURFACE.replace("smoothstep(0.3, 0.62,", "smoothstep(1.0, 2.6,");
+
+const LIT = `
+  vec3 lit, shaded, n = facing(normal); int paint = int(ink.w + 0.5);
+  bool turf = surface(paint, ink.rgb, world, sqrt(max(0.0, 1.0 - n.y * n.y)), lit, shaded);
+  float k = grain(paint, world, n, turf);
+  float open = softly(ground, groundView, world + n * 0.3, 1.0);
+  // Flat ground is as light as it gets, however low the sun.
+  float sun = open * (turf ? 1.0 : smoothstep(-0.15, 0.7, dot(n, light)));
+  if (!turf) k *= 0.9 + 0.16 * n.y;`;
+
+export const SCENERY_FRAGMENT = `
+in vec3 world; in vec3 normal; flat in vec4 ink;
+layout(location = 0) out vec4 plain; layout(location = 1) out vec4 inShadow;
+${COMMON}${PRINT}${SHADE}${FULL_SEATS}${SOFT}${CONSOLE}
+void main() {${LIT}
+  plain = vec4(hazed(mix(shaded, lit, sun) * k, world), 1.0);
+  inShadow = vec4(turf ? hazed(mix(shaded, lit, 0.2) * k, world) : plain.rgb, turf ? 1.0 : 0.0);
+}`;
+
+export const MOVING_FRAGMENT = `
+in vec3 world; in vec3 normal; flat in vec4 ink; out vec4 colour; uniform float cutaway;
+${COMMON}${PRINT}${SHADE}${FULL_SEATS}${SOFT}${CONSOLE}
+void main() {
+  if (cutaway > 0.0 && world.y > 0.05 && length(world.xz - vec2(0.0, 10.06)) > cutaway) {
+    vec3 d = world - eye; vec2 lands = (eye + d * (eye.y / -d.y)).xz;
+    if (d.y < 0.0 && length(lands - vec2(0.0, 10.06)) < cutaway) discard;
+  }${LIT}
+  if (turf) sun = min(sun, mix(0.2, 1.0, softly(shadows, lightView, world, 1.2)));
+  colour = vec4(hazed(mix(shaded, lit, sun) * k, world), 1.0);
+}`;
+
+/** The players' shadows on the kept scenery, with soft edges. */
+const HARD_EDGE = "step(0.5, texture(shadows, vec3(s.xy, s.z - 0.0008)))";
+export const LAY_FRAGMENT = FLAT_LAY.replace("void main()", `${SOFT}\nvoid main()`).replace(
+  HARD_EDGE,
+  "softly(shadows, lightView, world, 1.6)",
+);
+
+/** The players: rounded by the light, a rim of sky down their edges, a little shine. */
+export const PEOPLE_FRAGMENT = `
+in vec3 world; in vec3 normal; flat in vec4 ink; out vec4 colour;
+${COMMON}${PRINT}${SHADE}${SOFT}${CONSOLE}
+uniform float hatch, push;
+void main() {
+  int paint = int(ink.w + 0.5);
+  if (paint == PAINT_hatched && mod(gl_FragCoord.x + gl_FragCoord.y, hatch) < hatch * 0.45) discard;
+  vec3 lit, shaded;
+  tones(paint, ink.rgb, world, lit, shaded);
+  if (paint == PAINT_bright || paint == PAINT_hatched || paint == PAINT_shadow) { colour = vec4(lit, 1.0); return; }
+  vec3 n = normalize(normal), to = normalize(eye - world);
+  float open = inLight(ground, groundView, world + n * 0.3) ? softly(shadows, lightView, world + n * push, 1.0) : 0.0;
+  float sun = smoothstep(-0.35, 0.9, dot(n, light)) * mix(0.25, 1.0, open);
+  vec3 c = mix(shaded, lit * 1.06, sun) * (0.9 + 0.16 * n.y);
+  float rim = pow(1.0 - max(0.0, dot(n, to)), 3.0);
+  c += inks[INK_rays] * rim * 0.2 + inks[INK_tint] * pow(max(0.0, dot(n, normalize(light + to))), 24.0) * 0.16 * open;
+  colour = vec4(hazed(c, world), 1.0);
+}`;
+
+/** The sky: a gradient, soft clouds and a sun with a glare round it. */
+export const SKY_FRAGMENT = `
+in vec2 uv; layout(location = 0) out vec4 plain; layout(location = 1) out vec4 inShadow;
+${COMMON}
+uniform vec3 lens, right, up, forward; uniform vec2 span; uniform float cloudy, stars, way;
+void main() {
+  vec2 px = vec2(uv.x * 640.0, span.x + (1.0 - uv.y) * span.y);
+  vec3 d = right * (px.x - lens.y) / lens.x + up * (lens.z - px.y) / lens.x + forward;
+  d.xz *= way;
+  vec2 s = vec2(atan(d.x, d.z), d.y / length(d.xz));
+  vec3 c = mix(inks[INK_rays], inks[INK_sky], smoothstep(0.0, 0.45, s.y));
+  vec2 grid = s * 90.0, cell = floor(grid);
+  if (stars > 0.0 && hash(cell + 11.0) > 0.9) c = mix(c, inks[INK_paper], stars * smoothstep(0.16, 0.04, length(grid - cell - 0.5)));
+  // Round a circle, so the clouds join up behind you.
+  vec2 q = vec2(cos(s.x), sin(s.x)) * 5.0;
+  float puff = noise(q + vec2(s.y * 15.0, 3.0)) * 0.5 + noise(q * 2.3 + vec2(9.0, s.y * 38.0)) * 0.27 + noise(q * 5.0 + s.y * 85.0) * 0.15 + noise(q * 11.0 + s.y * 170.0) * 0.08;
+  float cloud = smoothstep(0.46 - cloudy, 0.78 - cloudy, puff) * smoothstep(0.01, 0.14, s.y);
+  c = mix(c, inks[INK_cloud] * mix(1.0, 0.86, smoothstep(0.6, 0.85, puff)), cloud * 0.8);
+  float far = length(s - vec2(-0.225, 0.13));
+  c = mix(c, inks[INK_halo], 0.7 * exp(-far * 9.0));
+  c = mix(c, inks[INK_sun], smoothstep(0.044, 0.036, far));
+  plain = vec4(c, 1.0); inShadow = vec4(c, 0.0);
+}`;
+
+/** The finished picture: a glow bled from what's bright, a little more contrast and colour. Rain in fine streaks. */
+export const PULL_FRAGMENT = `
+in vec2 uv; out vec4 colour; uniform sampler2D src; uniform vec2 size; uniform float wet;
+void main() {
+  vec2 px = 1.0 / size;
+  // Two close samples soften the edges a touch, as the console's own output did.
+  vec3 c = (texture(src, uv + px * vec2(0.3, 0.3)).rgb + texture(src, uv - px * vec2(0.3, 0.3)).rgb) * 0.5;
+  vec3 glow = vec3(0.0);
+  for (int i = 0; i < 12; i++) {
+    float a = float(i) * 2.39996, r = sqrt(float(i) + 0.5) * 4.2 * size.x / 854.0;
+    vec3 t = texture(src, uv + vec2(cos(a), sin(a)) * r * px).rgb;
+    glow += t * smoothstep(0.62, 1.0, max(t.r, max(t.g, t.b)));
+  }
+  c = 1.0 - (1.0 - c) * (1.0 - glow / 12.0 * 0.32);
+  c = mix(c, c * c * (3.0 - 2.0 * c), 0.35);
+  c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 1.06);
+  if (wet > 0.0) {
+    vec2 at = uv * vec2(640.0, 360.0);
+    float across = at.x - at.y * 0.16, col = floor(across / 5.0);
+    float h = fract(sin(col * 91.7) * 4375.85);
+    float fall = fract((at.y + wet * (520.0 + h * 200.0)) / 150.0 * 1.0 + h * 17.0);
+    if (h > 0.45 && fall < 0.16 && abs(fract(across / 5.0) - 0.5) < 0.09) c = mix(c, vec3(0.8, 0.86, 0.94), 0.35 * fall / 0.16);
+  }
+  colour = vec4(c, 1.0);
+}`;

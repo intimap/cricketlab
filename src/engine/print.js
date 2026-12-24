@@ -42,9 +42,15 @@ const SWAPS = {
   "#fbfbf4": PAPER,
 };
 
+/** Another look's own colours and panels in place of the inks (engine/y2k-ui.js), or null: { colour, panel }. */
+let skin = null;
+export const setSkin = (other) => (skin = other);
+export const skinned = () => skin !== null;
+
 const known = new Map();
 /** A colour as it's printed. */
 export function inkFor(color) {
+  if (skin) return skin.colour(color);
   if (typeof color !== "string") return color;
   let ink = known.get(color);
   if (ink === undefined) known.set(color, (ink = SWAPS[color.toLowerCase()] ?? glaze(color)));
@@ -62,6 +68,7 @@ function glaze(color) {
 let grain = null;
 /** The paper's grain over everything drawn on `g` (w x h): flecks where the ink didn't take. */
 export function overprint(g, w, h) {
+  if (skin) return;
   if (!grain) {
     const tile = Object.assign(document.createElement("canvas"), { width: 256, height: 256 });
     const t = tile.getContext("2d");
@@ -124,6 +131,7 @@ export function smoothLine(g, x0, y0, x1, y1, size, color) {
 
 /** A panel: one flat ink with a fine rule set in from its edge, stepped at the corners. */
 export function printPanel(g, x, y, w, h, fill, rule) {
+  if (skin) return skin.panel(g, x, y, w, h, fill);
   g.fillStyle = fill;
   g.fillRect(x, y, w, h);
   const small = Math.min(w, h) < 30;

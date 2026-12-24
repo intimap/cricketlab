@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, COLORS, fillRect, drawPanel, printed } from "../engine/screen.js";
+import { WIDTH, HEIGHT, COLORS, fillRect, dy2kPanel, printed } from "../engine/screen.js";
 import { drawText, wrapText } from "../engine/text.js";
 import { keys } from "../engine/input.js";
 import { sfx } from "../engine/audio.js";
@@ -291,7 +291,7 @@ export class Menu {
     const lines = wrapText(blurb, setup ? 46 : cover ? 54 : 60);
     // The panel grows to keep the blurb inside it.
     const blurbY = top + rows.length * step + 3;
-    drawPanel(panel.x, 98 + down, panel.w, Math.max(136, blurbY + lines.length * 10 + 4 - 98 - down));
+    dy2kPanel(panel.x, 98 + down, panel.w, Math.max(136, blurbY + lines.length * 10 + 4 - 98 - down));
     rows.forEach(([key, label, value], i) => {
       const y = top + i * step;
       const selected = this.sel === i;

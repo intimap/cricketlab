@@ -1,4 +1,4 @@
-import { COLORS, fillRect, fillCircle, drawLine, drawPanel, strokeEllipse } from "../engine/screen.js";
+import { COLORS, fillRect, fillCircle, drawLine, dy2kPanel, strokeEllipse } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { BOUNDARY, MID_PITCH, PITCH_LENGTH } from "../sim/geometry.js";
 import { chartBalls, wagonShots, sideSplit, insideRope } from "../sim/innings-charts.js";
@@ -72,7 +72,7 @@ function filterTitle(filter) {
 
 /** The CHARTS page in the scorecard's box (x, y, w, h), for one filter (sim/innings-charts.js chartFilters). */
 export function drawChartsPage(inn, x, y, w, h, title, filter) {
-  drawPanel(x, y, w, h);
+  dy2kPanel(x, y, w, h);
   drawText(title, x + w / 2, y + 7, { align: "center", ...TEXT.panelTitle });
   drawText(`< ${filterTitle(filter)} >`, x + w / 2, y + 26, { align: "center", ...TEXT.value });
 

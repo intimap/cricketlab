@@ -105,7 +105,8 @@ The light changes through the day. TIME on the menu is when play starts: a Test 
 (MIDDAY, then AFTERNOON after lunch and EVENING after tea; starting in the AFTERNOON it ends under floodlights),
 back to the start each morning. A game of 20 overs a side or more plays its first innings in the starting light
 and its chase in the next two. The nets, short games and Classic Matches keep the time chosen. Tests are played
-with a red ball (pink if the day goes on under lights), limited-overs games with a white one and coloured kit.
+with a red ball (pink if the day goes on under lights), limited-overs games with a white one and coloured kit
+(the visitors change if the shirts clash).
 
 ## Batting: your eye
 
@@ -350,6 +351,7 @@ src/
       venue-sky.js      the sky behind a picture and the floodlights' glow over it
       venue-paint-over.js layers painted over the drawn ones: laid in before relighting, stale ones left out
     light.js          times of day: tint, sky glow, stand shadows, shadow length, and each one's HD-2D look
+    match-kits.js     what each side wears: the home side its own colours, the visitors their change kit if the shirts clash
     skins.js          skins as data: each team's kit beyond its colours, and player builds
     lighting.js       the HD-2D look: frame grading, dusk and night skies, dimmed scenery, floodlights, shadow direction
     sprites.js        the ball and its shadow; re-exports kit.js, batter/batter-rig.js and figures.js

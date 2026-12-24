@@ -8,7 +8,7 @@ import { createMatch } from "../sim/formats.js";
 import { feetOf, contactFor } from "../sim/feet.js";
 import { pickBowler } from "../sim/ai.js";
 import { callDuration } from "../render/booth.js";
-import { teamKit } from "../render/skins.js";
+import { kitsFor } from "../render/match-kits.js";
 import { updateVenue, venueArt } from "./venue-view.js";
 import { GROUNDS, DEFAULT_GROUND } from "../render/grounds.js";
 import { stepTilt } from "./close-tilt.js";
@@ -113,10 +113,10 @@ export class MatchScene {
     /** Nets: the coach's verdict on the last ball. */
     this.feedback = null;
     const inn = this.match.inn;
-    // Whites for a Test, coloured kits for everything else.
-    const coloured = cfg.format !== "test";
-    this.kitBat = teamKit(inn.batTeam, coloured);
-    this.kitBowl = teamKit(inn.bowlTeam, coloured);
+    // Whites for a Test, coloured kits for everything else, the visitors changing if theirs clash.
+    const kits = kitsFor(cfg, inn.batTeam, inn.bowlTeam);
+    this.kitBat = kits[inn.batTeam.abbr];
+    this.kitBowl = kits[inn.bowlTeam.abbr];
     const pitch = inn.pitch.type;
     this.commentary = this.nets
       ? practiceLine(this)

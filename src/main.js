@@ -99,6 +99,7 @@ class Game {
       format: "season",
       team: season.club,
       opponent,
+      home: fixture.home,
       mode,
       overs: 20,
       fixture: fixture.id,

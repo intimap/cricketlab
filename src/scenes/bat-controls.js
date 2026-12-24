@@ -2,9 +2,11 @@ import { COLORS } from "../engine/screen.js";
 import { keys } from "../engine/input.js";
 import { clamp } from "../math.js";
 import { strokeFor } from "../sim/strokes.js";
+import { BIG } from "../sim/step-swing.js";
 import { PLAYER_ACROSS, contactFor } from "../sim/feet.js";
 import { assistOf } from "./assists.js";
 import { act } from "./player-actions.js";
+import { gapNow, loadUp, pushedShot, stepSwing } from "./step-swing.js";
 import { batWithStick, stickShot } from "./bat-stick.js";
 
 /**
@@ -18,7 +20,8 @@ import { batWithStick, stickShot } from "./bat-stick.js";
  *   bowler's run-up it's the trigger: he goes that way as the ball is let go. Nothing pushed, he stays on
  *   the crease.
  * - Buttons: A defend, S attack, W loft, D improvise. The feet and the ball make the stroke (sim/strokes.js).
- *   Shift held for power, or tapped to arm it for this ball (tap again to disarm). No button: he leaves it.
+ *   No button: he leaves it. How hard: with CONTROLS: STEP AND SWING, the time since he stepped
+ *   (scenes/step-swing.js); with BUTTONS, Shift held for power, or tapped to arm it for this ball (tap again to disarm).
  *   With CONTROLS: STICK (or STICK PLUS, which aims), a gamepad's right stick or the touch screen's second
  *   stick does it all (scenes/bat-stick.js).
  *
@@ -89,7 +92,7 @@ const powered = (cur) => !!cur.powerArmed || !!cur.shiftDown;
 export function updateFeet(scene) {
   if (scene.human !== "bat" || !scene.cur || scene.cur.shot) return;
   const cur = scene.cur;
-  updatePower(scene);
+  if (!stepSwing()) updatePower(scene);
   const feet = feetSoFar(cur);
   cur.footwork = feet.across;
   // The bat can go up on its stick while he runs in (nothing's played till the ball's let go).
@@ -109,6 +112,11 @@ export function updateFeet(scene) {
   }
   if (s.off !== 0) feet.across = clamp(feet.across + s.off * ACROSS_SPEED * dt, PLAYER_ACROSS.leg, PLAYER_ACROSS.off);
   cur.footwork = feet.across;
+  cur.stepping = stepSwing();
+  if (cur.stepping && (s.forward || s.off)) loadUp(cur, t);
+  // On EASY his feet go to the length whichever way he was sent.
+  if (Number.isFinite(cur.loadedAt) && assistOf(scene).feet === "auto")
+    cur.feetShown = { ...easyFeet(cur.delivery, feet.across), from: cur.loadedAt };
 }
 
 /**
@@ -122,21 +130,42 @@ export function updateButtons(scene) {
   const own = feetSoFar(cur);
   const feet = assistOf(scene).feet === "auto" ? easyFeet(cur.delivery, own.across) : feetToSend(own);
   const play = (button, power, at, side = null, lifted = false, aim = null) => {
+    if (cur.stepping && feet.from === null && feet.stride !== "crease") cur.feetShown ??= { ...feet, from: t };
     // The ball where his feet will meet it picks the stroke too (a pull at one up around the waist).
     const footwork = scene.inn.bat?.[scene.inn.striker]?.p.bat.footwork;
     const ball = contactFor(cur.delivery, feet, footwork).at;
     const shot = strokeFor(button, feet, ball, power, side);
     if (shot.type === "defend") act(scene, { type: "defend", t: at, foot: shot.foot, feet, aim });
-    else act(scene, { type: "swing", t: at, shot: shot.type, power, feet, variant: shot.variant ?? null, lifted, aim });
+    else
+      act(scene, {
+        type: "swing",
+        t: at,
+        shot: shot.type,
+        power,
+        feet,
+        variant: shot.variant ?? null,
+        lifted,
+        aim,
+        gap: cur.stepped?.gap ?? null,
+      });
+  };
+  /** Stepped, the bat's already back: it comes down from now, as hard as it's had time for. */
+  const swing = (button, side = null) => {
+    if (button === "defend") return play(button, false, t);
+    cur.stepped = { gap: gapNow(scene), at: scene.now };
+    return play(button, cur.stepped.gap > BIG, t, side, true);
   };
   for (const [code, button] of Object.entries(BAT_BUTTONS)) {
     if (!keys.pressed(code)) continue;
+    if (stepSwing()) return swing(button);
     return play(button, powered(cur), t);
   }
+  const pushed = stepSwing() ? pushedShot(scene) : null;
+  if (pushed) return swing(pushed.button, pushed.side);
   if (batWithStick()) {
-    const swing = stickShot(scene);
+    const shot = stickShot(scene);
     // The bat's already up: it comes down from the moment the stick went forward.
-    if (swing) return play(swing.button, swing.power, swing.t, swing.side, true, swing.aim);
+    if (shot) return play(shot.button, shot.power, shot.t, shot.side, true, shot.aim);
   }
   if (t > scene.arrival("drive", null, feet) + 0.05) act(scene, { type: "leave", feet });
 }

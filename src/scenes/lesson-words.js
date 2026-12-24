@@ -1,5 +1,7 @@
 import { padInUse } from "../engine/gamepad.js";
+import { hasSecondStick } from "../engine/analog.js";
 import { batWithStick } from "./bat-stick.js";
+import { stepSwing } from "./step-swing.js";
 import { onPhone } from "./voice-setting.js";
 import { CHASE } from "../sim/lesson-balls.js";
 
@@ -68,6 +70,11 @@ const STICK = {
   push: ["PUSH IT UP", "PUSH UP", [], at("swing", "push")],
   tap: ["PUSH IT UP", "PUSH UP", [], at("swing", "up")],
 };
+/** STEP AND SWING on a pad or the glass: the same stick is only pushed, one way or the other. */
+const PUSH = {
+  attack: ["THE RIGHT STICK UP", "PUSH UP", [], at("swing", "up")],
+  defend: ["THE RIGHT STICK DOWN", "PUSH DOWN", [], at("swing", "down")],
+};
 /** Bowling, the glass has a GO button and arrows where the sticks were. */
 const AIM_KEYS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
 const TOUCH_BOWLING = {
@@ -75,14 +82,15 @@ const TOUCH_BOWLING = {
   feet: ["THE ARROWS", "ARROWS", AIM_KEYS, press(...AIM_KEYS)],
 };
 /** The same press under another name, where it's a different thing to be doing. */
-const ALIAS = { run: "up", again: "up", sendBack: "down", catch: "bowl" };
+const ALIAS = { step: "up", run: "up", again: "up", sendBack: "down", catch: "bowl" };
 
 /** An input as it is on this device: { say, cap, codes, point }. */
 export function inputOf(name, device = deviceNow(), bowling = false) {
   const key = ALIAS[name] ?? name;
   const table = INPUTS[device];
+  const pushed = device !== "keys" && !bowling && stepSwing() && hasSecondStick() && PUSH[key];
   const [say, cap, codes, point = null] =
-    (device === "touch" && bowling && TOUCH_BOWLING[key]) || (STICK[key] ?? table[key] ?? table.go);
+    (device === "touch" && bowling && TOUCH_BOWLING[key]) || pushed || (STICK[key] ?? table[key] ?? table.go);
   return { say, cap, codes, point };
 }
 
@@ -95,6 +103,7 @@ export const CUE_WORDS = {
   pullFar: "LIFT IT RIGHT UP",
   push: "SWING",
   tap: "BLOCK IT",
+  step: "STEP",
   up: "STEP FORWARD",
   down: "STEP BACK",
   run: "RUN",
@@ -106,11 +115,13 @@ export const CUE_WORDS = {
   throw: "WHICH END?",
 };
 
-/** A step's words: `title`, what it says ({name}: a control), `stick` instead when the bat's on a stick, the caps shown. */
+/** A step's words: `title`, what it says ({name}: a control), `stick` instead when the bat's on a stick and `step` when
+ * it's STEP AND SWING, the caps shown. */
 const STEPS = {
   hands: {
     title: "WARM UP",
     say: "{feet} MOVE YOUR FEET. {attack} ATTACKS, {defend} BLOCKS AND {loft} HITS IT IN THE AIR. TRY EACH ONE.",
+    step: "TWO MOVES. FIRST THE FEET, WITH {feet}: THAT TAKES THE BAT BACK. THEN SWING: {attack} HITS, {defend} BLOCKS, {loft} GOES IN THE AIR.",
     stick: "LEFT STICK: YOUR FEET. RIGHT STICK: THE BAT. PULL IT BACK TO LIFT THE BAT, PUSH IT UP TO SWING. TRY THEM.",
   },
   faceUp: { title: "FACE UP", say: "THE BOWLER WAITS FOR YOU. {go} WHEN YOU'RE READY.", caps: ["go"] },
@@ -118,19 +129,33 @@ const STEPS = {
     title: "HIT IT",
     say: "{go} TO START, THEN {attack} TO SWING. THE BAT TAKES A MOMENT TO COME THROUGH, SO GO WHILE THE BALL'S STILL ON ITS WAY.",
     stick: "{go} TO START. PULL {pull} AS THE BALL'S LET GO, THEN PUSH UP JUST BEFORE IT REACHES YOU.",
+    step: "{go} TO START. STEP WITH {up} AND THE BAT GOES BACK, THEN SWING WITH {attack} JUST BEFORE THE BALL REACHES YOU.",
     caps: ["attack"],
     stickCaps: ["pull", "push"],
+    stepCaps: ["step", "attack"],
   },
   side: {
     title: "EITHER SIDE",
     say: "THE SAME SHOT GOES WHERE THE BALL LETS IT: WIDE OF YOU, TO THE OFF SIDE; AT YOUR LEGS, TO THE LEG SIDE. HIT ONE OF EACH.",
     caps: ["attack"],
     stickCaps: ["pull", "push"],
+    stepCaps: ["step", "attack"],
+  },
+  poke: {
+    title: "SMALL SWING",
+    step: "THE TIME BETWEEN STEP AND SWING IS HOW HARD YOU HIT IT. STEP LATE, THEN SWING STRAIGHT AWAY: A SOFT POKE, HARD TO MISS WITH.",
+    caps: ["step", "attack"],
+  },
+  big: {
+    title: "BIG SWING",
+    step: "NOW STEP EARLY AND WAIT. THE BAR FILLS, THEN SWING: MUCH MORE POWER, LESS ROOM FOR ERROR. ONCE IT'S FULL, WAITING ADDS NOTHING.",
+    caps: ["step", "attack"],
   },
   block: {
     title: "BLOCK IT",
     say: "A GOOD BALL AT THE STUMPS? KEEP IT OUT. {defend} BLOCKS, AND IT'S HARD TO GET WRONG.",
     stick: "A GOOD BALL AT THE STUMPS? KEEP IT OUT. DON'T PULL BACK: JUST PUSH THE RIGHT STICK UP.",
+    step: "A GOOD BALL AT THE STUMPS? KEEP IT OUT. {defend} BLOCKS, WITH A STEP OR WITHOUT, AND IT'S HARD TO GET WRONG.",
     caps: ["defend"],
     stickCaps: ["tap"],
   },
@@ -138,7 +163,9 @@ const STEPS = {
     title: "OVER THE TOP",
     say: "{loft} HITS IT IN THE AIR, OVER THE FIELDERS. BIG RUNS, BUT A MISTIMED ONE CAN BE CAUGHT.",
     stick: "PULL {pullFar} BEFORE YOU SWING AND IT GOES IN THE AIR. BIG RUNS, BUT A MISTIMED ONE CAN BE CAUGHT.",
+    step: "STEP EARLY, THEN {loft} HITS IT IN THE AIR. BIG RUNS, BUT A MISTIMED ONE CAN BE CAUGHT, AND A SMALL GAP WON'T CLEAR ANYONE.",
     caps: ["loft"],
+    stepCaps: ["step", "loft"],
     stickCaps: ["pullFar", "push"],
   },
   leave: {
@@ -149,6 +176,7 @@ const STEPS = {
   forward: {
     title: "STEP FORWARD",
     say: "TO A FULL BALL, STEP FORWARD WITH {up} AS IT'S LET GO, THEN HIT IT. (ON EASY YOUR FEET DO THIS FOR YOU.)",
+    step: "THE WAY YOU STEP MATTERS TOO. TO A FULL BALL, STEP FORWARD WITH {up}, THEN HIT IT. (ON EASY YOUR FEET CHOOSE FOR YOU.)",
     caps: ["up", "attack"],
     stickCaps: ["up", "pull", "push"],
   },
@@ -223,6 +251,9 @@ const CHASE_TIPS = [
   "LAST BALL. WATCH IT, WAIT FOR IT, HIT IT.",
 ];
 
+/** Said instead of the third, STEP AND SWING. */
+const BIG_ONE = "IF YOU NEED A BIG ONE, STEP EARLY. IF IT'S A GOOD BALL, STEP LATE AND POKE IT.";
+
 const fill = (words, device, bowling) => words.replace(/\{(\w+)\}/g, (_, name) => inputOf(name, device, bowling).say);
 
 /** This step's card: { title, words, caps: [input names] }. `ball` counts the last lesson's balls. */
@@ -230,16 +261,24 @@ export function cardFor(step, { device = deviceNow(), bowling = false, ball = 0 
   const s = STEPS[step.id];
   const stick = !bowling && batWithStick();
   let words = s.say;
-  if (step.id === "chase") words = CHASE_TIPS[Math.min(ball, CHASE_TIPS.length - 1)];
+  const stepping = !bowling && stepSwing();
+  if (step.id === "chase") words = stepping && ball === 2 ? BIG_ONE : CHASE_TIPS[Math.min(ball, CHASE_TIPS.length - 1)];
+  else if (stepping && s.step) words = s.step;
   else if (stick && s.stick) words = s.stick;
   else if (device !== "keys" && s.touch) words = s.touch;
-  return { title: s.title, words: fill(words, device, bowling), caps: (stick && s.stickCaps) || s.caps || [] };
+  return {
+    title: s.title,
+    words: fill(words, device, bowling),
+    caps: (stick && s.stickCaps) || (stepping && s.stepCaps) || s.caps || [],
+  };
 }
 
 /** What's said when a ball did it, and why one didn't. */
 export const PRAISE = {
   hit: ["GOOD TIMING", "THAT'S IT", "ALL YOUR OWN WORK"],
   side: ["OFF SIDE", "LEG SIDE"],
+  poke: ["SOFT HANDS"],
+  big: ["THAT'S POWER", "BIG SWING"],
   block: ["SOLID"],
   loft: ["UP AND AWAY", "BIG HIT"],
   leave: ["WELL LEFT"],
@@ -261,6 +300,8 @@ const WHY = {
   early: "TOO EARLY. WAIT A LITTLE LONGER.",
   late: "TOO LATE. GO A LITTLE SOONER.",
   missed: "MISSED IT. WATCH THE BALL.",
+  tooBig: "THAT WAS A BIG SWING. STEP LATER.",
+  tooSmall: "ONLY A SMALL SWING. STEP SOONER.",
   noShot: "NO SHOT THAT TIME. HAVE A GO.",
   blocked: "THAT WAS A BLOCK. SWING AT IT.",
   swung: "THAT WAS A SWING. JUST BLOCK IT.",

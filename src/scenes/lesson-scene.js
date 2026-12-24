@@ -17,6 +17,7 @@ import { cardFor, CUE_WORDS, deviceNow, inputOf, PRAISE, whyNot } from "./lesson
 import { MatchScene } from "./match.js";
 import { aimTarget, runupRhythm } from "./match-input.js";
 import { assistOf } from "./assists.js";
+import { stepSwing } from "./step-swing.js";
 import { onPhone } from "./voice-setting.js";
 
 /**
@@ -58,7 +59,7 @@ export class LessonScene extends MatchScene {
     const seed = (Math.random() * 2 ** 31) | 0;
     super(game, { ...cfg, light: "afternoon", lesson: lesson.id, seed }, lessonMatch(lesson, cfg, new Rng(seed)));
     this.lesson = lesson;
-    this.steps = rules.stepsFor(lesson, onPhone());
+    this.steps = rules.stepsFor(lesson, onPhone(), stepSwing());
     // Straight into it: no walk-out for the last lesson's over.
     Object.assign(this, { teamWalked: true, walkOut: null, booth: null, callLine: null, banners: [] });
     this.nextBall();
@@ -251,7 +252,9 @@ export class LessonScene extends MatchScene {
     const { shot, play } = this.cur;
     const { stride } = shot.feet ?? {};
     const timing = shot.timingError ?? 0;
-    this.judgeBall({ shot: shot.type, aerial: shot.variant === "aerial", touched: play.res.touchedBat, timing, stride });
+    const { touchedBat: touched } = play.res;
+    const gap = this.cur.stepped?.gap ?? 0;
+    this.judgeBall({ shot: shot.type, gap, aerial: shot.variant === "aerial", touched, timing, stride });
   }
 
   ballDead() {

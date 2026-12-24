@@ -6,8 +6,10 @@
  * `about` is the list's line on it, `done` what's said at the end.
  * A step: { id, wants (what counts: JUDGES), need (how many times), ball or balls (what's bowled, as practice
  * settings: sim/practice.js; `balls` one after another), assist, stage (a ball hit for you: sim/lesson-balls.js),
- * field, notOn ("touch": the touch screen has no control for it) }.
+ * field, notOn ("touch": the touch screen has no control for it), only ("step": for CONTROLS: STEP AND SWING) }.
  */
+
+import { BIG, SMALL } from "./step-swing.js";
 
 const FULL = { length: "full", line: "stumps" };
 const GOOD = { length: "good", line: "stumps" };
@@ -32,6 +34,8 @@ export const LESSONS = [
           { length: "full", line: "leg" },
         ],
       },
+      { id: "poke", wants: "poke", need: 1, ball: GOOD, only: "step" },
+      { id: "big", wants: "big", need: 2, ball: FULL, only: "step" },
       { id: "block", wants: "block", need: 1, ball: GOOD },
       { id: "loft", wants: "air", need: 2, ball: FULL },
       { id: "leave", wants: "leave", need: 1, ball: { length: "good", line: "off" } },
@@ -88,7 +92,8 @@ export const LESSONS = [
 export const lessonOf = (id) => LESSONS.find((l) => l.id === id) ?? LESSONS[0];
 /** The lesson after this one, or null. */
 export const lessonAfter = (id) => LESSONS[LESSONS.findIndex((l) => l.id === id) + 1] ?? null;
-export const stepsFor = (lesson, touch) => lesson.steps.filter((s) => !(touch && s.notOn === "touch"));
+export const stepsFor = (lesson, touch, stepping = true) =>
+  lesson.steps.filter((s) => !(touch && s.notOn === "touch") && (stepping || s.only !== "step"));
 /** What's bowled for a step's next ball, `hits` of them done. */
 export const ballFor = (step, hits) => (step.balls ? step.balls[hits % step.balls.length] : (step.ball ?? {}));
 
@@ -105,15 +110,19 @@ const no = (why) => ({ ok: false, why });
 const YES = { ok: true };
 const swung = (b) => b.shot !== "leave" && b.shot !== "defend";
 const timing = (b) => (b.timing < -TELLING ? "early" : b.timing > TELLING ? "late" : "missed");
+/** Swung with a small enough (or big enough) gap, and hit. */
+const sized = (b, ok, why) => (b.shot === "leave" || !swung(b) || ok ? JUDGES.hit(b) : no(why));
 const footed = (b, stride) => (b.shot === "leave" ? no("noShot") : stride.includes(b.stride) ? YES : no("wrongFoot"));
 
 /**
- * What each `wants` makes of a ball's facts: { shot (its type), aerial, touched, timing (s, - early), stride, runs, out,
+ * What each `wants` makes of a ball's facts: { shot (its type), gap (s from step to swing: sim/step-swing.js), aerial, touched, timing (s, - early), stride, runs, out,
  * recalled, dived, press (s off the catch, null none), called, error (s, the release), gold (its half-width),
  * rhythm, won }. Returns { ok, why }.
  */
 const JUDGES = {
   hit: (b) => (b.shot === "leave" ? no("noShot") : !swung(b) ? no("blocked") : b.touched ? YES : no(timing(b))),
+  poke: (b) => sized(b, b.gap < SMALL, "tooBig"),
+  big: (b) => sized(b, b.gap > BIG, "tooSmall"),
   block: (b) => (b.shot === "leave" ? no("noShot") : swung(b) ? no("swung") : b.touched ? YES : no(timing(b))),
   air: (b) =>
     b.shot === "leave" ? no("noShot") : b.shot !== "loft" && !b.aerial ? no("notLofted") : b.touched ? YES : no(timing(b)),

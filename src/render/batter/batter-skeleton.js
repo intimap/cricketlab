@@ -157,13 +157,16 @@ export function withBatterDepth(pose) {
   };
 }
 
-/** Blend targets before IK, rather than lerping solved knees/elbows and shortening their bones. */
-function blendGoals(a, b, k) {
+/**
+ * Blend targets before IK, rather than lerping solved knees/elbows and shortening their bones. The bat turns the short
+ * way round, or through `turn` (radians) when the caller has kept track of it: mid-swing the short way can change sides.
+ */
+function blendGoals(a, b, k, turn = null) {
   const result = {};
   for (const key of Object.keys(b)) {
     result[key] = typeof b[key] === "number" ? a[key] + (b[key] - a[key]) * k : mix3(a[key], b[key], k);
   }
-  const delta = Math.atan2(Math.sin(b.angle - a.angle), Math.cos(b.angle - a.angle));
+  const delta = turn ?? Math.atan2(Math.sin(b.angle - a.angle), Math.cos(b.angle - a.angle));
   result.angle = a.angle + delta * k;
   result.batDir = {
     x: Math.sin(result.angle) * Math.cos(result.azimuth),
@@ -176,7 +179,12 @@ function blendGoals(a, b, k) {
 function poseGoals(pose) {
   const current = goalsFor(pose);
   if (!pose.from) return current;
-  return blendGoals(current, poseGoals(pose.from), Math.max(0, Math.min(1, pose.fromK)));
+  return blendGoals(
+    current,
+    poseGoals(pose.from),
+    Math.max(0, Math.min(1, pose.fromK)),
+    pose.fromTurn === undefined ? null : (pose.fromTurn * Math.PI) / 180,
+  );
 }
 
 function hipsAt(pelvis, turn, half) {

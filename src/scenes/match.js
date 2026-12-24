@@ -26,6 +26,7 @@ import * as flight from "./match-flight.js";
 import * as setup from "./match-setup.js";
 import { PauseMenu } from "./pause-menu.js";
 import { stickSetting } from "./bat-stick.js";
+import { stepSwing } from "./step-swing.js";
 import { ScoreboardScene } from "./scoreboard.js";
 import { resultEntry } from "../sim/leaderboard.js";
 import * as ending from "./match-ending.js";
@@ -167,7 +168,8 @@ export class MatchScene {
   /** Which on-screen buttons a touch screen shows (engine/touch.js), and what a gamepad's press: pause, bat or bowl. */
   get touchMode() {
     if (this.phase === "pause") return "menu";
-    return this.human === "bat" && stickSetting() ? "batStick" : this.human;
+    if (this.human !== "bat") return this.human;
+    return stepSwing() ? "batStep" : stickSetting() ? "batStick" : "bat";
   }
   get padBinding() {
     return matchPad(this);
@@ -326,8 +328,8 @@ export class MatchScene {
     return input.updateFootwork(this, dt);
   }
 
-  commitSwing(t, type, power, feet, variant, lifted = false, aim = null) {
-    return input.commitSwing(this, t, type, power, feet, variant, lifted, aim);
+  commitSwing(t, type, power, feet, variant, lifted = false, aim = null, gap = null) {
+    return input.commitSwing(this, t, type, power, feet, variant, lifted, aim, gap);
   }
 
   /** Practice: new settings and (or) another pitch (scenes/practice-session.js). */

@@ -9,6 +9,8 @@ import { strokeFor } from "../sim/strokes.js";
 import { BAT_BUTTONS, easyFeet, feetSoFar, feetToSend } from "./bat-controls.js";
 import { assistOf } from "./assists.js";
 import { batWithStick, swingTrack, BACK, FULL } from "./bat-stick.js";
+import { stepSwing } from "./step-swing.js";
+import { GAP } from "../sim/step-swing.js";
 import { CATCH_ON_TIME } from "../sim/lessons.js";
 
 /**
@@ -32,7 +34,12 @@ function swingDue(scene, button) {
   const shot = strokeFor(button, feet, contactFor(cur.delivery, feet, batter.bat.footwork).at);
   const arrive = scene.arrival(shot.type, shot.foot ?? null, feet);
   if (shot.type === "defend") return arrive - 0.18 - scene.clock();
-  return arrive - SWING_TIME[shot.type] * swingTimeOf(batter.blade) - (batWithStick() ? 0 : BACKLIFT_TIME) - scene.clock();
+  return (
+    arrive -
+    SWING_TIME[shot.type] * swingTimeOf(batter.blade) -
+    (batWithStick() || stepSwing() ? 0 : BACKLIFT_TIME) -
+    scene.clock()
+  );
 }
 
 const played = (scene) => !!scene.cur?.shot;
@@ -50,9 +57,16 @@ const lift = (far) => ({
   due: early,
   done: (scene) => !batWithStick() || played(scene) || (swingTrack(scene.cur).depth ?? 0) >= (far ? FULL : BACK),
 });
+/** STEP AND SWING: the step comes `gap` seconds before the swing's due, as long as he wants the swing to be. */
+const stepDue = (scene, button, gap) => swingDue(scene, button) - gap;
+const step = (button, gap) => ({
+  input: () => "step",
+  due: (scene) => stepDue(scene, button, gap),
+  done: (scene) => !stepSwing() || played(scene) || Number.isFinite(scene.cur?.loadedAt),
+});
 const stride = (way) => ({
   input: () => (way === "forward" ? "up" : "down"),
-  due: early,
+  due: (scene) => (stepSwing() ? stepDue(scene, "attack", GAP.full) : early(scene)),
   done: (scene) => played(scene) || (way === "forward" ? ["forward", "down"] : [way]).includes(feetSoFar(scene.cur).stride),
 });
 
@@ -83,10 +97,12 @@ const letGo = {
 
 /** Each step's cues, in the order they come. */
 const CUES = {
-  hit: [lift(false), swing("attack")],
-  side: [lift(false), swing("attack")],
+  hit: [step("attack", GAP.normal), lift(false), swing("attack")],
+  side: [step("attack", GAP.normal), lift(false), swing("attack")],
+  poke: [step("attack", GAP.poke), swing("attack")],
+  big: [step("attack", GAP.full), swing("attack")],
   block: [swing("defend")],
-  loft: [lift(true), swing("loft")],
+  loft: [step("loft", GAP.full), lift(true), swing("loft")],
   forward: [stride("forward"), lift(false), swing("attack")],
   back: [stride("back"), lift(false), swing("attack")],
   run: [run],
@@ -145,7 +161,7 @@ export function cueNow(scene, step) {
 export function forgive(scene, cue) {
   const cur = scene.cur;
   if (scene.human !== "bat" || !cur || cur.shot) return;
-  if (cue.input === "up" || cue.input === "down") cur.feet = null;
+  if (["up", "down", "step"].includes(cue.input)) Object.assign(cur, { feet: null, loadedAt: null });
   if (cur.stickSwing) cur.stickSwing.lastBack = undefined;
 }
 
@@ -157,7 +173,10 @@ const TRIES = {
   pull: () => secondStick().y > 0.5,
   push: () => secondStick().y < -0.5,
 };
-for (const [code, button] of Object.entries(BAT_BUTTONS)) TRIES[button] = () => keys.pressed(code);
+/** STEP AND SWING, the right stick does two of the buttons' jobs. */
+const PUSHES = { attack: TRIES.push, defend: TRIES.pull };
+for (const [code, button] of Object.entries(BAT_BUTTONS))
+  TRIES[button] = () => keys.pressed(code) || (stepSwing() && !!PUSHES[button]?.());
 
 /** What there is to try. */
 export const warmUp = () => (batWithStick() ? ["feet", "pull", "push"] : ["feet", "attack", "defend", "loft"]);

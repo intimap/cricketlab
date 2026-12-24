@@ -66,6 +66,8 @@ const EASY_REACH = 0.18;
 
 /** Shot power (0..1) of a normal, non-power player shot. */
 export const NORMAL_CHARGE = 0.23;
+/** How far soft hands turn the face down (degrees, times how soft). */
+const SOFT_TILT = 14;
 
 const noContact = (missReason) => ({ kind: "none", quality: 0, missReason, shotName: "", at: null, exit: null });
 
@@ -105,7 +107,7 @@ function expectedAt(d, readTime, z, bat) {
  * `field`: the fielders' bearings, for a well-struck ball to find the gaps.
  *
  * shot: { type: drive|cutpull|loft|defend|leave (or ramp/sweep/reverseSweep), charge, timingError, footwork? (m),
- *         foot? ("front"/"back", for defence), windowMult?, eyeMult? (the batter's eye, see eye.js) }
+ *         foot? ("front"/"back", for defence), soft? (0..1, a poke's hands: sim/step-swing.js), windowMult?, eyeMult? (the batter's eye, see eye.js) }
  */
 export function resolveDelivery(d, shot, bat, state, ball, spinner, rng, field = []) {
   const pitchZ = d.pitchedAt ? d.pitchedAt.z : 0;
@@ -332,7 +334,9 @@ function batContact(d, shot, bat, state, ball, spinner, meet, feet, pitchZ, rng,
     const tilt =
       faceTilt(shot.type, back, height, shot.charge, Math.max(0, -timing), shot.variant) +
       rng.normal(0, 0.9 + 1.5 * (1 - quality)) +
-      REACH_UP_TILT * reachedUp;
+      REACH_UP_TILT * reachedUp -
+      // Poked, the hands stay over the ball.
+      SOFT_TILT * (shot.type === "loft" || shot.variant === "aerial" ? 0 : (shot.soft ?? 0));
     // The edge the ball meets, across the blade.
     const blade = bladeAngle(shot.type, back);
     const hit = strike({
@@ -342,7 +346,7 @@ function batContact(d, shot, bat, state, ball, spinner, meet, feet, pitchZ, rng,
       speed: batSpeed,
       hardness: ball.hardness ?? 1,
       bat: batBody(shot.blade),
-      soft: defending ? 0.3 + 0.35 * bat.defence : 0,
+      soft: defending ? 0.3 + 0.35 * bat.defence : (shot.soft ?? 0),
       impact,
       offset: { x: impact.across * Math.cos(blade), y: -impact.across * Math.sin(blade) },
       aimed: shot.type === "ramp" ? "tilt" : "face",

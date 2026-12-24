@@ -121,7 +121,7 @@ export function drawMatch(scene) {
   if (moved) ctx.restore();
   // The time of day's grade, over everything on the field (not the scoreboard and panels drawn after).
   if (!underlaid()) gradeFrame(ctx, scene.light);
-  if (raining(scene)) drawRain(scene.now);
+  if (raining(scene) && !underlaid()) drawRain(scene.now);
   const effort = scene.cur?.intent.effort ?? scene.effort;
   // Batting, what's coming isn't given away: the delivery shows once he's played it (with the speed gun).
   const played = !!scene.cur && (scene.cur.contactDone || scene.cur.t > 1.2);
@@ -168,7 +168,7 @@ function drawReplay(scene) {
   drawPicture(shown);
   restore?.();
   if (!underlaid()) gradeFrame(ctx, scene.light);
-  if (raining(scene)) drawRain(scene.now);
+  if (raining(scene) && !underlaid()) drawRain(scene.now);
   const booth = boothShowing(scene.booth, scene.now);
   if (booth) drawBooth(scene.booth, scene.now, scene.commentary);
   drawReplayOverlay(scene.now, replayAngle(scene), !!shown.camera);

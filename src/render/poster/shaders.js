@@ -54,6 +54,14 @@ void tones(int paint, vec3 own, vec3 at, out vec3 lit, out vec3 shaded) {
   else if (paint == PAINT_lamp) { lit = mix(inks[INK_cool], vec3(1.0, 0.98, 0.84), lampsLit); shaded = lit; }
   else if (paint == PAINT_shadow) { lit = inks[INK_turfShade]; shaded = lit; }
   else if (paint == PAINT_dark) { lit = inks[INK_dark]; shaded = lit; }
+  else if (paint == PAINT_window) { lit = mix(inks[INK_dark], mix(inks[INK_wood], inks[INK_paper], 0.35), lampsLit * own.x); shaded = lit; }
+  else if (paint == PAINT_stone) { lit = inks[INK_stone]; shaded = inks[INK_stoneShade]; }
+  else if (paint == PAINT_hill) {
+    // Which side's in the shade, where the snow starts, how pale: poster-landmarks.js ridge.
+    float edge = own.y * 400.0 + (noise(vec2(atan(at.x, at.z) * 60.0, 1.0)) - 0.5) * 26.0;
+    bool snow = own.y > 0.0 && at.y > edge;
+    lit = own.x > 0.5 ? (snow ? inks[INK_cool] : inks[INK_hillShade]) : (snow ? inks[INK_paper] : inks[INK_hill]);
+    lit = mix(lit, inks[INK_sky], own.z * 0.38 + 0.06); shaded = lit; }
   else { lit = own; shaded = own; }
   // Under cloud the two tones close up.
   shaded = mix(shaded, lit, soft * 0.6);
@@ -76,7 +84,54 @@ const SURFACE = `
 uniform vec4 rough[6]; uniform float roughness[6]; uniform float cracks;
 // A painted line at distance d from its middle, w either side: never thinner than the picture can show.
 float line(float d, float w, float px) { float e = max(w, px * 0.6); return 1.0 - smoothstep(e - px * 0.5, e + px * 0.5, abs(d)); }
-bool surface(int paint, vec3 own, vec3 at, out vec3 lit, out vec3 shaded) {
+uniform vec4 shore; uniform float paved;
+// A slope of seats: rows by height, people in most of them, stairways up through. Too small to see, they blend.
+vec3 crowd(vec3 seat, vec3 at, float climb) {
+  vec2 q = at.xz - vec2(0.0, 10.06);
+  float along = atan(q.x, q.y) * 88.0;
+  float rise = max(0.2, climb) * 1.05;
+  vec2 grid = vec2(along / 1.0, at.y / rise);
+  // Across the seam behind the map's back the angle jumps: use how fast the point itself moves.
+  vec2 fine = vec2(length(fwidth(q)) * 88.0 / max(1.0, length(q)), fwidth(at.y) / rise);
+  float seen = 1.0 - smoothstep(0.3, 0.62, max(fine.x, fine.y));
+  vec3 mean = mix(seat, mix(inks[INK_paper], inks[INK_brick], 0.35), 0.38 + 0.2 * (noise(vec2(along * 0.14, at.y * 0.4)) - 0.5));
+  float row = floor(grid.y); vec2 cell = vec2(floor(grid.x + hash(vec2(row, 3.0))), row);
+  vec2 f = vec2(fract(grid.x + hash(vec2(row, 3.0))), fract(grid.y));
+  vec3 c = f.y > 0.86 ? seat * 0.72 : seat;
+  if (hash(cell + 1.7) < 0.84) {
+    float shirt = hash(cell + 9.1);
+    vec3 cloth = shirt < 0.4 ? inks[INK_paper] : shirt < 0.58 ? inks[INK_brick] : shirt < 0.74 ? inks[INK_wood] : shirt < 0.88 ? inks[INK_cool] : inks[INK_navy];
+    if (abs(f.x - 0.5) < 0.36 && f.y < 0.56) c = cloth;
+    if (length((f - vec2(0.5, 0.7)) * vec2(1.0, 0.85)) < 0.19) c = mix(vec3(0.72, 0.5, 0.38), inks[INK_rust], 0.25);
+  }
+  c = mix(mean, c, seen);
+  if (abs(mod(along, 15.0) - 7.5) < 0.65) c = mix(inks[INK_cool], inks[INK_paper], 0.4);
+  return c;
+}
+// The beach and the sea, out along the shore's bearing: false inland.
+bool seaside(vec2 q, float pr, inout vec3 lit, inout vec3 shaded) {
+  float along = dot(q, shore.xy);
+  if (shore.w <= 0.0 || along < shore.z - 2.0) return false;
+  float across = q.x * shore.y - q.y * shore.x;
+  float edge = shore.w + sin(across / 11.0) * 1.6 + sin(across / 4.3 + 1.0) * 0.5;
+  if (along < shore.z + sin(across / 17.0 + 2.0) * 1.2) return false;
+  float deep = along - edge;
+  if (deep < 0.0) { lit = deep > -1.8 ? inks[INK_pitchShade] : inks[INK_sand]; lit = mix(lit, inks[INK_sand], 0.55); shaded = mix(lit, inks[INK_shade], 0.4); return true; }
+  // Bands of ink, darker as it deepens, a line of foam and broken bars of light.
+  float band = floor(clamp(log2(1.0 + deep / 9.0), 0.0, 5.0));
+  lit = mix(mix(inks[INK_sea], inks[INK_paper], 0.22), mix(inks[INK_sea], inks[INK_navy], 0.24), band / 5.0);
+  float scale = max(1.6, deep * 0.07);
+  float bar = noise(vec2(across / (scale * 5.0), floor(deep / scale) * 7.3 + band * 31.0));
+  if (bar > 0.7 && fract(deep / scale) < 0.4) lit = inks[INK_glint];
+  float foam = deep < 1.1 ? 1.0 : line(deep - 5.5 - sin(across / 9.0) * 1.4, 0.35, pr) * step(0.4, noise(vec2(across * 0.09, 3.0)));
+  lit = mix(lit, inks[INK_paper], foam);
+  shaded = mix(lit, inks[INK_shade], 0.3);
+  return true;
+}
+bool surface(int paint, vec3 own, vec3 at, float climb, out vec3 lit, out vec3 shaded) {
+  if (paint == PAINT_seats) {
+    vec3 c = crowd(own, at, climb);
+    lit = c * inks[INK_tint]; shaded = mix(mix(c * 0.62, inks[INK_shade], 0.5), lit, soft * 0.6); return false; }
   if (paint != PAINT_turf) { tones(paint, own, at, lit, shaded); return false; }
   vec2 p = at.xz; vec2 q = abs(p - vec2(0.0, 10.06));
   vec2 px = fwidth(p); float r = length(p - vec2(0.0, 10.06)); float pr = max(px.x, px.y);
@@ -84,6 +139,10 @@ bool surface(int paint, vec3 own, vec3 at, out vec3 lit, out vec3 shaded) {
   lit = mod(floor((p.x + 1.8) / 3.6), 2.0) < 0.5 ? inks[INK_grass] : inks[INK_stripe];
   float paper = 0.0;
   if (r > 66.0) lit = mix(inks[INK_stripe], inks[INK_turfShade], 0.35);
+  if (r > 72.0) {
+    if (paved > 0.5) { lit = inks[INK_pave]; shaded = mix(inks[INK_pave], inks[INK_shade], 0.45); }
+    if (seaside(p - vec2(0.0, 10.06), pr, lit, shaded)) return true;
+  }
   if (q.x < 1.53 && q.y < 11.3) {
     lit = inks[INK_pitch]; shaded = inks[INK_pitchShade];
     // Worn ends, footmarks and cracks, in one more ink; from far off, too fine to print.
@@ -114,18 +173,23 @@ layout(location = 0) out vec4 plain; layout(location = 1) out vec4 inShadow;
 ${COMMON}${PRINT}${SHADE}${SURFACE}
 void main() {
   vec3 lit, shaded, n = facing(normal);
-  bool turf = surface(int(ink.w + 0.5), ink.rgb, world, lit, shaded);
+  bool turf = surface(int(ink.w + 0.5), ink.rgb, world, sqrt(max(0.0, 1.0 - n.y * n.y)), lit, shaded);
   bool on = dot(n, light) > 0.08 && inLight(ground, groundView, world + n * 0.3);
   plain = vec4(on ? lit : shaded, 1.0); inShadow = vec4(turf ? shaded : plain.rgb, turf ? 1.0 : 0.0);
 }`;
 
 /** The scenery for a moving camera, printed afresh each frame with everyone's shadows. */
 export const MOVING_FRAGMENT = `
-in vec3 world; in vec3 normal; flat in vec4 ink; out vec4 colour;
+in vec3 world; in vec3 normal; flat in vec4 ink; out vec4 colour; uniform float cutaway;
 ${COMMON}${PRINT}${SHADE}${SURFACE}
 void main() {
+  // From high up the near side of a stadium would hide the field: it's cut away where the ground behind it is grass.
+  if (cutaway > 0.0 && world.y > 0.05 && length(world.xz - vec2(0.0, 10.06)) > cutaway) {
+    vec3 d = world - eye; vec2 lands = (eye + d * (eye.y / -d.y)).xz;
+    if (d.y < 0.0 && length(lands - vec2(0.0, 10.06)) < cutaway) discard;
+  }
   vec3 lit, shaded, n = facing(normal);
-  bool turf = surface(int(ink.w + 0.5), ink.rgb, world, lit, shaded);
+  bool turf = surface(int(ink.w + 0.5), ink.rgb, world, sqrt(max(0.0, 1.0 - n.y * n.y)), lit, shaded);
   bool on = dot(n, light) > 0.08 && inLight(ground, groundView, world + n * 0.3);
   if (on && turf) on = inLight(shadows, lightView, world);
   colour = vec4(on ? lit : shaded, 1.0);
@@ -210,13 +274,28 @@ void main() {
 
 /** The print pulled: edges that wander a hair, four samples to smooth them, and the paper showing through. */
 export const PULL_FRAGMENT = `
-in vec2 uv; out vec4 colour; uniform sampler2D src, sheet; uniform vec2 size; uniform vec3 paper;
+in vec2 uv; out vec4 colour; uniform sampler2D src, sheet; uniform vec2 size; uniform vec3 paper; uniform float wet;
+// Rain at time t: slanting cuts through the ink, down to the paper.
+float rain(vec2 px, float t) {
+  float cut = 0.0;
+  for (int i = 0; i < 2; i++) {
+    float wide = i == 0 ? 17.0 : 11.0;
+    float across = px.x + px.y * 0.24 + float(i) * 5.0;
+    float col = floor(across / wide);
+    float h = fract(sin(col * 127.1 + float(i) * 31.7) * 43758.5453);
+    float fall = fract((px.y + t * (420.0 + h * 160.0)) / 190.0 + h * 7.0);
+    float len = i == 0 ? 0.15 : 0.09;
+    if (abs(fract(across / wide) - 0.2 - h * 0.6) * wide < (i == 0 ? 0.62 : 0.42) && fall < len) cut = i == 0 ? 0.75 : 0.5;
+  }
+  return cut;
+}
 void main() {
   vec4 g = texture(sheet, uv);
   vec2 wander = (g.rg - 0.5) * 1.1;
   vec3 c = vec3(0.0);
   for (int i = 0; i < 4; i++) c += texture(src, uv + (wander + vec2(i & 1, i >> 1) * 0.7 - 0.35) / size).rgb;
   c = mix(c * 0.25, paper, g.b * 0.3) * (0.965 + 0.07 * g.a);
+  if (wet > 0.0) c = mix(c, paper, rain(uv * vec2(640.0, 360.0), wet));
   colour = vec4(c, 1.0);
 }`;
 

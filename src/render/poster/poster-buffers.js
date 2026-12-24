@@ -1,0 +1,56 @@
+import { target, texture } from "../../engine/gl.js";
+import { CAPSULE_FLOATS } from "./solids.js";
+import { CORNER_FLOATS } from "./scenery.js";
+
+/** The printer's textures and lists of shapes on the graphics card (poster.js). */
+
+/** A texture of depths; with `compare`, one the shaders ask "is this nearer?" (a shadow map). */
+export function depthTexture(gl, w, h, compare = false) {
+  const opts = { internal: gl.DEPTH_COMPONENT24, format: gl.DEPTH_COMPONENT, type: gl.UNSIGNED_INT, linear: compare };
+  const t = texture(gl, w, h, opts);
+  if (compare) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+  return t;
+}
+
+/** Somewhere to draw to with its own depths: into `colours`, or depths alone. */
+export function depthTarget(gl, w, h, colours, depth) {
+  const t = target(gl, w, h, colours);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0);
+  if (!colours.length) gl.drawBuffers([gl.NONE]);
+  return t;
+}
+
+function attribute(gl, i, n, stride, at, each = 0) {
+  gl.enableVertexAttribArray(i);
+  gl.vertexAttribPointer(i, n, gl.FLOAT, false, stride * 4, at * 4);
+  gl.vertexAttribDivisor(i, each);
+}
+
+function fill(gl, data, usage) {
+  const b = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, data, usage);
+  return b;
+}
+
+/** Flat faces, as poster-ground.js lists them. */
+export function faceArray(gl, data) {
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  fill(gl, data, gl.STATIC_DRAW);
+  attribute(gl, 0, 3, CORNER_FLOATS, 0);
+  attribute(gl, 1, 3, CORNER_FLOATS, 3);
+  attribute(gl, 2, 4, CORNER_FLOATS, 6);
+  return vao;
+}
+
+/** Capsules (solids.js): one mesh drawn many times, a line of `data` each. */
+export function capsuleArray(gl, mesh, data, usage) {
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  fill(gl, mesh, gl.STATIC_DRAW);
+  attribute(gl, 7, 4, 4, 0);
+  const buffer = fill(gl, data, usage);
+  for (let i = 0; i < 4; i++) attribute(gl, 3 + i, 4, CAPSULE_FLOATS, i * 4, 1);
+  return { vao, buffer, corners: mesh.length / 4 };
+}

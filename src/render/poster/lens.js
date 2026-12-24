@@ -26,7 +26,7 @@ const scaled = (a, k) => ({ x: a.x * k, y: a.y * k, z: a.z * k });
  * A camera as the printer takes it: its eye and axes in the world (unit vectors), its focal length and the
  * point it's centred on in the 640 x 360 frame (px), and how near and far it sees (m).
  */
-export function pinhole({ eye, forward, right, f, cx = 320, cy = 180, near = 0.3, far = 600 }) {
+export function pinhole({ eye, forward, right, f, cx = 320, cy = 180, near = 0.3, far = 6500 }) {
   return { eye, forward, right, up: cross(forward, right), f, cx, cy, near, far };
 }
 

@@ -4,11 +4,12 @@ import { canBuild } from "../render/poster/poster-ground.js";
 import { inksFor } from "../render/poster/inks.js";
 import { effectsSetting } from "./effects-auto.js";
 import { posterWanted } from "./look-setting.js";
-import { closeFar } from "./venue-view.js";
+import { raining } from "./match-light.js";
+import { bowlingEnd } from "./venue-view.js";
 
 /**
  * The match's printer for the poster look (render/poster/): which one, how fine a print, and what it's told
- * about the ground and the light. Grounds the poster can't build yet keep the pixel look.
+ * about the ground and the light.
  */
 
 /** The printer in use: { map, quality, poster } (poster null if this browser can't). */
@@ -41,7 +42,8 @@ export function viewOf(scene, fromBowler) {
   const { pitch } = scene.inn;
   const time = scene.lightTime ?? scene.cfg.light;
   const weather = scene.match.weather?.id ?? "sunny";
-  const turned = closeFar(scene) !== (fromBowler ? 1 : 0);
+  // The world's far end is the one the bowling's from, wherever it's watched from.
+  const turned = bowlingEnd(scene) === 1;
   const rough = pitch.roughPatches.map((r) => ({ box: [r.x0, r.x1, r.z0, r.z1], strength: Math.round(r.strength * 10) / 10 }));
   const type = pitch.type.id ?? scene.cfg.pitch;
   const key = [time, weather, fromBowler, turned, type, ...rough.map((r) => r.strength)].join();
@@ -54,10 +56,11 @@ export function viewOf(scene, fromBowler) {
       time,
       rough,
       cracks: type === "cracked",
-      inks: inksFor(time, weather, type),
+      inks: inksFor(time, weather, type, scene.ground.venue.name),
     };
+  const wet = raining(scene) ? scene.now : 0;
   // A replay fills the frame: there's no scoreboard over its foot.
-  return scene.replaying ? { ...lastView, rows: 360 } : lastView;
+  return { ...lastView, wet, rows: scene.replaying ? 360 : undefined };
 }
 
 // --- AUTO: is the full print too much for this machine? ---

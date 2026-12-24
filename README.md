@@ -298,13 +298,19 @@ src/
     walk-out-poses.js the walk-outs' batters: gloves and helmet on as he walks, jogging in, the out batter's raised bat or bowed head
     poster/           the POSTER look: every view from solid shapes in flat inks (WebGL2)
       poster.js         the printer: the close view's scenery printed once and kept (`draw`), a moving camera's afresh (`drawMoving`)
+      poster-buffers.js its textures and lists of shapes on the graphics card
       lens.js           its camera, in camera.js's terms (setCloseLens), so markers land where it draws
-      inks.js           the four printings (times of day), and what weather and the pitch do to them
+      inks.js           the four printings (times of day), and what weather, the pitch and the ground do to them
+      place-inks.js     each ground's own colours by day, and its own sunset
       shaders.js        its shaders: two flat tones each, the sky, the paper grain
       solids.js         capsules, faces and their paints
       poster-figure.js  a player in solid shapes on the shared skeleton: build, headgear, hair, beard, pads
       poster-props.js   bats, stumps, the ball with its edge, its streak and where it pitched
-      poster-ground.js  a ground's scenery from its map (`canBuild` says which maps; the rest stay pixel)
+      poster-ground.js  a ground's scenery from its map: the turf, fence, pavilion, stands, banks and lights
+      poster-stadium.js the big bowls, the arcaded stands and the big screens
+      poster-landmarks.js hills, the spire, the fort's wall, the lighthouse, the pier, yachts and bathing boxes
+      poster-trees.js   each kind of tree
+      scenery.js        what they're all built with: quads, blocks, terraces of people, points round the ground
     venue/            grounds built from a map of the ground, drawn through the game's cameras (Parklands, the City Bowl,
                       Bayside Oval and the teams' home grounds)
       venue-map.js      the map's format: its frame, bearings, the ends turning with the bowling, fingerprints, the players' gate
@@ -530,9 +536,10 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
 - **AI tactics:** `sim/ai.js`.
 - **Fielding and running:** `sim/ball-in-play.js`; the batters' running in `sim/running.js`; fielders' movement,
   choices, catching and throwing in `sim/fielder-motion.js`, `fielder-ai.js`, `fielder-catch.js` and `fielder-throw.js`.
-- **The POSTER look:** colours in `render/poster/inks.js`, shapes in `poster-figure.js` and `poster-ground.js`, who's in
-  it in `scenes/close-cast.js` and `wide-cast.js`, the replays' camera shots in `scenes/replay-cameras.js`. It covers
-  grounds it can build (Parklands); the walk-out through the gate is still pixel.
+- **The POSTER look:** colours in `render/poster/inks.js` (a ground's own in `place-inks.js`), shapes in
+  `poster-figure.js` and `poster-ground.js`, who's in it in `scenes/close-cast.js` and `wide-cast.js`, the replays'
+  camera shots in `scenes/replay-cameras.js`. It covers every ground; a new kind of part in a map needs drawing in
+  `PARTS` (`poster-ground.js`) too, or that ground stays pixel. The walk-out through the gate is still pixel.
 - **What's shown on screen:** `scenes/match-view.js` (the close view) and `match-wide.js`, `match-striker.js`,
   `match-panels.js` and `render/`.
 - **Bug reports (test builds):** F1 in the play-test artifact saves `bugReports/<id>` (note, marked box, build stamp,

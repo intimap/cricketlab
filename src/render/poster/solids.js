@@ -18,6 +18,13 @@ export const PAINT = {
   hatched: 9,
   /** Printed as the turf's shade: shadows out in the field. */
   shadow: 10,
+  /** A slope of seats and the people in them, drawn by the shader: its own colour is the seats'. */
+  seats: 11,
+  /** Far hills: its three numbers say how it's lit rather than a colour (poster-landmarks.js ridge). */
+  hill: 12,
+  stone: 13,
+  /** Glass: dark, but at night lit from inside where its own colour is white (black: nobody's in). */
+  window: 14,
 };
 
 export const add = (a, b, k = 1) => ({ x: a.x + b.x * k, y: a.y + b.y * k, z: a.z + b.z * k });

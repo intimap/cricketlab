@@ -21,7 +21,7 @@ const DRAG = { yaw: rad(0.55), lift: rad(0.35) };
 const TAP = 6;
 /** How far the camera may go: over the grass inside the fence unless it's above the stands, and never too low. */
 const INSIDE = 69;
-const OVER_STANDS = 16;
+const OVER_STANDS = 40;
 const LOWEST = 0.45;
 /** How quickly it follows what it's watching, and swings and moves in or out (1/s). */
 const FOLLOW = { target: 9, swing: 3.2 };

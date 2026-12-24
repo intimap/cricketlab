@@ -1,92 +1,20 @@
-import { treePlacement } from "../venue/venue-parts.js";
 import { polar } from "../venue/venue-map.js";
 import { frame } from "../venue/venue-geometry.js";
 import { MID_PITCH } from "../../sim/geometry.js";
-import { Capsules, PAINT, colour } from "./solids.js";
+import { PAINT, colour } from "./solids.js";
+import { at, CORNER_FLOATS, glass, rim, round, Scenery, spotAt } from "./scenery.js";
+import { LANDMARKS } from "./poster-landmarks.js";
+import { STADIUM } from "./poster-stadium.js";
+import { trees } from "./poster-trees.js";
 
 /**
  * A ground's scenery in solid shapes, from its map (render/venue/venue-map.js): the pavilion, stands, banks,
  * trees, floodlights and the crowd. Built once; the poster then prints it once for each view (poster.js).
  */
+export { CORNER_FLOATS };
 
-/** Floats per corner of a face: where it is, the way it faces, its colour and paint. */
-export const CORNER_FLOATS = 10;
-
-const SHIRTS = ["#efe8d4", "#c8433a", "#2f6fb0", "#f2c230", "#3a8a4a", "#efe8d4", "#d88a5a"].map(colour);
-const FACE = colour("#c89070");
-
-/** Can the poster build all of a map's parts? A ground with any others keeps the pixel look for now. */
+/** Can the poster build all of a map's parts? A ground with any others keeps the pixel look. */
 export const canBuild = (map) => !!map && map.parts.every((p) => !!PARTS[p.kind]);
-
-class Scenery {
-  faces = [];
-  capsules = new Capsules(6000);
-  seed = 1;
-
-  /** Seeded, so the crowd sits in the same seats every time. */
-  dice() {
-    return (this.seed = (this.seed * 16807) % 2147483647) / 2147483647;
-  }
-
-  quad(a, b, c, d, paint, rgb = [0, 0, 0]) {
-    const u = b.map((v, i) => v - a[i]);
-    const v = d.map((w, i) => w - a[i]);
-    let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-    const l = Math.hypot(...n) || 1;
-    // Facing the middle of the ground, whichever way its corners were given (the shader turns it to the camera).
-    const inward = -a[0] * n[0] + (6 - a[1]) * n[1] - (a[2] - MID_PITCH) * n[2] < 0 ? -1 : 1;
-    n = n.map((k) => (k / l) * inward);
-    for (const p of [a, b, c, a, c, d]) this.faces.push(...p, ...n, ...rgb, paint);
-  }
-
-  /** A box, its front's middle at plan point `c`, facing `bearing`. */
-  block(c, bearing, w, d, y0, y1, paint, rgb) {
-    const f = frame(c, bearing);
-    const [A, B, C, D] = [f.point(-w / 2, 0), f.point(w / 2, 0), f.point(w / 2, d), f.point(-w / 2, d)];
-    for (const [p, q] of [
-      [A, B],
-      [B, C],
-      [C, D],
-      [D, A],
-    ])
-      this.quad(at(p, y0), at(q, y0), at(q, y1), at(p, y1), paint, rgb);
-    this.quad(at(A, y1), at(B, y1), at(C, y1), at(D, y1), paint, rgb);
-  }
-
-  roof(c, bearing, w, d, eave, ridge, paint = PAINT.brick, rgb) {
-    const f = frame(c, bearing);
-    const over = 0.8;
-    const x = w / 2 + over;
-    const [R, S] = [f.point(-x, d / 2), f.point(x, d / 2)];
-    this.quad(at(f.point(-x, -over), eave), at(f.point(x, -over), eave), at(S, ridge), at(R, ridge), paint, rgb);
-    this.quad(at(f.point(x, d + over), eave), at(f.point(-x, d + over), eave), at(R, ridge), at(S, ridge), paint, rgb);
-  }
-
-  person(p, y) {
-    const spot = (h) => ({ x: p.x, y: y + h, z: p.z + MID_PITCH });
-    const shirt = SHIRTS[Math.floor(this.dice() * SHIRTS.length)];
-    this.capsules.add(spot(0.2), 0.22, spot(0.62), 0.2, PAINT.kit, shirt);
-    this.capsules.add(spot(0.98), 0.13, spot(1.02), 0.13, PAINT.kit, FACE);
-  }
-
-  /** Rows of seats rising away from the field, `full` of people (0..1). */
-  terrace(c, bearing, w, d, y0, rise, rows, full) {
-    const f = frame(c, bearing);
-    for (let i = 0; i < rows; i++) {
-      const y = y0 + (rise * (i + 1)) / rows;
-      this.block(f.point(0, (d * i) / rows), bearing, w, d / rows, 0, y, PAINT.paper);
-      for (let x = -w / 2 + 0.6; x < w / 2 - 0.4; x += 0.95)
-        if (this.dice() < full) this.person(f.point(x + this.dice() * 0.3, (d * (i + 0.6)) / rows), y);
-    }
-  }
-
-  post(p, r0, y, r1, paint) {
-    this.capsules.add({ x: p.x, y: 0, z: p.z + MID_PITCH }, r0, { x: p.x, y, z: p.z + MID_PITCH }, r1, paint);
-  }
-}
-
-const at = (p, y) => [p.x, y, p.z + MID_PITCH];
-const spotAt = (p) => ({ x: p.x, y: 0, z: p.z + MID_PITCH });
 
 /** Each kind of part: (scenery, part, its front's middle, the way it faces). */
 const PARTS = {
@@ -105,7 +33,7 @@ const PARTS = {
     s.block(c, way, p.width, p.depth, 0, 9, PAINT.paper);
     for (const y of [3.8, 7.2])
       for (let x = -p.width / 2 + 2.4; x < p.width / 2 - 1; x += 3.3)
-        s.block(f.point(x, -0.08), way, 1.6, 0.1, y - 1, y + 0.9, PAINT.dark);
+        s.block(f.point(x, -0.08), way, 1.6, 0.1, y - 1, y + 0.9, ...glass(Math.round(x * 2 + y * 5) & 63));
     s.block(f.point(0, -2.4), way, p.width, 2.4, 5.1, 5.4, PAINT.paper);
     s.roof(c, way, p.width, p.depth, 9, 13.2);
     // The clock gable in the middle, and a turret at each end.
@@ -125,6 +53,7 @@ const PARTS = {
     }
   },
   scoreboard(s, p, c, way) {
+    if (p.style === "screen") return STADIUM.screen(s, p, c, way);
     s.block(c, way, p.width, 1.5, p.base, p.base + 7.5, PAINT.dark);
     s.block(frame(c, way).point(0, -0.1), way, p.width * 0.8, 0.1, p.base + 4.5, p.base + 6.4, PAINT.paper);
   },
@@ -158,32 +87,13 @@ const PARTS = {
       s.capsules.add(lamp, 0.55, lamp, 0.55, PAINT.lamp);
     }
   },
-  trees(s, p) {
-    for (let i = 0; i < p.count; i++) {
-      const t = treePlacement(p, i);
-      const h = t.height;
-      const spot = (y, dx = 0) => ({ x: t.x + dx * h, y: t.base + y * h, z: t.z + MID_PITCH });
-      const crown = (y0, r0, y1, r1, dx0 = 0, dx1 = dx0) =>
-        s.capsules.add(spot(y0, dx0), r0 * h, spot(y1, dx1), r1 * h, PAINT.leaf);
-      if (t.kind === "bush") {
-        crown(0.35, 0.45, 0.5, 0.4);
-        continue;
-      }
-      s.capsules.add(spot(0), 0.4, spot(0.5), 0.25, PAINT.dark);
-      if (t.kind === "pine") crown(0.25, 0.24, 0.95, 0.03);
-      else {
-        crown(0.5, 0.27, 0.72, 0.24);
-        crown(0.45, 0.17, 0.6, 0.16, 0.2, 0.16);
-        crown(0.42, 0.16, 0.56, 0.15, -0.2, -0.17);
-      }
-    }
-  },
 };
 
 const CARS = ["#e8e8e4", "#b8bcc0", "#a83a32", "#2f4f8a", "#3e6a46", "#d8c070"].map(colour);
 const GRAVEL = colour("#c9b48a");
-/** The small things round the back, seen from the wide camera and the replays. */
-Object.assign(PARTS, {
+Object.assign(PARTS, STADIUM, LANDMARKS, {
+  trees,
+  // The small things round the back, seen from the wide camera and the replays.
   carpark(s, p) {
     const span = (p.to - p.from + 360) % 360;
     for (let r = p.r0 + 3; r < p.r1 - 1; r += 6) {
@@ -218,21 +128,32 @@ Object.assign(PARTS, {
   },
 });
 
+/** How far the turf's sheet goes (m): to the trees, or to the horizon where there's sea or hills to see it against. */
+const SHEET = { trees: 420, horizon: 6000 };
+const BOARDS = ["#1c2a42", "#ececE6", "#c43a32", "#1c2a42", "#e8be3c", "#2c6e48", "#ececE6", "#346eb4"].map((h) =>
+  colour(h.toLowerCase()),
+);
+
 /** The ground from its map: { faces, corners, capsules }, the way it lies when the bowling is from end 0. */
 export function buildScenery(map) {
   const s = new Scenery();
-  const wide = 420;
-  // The turf, one sheet: the shader draws the mowing, the pitch and its lines on it.
+  const wide = map.parts.some((p) => p.kind === "shore" || p.kind === "ridge") ? SHEET.horizon : SHEET.trees;
+  // The turf, one sheet: the shader draws the mowing, the pitch and its lines on it, and any beach and sea.
   s.quad([-wide, 0, -wide], [wide, 0, -wide], [wide, 0, wide], [-wide, 0, wide], PAINT.turf);
   for (const p of map.parts) {
     const c = p.radius ? polar(p.bearing ?? 0, p.radius) : null;
     PARTS[p.kind]?.(s, p, c, ((p.bearing ?? 0) + 180) % 360);
   }
-  // The fence: one pale band all the way round.
-  const { radius, height } = map.fence;
-  for (let b = 0; b < 360; b += 3) {
-    const [p, q] = [polar(b, radius), polar(b + 3, radius)];
-    s.quad(at(p, height * 0.2), at(q, height * 0.2), at(q, height), at(p, height), PAINT.paper);
-  }
+  // The fence: one pale band all the way round, or advertising boards.
+  const { radius, height, style } = map.fence;
+  const boards = style === "boards";
+  round({ from: 0, to: 360 }, 3, (a, b) => {
+    const paint = boards ? [PAINT.kit, BOARDS[Math.floor(s.dice() * BOARDS.length)]] : [PAINT.paper];
+    const foot = boards ? 0 : height * 0.2;
+    s.quad(rim(a, radius, foot), rim(b, radius, foot), rim(b, radius, height), rim(a, radius, height), ...paint);
+  });
   return { faces: new Float32Array(s.faces), corners: s.faces.length / CORNER_FLOATS, capsules: s.capsules };
 }
+
+/** What the turf's sheet is told about a map: is it paved past the fence, and its beach { bearing, sand, sea } if any. */
+export const groundOf = (map) => ({ paved: !!map.grass.paved, shore: map.parts.find((p) => p.kind === "shore") ?? null });

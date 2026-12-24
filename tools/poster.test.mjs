@@ -7,7 +7,9 @@ import { buildScenery, canBuild, CORNER_FLOATS } from "../src/render/poster/post
 import { Capsules, CAPSULE_FLOATS } from "../src/render/poster/solids.js";
 import { addFigure } from "../src/render/poster/poster-figure.js";
 import { figureJoints } from "../src/render/figures.js";
+import { DUSKS, PLACES } from "../src/render/poster/place-inks.js";
 import { PARKLANDS_MAP } from "../src/render/venue/parklands-map.js";
+import { GROUNDS, GROUND_CHOICES } from "../src/render/grounds.js";
 import { tvPinhole, tvWideCamera } from "../src/render/venue/venue-cameras.js";
 import { follow, orbitCamera } from "../src/scenes/replay-cameras.js";
 
@@ -61,14 +63,29 @@ test("every time and weather has a full set of inks", () => {
       }
 });
 
-test("Parklands builds, the same every time", () => {
-  assert.ok(canBuild(PARKLANDS_MAP));
-  const [a, b] = [buildScenery(PARKLANDS_MAP), buildScenery(PARKLANDS_MAP)];
-  assert.equal(a.faces.length, a.corners * CORNER_FLOATS);
-  assert.ok(a.faces.every(Number.isFinite) && a.capsules.data.every(Number.isFinite));
-  assert.ok(a.capsules.count > 200 && a.capsules.count * CAPSULE_FLOATS < a.capsules.data.length);
-  assert.deepEqual(a.capsules.data, b.capsules.data);
+test("every ground builds, the same every time, with room for all its shapes", () => {
+  for (const id of GROUND_CHOICES) {
+    const map = GROUNDS[id].venue;
+    assert.ok(canBuild(map), id);
+    const [a, b] = [buildScenery(map), buildScenery(map)];
+    assert.equal(a.faces.length, a.corners * CORNER_FLOATS, id);
+    assert.ok(a.faces.every(Number.isFinite) && a.capsules.data.every(Number.isFinite), id);
+    assert.ok(a.capsules.count * CAPSULE_FLOATS < a.capsules.data.length, `${id}: ${a.capsules.count} capsules`);
+    assert.deepEqual(a.capsules.data, b.capsules.data, id);
+    // Parklands, the first ground built, sets how much the graphics card is asked to draw.
+    assert.ok(a.corners <= 30000 && a.capsules.count <= 4400, `${id}: ${a.corners} corners, ${a.capsules.count} capsules`);
+  }
   assert.ok(!canBuild(null));
+});
+
+test("each ground has inks of its own, by day and at sunset", () => {
+  const names = GROUND_CHOICES.map((id) => GROUNDS[id].venue.name);
+  for (const place of [...Object.keys(PLACES), ...Object.keys(DUSKS)]) assert.ok(names.includes(place), place);
+  for (const time of ["midday", "evening"]) {
+    const skies = names.map((name) => inksFor(time, "sunny", "dust", name).named.sky.join());
+    assert.equal(new Set(skies).size, names.length, time);
+  }
+  for (const named of Object.values(PLACES)) for (const ink of Object.keys(named)) assert.ok(INKS.includes(ink), ink);
 });
 
 test("players differ in outline: a helmet, a hat, a beard and a build all change the shapes", () => {
@@ -116,7 +133,7 @@ test("a free camera stays inside the ground and above the grass, looking at what
     for (const lift of [-1, 0, 0.6, 1.4]) {
       const cam = orbitCamera({ target, yaw: 0, lift: 0.2, dist: 14, f: 600 }, { yaw, lift });
       assert.ok(cam.eye.y >= 0.45);
-      assert.ok(Math.hypot(cam.eye.x, cam.eye.z - 10.06) <= 69.01 || cam.eye.y >= 16);
+      assert.ok(Math.hypot(cam.eye.x, cam.eye.z - 10.06) <= 69.01 || cam.eye.y >= 40);
       const p = pictured(cam, target);
       assert.ok(Math.hypot(p.x - 320, p.y - 180) < 0.01);
     }

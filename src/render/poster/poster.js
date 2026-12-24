@@ -1,6 +1,7 @@
 import { context, program, texture, target, FULLSCREEN } from "../../engine/gl.js";
 import { CAPSULE_FLOATS, Capsules, capsuleMesh } from "./solids.js";
-import { buildScenery, CORNER_FLOATS } from "./poster-ground.js";
+import { capsuleArray, depthTarget, depthTexture, faceArray } from "./poster-buffers.js";
+import { buildScenery, groundOf } from "./poster-ground.js";
 import { POSTER_LENS, cameraMatrix, closePinhole, lightMatrix, unit } from "./lens.js";
 import { MID_PITCH } from "../../sim/geometry.js";
 import * as shaders from "./shaders.js";
@@ -77,19 +78,22 @@ class Poster {
     };
     this.empty = gl.createVertexArray();
     const scenery = buildScenery(map);
-    this.faces = { vao: this.faceArray(scenery.faces), corners: scenery.corners };
+    this.ground = groundOf(map);
+    /** How far out the cutaway starts (m) for a camera above a stadium: just past the fence. */
+    this.cutaway = map.parts.some((p) => p.kind === "bowl") ? map.fence.radius + 0.5 : 0;
+    this.faces = { vao: faceArray(gl, scenery.faces), corners: scenery.corners };
     const { capsules } = scenery;
     const still = capsules.data.subarray(0, capsules.count * CAPSULE_FLOATS);
-    this.still = { ...this.capsuleArray(capsuleMesh(9, 2), still, gl.STATIC_DRAW), count: capsules.count };
-    this.stillPlain = { ...this.capsuleArray(capsuleMesh(6, 1), still, gl.STATIC_DRAW), count: capsules.count };
-    this.moving = this.capsuleArray(capsuleMesh(q.round, q.rings), this.people.data, gl.DYNAMIC_DRAW);
+    this.still = { ...capsuleArray(gl, capsuleMesh(9, 2), still, gl.STATIC_DRAW), count: capsules.count };
+    this.stillPlain = { ...capsuleArray(gl, capsuleMesh(6, 1), still, gl.STATIC_DRAW), count: capsules.count };
+    this.moving = capsuleArray(gl, capsuleMesh(q.round, q.rings), this.people.data, gl.DYNAMIC_DRAW);
 
-    this.shadowMap = this.depthTexture(q.shadows, q.shadows, true);
-    this.shade = this.depthTarget(q.shadows, q.shadows, [], this.shadowMap);
-    this.groundMap = this.depthTexture(q.shadows, q.shadows, true);
-    this.groundShade = this.depthTarget(q.shadows, q.shadows, [], this.groundMap);
+    this.shadowMap = depthTexture(gl, q.shadows, q.shadows, true);
+    this.shade = depthTarget(gl, q.shadows, q.shadows, [], this.shadowMap);
+    this.groundMap = depthTexture(gl, q.shadows, q.shadows, true);
+    this.groundShade = depthTarget(gl, q.shadows, q.shadows, [], this.groundMap);
     this.frame = texture(gl, q.w, q.h, { linear: true });
-    this.scene = this.depthTarget(q.w, q.h, [this.frame], this.depthTexture(q.w, q.h));
+    this.scene = depthTarget(gl, q.w, q.h, [this.frame], depthTexture(gl, q.w, q.h));
     this.paper = texture(gl, q.w, q.h);
     const paper = target(gl, q.w, q.h, [this.paper]);
     paper.bind();
@@ -101,22 +105,6 @@ class Poster {
   /** Give the graphics card its memory back. */
   close() {
     this.gl.getExtension("WEBGL_lose_context")?.loseContext();
-  }
-
-  depthTexture(w, h, compare = false) {
-    const { gl } = this;
-    const opts = { internal: gl.DEPTH_COMPONENT24, format: gl.DEPTH_COMPONENT, type: gl.UNSIGNED_INT, linear: compare };
-    const t = texture(gl, w, h, opts);
-    if (compare) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
-    return t;
-  }
-
-  depthTarget(w, h, colours, depth) {
-    const { gl } = this;
-    const t = target(gl, w, h, colours);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0);
-    if (!colours.length) gl.drawBuffers([gl.NONE]);
-    return t;
   }
 
   /** The many-sampled frame for a moving camera, made the first time it's wanted. */
@@ -135,41 +123,6 @@ class Poster {
       gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, r);
     }
     return (this.smooth = f);
-  }
-
-  attribute(i, n, stride, at, each = 0) {
-    const { gl } = this;
-    gl.enableVertexAttribArray(i);
-    gl.vertexAttribPointer(i, n, gl.FLOAT, false, stride * 4, at * 4);
-    gl.vertexAttribDivisor(i, each);
-  }
-
-  fill(data, usage) {
-    const { gl } = this;
-    const b = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, b);
-    gl.bufferData(gl.ARRAY_BUFFER, data, usage);
-    return b;
-  }
-
-  faceArray(data) {
-    const vao = this.gl.createVertexArray();
-    this.gl.bindVertexArray(vao);
-    this.fill(data, this.gl.STATIC_DRAW);
-    this.attribute(0, 3, CORNER_FLOATS, 0);
-    this.attribute(1, 3, CORNER_FLOATS, 3);
-    this.attribute(2, 4, CORNER_FLOATS, 6);
-    return vao;
-  }
-
-  capsuleArray(mesh, data, usage) {
-    const vao = this.gl.createVertexArray();
-    this.gl.bindVertexArray(vao);
-    this.fill(mesh, this.gl.STATIC_DRAW);
-    this.attribute(7, 4, 4, 0);
-    const buffer = this.fill(data, usage);
-    for (let i = 0; i < 4; i++) this.attribute(3 + i, 4, CAPSULE_FLOATS, i * 4, 1);
-    return { vao, buffer, corners: mesh.length / 4 };
   }
 
   fullscreen() {
@@ -202,8 +155,8 @@ class Poster {
     } else {
       const plain = texture(gl, q.w, h);
       const inShadow = texture(gl, q.w, h);
-      const depth = this.depthTexture(q.w, h);
-      s = { plain, inShadow, depth, target: this.depthTarget(q.w, h, [plain, inShadow], depth) };
+      const depth = depthTexture(gl, q.w, h);
+      s = { plain, inShadow, depth, target: depthTarget(gl, q.w, h, [plain, inShadow], depth) };
     }
     sheets.set(view.key, s);
     s.target.bind();
@@ -250,6 +203,12 @@ class Poster {
       new Float32Array(6).map((_, i) => rough[i]?.strength ?? 0),
     );
     p.f("cracks", view.cracks ? 1 : 0);
+    const { shore, paved } = this.ground;
+    const a = ((shore?.bearing ?? 0) * Math.PI) / 180;
+    const way = view.turned ? -1 : 1;
+    p.f("shore", Math.sin(a) * way, Math.cos(a) * way, shore?.sand ?? 0, shore?.sea ?? 0);
+    p.f("paved", paved ? 1 : 0);
+    if (view.moving) p.f("cutaway", view.above ? this.cutaway : 0);
     p.i("kind", 0);
     gl.bindVertexArray(this.faces.vao);
     gl.drawArrays(gl.TRIANGLES, 0, this.faces.corners);
@@ -336,7 +295,7 @@ class Poster {
   /**
    * Print the close view: `view` { key (changes when the scenery would), fromBowler, way (1, or -1 with the sun
    * over the striker's end), turned (the ground's far end is end 1), time, inks (render/poster/inks.js),
-   * rough: [{ box: [x0, x1, z0, z1], strength }], cracks, rows (shown: all but the scoreboard's if left out) }
+   * rough: [{ box: [x0, x1, z0, z1], strength }], cracks, wet (the time, if it's raining), rows (shown: all but the scoreboard's if left out) }
    * with `people` drawn on it and the camera tilted up `tilt` px. Returns the canvas.
    */
   draw(view, tilt = 0) {
@@ -368,7 +327,7 @@ class Poster {
   }
 
   /**
-   * Print a view whose camera moves: `view` as for draw, with its `camera` (render/poster/lens.js pinhole) and
+   * Print a view whose camera moves: `view` as for draw, with its `camera` (render/poster/lens.js pinhole), `above` if it's the high wide one, and
    * where the players' shadows are wanted, `shade` { centre, half }. Returns the canvas.
    */
   drawMoving(view) {
@@ -403,6 +362,7 @@ class Poster {
     pull.tex("sheet", 1, this.paper);
     pull.f("size", q.w, q.h);
     pull.f("paper", ...view.inks.named.paper);
+    pull.f("wet", view.wet ?? 0);
     this.fullscreen();
     gl.disable(gl.SCISSOR_TEST);
     return this.canvas;

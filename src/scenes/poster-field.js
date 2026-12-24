@@ -33,7 +33,13 @@ export function drawPosterField(scene) {
   poster.people.clear();
   poster.casting = null;
   if (scene.phase !== "rain") addField(poster, scene, camera);
-  const view = { ...viewOf(scene, false), way: scene.lightWay ?? 1, camera, shade: shadeFor(camera, !!scene.camera) };
+  const view = {
+    ...viewOf(scene, false),
+    way: scene.lightWay ?? 1,
+    camera,
+    above: !scene.camera,
+    shade: shadeFor(camera, !!scene.camera),
+  };
   layUnder(poster.drawMoving(view));
   watchPace("moving");
 }

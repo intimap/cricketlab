@@ -4,6 +4,10 @@ import { drawSetupPanel } from "../render/bowling-setup.js";
 import { drawBatterMeters, meterAnchors } from "../render/batter-meters.js";
 import { WEAKNESS_NAMES } from "../sim/scouting.js";
 import { drawChosen, WIDTH, COLORS, fillRect, drawPanel, drawBar } from "../engine/screen.js";
+import { inkFor, skinned } from "../engine/print.js";
+import { drawBust, playerBust } from "../render/y2k/y2k-busts.js";
+import { drawY2kSpeed } from "../render/y2k/y2k-hud.js";
+import { drawY2kRelease } from "../render/y2k/y2k-meters.js";
 import { drawText, wrapText } from "../engine/text.js";
 import { clamp } from "../math.js";
 import { CREASE } from "../sim/geometry.js";
@@ -108,6 +112,7 @@ export function drawPanels(scene) {
     drawPanel(150, 60, 340, 40 + inn.bowl.length * 22);
     const title = inn.midOver ? `FINISH OVER ${inn.overNo + 1}` : `OVER ${inn.overNo + 1}: YOUR BOWLER`;
     drawPanelTitle(title, WIDTH / 2, 65);
+    if (skinned()) drawBowlerCard(scene, inn.bowl[scene.selBowler]?.p);
     inn.bowl.forEach((b, i) => {
       const y = 84 + i * 22;
       const available = inn.canBowl(i);
@@ -188,6 +193,15 @@ export function drawPanels(scene) {
   }
 }
 
+/** The bowler picked out in the list, beside it in the Y2K look: his portrait over his name. */
+function drawBowlerCard(scene, p) {
+  if (!p) return;
+  const [x, y, size] = [498, 60, 100];
+  if (!drawBust(playerBust(p.name, playerKit(scene.kitBowl, p)), x, y, size)) return;
+  drawPanel(x, y + size, size, 16);
+  drawText(p.short.toUpperCase(), x + size / 2, y + size + 5, { align: "center", ...TEXT.value });
+}
+
 /** The player's follow-on call (a Test): the chosen option bright, arrows to change it. */
 function drawFollowOnChoice(enforce, y) {
   drawText(enforce ? "> ENFORCE THE FOLLOW-ON <" : "ENFORCE THE FOLLOW-ON", WIDTH / 2 - 8, y, {
@@ -209,9 +223,10 @@ function drawSpeedGun(scene) {
   // Batting, what he bowled, once it's been played (it isn't on the score bar before).
   if (played && scene.human === "bat") shown.unshift(deliveryName(scene.cur.intent.type, scene.inn.bowler?.p.bowl));
   const w = 108;
-  const h = 24 + shown.length * 9;
+  const h = (skinned() ? 26 : 24) + shown.length * 9;
   const x = WIDTH - w - 4;
   const y = HUD_Y - h - 3;
+  if (skinned()) return drawY2kSpeed(Math.round(d.speed * 3.6), shown, x, y, w, h);
   drawPanel(x, y, w, h, "rgba(10,28,18,0.88)", COLORS.gold2);
   drawText(`${Math.round(d.speed * 3.6)} KM/H`, x + w / 2, y + 5, { align: "center", ...TEXT.highlight, scale: 2 });
   shown.forEach((line, i) => drawText(line, x + w / 2, y + 21 + i * 9, { align: "center", ...TEXT.body }));
@@ -299,34 +314,57 @@ function drawReleaseMeter(scene) {
   const w = 240;
   const y = 22;
   const toX = (pos) => x0 + ((pos - from) / (to - from)) * w;
+  const at = toX(clamp(cur.delivery ? cur.releaseMark : meterPos(r, cur.tRun), from, to));
+  const half = r.zone / r.dur;
+  const beats = beatsOn(scene, (b) => Math.round(toX(meterPos(r, b.at))));
+  if (skinned()) {
+    drawY2kRelease({
+      x: x0,
+      // (Clear of the weather and wind beside the score.)
+      y: y + 10,
+      w,
+      at,
+      zone: [toX(1 - half), Math.max(toX(1 - half) + 3, toX(1 + half))],
+      over: [toX(noBallPos(r)), toX(to)],
+      beats: beats.map((b) => ({ x: b.x, color: inkFor(b.colour) })),
+    });
+    return drawAftertouch(scene, x0 + w / 2, y + 26);
+  }
   fillRect(x0 - 1, y - 1, w + 2, 8, COLORS.black);
   fillRect(x0, y, w, 6, "#203a2a");
   // Too late: no-ball territory.
   fillRect(toX(noBallPos(r)), y, toX(to) - toX(noBallPos(r)), 6, COLORS.red);
   // The gold zone, bright with a crisp dark edge either side so it reads against the bar.
-  const half = r.zone / r.dur;
   const zoneL = Math.round(toX(1 - half));
   const zoneW = Math.max(3, Math.round(toX(1 + half)) - zoneL);
   fillRect(zoneL - 1, y - 1, zoneW + 2, 8, COLORS.black);
   fillRect(zoneL, y, zoneW, 6, RELEASE_GOLD);
   // The two beats before the release: a notch each, lit by how well it was tapped.
-  for (const b of cur.beats ?? []) {
-    if (b.given) continue;
-    const bx = Math.round(toX(meterPos(r, b.at)));
-    const help = assistOf(scene);
-    const q = b.error === null ? null : gradeTap(b.error, cur.intent.effort, help.beatWiden, help.missedBeat);
-    const colour =
-      q === null ? (b.missed ? COLORS.red : COLORS.cream) : q > 0.95 ? RELEASE_GOLD : q > 0 ? COLORS.cream : COLORS.red;
-    fillRect(bx - 2, y - 2, 5, 10, COLORS.black);
-    fillRect(bx - 1, y - 1, 3, 8, colour);
+  for (const { x, colour } of beats) {
+    fillRect(x - 2, y - 2, 5, 10, COLORS.black);
+    fillRect(x - 1, y - 1, 3, 8, colour);
   }
-  const at = cur.delivery ? cur.releaseMark : meterPos(r, cur.tRun);
-  fillRect(clamp(toX(at), x0, x0 + w) - 1, y - 3, 3, 12, COLORS.white);
-  // Aftertouch, shown the way it was pushed on screen.
-  const touch = (cur.aftertouch ?? 0) * scene.screenTurn;
-  if (touch) {
-    const mid = x0 + w / 2;
-    fillRect(touch > 0 ? mid : mid + touch * 60, y + 10, Math.abs(touch) * 60, 3, COLORS.gold);
-    drawText(scene.spinner ? "EXTRA SPIN" : "EXTRA SWING", mid, y + 15, { ...PANEL_TEXT, ...TEXT.highlight });
-  }
+  fillRect(at - 1, y - 3, 3, 12, COLORS.white);
+  drawAftertouch(scene, x0 + w / 2, y + 10);
+}
+
+/** The beats to tap before the release, lit by how well each was: { x (`place` of it), colour }. */
+function beatsOn(scene, place) {
+  const { cur } = scene;
+  const help = assistOf(scene);
+  return (cur.beats ?? [])
+    .filter((b) => !b.given)
+    .map((b) => {
+      const q = b.error === null ? null : gradeTap(b.error, cur.intent.effort, help.beatWiden, help.missedBeat);
+      const untapped = b.missed ? COLORS.red : COLORS.cream;
+      return { x: place(b), colour: q === null ? untapped : q > 0.95 ? RELEASE_GOLD : q > 0 ? COLORS.cream : COLORS.red };
+    });
+}
+
+/** Aftertouch, shown the way it was pushed on screen. */
+function drawAftertouch(scene, mid, y) {
+  const touch = (scene.cur.aftertouch ?? 0) * scene.screenTurn;
+  if (!touch) return;
+  fillRect(touch > 0 ? mid : mid + touch * 60, y, Math.abs(touch) * 60, 3, COLORS.gold);
+  drawText(scene.spinner ? "EXTRA SPIN" : "EXTRA SWING", mid, y + 5, { ...PANEL_TEXT, ...TEXT.highlight });
 }

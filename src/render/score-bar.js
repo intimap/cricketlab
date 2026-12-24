@@ -3,6 +3,9 @@ import { drawText, textWidth } from "../engine/text.js";
 import { drawTeamFlag, FLAG_SIZE } from "./team-flag.js";
 import { overBallLayout, drawOverBalls } from "./over-balls.js";
 import { TEXT } from "./text-styles.js";
+import { inkFor, skinned } from "../engine/print.js";
+import { drawY2kStrip, drawY2kStriker } from "./y2k/y2k-hud.js";
+import { drawCells } from "./y2k/y2k-parts.js";
 
 export const HUD_Y = 320;
 export const staminaColor = (s) => (s > 0.6 ? COLORS.mint : s > 0.35 ? COLORS.gold : COLORS.red);
@@ -28,14 +31,20 @@ function playerLabel(player, figures, width) {
   return name ? `${name} ${figures}` : figures;
 }
 
+/** The strip itself, for this bar or practice's. */
+export function drawStrip() {
+  if (skinned()) return drawY2kStrip(HUD_Y);
+  fillRect(0, HUD_Y, WIDTH, HEIGHT - HUD_Y, COLORS.green);
+  fillRect(0, HUD_Y, WIDTH, 1, COLORS.gold2);
+  fillRect(0, HUD_Y + 1, WIDTH, 1, "#2c6b45");
+}
+
 /**
  * Two information lines framed by the batting and bowling flags; commentary below. `status` replaces the
  * chase on the lower line (a Test's day and lead).
  */
 export function drawScoreBar(inn, commentary, deliveryLabel, status = null) {
-  fillRect(0, HUD_Y, WIDTH, HEIGHT - HUD_Y, COLORS.green);
-  fillRect(0, HUD_Y, WIDTH, 1, COLORS.gold2);
-  fillRect(0, HUD_Y + 1, WIDTH, 1, "#2c6b45");
+  drawStrip();
   const y1 = HUD_Y + 4;
   const y2 = HUD_Y + 18;
   drawTeamFlag(inn.batTeam, 4, y1);
@@ -73,9 +82,11 @@ export function drawScoreBar(inn, commentary, deliveryLabel, status = null) {
   const playerSpace = battingRight - LEFT - textWidth(partnership) - 2 * GAP - 7;
   const strikerWidth = Math.floor((playerSpace + textWidth(strikerScore) - textWidth(otherScore)) / 2);
   const otherWidth = playerSpace - strikerWidth;
-  drawText("•", LEFT, y1, { ...TEXT.highlight });
   let x = LEFT + 7;
-  x += drawText(playerLabel(striker.p, strikerScore, strikerWidth), x, y1, { ...TEXT.body }) + GAP;
+  const onStrike = playerLabel(striker.p, strikerScore, strikerWidth);
+  if (skinned()) drawY2kStriker(x, y1, textWidth(onStrike));
+  else drawText("•", LEFT, y1, { ...TEXT.highlight });
+  x += drawText(onStrike, x, y1, { ...TEXT.body }) + GAP;
   x += drawText(playerLabel(other.p, otherScore, otherWidth), x, y1, { ...TEXT.secondary }) + GAP;
   drawText(partnership, x, y1, { ...TEXT.highlight });
   if (bowler) {
@@ -87,12 +98,17 @@ export function drawScoreBar(inn, commentary, deliveryLabel, status = null) {
     }
     drawText(playerLabel(bowler.p, figures, bowlerWidth), bowlerRight, y1, { align: "right", ...TEXT.body });
     drawText("STA", staminaX, y1, { ...TEXT.secondary });
-    drawBar(staminaX + textWidth("STA") + 3, y1 + 1, 28, 5, bowler.stamina, staminaColor(bowler.stamina));
+    const bar = [staminaX + textWidth("STA") + 3, y1 + 1, 28, 5, bowler.stamina];
+    const color = staminaColor(bowler.stamina);
+    if (skinned()) drawCells(...bar, { cells: 8, color: inkFor(color) });
+    else drawBar(...bar, color);
   }
 
   // The lower line is reserved for the chase and the over's individual deliveries.
   drawOverBalls(overBallLayout(inn.overBalls), RIGHT, y2);
   if (chase) drawText(chase, LEFT, y2, { ...TEXT.highlight });
+  // (There's room on the Y2K look's for how fast they're going.)
+  else if (skinned() && inn.balls) drawText(`RUN RATE ${inn.runRate.toFixed(2)}`, LEFT + 7, y2, { ...TEXT.secondary });
 
   drawText(fit(commentary, WIDTH - 8), WIDTH / 2, HUD_Y + 31, { align: "center", ...TEXT.body });
 }

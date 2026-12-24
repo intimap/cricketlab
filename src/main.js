@@ -11,8 +11,10 @@ import { Y2K_SKIN } from "./engine/y2k-ui.js";
 import { drawWipe, watchCuts } from "./scenes/y2k-cuts.js";
 import { tickSounds } from "./scenes/y2k-sounds.js";
 import { posterWanted, y2kWanted } from "./scenes/look-setting.js";
+import { loadModels } from "./render/y2k/y2k-files.js";
 import { lettersFineness } from "./scenes/poster-press.js";
 import { Menu } from "./scenes/menu.js";
+import { BootScene } from "./scenes/y2k-boot.js";
 import { MatchScene } from "./scenes/match.js";
 import { ScoreboardScene } from "./scenes/scoreboard.js";
 import { warmScores } from "./engine/scores.js";
@@ -41,16 +43,19 @@ class Game {
     const screen = initScreen(container);
     initInput(screen, toGameCoords, unlockAudio);
     const touch = initTouch();
-    fillRect(0, 0, WIDTH, HEIGHT, COLORS.green);
-    drawText("LOADING...", WIDTH / 2, HEIGHT / 2, { align: "center" });
+    // (The Y2K look starts from the dark: scenes/y2k-boot.js.)
+    fillRect(0, 0, WIDTH, HEIGHT, y2kWanted() ? "#01030c" : COLORS.green);
+    if (!y2kWanted()) drawText("LOADING...", WIDTH / 2, HEIGHT / 2, { align: "center" });
     present();
 
+    // (Not waited for: they come while its start-up plays.)
+    if (y2kWanted()) loadModels();
     [this.images] = await Promise.all([loadAssets(loadImage), loadLettering(FONT_SETS)]);
     this.menu = new Menu(this);
     warmScores();
     // Voice left on last time: load it in the background (the files are kept by the browser).
     initVoice();
-    this.scene = this.menu;
+    this.scene = y2kWanted() ? new BootScene(this) : this.menu;
     // Test builds only: F1 opens the bug-report box.
     if (BUILD_STAMP)
       initBugReport({
@@ -78,7 +83,7 @@ class Game {
       this.scene.update(dt);
       touch(this.scene.touchMode, this.scene.touchEpoch, this.scene.touchCalls ?? []);
       watchCuts(this.scene, dt);
-      tickSounds(!(this.scene instanceof MatchScene));
+      tickSounds(this.scene, !(this.scene instanceof MatchScene) && !this.scene.quiet);
       this.scene.draw();
       drawWipe();
       present();

@@ -25,6 +25,8 @@ export const PAINT = {
   stone: 13,
   /** Glass: dark, but at night lit from inside where its own colour is white (black: nobody's in). */
   window: 14,
+  /** An advertising board (render/y2k/y2k-signs.js). */
+  sign: 15,
   /** The Y2K look's players, part by part (render/y2k/y2k-figure.js); anywhere else these print as kit. */
   shirt: 20,
   hem: 21,
@@ -66,6 +68,9 @@ export const SHAPES_ACROSS = CAPSULE_TEXELS * 64;
 
 /** A list of capsules, as the graphics card takes them. */
 export class Capsules {
+  /** Whole models to be drawn with them (render/y2k/y2k-models.js), if the look has any. */
+  models = null;
+
   constructor(max) {
     this.data = new Float32Array(max * CAPSULE_FLOATS);
     this.count = 0;
@@ -73,6 +78,7 @@ export class Capsules {
 
   clear() {
     this.count = 0;
+    this.models?.clear();
   }
 
   /** Everything added since the list held `from`, `k` times as big about the ground at `foot`. */

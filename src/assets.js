@@ -28,6 +28,12 @@ export const ASSET_URLS = {
   "venues/bayside/near-1-trees": new URL("../assets/venues/bayside/near-1-trees.png", import.meta.url),
 };
 
+/** The Y2K look's models (built by tools/blender/). (Dashes keep the quotes, which build-single.py looks for.) */
+export const MODEL_URLS = {
+  "y2k-people": new URL("../assets/models/y2k-people.glb", import.meta.url),
+  "y2k-ground": new URL("../assets/models/y2k-ground.glb", import.meta.url),
+};
+
 /** The printed looks' typefaces, by set: family, weight and file (engine/lettering.js). */
 const FONT_URLS = {
   "jost-face": new URL("../assets/fonts/jost.woff2", import.meta.url),

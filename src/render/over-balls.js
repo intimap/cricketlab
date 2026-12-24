@@ -1,6 +1,8 @@
 import { COLORS, fillCircle, fillRect } from "../engine/screen.js";
 import { drawText, textWidth } from "../engine/text.js";
 import { TEXT } from "./text-styles.js";
+import { skinned } from "../engine/print.js";
+import { drawY2kBalls } from "./y2k/y2k-hud.js";
 
 const DIAMETER = 15;
 const STEP = 17;
@@ -23,6 +25,7 @@ export function overBallLayout(symbols) {
 export function drawOverBalls(layout, right, y) {
   let x = right - layout.width;
   if (layout.prefix) x += drawText(layout.prefix, x, y, { ...TEXT.secondary }) + 5;
+  if (skinned()) return drawY2kBalls(layout.entries, x, y, STEP);
   for (const label of layout.entries) {
     const wicket = label === "W";
     const boundary = label === "4" || label === "6";

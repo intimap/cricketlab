@@ -1,7 +1,7 @@
-import { WIDTH, HEIGHT, COLORS, fillRect } from "../engine/screen.js";
+import { WIDTH } from "../engine/screen.js";
 import { drawText, textWidth } from "../engine/text.js";
 import { drawTeamFlag, FLAG_SIZE } from "./team-flag.js";
-import { HUD_Y } from "./score-bar.js";
+import { HUD_Y, drawStrip } from "./score-bar.js";
 import { TEXT } from "./text-styles.js";
 
 /**
@@ -23,9 +23,7 @@ function fit(text, width) {
 }
 
 export function drawPracticeBar(bar) {
-  fillRect(0, HUD_Y, WIDTH, HEIGHT - HUD_Y, COLORS.green);
-  fillRect(0, HUD_Y, WIDTH, 1, COLORS.gold2);
-  fillRect(0, HUD_Y + 1, WIDTH, 1, "#2c6b45");
+  drawStrip();
   const y1 = HUD_Y + 4;
   const y2 = HUD_Y + 18;
   drawTeamFlag(bar.team, 4, y1);

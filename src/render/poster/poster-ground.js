@@ -16,6 +16,9 @@ export { CORNER_FLOATS };
 /** Can the poster build all of a map's parts? A ground with any others keeps the pixel look. */
 export const canBuild = (map) => !!map && map.parts.every((p) => !!PARTS[p.kind]);
 
+/** Room on a grass bank for more than a stand's share of the extra. */
+const packedOn = (s) => s.packed ** 2;
+
 /** Each kind of part: (scenery, part, its front's middle, the way it faces). */
 const PARTS = {
   sightscreen: (s, p, c, way) => s.block(c, way, p.width, 0.4, 0, p.height, PAINT.dark),
@@ -71,9 +74,9 @@ const PARTS = {
       const rim = (bearing, r, y) => at(polar(bearing, r), y);
       s.quad(rim(a, p.r0, 0), rim(b, p.r0, 0), rim(b, p.r1, p.height), rim(a, p.r1, p.height), PAINT.leaf);
       s.quad(rim(a, p.r1, p.height), rim(b, p.r1, p.height), rim(b, p.top, p.height), rim(a, p.top, p.height), PAINT.leaf);
-      for (let k = 0; k < 12; k++) {
+      for (let k = 0; k < 12 * packedOn(s); k++) {
         const up = s.dice() * 0.9;
-        s.person(polar(a + s.dice() * 6, p.r0 + (p.r1 - p.r0) * up), p.height * up - 0.15);
+        s.person(polar(a + s.dice() * 6, p.r0 + (p.r1 - p.r0) * up), p.height * up - 0.15, true);
       }
     }
   },
@@ -134,15 +137,19 @@ const BOARDS = ["#1c2a42", "#ececE6", "#c43a32", "#1c2a42", "#e8be3c", "#2c6e48"
   colour(h.toLowerCase()),
 );
 
-/** The ground from its map: { faces, corners, capsules }, the way it lies when the bowling is from end 0. */
-export function buildScenery(map) {
+/** `packed`: how full the seats are; `parts`: a look's own builders for some kinds of part (given the usual one last);
+ * `more(scenery, map)` adds what only one look has. The ground from its map: { faces, corners, capsules }, the way it lies when the bowling is from end 0. */
+export function buildScenery(map, { packed = 1, parts = {}, more } = {}) {
   const s = new Scenery();
+  s.packed = packed;
+  s.own = parts.person ?? null;
   const wide = map.parts.some((p) => p.kind === "shore" || p.kind === "ridge") ? SHEET.horizon : SHEET.trees;
   // The turf, one sheet: the shader draws the mowing, the pitch and its lines on it, and any beach and sea.
   s.quad([-wide, 0, -wide], [wide, 0, -wide], [wide, 0, wide], [-wide, 0, wide], PAINT.turf);
   for (const p of map.parts) {
     const c = p.radius ? polar(p.bearing ?? 0, p.radius) : null;
-    PARTS[p.kind]?.(s, p, c, ((p.bearing ?? 0) + 180) % 360);
+    const usual = PARTS[p.kind];
+    (parts[p.kind] ?? usual)?.(s, p, c, ((p.bearing ?? 0) + 180) % 360, usual);
   }
   // The fence: one pale band all the way round but for the players' gate, or advertising boards.
   const { radius, height, style } = map.fence;
@@ -156,7 +163,8 @@ export function buildScenery(map) {
     s.quad(rim(a, radius, foot), rim(b, radius, foot), rim(b, radius, height), rim(a, radius, height), ...paint);
   });
   if (gate) for (const side of [-gap, gap]) s.post(polar(start + side, radius), 0.09, height + 0.25, 0.09, PAINT.paper);
-  return { faces: new Float32Array(s.faces), corners: s.faces.length / CORNER_FLOATS, capsules: s.capsules };
+  more?.(s, map);
+  return { faces: new Float32Array(s.faces), corners: s.faces.length / CORNER_FLOATS, capsules: s.capsules, seats: s.seats };
 }
 
 /** What the turf's sheet is told about a map: is it paved past the fence, and its beach { bearing, sand, sea } if any. */

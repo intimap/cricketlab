@@ -6,6 +6,11 @@ import { POSTER_LENS, cameraMatrix, closePinhole, lightMatrix, unit } from "./le
 import { MID_PITCH } from "../../sim/geometry.js";
 import * as inked from "./shaders.js";
 import * as y2k from "../y2k/y2k-shaders.js";
+import { Extras } from "../y2k/y2k-extras.js";
+import { PACKED, seatsIn } from "../y2k/y2k-crowd.js";
+import { addBoards } from "../y2k/y2k-signs.js";
+import { Models } from "../y2k/y2k-models.js";
+import { buildingsFor } from "../y2k/y2k-buildings.js";
 
 /**
  * The poster look's printer, on the graphics card. For the close view, whose camera stands still, the scenery is
@@ -69,6 +74,7 @@ class Poster {
     canvas.width = q.w;
     canvas.height = q.h;
     canvas.addEventListener("webglcontextlost", () => (this.lost = true));
+    this.extras = q.y2k ? new Extras(gl, q, map) : null;
     const shaders = q.y2k ? { ...inked, ...y2k } : inked;
     const make = (vs, fs) => program(gl, vs, fs);
     this.programs = {
@@ -79,19 +85,19 @@ class Poster {
       lay: make(FULLSCREEN, shaders.LAY_FRAGMENT),
       people: make(shaders.SOLID_VERTEX, shaders.PEOPLE_FRAGMENT),
       paper: make(FULLSCREEN, shaders.PAPER_FRAGMENT),
-      pull: make(FULLSCREEN, shaders.PULL_FRAGMENT),
+      pull: make(shaders.PULL_VERTEX ?? FULLSCREEN, shaders.PULL_FRAGMENT),
       marks: make(FULLSCREEN, shaders.MARKS_FRAGMENT),
     };
+    if (q.y2k) {
+      this.models = this.people.models = new Models(gl);
+      this.programs.models = make(shaders.MODEL_VERTEX, shaders.MODEL_FRAGMENT);
+      this.programs.modelsDepth = make(shaders.MODEL_VERTEX, shaders.DEPTH_FRAGMENT);
+    }
     this.empty = gl.createVertexArray();
-    const scenery = buildScenery(map);
+    this.raise(map);
     this.ground = groundOf(map);
     /** How far out the cutaway starts (m) for a camera above a stadium: just past the fence. */
     this.cutaway = map.parts.some((p) => p.kind === "bowl") ? map.fence.radius + 0.5 : 0;
-    this.faces = { vao: faceArray(gl, scenery.faces), corners: scenery.corners };
-    const { capsules } = scenery;
-    const still = capsules.data.subarray(0, capsules.count * CAPSULE_FLOATS);
-    this.still = { ...capsuleArray(gl, capsuleMesh(9, 2), still, gl.STATIC_DRAW), count: capsules.count };
-    this.stillPlain = { ...capsuleArray(gl, capsuleMesh(6, 1), still, gl.STATIC_DRAW), count: capsules.count };
     this.moving = capsuleArray(gl, capsuleMesh(q.round, q.rings, q.waists), this.people.data, gl.DYNAMIC_DRAW);
     // Rounder, for a camera close enough to see the corners.
     this.closeUp = q.close ? capsuleArray(gl, capsuleMesh(...q.close), null, 0, this.moving.buffer) : this.moving;
@@ -114,6 +120,27 @@ class Poster {
     this.programs.paper.use();
     this.programs.paper.f("size", q.w, q.h);
     this.fullscreen();
+  }
+
+  /** Build the ground's scenery. The Y2K look's buildings may still be on their way: then it's built again when they come. */
+  raise(map) {
+    const { gl, q } = this;
+    const parts = q.y2k ? buildingsFor(map) : {};
+    this.awaiting = parts ? null : map;
+    const scenery = buildScenery(map, q.y2k ? { packed: PACKED, parts: parts ?? {}, more: addBoards } : {});
+    this.faces = { vao: faceArray(gl, scenery.faces), corners: scenery.corners };
+    const { capsules } = scenery;
+    if (this.extras) this.extras.seats = seatsIn(map, capsules, scenery.seats);
+    const still = capsules.data.subarray(0, capsules.count * CAPSULE_FLOATS);
+    this.still = { ...capsuleArray(gl, capsuleMesh(9, 2), still, gl.STATIC_DRAW), count: capsules.count };
+    this.stillPlain = { ...capsuleArray(gl, capsuleMesh(6, 1), still, gl.STATIC_DRAW), count: capsules.count };
+  }
+
+  /** The buildings have come: put them up, and print every view afresh (into the same textures). */
+  rebuild() {
+    this.raise(this.awaiting);
+    this.groundKey = null;
+    this.sheets = new Map([...this.sheets.values()].map((s, i) => [`old ${i}`, s]));
   }
 
   /** Give the graphics card its memory back. */
@@ -216,6 +243,7 @@ class Poster {
       "roughness",
       new Float32Array(6).map((_, i) => rough[i]?.strength ?? 0),
     );
+    this.extras?.forScenery(p);
     p.f("cracks", view.cracks ? 1 : 0);
     p.f("covered", view.covered ? 1 : 0);
     const { shore, paved } = this.ground;
@@ -282,6 +310,7 @@ class Poster {
     gl.enable(gl.DEPTH_TEST);
     gl.depthMask(true);
     gl.depthFunc(gl.LEQUAL);
+    if (this.awaiting && buildingsFor(this.awaiting)) this.rebuild();
     // Nothing may be read from a map while it's being drawn.
     this.shadeGround(view);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.moving.buffer);
@@ -297,6 +326,11 @@ class Poster {
     depth.m("view", this.lightView);
     depth.f("turned", 1);
     this.drawCapsules(depth, this.moving, this.casting ?? people.count);
+    if (this.models?.send().length) {
+      this.programs.modelsDepth.use();
+      this.programs.modelsDepth.m("view", this.lightView);
+      this.models.draw(this.programs.modelsDepth);
+    }
     this.push = 0.02 + half * 0.0008;
   }
 
@@ -330,6 +364,13 @@ class Poster {
     people.f("hatch", this.q.w / 213);
     people.f("push", this.push);
     this.drawCapsules(people, view.near ? this.closeUp : this.moving, this.people.count);
+    if (!this.models?.runs?.length) return;
+    const { models } = this.programs;
+    models.use();
+    this.printing(models, view);
+    models.m("view", matrix);
+    models.f("push", this.push);
+    this.models.draw(models);
   }
 
   /** Leave the bottom rows alone: the scoreboard covers them (a replay has none). */
@@ -373,7 +414,7 @@ class Poster {
     gl.depthFunc(gl.LEQUAL);
     if (marks) this.layMarks(marks);
     this.printPeople(view, cameraMatrix(view.camera, -tilt));
-    return this.pull(view);
+    return this.pull({ ...view, tilt });
   }
 
   /**
@@ -414,8 +455,10 @@ class Poster {
     pull.f("size", q.w, q.h);
     pull.f("paper", ...view.inks.named.paper);
     pull.f("wet", view.wet ?? 0);
+    this.extras?.forPull(pull, view);
     this.fullscreen();
     gl.disable(gl.SCISSOR_TEST);
+    this.extras?.keep(view);
     return this.canvas;
   }
 }

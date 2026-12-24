@@ -2,6 +2,7 @@ import { STUMP_X, STUMP_HEIGHT } from "../ground-paint.js";
 import { BALL_RADIUS, PITCH_LENGTH } from "../../sim/geometry.js";
 import { PAINT, add, colour, mix } from "./solids.js";
 import { pixelsPerMetre } from "./lens.js";
+import { addStrikersBat } from "../y2k/y2k-wardrobe.js";
 
 /** The poster's bats, stumps and ball. */
 
@@ -12,8 +13,9 @@ const HANDLE = colour("#23303a");
 const middle = (a, b) => mix(a, b, 0.5);
 const apart = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
-/** The striker's bat from its faces (render/batter/bat-mesh.js), in the world; `glow` (0..1) reddens a power swing's. */
-export function addBat(out, bat, glow = 0) {
+/** The striker's bat from its faces (render/batter/bat-mesh.js), in the world; `glow` (0..1) reddens a power swing's, `plain`: far off, so never a model. */
+export function addBat(out, bat, glow = 0, trim = HANDLE, plain = false) {
+  if (!plain && out.models?.ready) return addStrikersBat(out.models, bat, trim, glow);
   const face = bat.faces.find((f) => f.kind === "face")?.points;
   const back = bat.faces.find((f) => f.kind === "back")?.points;
   if (face && back) {

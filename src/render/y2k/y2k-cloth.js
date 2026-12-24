@@ -29,6 +29,16 @@ float folds(int paint, vec2 round_, float z) {
   }
   return 0.0;
 }
+// A team shirt's own pattern: darker panels down the sides and a light stripe where they meet. Whites have none.
+vec3 panelled(vec3 c, float side, float edge) {
+  float dyed = smoothstep(0.18, 0.4, max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b)));
+  float soft = max(fwidth(side), 0.02);
+  // (Under a pale shirt a darker shade of it looks like mud: charcoal instead.)
+  float pale = smoothstep(0.45, 0.6, dot(c, vec3(0.3, 0.59, 0.11)));
+  c = mix(c, mix(c * vec3(0.42, 0.42, 0.5), vec3(0.13, 0.15, 0.19), pale), dyed * smoothstep(edge - soft, edge + soft, side));
+  float stripe = smoothstep(0.055 + soft, 0.055 - soft, abs(side - edge));
+  return mix(c, vec3(0.93), dyed * 0.85 * stripe);
+}
 float blob(vec2 p, vec2 at, vec2 size) { p = (p - at) / size; return 1.0 - smoothstep(0.55, 1.15, length(p)); }
 // A face on the front of the head: brows, eyes, mouth, and the hollows round them.
 vec3 faced(int paint, vec3 c) {
@@ -58,6 +68,8 @@ vec3 painted(int paint, vec3 own, inout vec3 n) {
   vec2 round_ = normalize(on.xy + 1e-5);
   float left = long_ - on.z;
   if (paint == PAINT_face || paint == PAINT_stubble || paint == PAINT_beard || paint == PAINT_moustache) return mix(own, faced(paint, own), 1.0 - smoothstep(0.008, 0.026, px));
+  if (paint == PAINT_hem || paint == PAINT_shirt) own = panelled(own, abs(round_.x), 0.86);
+  if (paint == PAINT_thigh || paint == PAINT_shin) own = panelled(own, abs(round_.x), 1.0);
   float h = folds(paint, round_, on.z) * shown;
   // Hollows are painted darker and ridges lighter, as well as catching the light.
   own *= 1.0 + 0.22 * h;

@@ -1,6 +1,7 @@
 import { drawAim, drawLandingMarks } from "./ground-marks.js";
 import { drawMatchBroadcast } from "../render/match-broadcast.js";
 import { WIDTH, HEIGHT, ctx, fillRect, underlaid } from "../engine/screen.js";
+import { skinned } from "../engine/print.js";
 import { BALL_RADIUS, PITCH_LENGTH, MID_PITCH } from "../sim/geometry.js";
 import { deliveryName, SPIN_EFFORT_NAMES } from "../sim/delivery.js";
 import { keeperSpot } from "../sim/field.js";
@@ -25,8 +26,10 @@ import { closeCast, nonStrikerAcross, ballPosition, ballPast, stumpsBroken } fro
 import { drawPoster } from "./poster-view.js";
 import { drawPosterField, labelCamera } from "./poster-field.js";
 import { drawPosterBoards } from "./poster-board.js";
+import { drawFlashes } from "./y2k-flashes.js";
+import { drawImpacts } from "./y2k-impacts.js";
 import { posterOn } from "./poster-press.js";
-import { POSTER_LENS } from "../render/poster/lens.js";
+import { POSTER_LENS, closePinhole } from "../render/poster/lens.js";
 import { HUD_Y, drawScoreBar, drawScoreBox, drawMiniMap, drawBanners } from "../render/hud.js";
 import { drawCallLine } from "../render/call-line.js";
 import { drawPracticeBar } from "../render/practice-bar.js";
@@ -47,7 +50,7 @@ import { drawBallRing } from "../render/ball-ring.js";
 import { wearing } from "../render/rig/cloth.js";
 import { bowlerSkeleton } from "../render/bowler/bowler-skeleton.js";
 import { drawBowlerRig } from "../render/bowler/bowler-draw.js";
-import { closeArt, drawCloseBoard } from "./venue-view.js";
+import { bowlingEnd, closeArt, drawCloseBoard } from "./venue-view.js";
 import { tiltPx, fillTiltSky } from "./close-tilt.js";
 import { runBarOf } from "./run-bar.js";
 import { drawRunBar } from "../render/run-bar.js";
@@ -266,6 +269,7 @@ function drawClose(scene) {
 function drawPosterWide(scene) {
   const camera = drawPosterField(scene);
   if (!scene.camera) drawPosterBoards(scene, camera);
+  if (skinned()) drawFlashes(scene, camera, bowlingEnd(scene) === 1);
   if (scene.phase === "fieldEdit") drawPlaceNames(scene);
   drawWideLabels(scene);
 }
@@ -279,7 +283,9 @@ function drawPosterClose(scene, tilt) {
     ctx.translate(0, tilt);
   }
   drawPosterBoards(scene);
+  if (skinned()) drawFlashes(scene, closePinhole(closeFromBowlerEnd()), bowlingEnd(scene) === 1);
   if (scene.phase !== "rain") {
+    if (skinned()) drawImpacts(scene, ballOnScreen);
     const ball = ballPosition(scene);
     if (ball && ball.z >= 0) {
       const { p, radius } = ballOnScreen(ball);
@@ -319,7 +325,8 @@ function drawCloseMap(scene) {
         { x: nonStrikerX, z: 19 },
       ];
   const ball = live && cur?.contactDone ? { x: live.ball.pos.x, z: live.ball.pos.z } : null;
-  drawMiniMap(MINI_MAP.left, MINI_MAP.top, fielders, runners, ball, keeper);
+  // (The Y2K look's speed gun stands taller.)
+  drawMiniMap(MINI_MAP.left, MINI_MAP.top - (skinned() ? 14 : 0), fielders, runners, ball, keeper);
 }
 
 /** The bowler from his rig (render/bowler/): projected at his pelvis, held to the striker's size near the camera. */

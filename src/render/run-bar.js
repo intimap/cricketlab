@@ -3,6 +3,8 @@ import { CREASE, PITCH_LENGTH, RUN_LENGTH } from "../sim/geometry.js";
 import { HUD_Y } from "./score-bar.js";
 import { drawText } from "../engine/text.js";
 import { TEXT, hint } from "./text-styles.js";
+import { skinned } from "../engine/print.js";
+import { drawY2kRuns } from "./y2k/y2k-meters.js";
 
 /**
  * The run bar: the pitch laid on its side just above the score bar while the ball's in play, the
@@ -26,12 +28,29 @@ const STUMPS = "#e6cf96";
 const IN = "#7be07b";
 const OUT = "#ff5a3c";
 
+/** Where the ends and the batters come on the bar (px), for the Y2K look's. */
+const placesOn = (bar, at) => ({
+  ends: [
+    { x: at(0), crease: at(CREASE), coming: bar.throwTo === 0 },
+    { x: at(PITCH_LENGTH), crease: at(PITCH_LENGTH - CREASE), coming: bar.throwTo === 1 },
+  ],
+  runners: bar.runners.map(({ progress, dir, down, kit }) => ({
+    x: at(CREASE + progress * RUN_LENGTH),
+    dir,
+    down,
+    out: progress > 0.001 && progress < 0.999,
+    shirt: kit.shirt,
+    cap: kit.cap,
+  })),
+});
+
 export function drawRunBar(bar, now = 0) {
   const { x, y, w, h } = RUN_BAR;
-  drawPanel(x, y, w, h, "rgba(10,28,18,0.88)", COLORS.gold2);
   const left = x + 12;
   const right = x + w - 12;
   const at = (z) => Math.round(left + ((z + 0.5) / (PITCH_LENGTH + 1)) * (right - left));
+  if (skinned()) return drawY2kRuns({ x, y, w, h, now, dive: bar.dive, queued: bar.queued, ...placesOn(bar, at) });
+  drawPanel(x, y, w, h, "rgba(10,28,18,0.88)", COLORS.gold2);
   const mid = y + Math.floor(h / 2);
   fillRect(at(-0.3), mid - 1, at(PITCH_LENGTH + 0.3) - at(-0.3), 3, PITCH);
   for (const z of [CREASE, PITCH_LENGTH - CREASE]) fillRect(at(z), mid - 5, 1, 11, CREASE_LINE);

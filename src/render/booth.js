@@ -6,6 +6,8 @@ import { HUD_Y } from "./hud.js";
 import { LOOKS } from "./commentator-looks.js";
 import { sentenceCase } from "./commentary-case.js";
 import { TEXT } from "./text-styles.js";
+import { skinned } from "../engine/print.js";
+import { callerBust, drawBust } from "./y2k/y2k-busts.js";
 import { drawPosterPortrait } from "./poster/poster-badges.js";
 
 const BOX_W = 252;
@@ -20,6 +22,7 @@ const LINE_CHARS = 32;
 
 /** A 40x40 head-and-shoulders portrait; mouth 0 = closed, 1 = half, 2 = open. */
 export function drawPortrait(id, x, y, mouth) {
+  if (skinned() && drawBust(callerBust(id), x, y, 40, mouth)) return;
   if (printed()) return drawPosterPortrait(id, x, y, mouth);
   const L = LOOKS[id];
   const r = (rx, ry, w, h, c) => fillRect(x + rx, y + ry, w, h, c);

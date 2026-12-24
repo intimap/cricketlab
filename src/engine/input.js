@@ -16,6 +16,7 @@ export const mouse = { x: 0, y: 0, down: false, pressed: false, released: false 
 export const keys = {
   down: (code) => held.has(code),
   pressed: (code) => pressedThisFrame.has(code),
+  any: () => pressedThisFrame.size > 0,
   typed: () => typedThisFrame,
 };
 

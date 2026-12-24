@@ -1,4 +1,4 @@
-import { inksFor } from "../poster/inks.js";
+import { INKS, inksFor } from "../poster/inks.js";
 
 /**
  * The Y2K look's colours, by the names the poster's inks go by (render/poster/inks.js), so the same scenery takes
@@ -26,12 +26,20 @@ const POTS = {
     hill: "#5c4454", hillShade: "#382c48", sea: "#54407c", glint: "#ffb070",
   },
   night: {
-    ...DAY, paper: "#a8b8d0", cool: "#2c3c60", grass: "#2f7a3c", stripe: "#286c34", turfShade: "#0c2c1c", leaf: "#1c4428", pine: "#081418",
-    brick: "#54364c", navy: "#0c1024", dark: "#060a1c", sky: "#02040f", rays: "#1a2c64", halo: "#6c84b8", sun: "#e8f0ff", cloud: "#1c2850",
-    far: "#14283c", farShade: "#0c1828", pitch: "#b4a070", pitchShade: "#3c3c44", worn: "#84745c", tint: "#f0f6ff", shade: "#040a24",
+    ...DAY, paper: "#a8b8d0", cool: "#2c3c60", grass: "#46743e", stripe: "#3b6636", turfShade: "#0c2c1c", leaf: "#1c4428", pine: "#081418",
+    brick: "#54364c", navy: "#0c1024", dark: "#060a1c", sky: "#050c30", rays: "#34509c", halo: "#6c84b8", sun: "#e8f0ff", cloud: "#2c3c74",
+    far: "#1a3450", farShade: "#0e1e34", pitch: "#b4a070", pitchShade: "#3c3c44", worn: "#84745c", tint: "#f0f6ff", shade: "#040a24",
     sea: "#0c2850", glint: "#5c88c4", sand: "#64686c", hill: "#14243c", hillShade: "#0a1428", stone: "#5c688c", stoneShade: "#1c2444", pave: "#3c485c",
   },
 }; // prettier-ignore
 
 /** As inksFor. Each ground has the colours of its own that it has in the poster look. */
-export const y2kInksFor = (time, weather, pitch, place) => inksFor(time, weather, pitch, place, POTS);
+export function y2kInksFor(time, weather, pitch, place) {
+  const inks = inksFor(time, weather, pitch, place, POTS, 0.4);
+  if (time !== "evening") return inks;
+  // A sunset goes up into violet, whatever colour the ground's own is at the horizon.
+  const { named } = inks;
+  named.sky = named.sky.map((v, i) => v * 0.25 + VIOLET[i] * 0.75);
+  return { ...inks, floats: new Float32Array(INKS.flatMap((k) => named[k])) };
+}
+const VIOLET = [0.16, 0.12, 0.42];

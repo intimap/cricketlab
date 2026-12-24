@@ -4,6 +4,8 @@ import { COMMENTATORS } from "../sim/commentators.js";
 import { LOOKS } from "./commentator-looks.js";
 import { sentenceCase } from "./commentary-case.js";
 import { TEXT } from "./text-styles.js";
+import { skinned } from "../engine/print.js";
+import { callerBust, drawBustHead } from "./y2k/y2k-busts.js";
 import { drawPosterHead } from "./poster/poster-badges.js";
 
 /**
@@ -32,6 +34,7 @@ export const shownOf = (call, now) =>
 /** A 10x10 head from the commentator's portrait colours; the mouth moves while he talks. */
 function drawHead(id, x, y, talking, now) {
   const open = talking && Math.sin(now * 31) + Math.sin(now * 19.7) > 0;
+  if (skinned() && drawBustHead(callerBust(id), x, y, HEAD, open ? 2 : 0)) return;
   if (printed()) return drawPosterHead(id, x, y, open);
   const L = LOOKS[id];
   const r = (rx, ry, w, h, c) => fillRect(x + rx, y + ry, w, h, c);

@@ -73,7 +73,10 @@ test("the striker is on the shared skeleton: every stroke, every build, the shar
           assert.ok(near(dist(s[`shoulder${side}`], s[`elbow${side}`]), body.upperArm, 1e-9), `${name} upper arm`);
           assert.ok(near(dist(s[`elbow${side}`], s[`hand${side}`]), body.forearm, 1e-9), `${name} forearm`);
         }
-        assert.ok(near(dist(s.hipL, s.hipR), body.hipHalf * 2, 1e-9) && near(dist(s.pelvis, s.neck), body.spine, 1e-9));
+        assert.ok(
+          near(dist(s.hipL, s.hipR), body.hipHalf * 2, 1e-9) &&
+            near(dist(s.pelvis, s.chest) + dist(s.chest, s.neck), body.spine, 1e-9),
+        );
       }
     }
   }

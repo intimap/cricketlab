@@ -1,7 +1,7 @@
 // The game draws into a fixed 640x360 offscreen canvas, which is scaled up
 // (pixelated) onto the visible canvas once per frame, or through the CRT pass (engine/crt.js).
 import { createCrt, crtEnabled, throughGlass } from "./crt.js";
-import { inkFor, overprint, printPanel, smoothEllipse, smoothLine, smoothPolygon, smoothRing } from "./print.js";
+import { inkFor, overprint, printPanel, smoothEllipse, smoothLine, smoothPolygon, smoothRing, skinBar } from "./print.js";
 
 export const WIDTH = 640;
 export const HEIGHT = 360;
@@ -169,6 +169,20 @@ export function layUnder(canvas) {
   ctx.restore();
 }
 
+/**
+ * `draw` onto the empty frame, moved down `dy` but not shaken, and hand the frame over: for a picture that wants
+ * those marks under what stands in it. Laying that picture (layUnder) wipes the frame clear again.
+ */
+export function drawUnderfoot(dy, draw) {
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, buffer.width, buffer.height);
+  ctx.setTransform(fine, 0, 0, fine, 0, dy * fine);
+  draw();
+  ctx.restore();
+  return buffer;
+}
+
 /** Is there a picture behind this frame? */
 export const underlaid = () => under !== null;
 
@@ -193,6 +207,9 @@ export function framePicture() {
   lay(joined.getContext("2d"), joined.width, joined.height);
   return joined;
 }
+
+/** The last frame shown, as it was before the CRT, until the next is presented. */
+export const lastPicture = () => (crtShowing() && joined ? joined : screen);
 
 /** Copy the frame buffer to the visible canvas (through the CRT, if it's on). */
 export function present() {
@@ -297,6 +314,11 @@ export function drawPanel(x, y, w, h, fill = COLORS.green, border = COLORS.gold)
   fillRect(x, y, w, h, border);
   fillRect(x + 1, y + 1, w - 2, h - 2, COLORS.black);
   fillRect(x + 2, y + 2, w - 4, h - 4, fill);
+}
+
+/** The bar behind the row that's picked. */
+export function drawChosen(x, y, w, h) {
+  if (!printed() || !skinBar(ctx, x, y, w, h)) fillRect(x, y, w, h, "#24563a");
 }
 
 /** Horizontal meter filled to `value` (0..1). */

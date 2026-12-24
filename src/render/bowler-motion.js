@@ -1,12 +1,13 @@
 import { clamp } from "../math.js";
 import { bowlingGeometry, armOf } from "../sim/bowling-side.js";
+import { RUN_ON } from "./rig/figure-life.js";
 import { bowlerAction, actionTimes, markZ } from "./bowler/bowler-action.js";
 
 /**
  * Where the bowler is and what he's doing through a ball: his action (render/bowler/) at the time from
  * release, on his run line for the chosen side. `rig` is what the close view draws him from; `pose` and
  * `phase` are the wide view's tiny figure (render/tiny-figures.js). A wicket's celebration and an appeal
- * are still the older figure's poses (rig null).
+ * are the shared figure's poses (rig null, render/rig/figure-life.js), eased into from his action (`from`).
  */
 export function bowlerPose(scene, side) {
   const cur = scene.cur;
@@ -23,25 +24,64 @@ export function bowlerPose(scene, side) {
   else tr = cur.t;
 
   const t = cur?.t ?? 0;
-  if (cur?.delivery && cur.done?.rec.wicket && scene.phase !== "flight")
-    return { x: lane.bodyX + 0.35 * arm, z: 16.5, pose: "celebrate", phase: 0, rig: null };
-  const res = cur?.play?.res;
-  if (cur?.delivery && res?.padHit && (res.lbw || res.lbwNote) && t > res.start.t && t < res.start.t + 1.6)
-    return { x: lane.bodyX + 0.35 * arm, z: 17.4, pose: "appeal", phase: 0, rig: null };
-
-  // His run line eases in from the side of his mark to the crease.
-  const k = clamp((tr + runupDur) / runupDur);
-  const line = tr >= times.takeoff ? lane.bodyX : lane.startX + (lane.bodyX - lane.startX) * k * k * (3 - 2 * k);
-  const action = bowlerAction(style, tr, runTime);
+  /** Where his action has him at `at` s from release, and the rig to draw it. */
+  const acting = (at) => {
+    // His run line eases in from the side of his mark to the crease.
+    const k = clamp((at + runupDur) / runupDur);
+    const line = at >= times.takeoff ? lane.bodyX : lane.startX + (lane.bodyX - lane.startX) * k * k * (3 - 2 * k);
+    const action = bowlerAction(style, at, runTime);
+    return { x: line - action.pelvis.x * arm, z: action.pelvis.z, rig: { action, line, style, arm } };
+  };
+  const breaking = breakingOut(scene, cur, acting, arm);
+  if (breaking) return breaking;
+  const now = acting(tr);
   return {
-    x: line - action.pelvis.x * arm,
-    z: action.pelvis.z,
+    x: now.x,
+    z: now.z,
     pose: legacyPose(tr, times, runupDur),
     phase: Math.max(0, tr + runupDur) * 3.2,
-    rig: { action, line, style, arm },
+    rig: now.rig,
     mark: markZ(style, runTime),
   };
 }
+
+/** How long (s) he takes to break out of his action, and how far (m) he runs on down and off the pitch with a wicket. */
+const BREAK = 0.22;
+const ON = { down: 3.4, off: 1.5 };
+
+/**
+ * Out of his action and into a celebration or an appeal, from wherever it had got him to: null if he's done
+ * neither. He stays where he appealed from until the ball's over, and celebrates from there if it's given.
+ */
+function breakingOut(scene, cur, acting, arm) {
+  if (!cur?.delivery) return null;
+  const { t } = cur;
+  const res = cur.play?.res;
+  const appealed = res?.padHit && (res.lbw || res.lbwNote) && t > res.start.t ? res.start.t : null;
+  const won = cur.done?.rec.wicket && scene.phase !== "flight" ? (cur.wonAt ?? t) : null;
+  if (appealed === null && won === null) return null;
+  const from = acting(appealed ?? won);
+  const wait = scene.phase === "return" ? scene.phaseT : 0;
+  if (won === null) {
+    // The ball's clock stops with the ball: over the umpire's decision and a review the shouting's done.
+    const over = { appeal: scene.phaseT, decision: 1.2 + scene.phaseT }[scene.phase] ?? (cur.onField === undefined ? 0 : 3);
+    const since = t - appealed + over + wait;
+    return { x: from.x, z: from.z, pose: "appeal", phase: since, rig: null, from: leaving(from.rig, since) };
+  }
+  const since = t - won + wait;
+  const k = clamp(since / RUN_ON);
+  const gone = k * (2 - k);
+  return {
+    x: from.x + ON.off * arm * gone,
+    z: from.z - ON.down * gone,
+    pose: "wicket",
+    phase: since,
+    rig: null,
+    from: appealed === null ? leaving(from.rig, since) : null,
+  };
+}
+
+const leaving = (rig, since) => (since < BREAK ? { rig, k: clamp(since / BREAK) } : null);
 
 /** The tiny figure's pose for the same moment. */
 function legacyPose(tr, times, runupDur) {

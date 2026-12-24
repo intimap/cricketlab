@@ -2,6 +2,7 @@ import { WIDTH, COLORS, drawPanel } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { drawWeatherIcon, ICON } from "./weather-icon.js";
 import { TEXT, hint } from "./text-styles.js";
+import { drawPanelTitle } from "./panel-title.js";
 
 const PANEL = { x: 150, y: 34, w: 340, h: 196 };
 
@@ -13,7 +14,7 @@ export function drawWeatherReport(report, now) {
   const { x, y, w, h } = PANEL;
   const mid = x + w / 2;
   drawPanel(x, y, w, h, "rgba(10,28,18,0.94)", COLORS.gold2);
-  drawText(report.title, mid, y + 8, { align: "center", ...TEXT.panelTitle });
+  drawPanelTitle(report.title, mid, y + 8);
   drawText(report.ground, mid, y + 26, { align: "center", ...TEXT.secondary });
   // The icon large on the left, the weather beside it.
   drawWeatherIcon(report.id, x + 22, y + 44, 3);

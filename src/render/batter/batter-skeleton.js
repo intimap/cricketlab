@@ -1,6 +1,7 @@
 import { add3, sub3, mul3, unit3, length3, mix3, withinReach3 } from "../rig/vec3.js";
-import { solveTwoBone3 } from "../rig/limbs.js";
-import { bodyFor, CHEST_SHARE } from "../rig/body.js";
+import { twoBone } from "../rig/limbs.js";
+import { bodyFor } from "../rig/body.js";
+import { batterShoulders, batterTrunk, clearOfBody, elbowWays, facingAt, frontSideAt } from "./batter-trunk.js";
 
 // Local rig units retain the pixel-art proportions. All joints have real depth;
 // divide by UNITS_PER_METRE when placing them in the match's metre-based world.
@@ -24,6 +25,7 @@ function sizesFor(build = "average") {
     neck: units(body.neck),
     hipHalf: units(body.hipHalf),
     shoulderHalf: units(body.shoulderHalf),
+    metre: units(body.k),
   };
   return sized[build];
 }
@@ -47,9 +49,9 @@ function targets(p) {
   const stride = -7 * p.step + 3 * p.back;
   const drop = p.drop ?? 0;
   const reach = p.reach ?? 0;
-  const pelvisX = 1 + p.lean * 0.5 + reach * 0.22;
+  const pelvisX = -1 + p.lean * 0.5 + reach * 0.22;
   const pelvisY = -47 + drop + stride * 0.5 + p.back;
-  const chestX = pelvisX + p.lean * 0.9 + reach * 0.18;
+  const chestX = pelvisX + 7 + p.lean * 0.9 + reach * 0.18;
   const chestY = pelvisY - 29 + Math.abs(p.lean) * 0.25;
   return {
     ...p,
@@ -64,12 +66,12 @@ function targets(p) {
     pelvisY,
     chestX,
     chestY,
-    headX: chestX + p.lean * 0.4 + 1 + reach * 0.15,
+    headX: chestX + p.lean * 0.4 + 3 + reach * 0.15,
     headY: chestY - 12,
     px: p.px,
     py: p.py + stride * 0.5,
-    hipTurn: 55,
-    shoulderTurn: 40,
+    hipTurn: 80,
+    shoulderTurn: 76,
     crouch: drop,
   };
 }
@@ -77,7 +79,8 @@ function targets(p) {
 function foot(p, name) {
   return {
     x: p[`${name}FootX`],
-    y: 3 + (p[`${name}Lift`] ?? 0),
+    // A raised heel lifts the ankle with it, so the toes stay on the turf.
+    y: 3 + Math.max(p[`${name}Lift`] ?? 0, (p[`${name}Heel`] ?? 0) * HEEL_ANKLE_RISE),
     z: p[`${name}FootZ`] ?? -(p[`${name}FootY`] + 3) / RIG_DEPTH_RISE,
   };
 }
@@ -86,19 +89,38 @@ function foot(p, name) {
 // camera choice never changes these canonical body positions.
 const lifted = (x, screenY, z) => ({ x, y: -screenY - z * RIG_DEPTH_RISE, z });
 
+/** How far apart along the pitch (rig units) his feet are in his stance, and how much further in a full stride. */
+const STANCE_WIDTH = 32;
+const FULL_STRIDE = 28;
+
+/** How far (rig units) his hands work in front of his chest, and how far back past it the backlift takes them. */
+const HANDS_AHEAD = 15;
+const HANDS_BACK = 9;
+
+/**
+ * How far up the pitch his hands are, where a pose doesn't say: in front of his chest whichever way it's turned,
+ * and drawn back towards the keeper as the bat goes up behind him.
+ */
+function handDepth(p, chest, angle) {
+  const turn = p.shoulderTurn * RAD;
+  const ahead = Math.cos(turn) * (HANDS_AHEAD - (p.px - chest.x) * Math.sin(turn));
+  return chest.z + ahead - HANDS_BACK * Math.max(0, Math.sin(angle));
+}
+
 function goalsFor(pose) {
   const p = targets(pose);
   const frontFoot = foot(p, "front");
   const backFoot = foot(p, "back");
-  const rootZ = p.pelvisZ ?? (frontFoot.z + backFoot.z) * 0.5;
-  const pelvis = lifted(p.pelvisX, p.pelvisY, rootZ);
-  const chest = lifted(p.chestX, p.chestY, p.chestZ ?? rootZ + (p.chestX - p.pelvisX) * 0.3);
-  const head = lifted(p.headX, p.headY, p.headZ ?? chest.z + (p.headX - p.chestX) * 0.3);
+  // His weight goes with his stride: hips a little, chest more, head most, out over the front knee (or back).
+  const press = Math.max(-1, Math.min(1, (frontFoot.z - backFoot.z - STANCE_WIDTH) / FULL_STRIDE));
+  const pelvis = lifted(p.pelvisX, p.pelvisY, p.pelvisZ ?? (frontFoot.z + backFoot.z) * 0.5 + 3 * press);
+  const chest = lifted(p.chestX, p.chestY, p.chestZ ?? pelvis.z + 1 + 7 * press);
+  const head = lifted(p.headX, p.headY, p.headZ ?? chest.z + 1.5 + 4 * press);
   const angle = p.angle * RAD;
   const plane = Math.max(0, Math.min(1, p.plane ?? 0.85));
   const azimuth = Math.atan2(plane, 1 - plane);
   const batDir = { x: Math.sin(angle) * Math.cos(azimuth), y: -Math.cos(angle), z: -Math.sin(angle) * Math.sin(azimuth) };
-  const handZ = p.handZ ?? rootZ - 20 - Math.sin(angle) * 4;
+  const handZ = p.handZ ?? handDepth(p, chest, angle);
   return {
     pelvis,
     chest,
@@ -157,10 +179,44 @@ function poseGoals(pose) {
   return blendGoals(current, poseGoals(pose.from), Math.max(0, Math.min(1, pose.fromK)));
 }
 
-function hipsAt(pelvis, angle, half) {
-  const offset = { x: Math.cos(angle) * half, y: 0, z: Math.sin(angle) * half };
+function hipsAt(pelvis, turn, half) {
+  const offset = mul3(frontSideAt(turn), half);
   return { backHip: sub3(pelvis, offset), frontHip: add3(pelvis, offset) };
 }
+
+/** Which way a knee bends: between the way his hips face and the way that boot points, and up a little. */
+function kneeWay(hipTurn, toeYaw) {
+  const toe = { x: Math.cos(toeYaw), y: 0, z: Math.sin(toeYaw) };
+  return add3(unit3(add3(facingAt(hipTurn), toe), toe), { x: 0, y: 0.3, z: 0 });
+}
+
+/** A wrist this near its own shoulder (rig units) is eased away, never closer than half as far: the elbow would whip round. */
+const ROOM = 14;
+
+/** From his top hand to the toe of the bat, and how near the turf the toe goes (rig units). */
+const BAT_LENGTH = 36;
+const TOE_FLOOR = 1;
+
+/** How near the turf (rig units) a knee goes: resting on it in a sweep, never through it. */
+const KNEE_FLOOR = 4;
+
+/** A leg, its knee swung up and round as far as it must be to stay out of the ground. */
+function legOf(hip, foot, thigh, shin, way) {
+  const at = (k) => limb(hip, foot, thigh, shin, add3(mul3(way, 1 - k), { x: 0, y: 1.2 * k, z: 0 }));
+  const straight = at(0);
+  if (straight.joint.y >= KNEE_FLOOR) return straight;
+  let [lo, hi] = [0, 1];
+  for (let i = 0; i < 14; i++) {
+    const k = (lo + hi) / 2;
+    if (at(k).joint.y < KNEE_FLOOR) lo = k;
+    else hi = k;
+  }
+  return at(hi);
+}
+
+/** A limb of two bones from `root` to `target`, bending `way` (a direction). */
+const limb = (root, target, upper, lower, way) =>
+  twoBone(root, target, upper, lower, add3(root, mul3(way, upper + lower)), 0.985);
 
 /**
  * Canonical XYZ skeleton. It is independent of the camera and never changes match physics. `pose.build`
@@ -184,44 +240,48 @@ export function solveBatterSkeleton(pose) {
   }
   const hips = hipsAt(pelvis, g.hipTurn, size.hipHalf);
   const shift = sub3(pelvis, originalPelvis);
-  const chest = add3(pelvis, mul3(unit3(sub3(g.chest, originalPelvis)), size.spine));
+  const trunk = batterTrunk(pelvis, unit3(sub3(g.chest, originalPelvis)), g.shoulderTurn, size);
+  const chest = trunk.neck;
   const head = add3(chest, mul3(unit3(sub3(g.head, g.chest)), size.neck));
-  const shoulderOffset = {
-    x: Math.cos(g.shoulderTurn) * size.shoulderHalf,
-    y: 0,
-    z: Math.sin(g.shoulderTurn) * size.shoulderHalf,
-  };
-  const backShoulder = sub3(chest, shoulderOffset);
-  const frontShoulder = add3(chest, shoulderOffset);
   const batDir = g.batDir;
   const grip = mul3(batDir, 4.5);
   let topHand = add3(g.topHand, shift);
   // Both wrists share one rigid grip. Constrain the grip as a whole to the
   // intersection of the two arms' reach spheres instead of separating hands.
+  const { front: frontShoulder, back: backShoulder } = batterShoulders(trunk, topHand, add3(topHand, grip), size);
   const armReach = (size.upperArm + size.forearm) * 0.98;
   const keepWristClear = (shoulder, wrist) => {
     const delta = sub3(wrist, shoulder);
-    return length3(delta) < 4 ? add3(shoulder, mul3(unit3(delta), 4)) : wrist;
+    const d = length3(delta);
+    return d < ROOM ? add3(shoulder, mul3(unit3(delta), ROOM / 2 + (d * d) / (2 * ROOM))) : wrist;
   };
+  topHand = keepWristClear(frontShoulder, topHand);
+  topHand = sub3(keepWristClear(backShoulder, add3(topHand, grip)), grip);
   for (let i = 0; i < 16; i++) {
     const previous = topHand;
-    topHand = keepWristClear(frontShoulder, topHand);
-    topHand = sub3(keepWristClear(backShoulder, add3(topHand, grip)), grip);
+    topHand = clearOfBody(trunk, pelvis, topHand);
+    topHand = sub3(clearOfBody(trunk, pelvis, add3(topHand, grip)), grip);
     topHand = withinReach3(frontShoulder, topHand, armReach);
     topHand = sub3(withinReach3(backShoulder, add3(topHand, grip), armReach), grip);
+    // The toe of the bat rests on the turf at the lowest.
+    const buried = TOE_FLOOR - (topHand.y + batDir.y * BAT_LENGTH);
+    if (buried > 0) topHand = add3(topHand, { x: 0, y: buried, z: 0 });
     if (length3(sub3(topHand, previous)) < 1e-8) break;
   }
   const bottomHand = add3(topHand, grip);
   const { thigh, shin, upperArm, forearm } = size;
-  const kneeHinge = { x: 1, y: 0.05 };
-  const frontLeg = solveTwoBone3(hips.frontHip, g.frontFoot, thigh, shin, kneeHinge);
-  const backLeg = solveTwoBone3(hips.backHip, g.backFoot, thigh, shin, kneeHinge);
-  const frontArm = solveTwoBone3(frontShoulder, topHand, upperArm, forearm, { x: 0.8, y: 0.6 });
-  const backArm = solveTwoBone3(backShoulder, bottomHand, upperArm, forearm, { x: 0.15, y: -0.8 });
+  const elbows = elbowWays(trunk, sub3(topHand, frontShoulder), sub3(bottomHand, backShoulder));
+  const frontLeg = legOf(hips.frontHip, g.frontFoot, thigh, shin, kneeWay(g.hipTurn, g.frontToeYaw));
+  const backLeg = legOf(hips.backHip, g.backFoot, thigh, shin, kneeWay(g.hipTurn, g.backToeYaw));
+  const frontArm = limb(frontShoulder, topHand, upperArm, forearm, elbows.front);
+  const backArm = limb(backShoulder, bottomHand, upperArm, forearm, elbows.back);
   return {
     pelvis,
+    mid: trunk.mid,
     chest,
     head,
+    chestUp: trunk.chestUp,
+    chestFacing: trunk.facing,
     ...hips,
     frontShoulder,
     backShoulder,
@@ -236,7 +296,7 @@ export function solveBatterSkeleton(pose) {
     frontWrist: topHand,
     backWrist: bottomHand,
     batShoulder: add3(topHand, mul3(batDir, 9)),
-    batToe: add3(topHand, mul3(batDir, 36)),
+    batToe: add3(topHand, mul3(batDir, BAT_LENGTH)),
     batDir,
     face: g.face,
     angle: g.angle,
@@ -286,10 +346,8 @@ export function batterJoints(skeleton, hand = "right") {
   const [ankleL, ankleR] = side(skeleton.frontFoot, skeleton.backFoot);
   const [elbowL, elbowR] = side(skeleton.frontElbow, skeleton.backElbow);
   const [handL, handR] = side(skeleton.topHand, skeleton.bottomHand);
-  // His spine is one piece (pelvis to the top of his chest, the shared skeleton's neck): its chest joint
-  // sits as far up it as the shared one does.
-  const chest = mix3(skeleton.pelvis, skeleton.chest, CHEST_SHARE);
-  const joints = { pelvis: skeleton.pelvis, chest, neck: skeleton.chest, head: skeleton.head };
+  // (His rig calls the top of his chest what the shared skeleton calls the neck.)
+  const joints = { pelvis: skeleton.pelvis, chest: skeleton.mid, neck: skeleton.chest, head: skeleton.head };
   Object.assign(joints, { hipL, hipR, shoulderL, shoulderR, kneeL, kneeR, ankleL, ankleR, elbowL, elbowR, handL, handR });
   // Heel, ball and toes from his boots (batter-surfaces.js), the fingers on along each forearm.
   const feet = { front: footPoints(skeleton, "front"), back: footPoints(skeleton, "back") };

@@ -197,3 +197,5 @@ export const CLUBS = Object.fromEntries(
 export const CLUB_IDS = Object.keys(CLUBS);
 /** A club's name without building it. */
 export const CLUB_NAMES = Object.fromEntries(CLUB_LIST.map(([id, name]) => [id, name]));
+/** Where a club's from, without its nickname: BOX HILL. */
+export const clubPlace = (id) => (CLUB_NAMES[id] ?? id).split(" ").slice(0, -1).join(" ") || id;

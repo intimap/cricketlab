@@ -2,6 +2,7 @@ import { drawLine, fillEllipse, fillPolygon } from "../../engine/screen.js";
 import { groundShadow } from "../kit.js";
 import { drawBat } from "./bat.js";
 import { drawBatterFigure } from "./batter-figure.js";
+import { UNITS_PER_METRE } from "./batter-skeleton.js";
 
 /**
  * The striker in the close view: his key poses, the projected 3D skeleton solved from a pose and the drawing
@@ -70,7 +71,7 @@ export function drawBatter(x, y, scale, pose, kit, number = 0, front = false, pa
   };
   const bat = {
     draw: () => drawBat({ bat: rig.bat }, poly, line, kit.grip, kit.batGlow ?? 0),
-    behind: rig.batBehind,
+    depth: rig.batDepth / UNITS_PER_METRE,
     points: rig.bat.faces.flatMap((face) => face.points.map(at)),
   };
   drawBatterFigure(rig.skeleton, { ...kit, number: front ? 0 : number }, { x, y, scale, mx, away: front ? -1 : 1 }, bat);

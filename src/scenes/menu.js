@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, COLORS, fillRect, drawPanel, printed } from "../engine/screen.js";
+import { drawChosen, WIDTH, HEIGHT, COLORS, drawPanel, printed } from "../engine/screen.js";
 import { drawText, wrapText } from "../engine/text.js";
 import { keys } from "../engine/input.js";
 import { sfx } from "../engine/audio.js";
@@ -16,7 +16,7 @@ import { drawDisplayText } from "../render/display-font.js";
 import { updatePractice, drawPractice } from "./menu-practice.js";
 import { endTime } from "./match-light.js";
 import { ASSISTS, ASSIST_NAMES, assistSetting } from "./assists.js";
-import { lookLabel, cycleLook, posterWanted } from "./look-setting.js";
+import { lookLabel, cycleLook, posterWanted, y2kWanted } from "./look-setting.js";
 import { drawBackdrop, drawTitleBand } from "./poster-cover.js";
 import { EFFECTS, EFFECT_NAMES, DEFAULT_EFFECTS } from "../render/lighting.js";
 import { CRT_PRESET_NAMES, crtPreset, cycleCrtPreset } from "../engine/crt-settings.js";
@@ -28,6 +28,8 @@ import { createSeason } from "../sim/season.js";
 import { hasSeason, loadSeason } from "./season-store.js";
 import { TEXT, hint } from "../render/text-styles.js";
 import { voiceLabel, toggleVoice, voiceBox, updateVoiceBox, onPhone } from "./voice-setting.js";
+import { menuMusic, toggleMenuMusic } from "./y2k-sounds.js";
+import { drawY2kPage } from "./y2k-pages.js";
 import { speechProgress } from "../engine/speech.js";
 import { drawVoiceBox } from "../render/voice-box.js";
 
@@ -133,6 +135,7 @@ export class Menu {
         ["screen", "SCREEN", CRT_PRESET_NAMES[crtPreset()]],
         ["controls", "CONTROLS", CONTROL_NAMES[controlsSetting()]],
         ["voice", "VOICE", voiceLabel()],
+        ...(y2kWanted() ? [["music", "MUSIC", menuMusic() ? "ON" : "OFF"]] : []),
         ["start", "", "START  >"],
         ["back", "", "<  BACK"],
       ];
@@ -208,12 +211,14 @@ export class Menu {
         // Choosing AUTO again lets it try full effects afresh.
         save("effectsAuto", "full");
         save("posterAuto", "full");
+        save("y2kAuto", "y2k");
       }
       if (key === "look") cycleLook();
       if (key === "screen") cycleCrtPreset(dir);
       if (this.page === "screen") stepScreenRow(key, dir);
       if (key === "controls") cycleControls(dir);
       if (key === "voice") toggleVoice();
+      if (key === "music") toggleMenuMusic();
       if (key === "classic") cfg.classic = cycle(CLASSIC_IDS, cfg.classic, dir);
     }
     const go = keys.pressed("Enter") || keys.pressed("Space");
@@ -223,6 +228,7 @@ export class Menu {
     if (this.page === "screen") return;
     if (go && key === "screen") return this.turn("screen", "crtPreset");
     if (go && key === "voice") return void toggleVoice();
+    if (go && key === "music") return toggleMenuMusic();
     if (!go) return;
     save("menu", cfg);
     sfx.click();
@@ -244,7 +250,35 @@ export class Menu {
     );
   }
 
+  /** What the picked row does, or what the choice so far means. */
+  get blurb() {
+    const { cfg } = this;
+    const key = this.rows[this.sel]?.[0];
+    if (this.page === "screen") return screenBlurb(key);
+    if (this.page === "setup") {
+      if (key === "screen") return hint(["LEFT/RIGHT", "PRESET"], ["ENTER", "ADJUST EACH PART"]);
+      if (key === "voice") return "HEAR THE COMMENTATORS AS WELL AS READ THEM: A ONE-OFF DOWNLOAD, KEPT BY THIS BROWSER.";
+      if (key === "music") return "DRUM AND BASS ON THESE PAGES. ITS VOLUME IS IN A MATCH'S AUDIO MIX.";
+      return PITCH_TYPES[cfg.pitch].blurb;
+    }
+    if (cfg.format !== "classic") return FORMATS[cfg.format].blurb;
+    return `${this.classic.blurb} YOU ${this.classic.human === "bat" ? "BAT" : "BOWL"}.`;
+  }
+
+  /** When this version was made (the last merge), for the foot of the page. */
+  get version() {
+    return `LAST VERSION ${versionDate(LAST_VERSION)}${BUILD_STAMP ? `   BUILD ${BUILD_STAMP}` : ""}`;
+  }
+
   draw() {
+    const what = this.practice ? "PRACTICE" : typeOf(this.cfg).name;
+    if (y2kWanted()) {
+      const { rows, blurb, version } = this;
+      this.sel = Math.min(this.sel, Math.max(0, rows.length - 1));
+      drawY2kPage(this, { rows, what, blurb, version, isButton: (key) => BUTTONS.has(key) });
+      if (voiceBox()) drawVoiceBox(voiceBox(), speechProgress(), onPhone(), this.t);
+      return;
+    }
     // The poster look's title page is the poster itself, with the choices low on the left; its other pages darken it.
     const cover = posterWanted() && this.page === "game";
     drawBackdrop(this.game, cover ? 0 : posterWanted() ? 0.66 : 0.55);
@@ -252,7 +286,6 @@ export class Menu {
     const bob = Math.round(Math.sin(this.t * 2) * 2);
     drawDisplayText("BITWICKET", WIDTH / 2, 12 + bob, { scale: 6, palette: "title", align: "center" });
     const cfg = this.cfg;
-    const what = this.practice ? "PRACTICE" : typeOf(cfg).name;
     const heading =
       {
         teams: this.practice ? "PRACTICE: WHO BATS, WHO BOWLS" : `${what}: CHOOSE THE TEAMS`,
@@ -260,9 +293,7 @@ export class Menu {
         screen: "SCREEN: THE CRT LOOK",
       }[this.page] ?? "";
     if (heading) drawText(heading, WIDTH / 2, 78, { align: "center", ...TEXT.body });
-    // At the foot of every page: when this version was made (the last merge).
-    const stamped = BUILD_STAMP ? `   BUILD ${BUILD_STAMP}` : "";
-    drawText(`LAST VERSION ${versionDate(LAST_VERSION)}${stamped}`, WIDTH / 2, 346, { align: "center", ...TEXT.secondary });
+    drawText(this.version, WIDTH / 2, 346, { align: "center", ...TEXT.secondary });
     if (this.page === "teams") return this.practice ? drawPractice(this) : drawTeams(this);
 
     const rows = this.rows;
@@ -275,19 +306,7 @@ export class Menu {
     const step = rows.length > 9 ? 11 : rows.length > 7 ? 12 : rows.length > 6 ? 14 : 16;
     const down = cover ? 96 : 0;
     const top = (rows.length > 9 ? 106 : 110) + down;
-    const selectedKey = rows[this.sel]?.[0];
-    const blurb =
-      this.page === "screen"
-        ? screenBlurb(selectedKey)
-        : this.page === "setup" && selectedKey === "screen"
-          ? hint(["LEFT/RIGHT", "PRESET"], ["ENTER", "ADJUST EACH PART"])
-          : this.page === "setup" && selectedKey === "voice"
-            ? "HEAR THE COMMENTATORS AS WELL AS READ THEM: A ONE-OFF DOWNLOAD, KEPT BY THIS BROWSER."
-            : this.page === "setup"
-              ? PITCH_TYPES[cfg.pitch].blurb
-              : cfg.format === "classic"
-                ? `${this.classic.blurb} YOU ${this.classic.human === "bat" ? "BAT" : "BOWL"}.`
-                : FORMATS[cfg.format].blurb;
+    const blurb = this.blurb;
     const lines = wrapText(blurb, setup ? 46 : cover ? 54 : 60);
     // The panel grows to keep the blurb inside it.
     const blurbY = top + rows.length * step + 3;
@@ -297,7 +316,7 @@ export class Menu {
       const selected = this.sel === i;
       // Set in type, a close row above would have its feet under the bar.
       const snug = step < 14 && printed() ? 1 : 0;
-      if (selected) fillRect(panel.x + 8, y - 4 + snug, panel.w - 16, step - 1, "#24563a");
+      if (selected) drawChosen(panel.x + 8, y - 4 + snug, panel.w - 16, step - 1);
       drawText(label, panel.x + 20, y, { ...TEXT.secondary });
       const color = selected ? COLORS.gold : COLORS.cream;
       // The SCREEN page's labels are longer (BRIGHTNESS).

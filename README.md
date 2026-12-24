@@ -38,7 +38,7 @@ To publish it, turn on GitHub Pages (Settings → Pages → Deploy from branch �
 | Batting       | Space to face up. **The arrows are your feet**: up is away from the camera (forward from behind the batter, back from behind the bowler), left and right as on screen. Push forward or back and he strides that way from then (strides take time: push late and he's caught part of the way); push forward twice quickly to go down the pitch; left or right takes him across towards the off side or away to leg while held, and he stays there. Held through the bowler's run-up, it's the trigger: he goes that way as the ball is let go. No push and he stays on the crease. **S** attack (a drive off the front foot, a cut, punch, pull or glance off the back), **A** defend, **W** loft, **D** improvise (a sweep; across to the off side, a reverse sweep; going back, the ramp). No button = leave. Hold **Shift** for power, or tap it to arm power for the ball (tap again to disarm); a power shot loads for 260 ms instead of 140, so play it earlier. Play late to go finer, early to go squarer. **↑** / **↓** after the shot to run or turn back; press the same way again while they're running to keep running (they turn and go again as they get in; turning back cancels it, and **+1** on the run bar shows each run asked for). When a batter is within 2 m of his crease, **DIVE!** flashes over the run bar: **Space** (gamepad A, or a tap on the picture) dives (the batter in danger, if both are close: the one the throw is going to), his bat grounding a metre sooner, but he's down for a second before he can run again |
 | Bowling       | Arrows set line and length (Shift = fine), number keys pick the delivery, **E** effort, **T** over/around the wicket, **F** field preset, **V** drag fielders with the mouse, **N** new ball (after 80 overs), **Enter** takes the keeper's suggested ball (shown under the setup panel). Space to run in, then Space on his last two footfalls before he leaps (the two notches on the meter: on the beat gives full pace and a tight line, off it slower and wilder; high effort tightens the beats and rewards them more) and Space at the delivery stride to release: early pitches it shorter, late fuller, very late is a no-ball. Holding ←/→ adds aftertouch only if the rhythm earned it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | Fielding      | While the ball is live (when bowling): **Space** as a catch arrives (well timed it helps, mistimed it hurts, no press leaves it to the fielder); **Z** / **X** call the throw to the keeper's or the bowler's end                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| Celebrations  | Space, Enter or tap the game to skip a boundary or wicket celebration. A wicket, six, drop or near run-out is then replayed from another angle (the close view from the other end in slow motion, then the wide camera on the ball): Space, Enter or a tap skips it. In the POSTER look the replay's camera is free: the arrows, or a drag, turn it round the play. The walk-outs (each side at the start of an innings, each new batter) skip the same way; WALK-OUTS in the pause menu sets them ON, BATTERS ONLY or OFF. LOOK (there, and on the menu) switches between PIXEL and POSTER                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Celebrations  | Space, Enter or tap the game to skip a boundary or wicket celebration. A wicket, six, drop or near run-out is then replayed from another angle (the close view from the other end in slow motion, then the wide camera on the ball): Space, Enter or a tap skips it. In the POSTER and Y2K looks the replay's camera is free: the arrows, or a drag, turn it round the play. The walk-outs (each side at the start of an innings, each new batter) skip the same way; WALK-OUTS in the pause menu sets them ON, BATTERS ONLY or OFF. LOOK (there, and on the menu) changes between PIXEL, POSTER and Y2K                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Between balls | **O** sim an over, **P** sim 5 overs, **V** view the field. In a Test: **L** sim to the next break (lunch, tea or stumps), and batting, **C** twice to declare                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | Assist        | **EASY**, **NORMAL** or **HARD** on the where-and-when page (or in the Esc menu). EASY widens the beats (a miss costs little) and the gold zone, keeps the landing spot up as you run in and picks the keeper's ball for you; batting, it moves your feet to the length for you (you choose the shot and time it), widens the timing window by a third, shows the ring's true path and marks where the ball will land. HARD narrows the beats and zone, hides the aim once you run in, narrows the batting window (0.8 times) and turns the ring off. On NORMAL and HARD the landing mark only shows as the ball pitches. Batting on EASY and NORMAL, half a second before the bowler lets go a beep sounds and the zone the ball will pitch in flashes across the pitch in its ring colour (purple yorker, green full, gold good length, red short), so you can set your feet for it; nothing pauses. Not on HARD. Scores show the easiest level the match was played at                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Test matches  | Five days of 90 overs, with lunch, tea and stumps. The box says when it's time to declare; after the first innings each, a lead of 200 lets the captain enforce the follow-on (arrows and Enter when it's yours, with the dressing room's advice shown)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
@@ -105,7 +105,8 @@ The light changes through the day. TIME on the menu is when play starts: a Test 
 (MIDDAY, then AFTERNOON after lunch and EVENING after tea; starting in the AFTERNOON it ends under floodlights),
 back to the start each morning. A game of 20 overs a side or more plays its first innings in the starting light
 and its chase in the next two. The nets, short games and Classic Matches keep the time chosen. Tests are played
-with a red ball (pink if the day goes on under lights), limited-overs games with a white one and coloured kit.
+with a red ball (pink if the day goes on under lights), limited-overs games with a white one and coloured kit
+(the visitors change if the shirts clash).
 
 ## Batting: your eye
 
@@ -169,6 +170,7 @@ src/
     font-glyphs.js    the text font's letters: bold serif capitals and figures, seven pixels tall, each its own width
     font-field.js     the field font: wide, thin capitals for words that pop up over the play
     print.js          the printed frame (the POSTER look): the inks the pixel colours turn into, smooth shapes, panels, paper grain
+    y2k-ui.js         the Y2K look's panels, and the colours the pixel look's turn into
     lettering.js      its typeface (assets/fonts/): loading, measuring and setting a line
     silhouette.js     cast shadows: a sprite's shape sheared onto the ground, all of a frame's in one layer
     bug-report.js     test builds: F1 freezes the frame and sends a note, a marked box and the game's state to the artifact database
@@ -179,6 +181,7 @@ src/
     gamepad.js        the browser's gamepads: stick and d-pad as arrows, buttons as each screen's keys
     audio.js          synthesised sound effects, stereo crowd and audio mix
     audio-synth.js    generic enveloped oscillator and noise voices, and a sharp click
+    music.js          plays a looping song from its notes, booked ahead on the audio clock
     storage.js        small settings kept in this browser
     speech.js         text to speech: the voice download (kept in Cache Storage), the worker, lines in priority order
     scores.js         high-score tables: the artifact's shared database, or this browser
@@ -305,7 +308,7 @@ src/
       inks.js           the four printings (times of day), and what weather, the pitch and the ground do to them
       place-inks.js     each ground's own colours by day, and its own sunset
       shaders.js        its shaders: two flat tones each, the sky, the paper grain
-      solids.js         capsules, faces and their paints
+      solids.js         capsules, faces and their paints; a player's melt into one skin (fuse)
       poster-figure.js  a player in solid shapes on the shared skeleton: build, headgear, hair, beard, pads
       poster-props.js   bats, stumps, the ball with its edge, its streak and where it pitched
       poster-ground.js  a ground's scenery from its map: the turf, fence, pavilion, stands, banks and lights
@@ -316,6 +319,16 @@ src/
       poster-flags.js   the teams' flags
       poster-badges.js  the commentators' faces and the weather icons
       scenery.js        what they're all built with: quads, blocks, terraces of people, points round the ground
+    y2k/              the Y2K look: the poster's scenery and players as an early-2000s console drew them
+      y2k-shaders.js    what differs from the poster's shaders: soft light and shadows, blurred textures, haze, a glow on what's bright
+      y2k-inks.js       its colours at each time of day
+      y2k-parts.js      what its pages are built from: metal headings, leaning buttons, meters, table stripes
+      y2k-menu.js       its lists of choices: the title page's buttons and the settings rows
+      y2k-teams.js      its team sheet, and the VS between two
+      y2k-season.js     its ladder, next match, results and leading players
+      y2k-card.js       its scorecard
+      wipes.js          its television graphics: the blades that wipe between pictures, the spinning logo before a replay
+      chrome-text.js    its big letters: leaning, polished metal, with a glow
     venue/            grounds built from a map of the ground, drawn through the game's cameras (Parklands, the City Bowl,
                       Bayside Oval and the teams' home grounds)
       venue-map.js      the map's format: its frame, bearings, the ends turning with the bowling, fingerprints, the players' gate
@@ -350,6 +363,7 @@ src/
       venue-sky.js      the sky behind a picture and the floodlights' glow over it
       venue-paint-over.js layers painted over the drawn ones: laid in before relighting, stale ones left out
     light.js          times of day: tint, sky glow, stand shadows, shadow length, and each one's HD-2D look
+    match-kits.js     what each side wears: the home side its own colours, the visitors their change kit if the shirts clash
     skins.js          skins as data: each team's kit beyond its colours, and player builds
     lighting.js       the HD-2D look: frame grading, dusk and night skies, dimmed scenery, floodlights, shadow direction
     sprites.js        the ball and its shadow; re-exports kit.js, batter/batter-rig.js and figures.js
@@ -367,9 +381,14 @@ src/
                         the pelvis drops to keep planted feet on the turf (plantedPelvis); the spine bends in two at the
                         chest, the neck and head stay up as he leans, shoulders ride up their collarbones (shoulderFor)
       extremities.js    beyond the wrists and ankles: the fingers, and each foot's heel, ball and toes (flat when planted)
-      figure-poses.js   fielders', keeper's, umpires' and runners' poses (stand, run, sprint, crouches, throw, dive, catch...)
+      figure-poses.js   fielders', keeper's, umpires' and runners' poses by name, put on the shared skeleton
       figure-moves.js   the standing pose and the moves with a phase (throw, dive, catch) as eased keyframes
+      figure-life.js    standing, crouching, the keeper coming up, appeals and celebrations, moving by the clock
+      figure-gait.js    walk, run and sprint, and each player's own way of running (by build, height and name)
+      figure-blend.js   easing one pose into the next, strides that never jump, the bowler out of his action
+      cloth.js          loose cloth: shirt tail, sleeves and trouser legs trailing the movement, in both looks
       figure-draw.js    any skeleton drawn in pixel style: the parts in depth order, the bat, the outline once he's big enough
+      figure-rings.js   the trunk's rings and the faces between them, eased into a smooth curve when he's drawn big
       figure-body.js    the trunk as shaded rings round the bending spine, legs and arms through the muscles' swell,
                         the seat and thigh tops as one shape (drawHips), mitten hands with a thumb, boots with a sole,
                         pads, collar, sleeve hems, knee creases; SHAPE holds the body's proportions
@@ -390,6 +409,7 @@ src/
       batter-figure.js  the striker on the shared figure drawing (render/rig/): his skeleton as the shared one, gloves
                         round the handle, his bat over him
       batter-poses.js   legacy stances, pose blending and whole-body reach
+      batter-trunk.js   his two-part spine, collarbones and the way his elbows bend, side-on to the bowler
       batter-skeleton.js  canonical XYZ joints, fixed-length 3D IK, planted feet and rigid hand grip; sized from render/rig/,
                         and named as the shared skeleton's joints in metres (batterJoints)
       batter-projection.js  either close-camera view of the same skeleton, limb depth order and bat faces
@@ -486,7 +506,7 @@ src/
     booth-beats.js    who says what when: the caller on the HUD line through each ball, the box's remarks around it
     commentary-level.js  the COMMENTARY setting: FULL, QUIET or CALLS ONLY
     walkout-level.js  the WALK-OUTS setting: ON, BATTERS ONLY or OFF
-    look-setting.js   the LOOK setting: PIXEL or POSTER
+    look-setting.js   the LOOK setting: PIXEL, POSTER or Y2K
     voice-setting.js  the VOICE setting (TEXT ONLY / VOICE AND TEXT), its download box's input, REMOVE VOICES
     commentary-voice.js  the commentary spoken: each voice's speaker, big calls cut in, calls next, chat in gaps
     bowling-side.js   per-bowler side selection and setup controls
@@ -501,8 +521,17 @@ src/
     poster-field.js   its wide view, and the replays' free camera
     poster-gate.js    its walk-outs, through the gate
     poster-cover.js   what's behind the menus: a poster of the chosen ground, printed once and kept (or the pixel painting)
+    ground-marks.js   what's marked on the pitch: the length cue, the landing spot and the aim, all under the players
+    y2k-cuts.js       when the Y2K look's wipes play: a new screen, a walk-out, a replay and back
+    y2k-title.js      what's behind them in the Y2K look: your opener playing strokes, live, as the camera swings round him
+    y2k-pages.js      the menu's pages laid out for the Y2K look (menu.js still holds the choices)
+    y2k-season.js     the season's pages in it
+    y2k-scores.js     the high scores in it
+    y2k-sounds.js     its menu blips, wipe whooshes, and when its music plays
+    y2k-song.js       the notes of its menu music
     poster-board.js   the live score on its grounds' scoreboards
     wide-cast.js      everyone on the ground, as data, for poster-field.js
+    figure-life.js    which waiting or celebrating pose each player's in, and his clock, for every view
     replay-cameras.js the free camera's shots in a POSTER replay, and turning it with the arrows or a drag
     match-wide.js     the wide view: the whole ground with everyone as small figures
     venue-view.js     a map-built ground in the match: the bowling end, each view's picture, the live scoreboard
@@ -521,7 +550,7 @@ src/
 netlify/
   functions/scores.mjs  the shared high-score service on Netlify (/api/scores)
   score-table.mjs       its tables: checks scores, keeps each table's best 200, safe against saves at once
-tools/                frame sheets (bowler-sheet.mjs, tools/sheets/figure-sheet.html for every figure pose, tools/sheets/batter-sheet.html for the striker's strokes, tools/sheets/text-sheet.html for every text style in groups, tools/sheets/kit-ramps.html for every kit's and skin's tones, ground-sheet.mjs for every view of a map-built ground, with tools/sheets/; ground-templates.mjs and fit-painted.mjs for painting over one), balance reports (sim-report.mjs; bowling-report.mjs for the player's bowling, batting-report.mjs for his batting, test-report.mjs for Tests, weather-report.mjs per weather), one-file build, art generators (tools/art/), the commentary voice listening test (tools/voice-test/, models fetched by fetch-voices.sh, the game's voice/ packed by pack-voice.py), tests (*.test.mjs), batter-snaps.mjs (animation jolts)
+tools/                frame sheets (bowler-sheet.mjs, tools/sheets/figure-sheet.html for every figure pose, tools/sheets/batter-sheet.html for the striker's strokes, tools/sheets/body-sheet.html for anyone in the poster's shapes from any side, tools/sheets/text-sheet.html for every text style in groups, tools/sheets/kit-ramps.html for every kit's and skin's tones, ground-sheet.mjs for every view of a map-built ground, with tools/sheets/; ground-templates.mjs and fit-painted.mjs for painting over one), balance reports (sim-report.mjs; bowling-report.mjs for the player's bowling, batting-report.mjs for his batting, test-report.mjs for Tests, weather-report.mjs per weather), one-file build, art generators (tools/art/), the commentary voice listening test (tools/voice-test/, models fetched by fetch-voices.sh, the game's voice/ packed by pack-voice.py), tests (*.test.mjs), batter-snaps.mjs (animation jolts)
 ```
 
 The rule of thumb: `sim/` knows nothing about the screen, `engine/` knows nothing about cricket, and
@@ -544,6 +573,9 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
 - **AI tactics:** `sim/ai.js`.
 - **Fielding and running:** `sim/ball-in-play.js`; the batters' running in `sim/running.js`; fielders' movement,
   choices, catching and throwing in `sim/fielder-motion.js`, `fielder-ai.js`, `fielder-catch.js` and `fielder-throw.js`.
+- **The Y2K look:** colours in `render/y2k/y2k-inks.js` (the ground and players) and `engine/y2k-ui.js` (panels and
+  words), its big letters in `render/y2k/chrome-text.js`, light, textures and haze in `render/y2k/y2k-shaders.js`,
+  its resolution in `render/poster/poster.js` (QUALITY `y2k`). Everything else is the POSTER look's.
 - **The POSTER look:** colours in `render/poster/inks.js` (a ground's own in `place-inks.js`), shapes in
   `poster-figure.js` and `poster-ground.js`, who's in it in `scenes/close-cast.js` and `wide-cast.js`, the replays'
   camera shots in `scenes/replay-cameras.js`. It covers every ground; a new kind of part in a map needs drawing in
@@ -572,7 +604,7 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   and angles); `render/bowler/bowler-action.js` turns it into a pose. Review it with `node tools/bowler-sheet.mjs <dir>`
   (with a local server running) and **G** for slow motion in a match.
 - **Fielder, keeper and umpire animation:** the poses and moves in `render/rig/figure-poses.js` and
-  `render/rig/figure-moves.js` (metres, [right, up, forward] for a figure facing the batter's end); which pose a
+  `render/rig/figure-moves.js`, those that run by the clock in `render/rig/figure-life.js`, running in `render/rig/figure-gait.js` (metres, [right, up, forward] for a figure facing the batter's end); which pose a
   fielder's state shows zoomed in is `closeMove` in `scenes/match-wide.js`. Review them on
   `tools/sheets/figure-sheet.html` (with a local server running; `?rows=THROW,DIVE&px=150`). How they're drawn (the
   shapes, kit and shading) is `render/rig/figure-body.js` and `figure-head.js`; each colour's tones are

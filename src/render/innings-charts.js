@@ -4,6 +4,7 @@ import { BOUNDARY, MID_PITCH, PITCH_LENGTH } from "../sim/geometry.js";
 import { chartBalls, wagonShots, sideSplit, insideRope } from "../sim/innings-charts.js";
 import { drawPitchMap } from "./pitch-map.js";
 import { TEXT } from "./text-styles.js";
+import { drawPanelTitle } from "./panel-title.js";
 
 /**
  * The scorecard's CHARTS page: the wagon wheel (where the runs went) and the pitch map (where the balls
@@ -73,7 +74,7 @@ function filterTitle(filter) {
 /** The CHARTS page in the scorecard's box (x, y, w, h), for one filter (sim/innings-charts.js chartFilters). */
 export function drawChartsPage(inn, x, y, w, h, title, filter) {
   drawPanel(x, y, w, h);
-  drawText(title, x + w / 2, y + 7, { align: "center", ...TEXT.panelTitle });
+  drawPanelTitle(title, x + w / 2, y + 7);
   drawText(`< ${filterTitle(filter)} >`, x + w / 2, y + 26, { align: "center", ...TEXT.value });
 
   const balls = chartBalls(inn, filter);

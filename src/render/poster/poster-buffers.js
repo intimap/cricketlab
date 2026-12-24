@@ -48,9 +48,12 @@ export function faceArray(gl, data) {
 export function capsuleArray(gl, mesh, data, usage) {
   const vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
-  fill(gl, mesh, gl.STATIC_DRAW);
+  fill(gl, mesh.corners, gl.STATIC_DRAW);
   attribute(gl, 7, 4, 4, 0);
   const buffer = fill(gl, data, usage);
-  for (let i = 0; i < 4; i++) attribute(gl, 3 + i, 4, CAPSULE_FLOATS, i * 4, 1);
-  return { vao, buffer, corners: mesh.length / 4 };
+  // Where it is, its colour and its way (3 to 6), then who it melts into (8).
+  [3, 4, 5, 6, 8].forEach((slot, i) => attribute(gl, slot, 4, CAPSULE_FLOATS, i * 4, 1));
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.index, gl.STATIC_DRAW);
+  return { vao, buffer, corners: mesh.index.length };
 }

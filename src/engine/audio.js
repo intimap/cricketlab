@@ -15,8 +15,10 @@ let cuesBus;
 let crowdBus;
 let crowdEffects;
 let voiceBus;
+let musicBus;
+let white;
 let crowdDuck;
-const levels = { effects: 0.8, crowd: 0.65, cues: 0.5, voice: 0.9 };
+const levels = { effects: 0.8, crowd: 0.65, cues: 0.5, voice: 0.9, music: 0.5 };
 const savedLevels = load("audioLevels", {});
 for (const name of Object.keys(levels)) {
   if (Number.isFinite(savedLevels?.[name])) levels[name] = Math.max(0, Math.min(1, savedLevels[name]));
@@ -67,6 +69,14 @@ export function unlockAudio() {
   voiceBus = ac.createGain();
   voiceBus.gain.value = levels.voice;
   voiceBus.connect(master);
+
+  musicBus = ac.createGain();
+  musicBus.gain.value = levels.music;
+  musicBus.connect(master);
+  // Two seconds of plain white noise, for the music's drums.
+  white = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+  const flat = white.getChannelData(0);
+  for (let i = 0; i < flat.length; i++) flat[i] = Math.random() * 2 - 1;
 
   // The crowd dips while a commentator speaks (playSpeech), through its own gain so the mix level stays put.
   crowdDuck = ac.createGain();
@@ -125,6 +135,7 @@ export function setAudioLevels(next) {
     ["crowd", crowdBus],
     ["cues", cuesBus],
     ["voice", voiceBus],
+    ["music", musicBus],
   ]) {
     holdGain(bus.gain, ac.currentTime);
     bus.gain.linearRampToValueAtTime(levels[name], ac.currentTime + 0.03);
@@ -188,6 +199,13 @@ export function playSpeech(samples, rate) {
   };
 }
 
+/** Where engine/music.js plays, or null before sound starts. */
+export const musicOut = () => (ac && ac.state === "running" ? { ac, bus: musicBus, white } : null);
+
+/** A look's own menu sound in place of the click, or null. */
+let click = null;
+export const setClick = (sound) => (click = sound);
+
 /** The audio clock, in seconds (0 before sound starts). */
 export const audioTime = () => ac?.currentTime ?? 0;
 
@@ -223,6 +241,7 @@ export const sfx = {
     noiseBurst(0.12, 1200, 0.7, 0.08);
   },
   click() {
+    if (click) return click();
     tone(900, 0.03, 0.15, "square");
   },
   /** The release cue: a short, clear beep. */

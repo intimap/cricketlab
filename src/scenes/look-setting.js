@@ -1,10 +1,11 @@
 import { load, save } from "../engine/storage.js";
 
 /**
- * The LOOK setting, from the menu and the pause menu: PIXEL (the painted pixel art) or POSTER (flat inks from
- * solid shapes, like a 1930s railway poster: render/poster/). Remembered in this browser.
+ * The LOOK setting, from the menu and the pause menu: PIXEL (the painted pixel art) POSTER (flat inks from
+ * solid shapes, like a 1930s railway poster: render/poster/) or Y2K (the same shapes as an early-2000s console
+ * drew them: render/y2k/). Remembered in this browser.
  */
-const LOOKS = ["PIXEL", "POSTER"];
+const LOOKS = ["PIXEL", "POSTER", "Y2K"];
 
 let look = LOOKS.includes(load("look", "PIXEL")) ? load("look", "PIXEL") : "PIXEL";
 
@@ -12,7 +13,9 @@ let look = LOOKS.includes(load("look", "PIXEL")) ? load("look", "PIXEL") : "PIXE
 let able = true;
 export const posterFailed = () => (able = false);
 
-export const posterWanted = () => look === "POSTER" && able;
+/** Is the world drawn from solid shapes (either look that isn't pixels)? */
+export const posterWanted = () => look !== "PIXEL" && able;
+export const y2kWanted = () => look === "Y2K" && able;
 /** For the menus. */
 export const lookLabel = () => look;
 

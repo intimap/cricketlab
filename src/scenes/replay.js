@@ -4,6 +4,7 @@ import { bowlingEnd } from "./venue-view.js";
 import { sidePart, sideWindow, sideBroken } from "./replay-side.js";
 import { toReturn } from "./walk-out.js";
 import { posterOn } from "./poster-press.js";
+import { replayHold } from "./y2k-cuts.js";
 import { follow, orbitCamera, replayShot, shotKey, turnCamera } from "./replay-cameras.js";
 
 /**
@@ -131,6 +132,8 @@ export function replayOrReturn(scene) {
     inn: innAsItWas(scene.inn, last),
     part: 0,
     at: parts[0][0],
+    // The Y2K look's logo is over it first.
+    hold: replayHold(),
     view: scene.view,
   };
   scene.setPhase("replay");
@@ -148,7 +151,9 @@ function innAsItWas(inn, cur) {
 export function updateReplay(scene, dt) {
   const r = scene.replay;
   const frame = frameAt(r);
-  r.at += dt * (frame?.view === "close" || r.parts[r.part][2] ? SLOW : 1);
+  const held = Math.min(dt, r.hold);
+  r.hold -= held;
+  r.at += (dt - held) * (frame?.view === "close" || r.parts[r.part][2] ? SLOW : 1);
   const free = posterOn(scene);
   const tapped = free ? turnCamera(r, dt) : mouse.pressed;
   const skip = scene.phaseT > SKIP_AFTER && (keys.pressed("Space") || keys.pressed("Enter") || tapped);

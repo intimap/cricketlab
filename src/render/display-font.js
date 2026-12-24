@@ -1,5 +1,7 @@
+import { skinned } from "../engine/print.js";
 import { ctx, fillRect, printed } from "../engine/screen.js";
 import { HEAVY, letteringReady, lineWidth, setLine, sizeForCaps } from "../engine/lettering.js";
+import { drawChrome } from "./y2k/chrome-text.js";
 import { GLYPHS, GLYPH_ROWS, SPACE_CELLS } from "./display-glyphs.js";
 
 /**
@@ -90,6 +92,7 @@ const posterWidth = (text, scale) => lineWidth(text.toUpperCase(), sizeForCaps(G
 
 /** The printed look's: from (left, top), as tall as the pixel font's. */
 function drawPosterText(words, left, top, scale, palette) {
+  if (skinned()) return drawChrome(ctx, words, left + scale, top + (GLYPH_ROWS + 1) * scale, GLYPH_ROWS * scale, palette);
   const color = POSTER_INKS[palette] ?? palette.top;
   const line = { size: sizeForCaps(GLYPH_ROWS * scale), weight: HEAVY };
   const x = left + scale;

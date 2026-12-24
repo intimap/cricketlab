@@ -179,11 +179,12 @@ test("the striker draws through every stroke, from either end, either hand, at g
     }
 });
 
-test("in his guard the striker shows his back from behind, his gloves round the handle", () => {
+test("in his guard the striker stands side-on, his front shoulder to the bowler, his gloves round the handle", () => {
   const sk = solveBatterSkeleton(sampleBatterMotion("straightDrive", BATTER_CLIPS.straightDrive.start));
   const f = batterFigure(sk);
-  // The camera behind him looks up the pitch (+z): his back is towards it.
-  assert.ok(f.facing.z > 0.3);
+  // Up the pitch is +z, and a right-hander's off side is -x here.
+  assert.ok(f.facing.x < -0.9 && Math.abs(f.facing.z) < 0.4);
+  assert.ok(f.shoulderL.z > f.shoulderR.z + 0.3 && f.hipL.z > f.hipR.z + 0.2);
   // Each glove's middle is on the handle, where his hand grips it.
   const U = 94 / 1.8;
   const grip = { x: -sk.topHand.x / U, y: sk.topHand.y / U, z: sk.topHand.z / U };

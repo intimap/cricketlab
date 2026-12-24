@@ -10,6 +10,7 @@ import { STRIKER_X } from "./batter-pose.js";
 import { ballPast, ballPosition, stumpsBroken } from "./close-cast.js";
 import { addStriker, bowling, standing, STREAK } from "./poster-people.js";
 import { pressFor, viewOf, watchPace } from "./poster-press.js";
+import { wearing } from "../render/rig/cloth.js";
 import { wideCast } from "./wide-cast.js";
 
 /** The whole ground in the poster look: the wide view, and the replays' free camera (scenes/replay-cameras.js). */
@@ -67,7 +68,7 @@ function addField(poster, scene, camera) {
   const live = scene.cur?.play?.live;
   const held = live?.ball.held ?? -1;
   let hand = null;
-  for (const one of wideCast(scene)) {
+  for (const [i, one] of wideCast(scene).entries()) {
     const from = people.count;
     const at = one.role === "striker" ? { x: STRIKER_X * w, z: CREASE } : one;
     const holding = one.idx !== undefined && one.idx === held;
@@ -85,7 +86,8 @@ function addField(poster, scene, camera) {
     if (one.rig || holding) hand = joints.fingersR;
     addFigure(people, {
       joints,
-      kit: one.kit,
+      // (A fielder with the ball in play has his own: scenes/figure-life.js.)
+      kit: one.kit.worn ? one.kit : wearing(one.kit, `cast${i}`, scene.now),
       umpire: one.umpire,
       keeper: one.keeper,
       batter: one.bat,

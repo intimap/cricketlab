@@ -1,11 +1,11 @@
 import { CIRCLE } from "../venue/venue-field.js";
 import { INKS } from "./inks.js";
-import { PAINT } from "./solids.js";
+import { CAPSULE_TEXELS, PAINT, SHAPES_ACROSS } from "./solids.js";
 
 /** The poster's shaders. Every surface is printed flat: one ink in the light, another in the shade. */
 
 const define = (prefix, names) => names.map(([name, i]) => `#define ${prefix}_${name} ${i}`).join("\n");
-const COMMON = `
+export const COMMON = `
 ${define("INK", [...new Map(INKS.map((name, i) => [name, i]).reverse())])}
 ${define("PAINT", Object.entries(PAINT))}
 uniform vec3 inks[${INKS.length}];
@@ -17,8 +17,24 @@ float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * 
 export const SOLID_VERTEX = `
 layout(location = 0) in vec3 at; layout(location = 1) in vec3 faces; layout(location = 2) in vec4 faceInk;
 layout(location = 3) in vec4 endA; layout(location = 4) in vec4 endB; layout(location = 5) in vec4 capInk; layout(location = 6) in vec4 wide;
-layout(location = 7) in vec4 corner;
-uniform mat4 view; uniform int kind; uniform float turned;
+layout(location = 7) in vec4 corner; layout(location = 8) in vec4 fused;
+uniform mat4 view; uniform int kind; uniform float turned; uniform int melting; uniform highp sampler2D shapes; uniform vec3 eye;
+vec4 part(int i, int k) { int at = i * ${CAPSULE_TEXELS} + k; return texelFetch(shapes, ivec2(at % ${SHAPES_ACROSS}, at / ${SHAPES_ACROSS}), 0); }
+// How far p is from the capsule i's surface (w), and the way out of it.
+vec4 from(int i, vec3 p) {
+  vec4 a = part(i, 0), b = part(i, 1), w = part(i, 3);
+  vec3 along = b.xyz - a.xyz; float ll = max(dot(along, along), 1e-8);
+  vec3 side = w.xyz - along * dot(w.xyz, along) / ll;
+  float s = length(side); side = s > 1e-3 ? side / s : vec3(0);
+  float k = clamp(dot(p - a.xyz, along) / ll, 0.0, 1.0);
+  vec3 q = p - a.xyz - along * k;
+  q -= side * dot(q, side) * (1.0 - 1.0 / w.w);
+  float d = length(q);
+  vec3 n = d > 1e-5 ? q / d : vec3(0, 1, 0);
+  n -= side * dot(n, side) * (1.0 - 1.0 / w.w);
+  float g = max(length(n), 0.3);
+  return vec4(n / g, (d - mix(a.w, b.w, k)) / g);
+}
 out vec3 world; out vec3 normal; flat out vec4 ink;
 void main() {
   if (kind == 0) { world = at; normal = faces; ink = faceInk; }
@@ -29,18 +45,38 @@ void main() {
     if (dot(side, side) < 1e-3) side = abs(axis.x) < 0.8 ? cross(axis, vec3(1, 0, 0)) : cross(axis, vec3(0, 0, 1));
     side = normalize(side);
     vec3 deep = cross(side, axis);
-    float far = step(0.0, corner.x);
-    vec3 out_ = side * corner.y * wide.w + deep * corner.z + axis * corner.w;
+    float far = corner.x * 0.5 + 0.5;
+    // A hem is cut off nearly square: at the far end (2), or the near one (1).
+    float blunt = (fused.w == 2.0 && corner.x > 0.99) || (fused.w == 1.0 && corner.x < -0.99) ? 0.2 : 1.0;
+    vec3 out_ = side * corner.y * wide.w + deep * corner.z + axis * corner.w * blunt;
     world = mix(endA.xyz, endB.xyz, far) + out_ * mix(endA.w, endB.w, far);
     normal = side * corner.y / wide.w + deep * corner.z + axis * corner.w;
     ink = capInk;
+    // Parts of one garment or limb melt into each other: every corner goes out to the skin they'd share, in two
+    // steps (one overshoots where shapes lie deep in each other, though it does for a shadow). A hem keeps its cut end, so it takes one.
+    int first = int(fused.x + 0.5), last = first + int(fused.y + 0.5);
+    for (int step_ = 0; step_ < (blunt < 1.0 ? 1 : melting) && last > first; step_++) {
+      vec3 n = vec3(0); float all_ = 0.0;
+      for (int i = first; i < last; i++) {
+        vec4 o = i == gl_InstanceID && step_ == 0 ? vec4(normalize(normal), 0.0) : from(i, world);
+        float e = exp(clamp(-o.w / fused.z, -40.0, 40.0));
+        n += o.xyz * e; all_ += e;
+      }
+      if (step_ == 0 && all_ < 1.001) break;
+      normal = normalize(n + 1e-6); world += normal * fused.z * log(all_);
+    }
   }
   world = vec3(world.x * turned, world.y, 10.06 + (world.z - 10.06) * turned);
   normal.xz *= turned;
   gl_Position = view * vec4(world, 1.0);
+  // The body of a shirt (1 or 3) counts as a little nearer than it is, so the seat of his trousers never shows through it.
+  if (kind == 1 && (fused.w == 1.0 || fused.w == 3.0)) {
+    vec4 nearer = view * vec4(world + normalize(eye - world) * 0.045, 1.0);
+    gl_Position.z = nearer.z / nearer.w * gl_Position.w;
+  }
 }`;
 
-const PRINT = `
+export const PRINT = `
 uniform vec3 light; uniform float soft, lampsLit, farFrom;
 // What a surface looks like in the light (x) and out of it.
 void tones(int paint, vec3 own, vec3 at, out vec3 lit, out vec3 shaded) {
@@ -68,7 +104,7 @@ void tones(int paint, vec3 own, vec3 at, out vec3 lit, out vec3 shaded) {
 }`;
 
 /** Shadows: the players' map, close round the play, and the whole ground's (stands, trees, floodlights). */
-const SHADE = `
+export const SHADE = `
 uniform highp sampler2DShadow shadows, ground; uniform mat4 lightView, groundView; uniform vec3 eye;
 bool inLight(highp sampler2DShadow map, mat4 view, vec3 at) {
   vec3 q = (view * vec4(at, 1.0)).xyz * 0.5 + 0.5;
@@ -79,7 +115,7 @@ bool inLight(highp sampler2DShadow map, mat4 view, vec3 at) {
 vec3 facing(vec3 n) { n = normalize(n); return dot(n, eye - world) < 0.0 ? -n : n; }`;
 
 /** What a point is in the light and out of it, turf and all: `turf` is true on the ground. */
-const SURFACE = `
+export const SURFACE = `
 #define CIRCLE ${CIRCLE.toFixed(2)}
 uniform vec4 rough[6]; uniform float roughness[6]; uniform float cracks, covered;
 // A painted line at distance d from its middle, w either side: never thinner than the picture can show.
@@ -302,6 +338,11 @@ void main() {
   if (wet > 0.0) c = mix(c, paper, rain(uv * vec2(640.0, 360.0), wet));
   colour = vec4(c, 1.0);
 }`;
+
+/** Marks drawn flat on the ground (poster.js layMarks). */
+export const MARKS_FRAGMENT = `
+in vec2 uv; out vec4 colour; uniform sampler2D src;
+void main() { colour = texture(src, uv); }`;
 
 /** Nothing but depth, for the shadow map. */
 export const DEPTH_FRAGMENT = `void main() {}`;

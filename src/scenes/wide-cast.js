@@ -10,6 +10,7 @@ import { activeWicketSide } from "./bowling-side.js";
 import { STRIKER_X } from "./batter-pose.js";
 import { LEFT_CREASE } from "./match-striker.js";
 import { nonStrikerDepth, bowlerState, runnerSpot, walkInShare } from "./match-positions.js";
+import { celebrating, flowing, idling, keeping, runnerStrides, stridesOf } from "./figure-life.js";
 import { fieldJog } from "./team-walk-out.js";
 
 /**
@@ -41,8 +42,11 @@ export function wideCast(scene) {
   const cast = [];
   /** Someone at a world spot, facing the ball (or the striker waiting for it) unless he says otherwise. */
   const add = (at, one) => cast.push({ way: { x: watched.x - at.x, z: watched.z - at.z }, ...at, ...one });
-  add({ x: geometry.umpireX, z: PITCH_LENGTH + 2.4 }, { kit: white, pose: "stand", umpire: true });
-  add({ x: -26 * w, z: 1 }, { kit: white, pose: "stand", umpire: true });
+  add(
+    { x: geometry.umpireX, z: PITCH_LENGTH + 2.4 },
+    { kit: white, pose: "stand", umpire: true, phase: scene.now, rest: "front" },
+  );
+  add({ x: -26 * w, z: 1 }, { kit: white, pose: "stand", umpire: true, phase: scene.now + 4, rest: "front" });
 
   if (inPlay) {
     for (const f of live.fielders) add(world(f.pos), fielding(scene, f, live, w));
@@ -57,22 +61,28 @@ export function wideCast(scene) {
     const way = { x: Math.sin(j.heading), z: Math.cos(j.heading) };
     add({ x: j.x, z: j.z }, { ...one, rig: null, pose: "run", phase: scene.now * 2.2 + i * 0.37, way });
   };
-  place(world(keeperSpot(scene.spinner)), 0, { kit: plain(scene.kitBowl), pose: "keeper", keeper: true });
+  place(world(keeperSpot(scene.spinner)), 0, { kit: plain(scene.kitBowl), keeper: true, ...keeping(scene) });
   const bowler = bowlerState(scene);
-  const { pose, phase, rig } = bowler;
-  place({ x: bowler.x, z: bowler.z }, 1, { kit: playerKit(scene.kitBowl, inn.bowler?.p), pose, phase, rig });
+  place({ x: bowler.x, z: bowler.z }, 1, {
+    kit: playerKit(scene.kitBowl, inn.bowler?.p),
+    pose: bowler.pose,
+    phase: bowler.phase,
+    rig: bowler.rig,
+    from: bowler.from,
+  });
   const walk = walkInShare(scene);
   inn.placements.forEach((spot, i) =>
     place(world(walkInSpot(spot.pos, walk)), i + 2, {
       kit: plain(scene.kitBowl),
       pose: walk <= 0 ? "stand" : walk < 1 ? "walk" : "ready",
-      phase: scene.now * 1.1 + i * 0.37,
+      ...idling(scene, i),
+      ...(walk > 0 && walk < 1 ? { phase: scene.now * 1.1 + i * 0.37 } : {}),
     }),
   );
   if (!jog) {
     cast.push({ role: "striker" });
     const partner = playerKit(scene.kitBat, inn.bat[inn.nonStriker]?.p);
-    add({ x: geometry.nonStrikerX, z: nonStrikerDepth(scene) }, { kit: partner, pose: "stand", bat: true });
+    add({ x: geometry.nonStrikerX, z: nonStrikerDepth(scene) }, { kit: partner, pose: "stand", phase: scene.now + 6, bat: true });
   }
   return cast;
 }
@@ -82,11 +92,15 @@ const plain = (kit) => ({ hair: "#3b2a1e", height: 1.82, ...kit });
 
 /** What a fielder's doing with the ball in play: running, diving to one side, throwing, taking it. */
 function fielding(scene, f, live, w) {
+  return flowing(scene, f, fielderNow(scene, f, live, w));
+}
+
+function fielderNow(scene, f, live, w) {
   const doing = fielderPose(f, live.t, scene.phase);
   const since = live.t - f.stateAt;
   const one = { kit: playerKit(scene.kitBowl, f.player), keeper: f.role === "keeper", idx: f.idx };
   if (doing === "run") {
-    const phase = scene.now * (1.8 + 0.06 * (f.curSpeed ?? 0)) + f.idx * 0.37;
+    const phase = stridesOf(scene, f, one.kit);
     const way = f.heading == null ? undefined : { x: Math.sin(f.heading) * w, z: Math.cos(f.heading) };
     return { ...one, pose: f.curSpeed > FLAT_OUT ? "sprint" : "run", phase, ...(way ? { way } : {}) };
   }
@@ -105,8 +119,9 @@ function fielding(scene, f, live, w) {
   }
   if ((f.state === "hold" || f.state === "celebrate") && since < GATHER_TIME)
     return { ...one, pose: "catch", phase: since / GATHER_TIME };
-  if (doing === "celebrate") return { ...one, pose: "celebrate", phase: scene.now * 1.2 + f.idx * 0.2 };
-  return { ...one, pose: doing === "idle" ? "stand" : one.keeper ? "keeper" : "ready" };
+  if (doing === "celebrate") return { ...one, ...celebrating(scene, f, since) };
+  if (one.keeper && doing !== "idle") return { ...one, ...keeping(scene) };
+  return { ...one, ...idling(scene, f.idx), pose: doing === "idle" ? "stand" : "ready" };
 }
 
 /** A batter with the ball in play: still at the crease, running, diving in, or on his way off. */
@@ -115,7 +130,7 @@ function batting(scene, i, r, live, standX, world, add) {
   const out = cur.done?.rec.wicket?.batter === r.bat;
   if (i === 0 && r.progress <= LEFT_CREASE && !out) return add({ x: 0, z: 0 }, { role: "striker" });
   const kit = playerKit(scene.kitBat, inn.bat[r.bat]?.p);
-  const one = { kit, bat: true, phase: scene.now * 3.5 + i };
+  const one = { kit, bat: true, phase: runnerStrides(scene, i, kit) };
   if (out && scene.walkOff) {
     // Off towards the pavilion.
     const from = scene.walkOff;
@@ -128,5 +143,5 @@ function batting(scene, i, r, live, standX, world, add) {
   const along = (r.target ?? r.from) === 1 ? 1 : -1;
   if (down) return add(at, { ...one, pose: "dive", way: { x: along * 0.7, z: along } });
   if (r.target !== null && live.t >= (r.startAt ?? 0)) return add(at, { ...one, pose: "run", way: { x: 0, z: along } });
-  add(at, { ...one, pose: "stand" });
+  add(at, { ...one, pose: "stand", phase: scene.now + 6 * i });
 }

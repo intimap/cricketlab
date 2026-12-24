@@ -2,6 +2,7 @@ import { layUnder } from "../engine/screen.js";
 import { figureJoints } from "../render/figures.js";
 import { pinhole } from "../render/poster/lens.js";
 import { addFigure } from "../render/poster/poster-figure.js";
+import { wearing } from "../render/rig/cloth.js";
 import { MID_PITCH } from "../sim/geometry.js";
 import { standing } from "./poster-people.js";
 import { pressFor, viewOf, watchPace } from "./poster-press.js";
@@ -20,11 +21,17 @@ export function drawPosterGate(scene, cam, walkers) {
   const { people } = poster;
   people.clear();
   poster.casting = null;
-  for (const w of walkers) {
+  for (const [i, w] of walkers.entries()) {
     const at = inWorld(w);
     // The figures count facing from the camera of the striker's end (render/figures.js).
     const joints = standing(figureJoints(w, (w.heading + 180) % 360), at.x, at.z);
-    addFigure(people, { joints, kit: w.kit, batter: true, bat: joints.bat, headwear: w.headwear ?? "helmet" });
+    addFigure(people, {
+      joints,
+      kit: wearing(w.kit, `gate${i}`, scene.now),
+      batter: true,
+      bat: joints.bat,
+      headwear: w.headwear ?? "helmet",
+    });
   }
   const { forward, right, fx, cx, cy } = cam;
   const middle = walkers.reduce((sum, w) => ({ x: sum.x + w.x / walkers.length, z: sum.z + w.z / walkers.length }), {

@@ -6,6 +6,9 @@ import { MID_PITCH, BOUNDARY, distFromCentre } from "../sim/geometry.js";
 import { viewFacing } from "./camera.js";
 import { drawDisplayText, displaySize, displayHas, bannerPalette } from "./display-font.js";
 import { TEXT, skipHint } from "./text-styles.js";
+import { drawPanelTitle } from "./panel-title.js";
+import { skinned } from "../engine/print.js";
+import { drawY2kCard } from "./y2k/y2k-card.js";
 
 /** The announcements' size in the display font (px a cell): letters as tall as the captions' were. */
 const ANNOUNCE_SCALE = 3;
@@ -96,8 +99,9 @@ export function drawBanners(banners, now) {
 
 /** Full scorecard panel: batting card, bowling figures and conditions. */
 export function drawScorecard(inn, x, y, w, h, title) {
+  if (skinned()) return drawY2kCard(inn, x, y, w, h, title);
   drawPanel(x, y, w, h);
-  drawText(title, x + w / 2, y + 7, { align: "center", ...TEXT.panelTitle });
+  drawPanelTitle(title, x + w / 2, y + 7);
   let row = y + 26;
   const dec = inn.declared ? " DEC" : "";
   drawText(

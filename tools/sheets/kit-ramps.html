@@ -18,7 +18,8 @@
     <canvas id="sheet"></canvas>
     <script type="module">
       // Every team's kit colours and every skin tone as the figures' four tones (render/rig/figure-ramps.js):
-      // lit, as it is, shade, deep. Each team row ends with a fielder in its coloured kit and one in whites.
+      // lit, as it is, shade, deep. Each team row ends with a fielder in its coloured kit,
+      // one in its change kit and one in whites. ?clubs shows the season's clubs instead.
       // ?light=overcast shows them in overcast light.
       import { drawInto } from "../../src/engine/screen.js";
       import { drawText } from "../../src/engine/text.js";
@@ -26,13 +27,14 @@
       import { ramp, setRampLight } from "../../src/render/rig/figure-ramps.js";
       import { teamKit } from "../../src/render/skins.js";
       import { SKIN } from "../../src/sim/teams.js";
+      import { CLUBS } from "../../src/sim/season-clubs.js";
       import { TEAMS } from "../../src/sim/team-list.js";
 
       const params = new URLSearchParams(location.search);
       if (params.get("light") === "overcast") setRampLight({ contrast: 0.7 });
       const SW = 9;
       const ROW = 64;
-      const teams = Object.values(TEAMS).map((make) => make());
+      const teams = Object.values(params.has("clubs") ? CLUBS : TEAMS).map((make) => make());
       const sheet = document.getElementById("sheet");
       sheet.width = 640;
       sheet.height = ROW * (teams.length + 1) + 8;
@@ -69,6 +71,8 @@
             if (c) swatches(x, yy + 9, c);
           });
           const kit = { ...odi, skin: "#c99068", hair: "#1c1714", number: 0, height: 1.82 };
+          const change = { ...teamKit(team, "change"), skin: "#c99068", hair: "#1c1714", height: 1.82 };
+          drawFigure(515, y + ROW - 8, 56, { kit: change, pose: "stand", phase: 0, headwear: "cap" });
           drawFigure(470, y + ROW - 8, 56, { kit, pose: "stand", phase: 0, headwear: "cap" });
           drawFigure(560, y + ROW - 8, 56, {
             kit: { ...whites, skin: "#efc3a0", hair: "#5a3d26", height: 1.82 },

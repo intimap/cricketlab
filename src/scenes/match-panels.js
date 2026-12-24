@@ -3,7 +3,7 @@ import { selectedWicketSide } from "./bowling-side.js";
 import { drawSetupPanel } from "../render/bowling-setup.js";
 import { drawBatterMeters, meterAnchors } from "../render/batter-meters.js";
 import { WEAKNESS_NAMES } from "../sim/scouting.js";
-import { WIDTH, COLORS, fillRect, drawPanel, drawBar } from "../engine/screen.js";
+import { drawChosen, WIDTH, COLORS, fillRect, drawPanel, drawBar } from "../engine/screen.js";
 import { drawText, wrapText } from "../engine/text.js";
 import { clamp } from "../math.js";
 import { CREASE } from "../sim/geometry.js";
@@ -28,6 +28,7 @@ import { drawOverSummary } from "../render/over-summary.js";
 import { swingGauge } from "./bat-stick.js";
 import { drawSwingGauge } from "../render/swing-gauge.js";
 import { TEXT, hint } from "../render/text-styles.js";
+import { drawPanelTitle } from "../render/panel-title.js";
 
 /** Where the swing gauge sits: to the left of the striker, clear of his swing and the timing meter. */
 const GAUGE_AT = { x: 232, y: 200 };
@@ -106,11 +107,11 @@ export function drawPanels(scene) {
   if (scene.phase === "chooseBowler") {
     drawPanel(150, 60, 340, 40 + inn.bowl.length * 22);
     const title = inn.midOver ? `FINISH OVER ${inn.overNo + 1}` : `OVER ${inn.overNo + 1}: YOUR BOWLER`;
-    drawText(title, WIDTH / 2, 65, { align: "center", ...TEXT.panelTitle });
+    drawPanelTitle(title, WIDTH / 2, 65);
     inn.bowl.forEach((b, i) => {
       const y = 84 + i * 22;
       const available = inn.canBowl(i);
-      if (i === scene.selBowler) fillRect(156, y - 3, 328, 20, "#24563a");
+      if (i === scene.selBowler) drawChosen(156, y - 3, 328, 20);
       drawText(`${i + 1}. ${b.p.name.toUpperCase()}`, 162, y, { color: available ? COLORS.cream : COLORS.grey });
       drawText(`${styleName(b.p.bowl)}  ${inn.bowlerOvers(b)}-${b.maidens}-${b.runs}-${b.wkts}`, 162, y + 9, {
         ...TEXT.secondary,
@@ -134,7 +135,7 @@ export function drawPanels(scene) {
 
   if (scene.phase === "simSummary") {
     drawPanel(70, 40, 500, 250);
-    drawText("SIMULATION", WIDTH / 2, 48, { align: "center", ...TEXT.panelTitle });
+    drawPanelTitle("SIMULATION", WIDTH / 2, 48);
     const lines = scene.simLines.slice(-18);
     if (!lines.length) drawText("QUIET PASSAGE OF PLAY. NOTHING TO REPORT.", 82, 74, { ...TEXT.body });
     lines.forEach((line, i) =>

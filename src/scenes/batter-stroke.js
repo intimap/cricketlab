@@ -30,7 +30,7 @@ export function attemptedStroke(cur) {
   if (type !== "leave" && !PLAYED.has(type)) return null;
   if (type !== "leave" && contact?.kind === "middle") {
     const realised = clipForShot(type, contact.shotName);
-    if (realised) return realised;
+    if (realised) return standingUp(realised, contact.at?.y);
   }
   const at = contact?.at ?? crossingAtZ(cur.delivery.samples, feet.stride === "back" ? CONTACT_Z_BACK : CONTACT_Z_FRONT);
   const line = at?.x ?? cur.lineAtBat;
@@ -41,8 +41,15 @@ export function attemptedStroke(cur) {
   const variant = cur.shot?.variant ?? null;
   const bearing = shotBearing(type, shotLine, height, back, variant);
   const spinner = cur.delivery.speed < SPIN_PACE;
-  return clipForShot(type, strokeName({ type, bearing, height, back, feet, variant, pitchZ, spinner, line: shotLine }));
+  return standingUp(
+    clipForShot(type, strokeName({ type, bearing, height, back, feet, variant, pitchZ, spinner, line: shotLine })),
+    height,
+  );
 }
+
+/** Higher than this (m), a ball can't be blocked over a bent front knee: he stands up to it, as he would back. */
+const TOO_HIGH = 0.95;
+const standingUp = (name, height = 0) => (name === "forwardDefence" && height > TOO_HIGH ? "backFootDefence" : name);
 
 /**
  * Clip and existing scene clock for an attack, held block or leave. No shot is disclosed before

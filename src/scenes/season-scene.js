@@ -1,11 +1,11 @@
-import { WIDTH, HEIGHT, COLORS, fillRect, drawPanel, printed } from "../engine/screen.js";
+import { drawChosen, WIDTH, HEIGHT, COLORS, fillRect, drawPanel, printed } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { keys } from "../engine/input.js";
 import { sfx } from "../engine/audio.js";
 import { MENU_PAD } from "../engine/gamepad.js";
 import { drawDisplayText } from "../render/display-font.js";
 import { drawBackdrop } from "./poster-cover.js";
-import { CLUB_NAMES } from "../sim/season-clubs.js";
+import { CLUB_NAMES, clubPlace } from "../sim/season-clubs.js";
 import {
   ladder,
   leaders,
@@ -17,9 +17,13 @@ import {
   recordResult,
   currentFixtures,
   FINALISTS,
+  lastRound,
 } from "../sim/season.js";
+import { y2kWanted } from "./look-setting.js";
+import { drawY2kSeason } from "./y2k-season.js";
 import { saveSeason } from "./season-store.js";
 import { TEXT, hint } from "../render/text-styles.js";
+import { drawPanelTitle } from "../render/panel-title.js";
 
 /**
  * The season's own screen, between matches: the ladder, the round and the player's next match (play it, or
@@ -28,7 +32,7 @@ import { TEXT, hint } from "../render/text-styles.js";
  */
 
 const name = (club) => CLUB_NAMES[club] ?? club;
-const short = (club) => name(club).split(" ").slice(0, -1).join(" ") || club;
+const short = clubPlace;
 
 export class SeasonScene {
   touchMode = "menu";
@@ -110,6 +114,7 @@ export class SeasonScene {
 
   draw() {
     drawBackdrop(this.game, 0.7);
+    if (y2kWanted()) return drawY2kSeason(this);
     drawDisplayText("SEASON", WIDTH / 2, 8, { scale: 4, palette: "title", align: "center" });
     if (this.page === "results") return this.drawResults();
     if (this.page === "stats") return this.drawStats();
@@ -122,14 +127,14 @@ export class SeasonScene {
     drawPanel(x, y, 300, 186, "#0d2318");
     const title =
       s.round === 0 ? "THE LADDER" : s.round <= s.rounds.length ? `LADDER AFTER ${roundName(s, s.round - 1)}` : "FINAL LADDER";
-    drawText(title, x + 150, y + 5, { align: "center", ...TEXT.panelTitle });
+    drawPanelTitle(title, x + 150, y + 5);
     const cols = { club: x + 26, p: x + 188, w: x + 210, l: x + 232, pts: x + 258, nrr: x + 292 };
     const head = y + 24;
     for (const [k, label] of Object.entries({ p: "P", w: "W", l: "L", pts: "PTS", nrr: "NRR" }))
       drawText(label, cols[k], head, { align: "right", ...TEXT.header });
     ladder(s).forEach((r, i) => {
       const ry = head + 14 + i * 18;
-      if (r.club === s.club) fillRect(x + 6, ry - 4, 288, 16, "#24563a");
+      if (r.club === s.club) drawChosen(x + 6, ry - 4, 288, 16);
       if (i === FINALISTS - 1) fillRect(x + 8, ry + 13, 284, 1, "#2c6b45");
       const color = r.club === s.club ? COLORS.gold : COLORS.cream;
       drawText(String(i + 1), x + 16, ry, { align: "right", ...TEXT.secondary });
@@ -173,7 +178,7 @@ export class SeasonScene {
     this.buttons.forEach(([, label], i) => {
       const by = top + i * 18;
       const selected = i === this.sel;
-      if (selected) fillRect(x + 20, by - 4, 240, 15, "#24563a");
+      if (selected) drawChosen(x + 20, by - 4, 240, 15);
       drawText(label, x + 140, by, { align: "center", color: selected ? COLORS.gold : COLORS.cream });
     });
     drawText(hint(["ARROWS", "CHOOSE"], ["ENTER", "PICK"], ["ESC", "MENU"]), WIDTH / 2, 262, { align: "center", ...TEXT.hint });
@@ -182,8 +187,7 @@ export class SeasonScene {
   /** The last round played: each match, its scores and its best players. */
   drawResults() {
     const s = this.season;
-    const all = [...s.rounds, ...s.finals];
-    const last = [...all].reverse().find((round) => round.every((f) => s.results[f.id]));
+    const last = lastRound(s);
     drawPanel(20, 62, 600, 200, "#0d2318");
     if (!last) {
       drawText("NO RESULTS YET", WIDTH / 2, 150, { align: "center", ...TEXT.secondary });

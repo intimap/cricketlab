@@ -2,6 +2,7 @@ import { WIDTH, COLORS, drawPanel } from "../engine/screen.js";
 import { drawText, wrapText } from "../engine/text.js";
 import { drawPitchMap, pitchDotColour } from "./pitch-map.js";
 import { TEXT, hint } from "./text-styles.js";
+import { drawPanelTitle } from "./panel-title.js";
 
 /**
  * The end-of-over summary while the player bowls: the over ball by ball, where each pitched, and one line on
@@ -14,7 +15,7 @@ export function drawOverSummary(summary, now) {
   const x = (WIDTH - w) / 2 + 40;
   const y = 40;
   drawPanel(x, y, w, h, "rgba(10,28,18,0.94)", COLORS.gold2);
-  drawText(summary.title, x + 12, y + 6, { ...TEXT.panelTitle });
+  drawPanelTitle(summary.title, x + 12, y + 6, { align: "left" });
   drawText(summary.tally, x + 12, y + 24, { ...TEXT.body });
   // The balls in order, coloured as on the map.
   summary.dots.forEach((d, i) => {

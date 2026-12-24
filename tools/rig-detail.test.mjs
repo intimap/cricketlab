@@ -45,8 +45,8 @@ test("bent over, he keeps his head up: the neck and head take back the lean", ()
 test("a shoulder rides up its collarbone as its arm goes overhead, the collarbone keeping its length", () => {
   const body = bodyFor();
   const stand = figureSkeleton("stand", 0, body);
-  const appeal = figureSkeleton("appeal", 0, body);
-  const finger = figureSkeleton("outFinger", 0, body);
+  const appeal = figureSkeleton("appeal", 0.3, body);
+  const finger = figureSkeleton("outFinger", 1, body);
   const lift = (s, side) => s[`shoulder${side}`].y - s.neck.y;
   assert.ok(lift(appeal, "L") > lift(stand, "L") + 0.025, "the appealing arm's shoulder up");
   assert.ok(lift(finger, "R") > lift(finger, "L") + 0.025, "the umpire's finger shoulder up, the other down");

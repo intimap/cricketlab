@@ -12,6 +12,8 @@ import { PARKLANDS_MAP } from "../src/render/venue/parklands-map.js";
 import { GROUNDS, GROUND_CHOICES } from "../src/render/grounds.js";
 import { tvPinhole, tvWideCamera } from "../src/render/venue/venue-cameras.js";
 import { GATE_GAP, gateOf } from "../src/render/venue/venue-map.js";
+import { y2kInksFor } from "../src/render/y2k/y2k-inks.js";
+import { y2kColour } from "../src/engine/y2k-ui.js";
 import { inkFor } from "../src/engine/print.js";
 import { COLORS } from "../src/engine/screen.js";
 import { TEAMS, TEAM_IDS } from "../src/sim/team-list.js";
@@ -25,6 +27,17 @@ function printed(fromBowler, p) {
   const at = (row) => m[row] * p.x + m[4 + row] * p.y + m[8 + row] * p.z + m[12 + row];
   return { x: 320 + (320 * at(0)) / at(3), y: 180 - (180 * at(1)) / at(3) };
 }
+
+test("the Y2K look has a colour for every ink at every time of day, and for each of the game's own greens and golds", () => {
+  for (const time of ["midday", "afternoon", "evening", "night"]) {
+    const { floats } = y2kInksFor(time, "overcast", "green");
+    assert.equal(floats.length, INKS.length * 3);
+    assert.ok(floats.every((v) => v >= 0 && v <= 1));
+  }
+  for (const name of ["green", "cream", "gold", "gold2", "red", "grey", "dim", "blue", "mint"])
+    assert.notEqual(y2kColour(COLORS[name]), COLORS[name], name);
+  assert.equal(y2kColour("#123456"), "#123456");
+});
 
 test("the poster draws the pitch exactly where the game's markers go", () => {
   try {
@@ -197,4 +210,24 @@ test("every team has a poster flag of its own", () => {
     assert.ok(said.length > 12, id);
   }
   assert.equal(drawn.size, TEAM_IDS.length);
+});
+
+test("a player's shapes only melt into shapes of his own, and stay clear when he's far off", () => {
+  const kit = { shirt: "#2456a8", pants: "#1c3a78", skin: "#c98f66", hair: "#3b2a1e", cap: "#c23b2e", height: 1.82 };
+  const joints = figureJoints({ kit, pose: "run", phase: 0.3 }, 0);
+  const fused = (plain) => {
+    const out = new Capsules(200);
+    // Someone else first, so his own don't start the list.
+    for (const one of [{ umpire: true }, { plain }]) addFigure(out, { joints, kit, headwear: "cap", ...one });
+    const lines = [];
+    for (let i = 0; i < out.count; i++) lines.push([i, ...out.data.subarray(i * CAPSULE_FLOATS + 16, (i + 1) * CAPSULE_FLOATS)]);
+    return { lines, count: out.count };
+  };
+  const { lines, count } = fused(false);
+  const melted = lines.filter(([, , n]) => n > 0);
+  assert.ok(melted.length > 30, `${melted.length} shapes melt`);
+  for (const [i, from, n, over] of melted) {
+    assert.ok(from <= i && i < from + n && from + n <= count && over > 0, `shape ${i} melts into ${from} to ${from + n}`);
+  }
+  assert.ok(fused(true).lines.filter(([, , n]) => n > 0).length < melted.length);
 });

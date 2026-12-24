@@ -80,7 +80,7 @@ export function drawPanels(scene) {
     drawOverSummary({ title, tally, dots, line: review.line, facing: scene.screenTurn }, scene.now);
   }
 
-  if (scene.phase === "runup" && scene.human === "bowl" && scene.cur && scene.cur.tRun < 0.6) {
+  if (scene.phase === "runup" && scene.human === "bowl" && !scene.lesson && scene.cur && scene.cur.tRun < 0.6) {
     drawText(
       hint(["SPACE", "HIS LAST TWO STRIDES, THEN THE DELIVERY STRIDE"], ["HOLD LEFT/RIGHT", "AFTERTOUCH", "HOLD LEFT/RIGHT"]),
       WIDTH / 2,
@@ -95,7 +95,12 @@ export function drawPanels(scene) {
   const gauge = swingGauge(scene);
   if (gauge) drawSwingGauge(GAUGE_AT.x, GAUGE_AT.y, gauge);
   // Release meter: the marker runs towards the delivery stride; hit the gold zone.
-  if (scene.human === "bowl" && scene.cur && (scene.phase === "runup" || (scene.phase === "flight" && scene.phaseT < 0.9))) {
+  if (
+    scene.human === "bowl" &&
+    !scene.fed &&
+    scene.cur &&
+    (scene.phase === "runup" || (scene.phase === "flight" && scene.phaseT < 0.9))
+  ) {
     drawReleaseMeter(scene);
   }
 

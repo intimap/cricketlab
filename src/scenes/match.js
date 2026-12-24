@@ -246,6 +246,11 @@ export class MatchScene {
     }
   }
 
+  /** Out of the match, from the pause menu. */
+  quit() {
+    this.game.toMenu();
+  }
+
   draw() {
     drawTimed(this, () => drawMatch(this));
   }

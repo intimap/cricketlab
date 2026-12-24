@@ -95,8 +95,9 @@ export function updateFlight(scene, dt) {
       if (keys.pressed("KeyZ")) act(scene, { type: "throwCall", end: 0 });
       if (keys.pressed("KeyX")) act(scene, { type: "throwCall", end: 1 });
     }
-    // Nets: no fielders to wait for, so the ball is done soon after it reaches the bat.
-    if (scene.nets && !live.dead && cur.contactDone && live.t - cur.play.res.start.t > NETS_PLAY_TIME) {
+    // Nets: no fielders to wait for, so the ball is done soon after it reaches the bat (but not in a running or
+    // fielding lesson: scenes/lesson-scene.js).
+    if (scene.nets && !scene.playsOut && !live.dead && cur.contactDone && live.t - cur.play.res.start.t > NETS_PLAY_TIME) {
       live.dead = true;
       live.deadAt = live.t;
     }

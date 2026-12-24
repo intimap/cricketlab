@@ -10,6 +10,10 @@ const typedThisFrame = [];
 const keyListeners = new Set();
 const CAPTURED_KEYS = new Set(["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Tab"]);
 
+/** When a real key last went down (ms, performance.now()): not a pad's or an on-screen button's. */
+let keyAt = -1;
+export const lastKeyAt = () => keyAt;
+
 /** Mouse position in frame-buffer coordinates plus button state. */
 export const mouse = { x: 0, y: 0, down: false, pressed: false, released: false };
 
@@ -38,6 +42,7 @@ export function initInput(target, toGameCoords, onGesture) {
     const typing = e.target instanceof HTMLInputElement;
     if (CAPTURED_KEYS.has(e.code) && !(typing && e.code === "Space")) e.preventDefault();
     if (!typing && e.key.length === 1 && !e.ctrlKey && !e.metaKey) typedThisFrame.push(e.key);
+    keyAt = performance.now();
     pressKey(e.code);
   });
   window.addEventListener("keyup", (e) => releaseKey(e.code));

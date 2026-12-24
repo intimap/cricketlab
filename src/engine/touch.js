@@ -1,13 +1,14 @@
 import { pressKey, releaseKey } from "./input.js";
 import { setStick, clearStick, setStickPresent } from "./analog.js";
+import { touchHints } from "./touch-hints.js";
 
 /**
  * On-screen buttons for phones and tablets: each one presses a key the game
  * already reads, so the scenes don't know the difference. Only built on a
  * touch screen. The buttons shown follow what the player is doing (the
  * scene's `touchMode`: "menu", "entry" (typing a name), "bat" or "bowl"), and
- * a REVIEW or APPEAL button appears only while one can be made (the scene's
- * `touchCalls`). In a match a MENU button sits top left; batting, a tap on the
+ * a REVIEW or APPEAL (or, in a lesson, MOVE ON) button appears only while it can be made (the scene's
+ * `touchCalls`). A lesson points at the one to use (its `touchHint`: engine/touch-hints.js). In a match a MENU button sits top left; batting, a tap on the
  * picture is GO (face up, skip, dive), so the sticks have the sides to themselves.
  *
  * Buttons: [label, key code, modes they show in (all if omitted), style?]. A
@@ -32,6 +33,7 @@ const MENU = ["MENU", "Escape"];
 const CALLS = [
   ["REVIEW", "KeyR", "review"],
   ["APPEAL", "KeyH", "appeal"],
+  ["MOVE ON", "KeyN", "skip"],
 ];
 /** The modes where a tap on the picture is GO. */
 const TAP_GO = ["bat", "batStick"];
@@ -101,7 +103,7 @@ const CSS = `
 @media (orientation: portrait) { .tc-rotate { display: flex; } }
 `;
 
-/** Build the buttons if this is a touch screen; returns update(mode, epoch), called each frame. */
+/** Build the buttons if this is a touch screen; returns update(mode, epoch, calls, hint), called each frame. */
 export function initTouch() {
   if (!matchMedia("(pointer: coarse)").matches) return () => {};
   document.documentElement.classList.add("touch-device");
@@ -119,6 +121,8 @@ export function initTouch() {
   for (const type of ["contextmenu", "gesturestart", "dblclick"]) document.addEventListener(type, (e) => e.preventDefault());
 
   const shown = [];
+  /** Key code → the buttons that press it. */
+  const pressing = new Map();
   /** Release functions for the toggles that are on. */
   const latched = new Set();
   const button = (parent, [label, code, extra], modes) => {
@@ -151,6 +155,7 @@ export function initTouch() {
     b.addEventListener("pointercancel", up);
     parent.appendChild(b);
     shown.push({ el: b, modes });
+    pressing.set(code, [...(pressing.get(code) ?? []), b]);
     return b;
   };
   const box = (cls) => {
@@ -212,10 +217,12 @@ export function initTouch() {
       releaseKey("Space");
     });
 
+  const point = touchHints(pressing, { feet: stick.el, swing: swing.el });
   let current = null;
   let epoch;
   let callsShown = "";
-  return (mode, nextEpoch, wanted = []) => {
+  return (mode, nextEpoch, wanted = [], hint = null) => {
+    point(hint);
     if (nextEpoch !== epoch) {
       epoch = nextEpoch;
       for (const release of [...latched]) release();

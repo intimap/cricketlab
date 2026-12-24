@@ -1,4 +1,4 @@
-import { pressKey, releaseKey } from "./input.js";
+import { pressKey, releaseKey, lastKeyAt } from "./input.js";
 import { setStick, clearStick, setStickPresent } from "./analog.js";
 
 /**
@@ -23,6 +23,11 @@ export const MENU_PAD = Object.freeze({ 0: "Enter", 1: "Escape", 8: "Escape", 9:
 /** What each held control is pressing now: "ArrowUp" or "b3" → key codes. */
 const holding = new Map();
 
+/** When a pad last pressed anything (ms, performance.now()). */
+let usedAt = -1;
+/** Is the player on a pad (rather than the keyboard)? Whichever was touched last. */
+export const padInUse = () => usedAt >= 0 && usedAt > lastKeyAt();
+
 /** Read the pads and press or let go of keys to match, with `binding` for the buttons. */
 export function pollGamepads(binding = MENU_PAD) {
   const pads = typeof navigator !== "undefined" && navigator.getGamepads ? navigator.getGamepads() : [];
@@ -44,6 +49,7 @@ export function pollGamepads(binding = MENU_PAD) {
       want.set(`b${i}`, [].concat(bound));
     });
   }
+  if (want.size || (right && (right.x || right.y))) usedAt = performance.now();
   setStickPresent("pad", !!right);
   if (right) setStick("pad", right.x, right.y);
   else clearStick("pad");

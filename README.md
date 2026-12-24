@@ -28,6 +28,11 @@ It opens on the menu with a 10-over match chosen, so Enter goes on to choosing t
 and Enter again starts it. The menu also has Test matches, longer or shorter matches, Classic Matches and
 practice in the nets.
 
+New players are offered **HOW TO PLAY** the first time (it's always on the menu): five short lessons on the real
+pitch, in the words of whatever they're playing with, a keyboard, a gamepad or a touch screen. Play stops at the
+moment there's something to do, then slows, then doesn't. After three misses (or a while stuck) **N**, or MOVE ON on a
+touch screen, goes on to the next step; Esc has SKIP THIS STEP too.
+
 To publish it, turn on GitHub Pages (Settings → Pages → Deploy from branch → `main`, `/ (root)`).
 
 ## Controls
@@ -179,6 +184,7 @@ src/
     outline.js        a sprite drawn with a 1px outline round its whole shape: one colour, or each edge a shade
                       darker than the kit it borders, darker still on the shadow side (the figures)
     input.js          keyboard and mouse state, polled per frame
+    touch-hints.js    pointing at an on-screen control: a glow round it and a ghost thumb making the move (lessons)
     touch.js          on-screen controls for phones (the sticks, MENU, REVIEW/APPEAL when offered), pressing the same keys
     gamepad.js        the browser's gamepads: stick and d-pad as arrows, buttons as each screen's keys
     audio.js          synthesised sound effects, stereo crowd and audio mix
@@ -245,6 +251,8 @@ src/
     formats.js        game formats and Classic Match challenges (data)
     season.js         a season: home-and-away fixtures, the ladder (points, NRR), simulated matches, finals, stats
     season-clubs.js   the season's eight made-up Melbourne clubs and their generated squads
+    lessons.js        the tutorial's lessons as data: steps, the ball each is asked of, what counts, how the help fades
+    lesson-balls.js   a lesson's match, its next ball, and shots played for you that suit the step (a single, a catch…)
     practice.js       practice in the nets: one squad, the batter and bowler chosen, the ball asked for (side,
                       delivery, length, line, or RANDOM) aimed to arrive there; no overs, score, tiring or wear
     test-match.js     Tests: the five-day clock, declarations, the follow-on, the result or draw
@@ -470,6 +478,9 @@ src/
     ball-trail.js     the delivery's fading trail and the pitch-map landing reticle (close view)
     feedback.js       arcade feedback drawn: timing meter and callout, floating words, eased bars
     booth.js          commentator portraits and the commentary popup (the box's remarks)
+    lesson-card.js    over a lesson: the coach's card, the key at the moment itself, the strip, the end page
+    lesson-list.js    the HOW TO PLAY page drawn
+    key-cap.js        a control drawn as a key, lit while it's pressed
     voice-box.js      the box before the voice download: its size, DOWNLOAD / NOT NOW, progress, failure
     commentary-case.js  the commentary set in sentences: capitals to start, and on names, grounds and teams
     commentator-looks.js  each commentator's colours, for the portrait and the HUD's little head
@@ -489,6 +500,11 @@ src/
     menu.js           title screen
     menu-teams.js     the menu's team-selection page: your side and the computer's
     menu-screen.js    the menu's SCREEN page: the CRT preset, then each part of the look LOW, MED or HIGH
+    lesson-scene.js   a tutorial lesson: the match in the nets, held or slowed at each cue, and judged
+    lesson-cues.js    when each step's moments come and whether they've been done; the warm-up
+    lesson-words.js   what a lesson says, and the controls' names on keys, a pad and a touch screen
+    lessons-page.js   HOW TO PLAY: the lessons, ticked as they're done
+    welcome.js        the first visit: LEARN TO PLAY or SKIP
     season-scene.js   the season screen: ladder, next match (play or sim), last results, season stats
     season-match.js   a season match over: its result into the season, the round played out
     season-store.js   the season saved in the browser, for CONTINUE SEASON

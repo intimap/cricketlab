@@ -31,6 +31,7 @@ import { voiceLabel, toggleVoice, voiceBox, updateVoiceBox, onPhone } from "./vo
 import { menuMusic, toggleMenuMusic } from "./y2k-sounds.js";
 import { drawY2kPage } from "./y2k-pages.js";
 import { speechProgress } from "../engine/speech.js";
+import { drawWelcome, updateWelcome, welcoming } from "./welcome.js";
 import { drawVoiceBox } from "../render/voice-box.js";
 
 const MODES = ["bat", "bowl"];
@@ -140,8 +141,9 @@ export class Menu {
         ["back", "", "<  BACK"],
       ];
     }
+    const learn = ["learn", "", "HOW TO PLAY  >"];
     const play = ["play", "PLAY", { nets: "PRACTICE", season: "A SEASON" }[cfg.format] ?? "A MATCH"];
-    if (this.practice) return [play, ["next", "", "NEXT  >"]];
+    if (this.practice) return [play, ["next", "", "NEXT  >"], learn];
     // A season (scenes/season-scene.js): carry on with the saved one, or start another as a club.
     if (cfg.format === "season") {
       const saved = hasSeason();
@@ -160,6 +162,7 @@ export class Menu {
       rows.push(["start", "", `START  >     (${done}/${CLASSICS.length} WON)`]);
     } else rows.push(["next", "", "NEXT  >"]);
     if (boardFor(cfg)) rows.push(["scores", "", "HIGH SCORES  >"]);
+    rows.push(learn);
     return rows;
   }
 
@@ -168,6 +171,7 @@ export class Menu {
     // A ground built from a map draws its scenery while you choose, so the match starts straight away.
     if (!posterWanted()) prepareVenue(GROUNDS[this.cfg.ground], ballKindFor(this.cfg), 4, this.game.images);
     if (this.page === "teams") return this.practice ? updatePractice(this) : updateTeams(this);
+    if (welcoming()) return updateWelcome(this.game);
     if (voiceBox()) return updateVoiceBox();
     const rows = this.rows;
     if (keys.pressed("ArrowUp")) {
@@ -232,7 +236,8 @@ export class Menu {
     if (!go) return;
     save("menu", cfg);
     sfx.click();
-    if (key === "scores") this.game.showScores({ ...cfg });
+    if (key === "learn") this.game.showLessons();
+    else if (key === "scores") this.game.showScores({ ...cfg });
     else if (key === "next") this.turn("teams");
     else if (key === "continueSeason") this.game.showSeason(loadSeason());
     else if (key === "newSeason") this.game.showSeason(createSeason(CLUB_IDS.includes(cfg.club) ? cfg.club : CLUB_IDS[0]));
@@ -277,6 +282,7 @@ export class Menu {
       this.sel = Math.min(this.sel, Math.max(0, rows.length - 1));
       drawY2kPage(this, { rows, what, blurb, version, isButton: (key) => BUTTONS.has(key) });
       if (voiceBox()) drawVoiceBox(voiceBox(), speechProgress(), onPhone(), this.t);
+      if (welcoming()) drawWelcome();
       return;
     }
     // The poster look's title page is the poster itself, with the choices low on the left; its other pages darken it.
@@ -326,8 +332,9 @@ export class Menu {
     });
     lines.forEach((line, i) => drawText(line, panel.x + panel.w / 2, blurbY + i * 10, { align: "center", ...TEXT.secondary }));
     if (voiceBox()) drawVoiceBox(voiceBox(), speechProgress(), onPhone(), this.t);
+    if (welcoming()) drawWelcome();
   }
 }
 
 /** Rows that are pressed rather than changed with left and right. */
-const BUTTONS = new Set(["next", "start", "back", "scores", "done", "continueSeason", "newSeason"]);
+const BUTTONS = new Set(["next", "start", "back", "scores", "done", "learn", "continueSeason", "newSeason"]);

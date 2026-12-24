@@ -42,7 +42,8 @@ export function updateMatch(scene, dt) {
       scene.practiceRedo = false;
       scene.nextBall();
     } else if (action === "resume") scene.setPhase(scene.pausedFrom);
-    else if (action === "quit") scene.game.toMenu();
+    else if (action === "quit") scene.quit();
+    else if (action === "skipStep" || action === "again") scene[action]();
     else if (action === "field") {
       scene.setPhase("fieldEdit");
       scene.view = "wide";
@@ -54,7 +55,7 @@ export function updateMatch(scene, dt) {
   }
   if (keys.pressed("Escape") && scene.phase !== "inningsEnd" && scene.phase !== "fieldEdit") {
     scene.pausedFrom = scene.phase;
-    scene.pauseMenu.open(scene.nets, scene.phase === "ready" || scene.phase === "setup");
+    scene.pauseMenu.open(scene.nets, scene.phase === "ready" || scene.phase === "setup", !!scene.lesson);
     scene.setPhase("pause");
     return;
   }

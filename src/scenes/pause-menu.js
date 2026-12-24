@@ -32,6 +32,19 @@ const ITEMS = [
   "AUDIO MIX",
   "QUIT TO MENU",
 ];
+/** In a lesson (scenes/lesson-scene.js). */
+const LESSON_ITEMS = [
+  "RESUME",
+  "SKIP THIS STEP",
+  "START AGAIN",
+  "INSTRUCTIONS",
+  "LOOK",
+  "CONTROLS",
+  "SCREEN",
+  "SOUND",
+  "AUDIO MIX",
+  "LEAVE THE LESSON",
+];
 const MENU_X = 220;
 const MENU_W = 200;
 const MENU_TOP = 92;
@@ -144,21 +157,21 @@ export class PauseMenu {
    * `practice`: the nets (PRACTICE in place of the SCORECARD); `between`: paused between balls in a match,
    * when the field can be set and an over simulated from here too (the touch screen has no keys for them).
    */
-  open(practice = false, between = false) {
+  open(practice = false, between = false, lesson = false) {
     this.sel = 0;
     this.screen = "menu";
     // The nets have no walk-outs to set.
     const items = practice
       ? ITEMS.filter((item) => item !== "WALK-OUTS").map((item) => (item === "SCORECARD" ? "PRACTICE" : item))
       : [...ITEMS];
-    if (between && !practice) items.splice(2, 0, "SET THE FIELD", "SIM AN OVER");
-    this.items = items;
+    if (between && !practice && !lesson) items.splice(2, 0, "SET THE FIELD", "SIM AN OVER");
+    this.items = lesson ? LESSON_ITEMS : items;
     this.lastMouse = { x: mouse.x, y: mouse.y };
   }
 
   /**
    * Handle input (`scene`: the match, for the PRACTICE screen); returns "resume", "view" (swap the close
-   * camera's end), "assist" (the next level), "field", "sim", "quit" or null.
+   * camera's end), "assist" (the next level), "field", "sim", "skipStep", "again", "quit" or null.
    */
   update(scene) {
     // The voice download box takes every key while it's open.
@@ -196,7 +209,7 @@ export class PauseMenu {
     if (keys.pressed("Escape")) return "resume";
     // REMOVE VOICES is there only while the voices are kept in this browser.
     const items = [...this.items];
-    if (voicesKept()) items.splice(items.indexOf("VOICE") + 1, 0, "REMOVE VOICES");
+    if (voicesKept() && items.includes("VOICE")) items.splice(items.indexOf("VOICE") + 1, 0, "REMOVE VOICES");
     this.shown = items;
     if (keys.pressed("ArrowUp")) this.sel = (this.sel + items.length - 1) % items.length;
     if (keys.pressed("ArrowDown")) this.sel = (this.sel + 1) % items.length;
@@ -217,6 +230,10 @@ export class PauseMenu {
         this.screen = "card";
         this.cardPages = scorecardPages();
         return null;
+      case "SKIP THIS STEP":
+        return "skipStep";
+      case "START AGAIN":
+        return "again";
       case "PRACTICE":
         this.screen = "practice";
         this.prow = 0;

@@ -1,5 +1,6 @@
 import { addFace } from "./poster-face.js";
 import { dressed } from "../rig/cloth.js";
+import { addModel } from "../y2k/y2k-figure.js";
 import { BUILDS } from "../skins.js";
 import { PAINT, add, colour, mix } from "./solids.js";
 
@@ -22,6 +23,7 @@ const cross = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z
  *        face? (close enough to look at: poster-face.js) }
  */
 export function addFigure(out, one) {
+  if (out.modelled) return addModel(out, one);
   const { kit, plain } = one;
   const j = dressed(kit, one.joints);
   const size = (kit.height ?? 1.82) / 1.82;

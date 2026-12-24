@@ -4,8 +4,8 @@ import { initInput, keys, endFrame } from "./engine/input.js";
 import { initTouch } from "./engine/touch.js";
 import { pollGamepads } from "./engine/gamepad.js";
 import { unlockAudio, toggleMute } from "./engine/audio.js";
-import { loadAssets, FONT_URLS } from "./assets.js";
-import { loadLettering } from "./engine/lettering.js";
+import { loadAssets, FONT_SETS } from "./assets.js";
+import { loadLettering, setLettering } from "./engine/lettering.js";
 import { setSkin } from "./engine/print.js";
 import { Y2K_SKIN } from "./engine/y2k-ui.js";
 import { drawWipe, watchCuts } from "./scenes/y2k-cuts.js";
@@ -45,7 +45,7 @@ class Game {
     drawText("LOADING...", WIDTH / 2, HEIGHT / 2, { align: "center" });
     present();
 
-    [this.images] = await Promise.all([loadAssets(loadImage), loadLettering(FONT_URLS["poster-face"])]);
+    [this.images] = await Promise.all([loadAssets(loadImage), loadLettering(FONT_SETS)]);
     this.menu = new Menu(this);
     warmScores();
     // Voice left on last time: load it in the background (the files are kept by the browser).
@@ -72,6 +72,7 @@ class Game {
       // Before anything measures its words: the poster look is printed, not pixels.
       setPrinted(posterWanted(), lettersFineness());
       setSkin(y2kWanted() ? Y2K_SKIN : null);
+      setLettering(y2kWanted() ? "console" : "jost");
       pollGamepads(this.scene.padBinding);
       if (keys.pressed("KeyM")) toggleMute();
       this.scene.update(dt);

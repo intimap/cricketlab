@@ -28,9 +28,18 @@ export const ASSET_URLS = {
   "venues/bayside/near-1-trees": new URL("../assets/venues/bayside/near-1-trees.png", import.meta.url),
 };
 
-/** The poster look's typeface (engine/lettering.js). */
-export const FONT_URLS = {
-  "poster-face": new URL("../assets/fonts/jost.woff2", import.meta.url),
+/** The printed looks' typefaces, by set: family, weight and file (engine/lettering.js). */
+const FONT_URLS = {
+  "jost-face": new URL("../assets/fonts/jost.woff2", import.meta.url),
+  "michroma-face": new URL("../assets/fonts/michroma.woff2", import.meta.url),
+  "orbitron-900": new URL("../assets/fonts/orbitron-900.woff2", import.meta.url),
+};
+export const FONT_SETS = {
+  jost: [["Jost", "100 900", FONT_URLS["jost-face"]]],
+  console: [
+    ["Michroma", "100 900", FONT_URLS["michroma-face"]],
+    ["Orbitron", "900", FONT_URLS["orbitron-900"]],
+  ],
 };
 
 /** Load them all: resolves to { id: HTMLImageElement }. */

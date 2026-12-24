@@ -1,3 +1,4 @@
+import { CLOTH } from "./y2k-cloth.js";
 import { COMMON, LAY_FRAGMENT as FLAT_LAY, PRINT, SHADE, SURFACE } from "../poster/shaders.js";
 
 /**
@@ -85,20 +86,21 @@ export const LAY_FRAGMENT = FLAT_LAY.replace("void main()", `${SOFT}\nvoid main(
 /** The players: rounded by the light, a rim of sky down their edges, a little shine. */
 export const PEOPLE_FRAGMENT = `
 in vec3 world; in vec3 normal; flat in vec4 ink; out vec4 colour;
-${COMMON}${PRINT}${SHADE}${SOFT}${CONSOLE}
+${COMMON}${PRINT}${SHADE}${SOFT}${CONSOLE}${CLOTH}
 uniform float hatch, push;
 void main() {
   int paint = int(ink.w + 0.5);
   if (paint == PAINT_hatched && mod(gl_FragCoord.x + gl_FragCoord.y, hatch) < hatch * 0.45) discard;
   vec3 lit, shaded;
-  tones(paint, ink.rgb, world, lit, shaded);
+  vec3 n = normalize(normal), own = paint >= PAINT_shirt ? painted(paint, ink.rgb, n) : ink.rgb;
+  tones(paint, own, world, lit, shaded);
   if (paint == PAINT_bright || paint == PAINT_hatched || paint == PAINT_shadow) { colour = vec4(lit, 1.0); return; }
-  vec3 n = normalize(normal), to = normalize(eye - world);
+  vec3 to = normalize(eye - world);
   float open = inLight(ground, groundView, world + n * 0.3) ? softly(shadows, lightView, world + n * push, 1.0) : 0.0;
   float sun = smoothstep(-0.35, 0.9, dot(n, light)) * mix(0.25, 1.0, open);
   vec3 c = mix(shaded, lit * 1.06, sun) * (0.9 + 0.16 * n.y);
   float rim = pow(1.0 - max(0.0, dot(n, to)), 3.0);
-  c += inks[INK_rays] * rim * 0.2 + inks[INK_tint] * pow(max(0.0, dot(n, normalize(light + to))), 24.0) * 0.16 * open;
+  c += inks[INK_rays] * rim * 0.2 + inks[INK_tint] * pow(max(0.0, dot(n, normalize(light + to))), 24.0) * (paint == PAINT_shell ? 0.4 : paint >= PAINT_shirt && paint <= PAINT_shin ? 0.04 : 0.16) * open;
   colour = vec4(hazed(c, world), 1.0);
 }`;
 

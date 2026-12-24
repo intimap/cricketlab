@@ -25,6 +25,22 @@ export const PAINT = {
   stone: 13,
   /** Glass: dark, but at night lit from inside where its own colour is white (black: nobody's in). */
   window: 14,
+  /** The Y2K look's players, part by part (render/y2k/y2k-figure.js); anywhere else these print as kit. */
+  shirt: 20,
+  hem: 21,
+  sleeve: 22,
+  thigh: 23,
+  shin: 24,
+  skin: 25,
+  face: 26,
+  stubble: 27,
+  beard: 28,
+  moustache: 29,
+  hair: 30,
+  boot: 31,
+  glove: 32,
+  pad: 33,
+  shell: 34,
 };
 
 export const add = (a, b, k = 1) => ({ x: a.x + b.x * k, y: a.y + b.y * k, z: a.z + b.z * k });

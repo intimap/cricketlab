@@ -35,8 +35,9 @@ vec4 from(int i, vec3 p) {
   float g = max(length(n), 0.3);
   return vec4(n / g, (d - mix(a.w, b.w, k)) / g);
 }
-out vec3 world; out vec3 normal; flat out vec4 ink;
+out vec3 world; out vec3 normal; flat out vec4 ink; out vec3 on; flat out float long_;
 void main() {
+  on = vec3(0); long_ = 0.0;
   if (kind == 0) { world = at; normal = faces; ink = faceInk; }
   else {
     vec3 along = endB.xyz - endA.xyz; float l = length(along);
@@ -65,6 +66,9 @@ void main() {
       if (step_ == 0 && all_ < 1.001) break;
       normal = normalize(n + 1e-6); world += normal * fused.z * log(all_);
     }
+    // Where on the part this is, for what's painted on it: once it's melted, so two that share a skin agree.
+    vec3 from_ = world - endA.xyz;
+    on = vec3(dot(from_, side), dot(from_, deep), dot(from_, axis)); long_ = l;
   }
   world = vec3(world.x * turned, world.y, 10.06 + (world.z - 10.06) * turned);
   normal.xz *= turned;
@@ -80,7 +84,7 @@ export const PRINT = `
 uniform vec3 light; uniform float soft, lampsLit, farFrom;
 // What a surface looks like in the light (x) and out of it.
 void tones(int paint, vec3 own, vec3 at, out vec3 lit, out vec3 shaded) {
-  if (paint == PAINT_kit) { lit = own * inks[INK_tint]; shaded = mix(own * 0.62, inks[INK_shade], 0.42); }
+  if (paint == PAINT_kit || paint >= PAINT_shirt) { lit = own * inks[INK_tint]; shaded = mix(own * 0.62, inks[INK_shade], 0.42); }
   else if (paint == PAINT_paper) { lit = inks[INK_paper]; shaded = inks[INK_cool]; }
   else if (paint == PAINT_wood) { lit = inks[INK_wood]; shaded = inks[INK_rust]; }
   else if (paint == PAINT_leaf) {

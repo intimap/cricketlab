@@ -10,13 +10,13 @@ function derive(clip, source, name, changes, options = {}) {
 }
 
 /** The front stride of a drive, for strokes played forward. */
-const FRONT_STRIDE = { frontFootX: 12, frontFootY: -13, backFootX: -8, backFootY: -2, pelvisX: 2, chestX: 5, headX: 7 };
+const FRONT_STRIDE = { frontFootX: 12, frontFootY: -13, backFootX: -8, backFootY: -2, pelvisX: 0, chestX: 8, headX: 12 };
 
 export function extendVariantShots({ clip, clips }) {
   const out = {};
 
   // The upper cut: up above the shoulder, the hands go high and the open face steers it over the slips.
-  const high = (py, angle) => ({ py, angle, chestX: -1, headX: 0, headY: -86 });
+  const high = (py, angle) => ({ py, angle, chestX: 2, headX: 5, headY: -86 });
   out.upperCut = derive(clip, clips.cut, "Upper cut", {
     Load: { py: -68, angle: 70 },
     Contact: high(-72, 100),
@@ -31,7 +31,7 @@ export function extendVariantShots({ clip, clips }) {
     "Load back": { ...forward, frontLift: 3 },
     Plant: forward,
     Coil: forward,
-    Contact: { ...forward, chestX: 4, headX: 6 },
+    Contact: { ...forward, chestX: 7, headX: 11 },
     "Rotate through": forward,
     Finish: forward,
     Hold: forward,
@@ -43,6 +43,7 @@ export function extendVariantShots({ clip, clips }) {
     "Sweep through": { px: -4, py: -50, angle: 222 },
     Finish: { px: -10, py: -70, angle: 196 },
     Hold: { px: -10, py: -70, angle: 196 },
+    Rise: { px: 14, py: -60, angle: 175, shoulderTurn: 50 },
   });
 
   // The switch hit: the reverse sweep's swap of the hands, standing taller and swung up over point.
@@ -54,10 +55,11 @@ export function extendVariantShots({ clip, clips }) {
     "Sweep through": { ...taller, py: -52, angle: 128 },
     Finish: { ...taller, py: -72, angle: 160 },
     Hold: { ...taller, py: -72, angle: 160 },
+    Rise: { px: 20, py: -52 },
   });
 
   // The smother: a long stride right to the pitch of it, low, the bat angled down over the ball.
-  const smother = { frontFootX: 16, frontFootY: -15, pelvisX: 4, pelvisY: -40, chestX: 11, chestY: -66, headX: 14, headY: -78 };
+  const smother = { frontFootX: 16, frontFootY: -15, pelvisX: 2, pelvisY: -40, chestX: 14, chestY: -66, headX: 19, headY: -78 };
   out.smother = derive(clip, clips.forwardDefence, "Smother", {
     "Short stride": { frontFootX: 13, frontFootY: -14 },
     Plant: { ...smother, px: 18, py: -35, angle: -3 },
@@ -66,23 +68,47 @@ export function extendVariantShots({ clip, clips }) {
     Hold: { ...smother, px: 17, py: -34, angle: -6 },
   });
 
-  // The jab: no stride, just the hands pushing the bat down at it from the crease.
-  const crease = { frontFootX: 7, frontFootY: -10, backFootX: -8, backFootY: -2, pelvisX: 0, chestX: 4, headX: 5 };
+  // The jab: no stride; he drops at the knees and stabs the bat down on it from the crease, chest coming round.
+  const crease = {
+    frontFootX: 7,
+    frontFootY: -11,
+    backFootX: -8,
+    backFootY: -2,
+    pelvisX: -4,
+    backHeel: 1,
+    backLift: 0,
+    frontHeel: 0,
+    frontLift: 0,
+  };
+  const stab = { ...crease, pelvisY: -36, chestX: 9, chestY: -62, headX: 15, headY: -72, hipTurn: 62, shoulderTurn: 48 };
   out.jab = derive(clip, clips.backFootDefence, "Jab", {
-    "Move back": { ...crease, py: -45, angle: 18 },
-    Plant: { ...crease, px: 13, py: -42, angle: 6 },
-    Contact: { ...crease, px: 14, py: -41, angle: 2 },
-    Absorb: { ...crease, px: 13, py: -41, angle: 0 },
-    Hold: { ...crease, px: 13, py: -41, angle: 0 },
-    Recover: { ...crease, px: 12, py: -43, angle: 9 },
+    "Move back": { ...crease, py: -48, angle: 26, chestX: 7, headX: 11, shoulderTurn: 86 },
+    Plant: { ...stab, px: 15, py: -38, angle: 6 },
+    Contact: { ...stab, px: 16, py: -35, angle: 1 },
+    Absorb: { ...stab, px: 15, py: -35, angle: -1 },
+    Hold: { ...stab, px: 15, py: -35, angle: -1 },
+    Recover: { ...crease, px: 12, py: -43, angle: 9, chestX: 6, headX: 9, backHeel: 0, backLift: 0 },
   });
 
-  // The fend: up on his toes going back, the hands high in front of the chest, leaning away from it.
-  const tall = { chestX: -2, headX: -2, headY: -87 };
+  // The fend: right up on his toes, arched back with his chin away, the hands high in front of an open chest.
+  const tall = {
+    pelvisY: -47,
+    pelvisX: 0,
+    chestX: -2,
+    chestY: -76,
+    headX: -5,
+    headY: -88,
+    hipTurn: 60,
+    shoulderTurn: 44,
+    backHeel: 5,
+    backLift: 0,
+    frontHeel: 5,
+    frontLift: 0,
+  };
   out.fend = derive(clip, clips.backFootDefence, "Fend", {
-    "Move back": { ...tall, py: -56, angle: 16 },
-    Plant: { ...tall, px: 13, py: -66, angle: 10 },
-    Contact: { ...tall, px: 13, py: -70, angle: 8 },
+    "Move back": { py: -58, angle: 26, chestX: 1, headX: 1, shoulderTurn: 84 },
+    Plant: { ...tall, px: 13, py: -68, angle: 12 },
+    Contact: { ...tall, px: 13, py: -71, angle: 8 },
     Absorb: { ...tall, px: 12, py: -69, angle: 5 },
     Hold: { ...tall, px: 12, py: -69, angle: 5 },
   });
@@ -96,9 +122,9 @@ export function extendVariantShots({ clip, clips }) {
   });
 
   // The duck: down under it, the head tucked and the bat held low out of the way.
-  const down = { crouch: 18, pelvisY: -29, chestX: 6, chestY: -52, headX: 9, headY: -62, px: 8, py: -36, angle: 120 };
+  const down = { crouch: 18, pelvisY: -29, chestX: 9, chestY: -52, headX: 14, headY: -62, px: 8, py: -36, angle: 120 };
   out.duck = derive(clip, clips.leave, "Duck", {
-    "Lift away": { crouch: 10, pelvisY: -36, chestY: -62, headY: -73, headX: 6, px: 8, py: -48, angle: 110 },
+    "Lift away": { crouch: 10, pelvisY: -36, chestY: -62, headY: -73, headX: 11, px: 8, py: -48, angle: 110 },
     "Ball passage": down,
     "Watch through": down,
     "Lower the bat": { crouch: 6, pelvisY: -39, chestY: -66, headY: -78, px: 10, py: -48, angle: 92 },

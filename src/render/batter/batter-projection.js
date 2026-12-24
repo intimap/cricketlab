@@ -60,11 +60,8 @@ export function solveBatterRig(pose, front = false) {
   result.frontLegNear =
     cameraDepth(skeleton.frontHip) + cameraDepth(skeleton.frontFoot) <
     cameraDepth(skeleton.backHip) + cameraDepth(skeleton.backFoot);
-  // Leg-side strokes take the blade round in front of the pads, but the authored clips keep its depth
-  // near the back foot. So, seen from behind, a blade out on the leg side below the chest goes behind
-  // the body and legs. From the bowler's end it comes towards the camera and stays on top.
-  const mid = mix3(skeleton.topHand, skeleton.batToe, 0.5);
-  result.batBehind = !front && mid.x < skeleton.pelvis.x - 4 && mid.y < skeleton.chest.y;
+  // How far off the blade is, to be drawn in its place among his limbs.
+  result.batDepth = cameraDepth(mix3(skeleton.topHand, skeleton.batToe, 0.5));
   result.frontArmNear =
     cameraDepth(skeleton.frontShoulder) + cameraDepth(skeleton.frontWrist) <
     cameraDepth(skeleton.backShoulder) + cameraDepth(skeleton.backWrist);

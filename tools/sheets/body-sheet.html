@@ -1,0 +1,128 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Bodies from any side</title>
+  </head>
+  <body style="margin: 0">
+    <canvas id="sheet"></canvas>
+    <script type="module">
+      // The figures' bodies seen square on from any side, built from the POSTER look's own shapes
+      // (render/poster/poster-figure.js) and drawn flat, so a pose that only works from one camera shows up.
+      // ?clips=coverDrive,pull strokes, a row each per view; ?poses=stand,keeper the shared figures' poses;
+      // ?views=0,90,180,270 degrees round: 0 from behind the batter, 90 from the off side, 180 the bowler's
+      // end, 270 from leg; ?times=-0.3,0,0.2 seconds from contact (or phases for poses); ?px=130 his height.
+      import { addFigure } from "../../src/render/poster/poster-figure.js";
+      import { addBat } from "../../src/render/poster/poster-props.js";
+      import { PAINT } from "../../src/render/poster/solids.js";
+      import { addBatting, standing } from "../../src/scenes/poster-people.js";
+      import { UNITS_PER_METRE } from "../../src/render/batter/batter-skeleton.js";
+      import { BATTER_CLIPS, sampleBatterMotion } from "../../src/render/batter/batter-motion-all.js";
+      import { BATTER_POSES } from "../../src/render/batter/batter-poses.js";
+      import { figureSkeleton } from "../../src/render/rig/figure-poses.js";
+      import { bodyFor } from "../../src/render/rig/body.js";
+
+      const q = new URLSearchParams(location.search);
+      const list = (name, or) => (q.get(name) ?? or).split(",").filter(Boolean);
+      const px = Number(q.get("px") ?? 130);
+      const clips = list("clips", q.has("poses") ? "" : "stance,coverDrive,pull");
+      const poses = list("poses", "");
+      const views = list("views", "0,90,180,270").map(Number);
+      const cells = Number(q.get("cells") ?? 7);
+      const times = q.has("times") ? list("times", "").map(Number) : null;
+      const kit = {
+        shirt: "#2456a8",
+        pants: "#1c3a78",
+        skin: "#c98f66",
+        hair: "#3b2a1e",
+        cap: "#c23b2e",
+        height: 1.82,
+        build: q.get("build") ?? "average",
+        hand: "right",
+        grip: "#2b2b33",
+        batGlow: 0,
+      };
+      const W = Math.round(px * 1.5);
+      const H = Math.round(px * 1.55);
+      const rows = [];
+      for (const name of [...clips, ...poses]) for (const view of views) rows.push({ name, view, pose: poses.includes(name) });
+      const canvas = document.getElementById("sheet");
+      canvas.width = W * (times?.length ?? cells);
+      canvas.height = H * rows.length;
+      const g = canvas.getContext("2d");
+
+      /** What a figure is made of, kept as shapes to draw flat. */
+      function shapesOf(name, when, isPose) {
+        const shapes = [];
+        const out = { add: (a, ra, b, rb, paint, rgb, side, wide = 1) => shapes.push({ a, ra, b, rb, paint, rgb, side, wide }) };
+        if (isPose) {
+          const joints = standing(figureSkeleton(name, when, bodyFor(1.82, kit.build), 0), 0, 0);
+          addFigure(out, { joints, kit, headwear: "cap", keeper: name.startsWith("keeper") });
+        } else {
+          const pose = BATTER_POSES[name] ?? sampleBatterMotion(name, when);
+          addBatting(out, { pose, kit, place: { x: 0, z: 0, size: 1 / UNITS_PER_METRE } }, 1);
+        }
+        return shapes;
+      }
+
+      const COLOURS = { [PAINT.wood]: [0.85, 0.68, 0.4], [PAINT.dark]: [0.15, 0.15, 0.2] };
+      rows.forEach(({ name, view, pose }, row) => {
+        const clip = BATTER_CLIPS[name];
+        const n = times?.length ?? cells;
+        for (let i = 0; i < n; i++) {
+          g.fillStyle = (row + i) % 2 ? "#a9b96a" : "#b4c375";
+          g.fillRect(i * W, row * H, W, H);
+          const when = times ? times[i] : clip ? clip.start + ((clip.end - clip.start) * i) / (n - 1) : i / n;
+          const t = (view * Math.PI) / 180;
+          // Right and away for a camera going round him: 0 looks up the pitch from behind him.
+          const right = { x: Math.cos(t), z: Math.sin(t) };
+          const away = { x: -Math.sin(t), z: Math.cos(t) };
+          const k = px / 1.82;
+          const at = (p) => ({
+            x: i * W + W / 2 + (p.x * right.x + p.z * right.z) * k,
+            y: row * H + H - 16 - p.y * k,
+            d: p.x * away.x + p.z * away.z,
+          });
+          g.fillStyle = "rgba(20,40,30,.35)";
+          g.fillRect(i * W + W * 0.2, row * H + H - 16, W * 0.6, 1);
+          shapesOf(name, when, pose)
+            .map((s) => ({ ...s, a: at(s.a), b: at(s.b), wa: s.a, wb: s.b }))
+            .sort((p, r) => r.a.d + r.b.d - (p.a.d + p.b.d))
+            .forEach((s) => {
+              const c = COLOURS[s.paint] ?? s.rgb ?? [0.8, 0.8, 0.8];
+              const len = Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y);
+              const spread = s.side ? Math.abs(s.side.x * right.x + s.side.z * right.z) * (s.wide - 1) + 1 : 1;
+              const nx = len > 0.01 ? -(s.b.y - s.a.y) / len : 1;
+              const ny = len > 0.01 ? (s.b.x - s.a.x) / len : 0;
+              const steps = Math.ceil(len / 2) + 1;
+              const paint = (off, shade) => {
+                g.fillStyle = `rgb(${c.map((v) => Math.round(v * 255 * shade)).join()})`;
+                g.beginPath();
+                for (let j = 0; j <= steps; j++) {
+                  const u = j / steps;
+                  const r = Math.max(0.8, (s.ra + (s.rb - s.ra) * u) * k - off);
+                  g.moveTo(s.a.x + 99, 0);
+                  g.ellipse(
+                    s.a.x + (s.b.x - s.a.x) * u,
+                    s.a.y + (s.b.y - s.a.y) * u - off * 0.6,
+                    s.side ? r * spread : r,
+                    r,
+                    s.side ? Math.atan2(ny, nx) * (Math.abs(nx) > 0.5 ? 1 : 0) : 0,
+                    0,
+                    Math.PI * 2,
+                  );
+                }
+                g.fill("nonzero");
+              };
+              paint(0, 0.62);
+              paint(1.6, 1);
+            });
+          g.fillStyle = "#1b2a4a";
+          g.font = "11px sans-serif";
+          g.fillText(`${i ? "" : `${name} ${view}°  `}${when.toFixed(2)}`, i * W + 4, row * H + 12);
+        }
+      });
+      document.title = "ready";
+    </script>
+  </body>
+</html>

@@ -42,7 +42,10 @@ function style(name) {
       sign: -1,
     };
   const loft = /loft|slog/i.test(name);
-  const x = /square/i.test(name) ? 6 : /cover/i.test(name) ? 5 : /onDrive/i.test(name) ? -3 : 2;
+  // Through the off side he stays side-on: his own poses say how far he turns, with only a little more here.
+  if (/offDrive|coverDrive/i.test(name))
+    return { lead: "front", x: 2, z: loft ? 10 : 9, lift: 5, hip: loft ? 18 : 10, torso: loft ? 20 : 10, pivot: 34, sign: -1 };
+  const x = /square/i.test(name) ? 6 : /onDrive/i.test(name) ? -3 : 2;
   return {
     lead: "front",
     x,

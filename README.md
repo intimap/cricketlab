@@ -469,11 +469,12 @@ src/
       batter-footwork.js  shot-specific steps, planted-toe pivots, hip-led follow-through and recovery
       batter-backswing.js  higher hand lift and shoulder coil before attack contact
       batter-motion.js  the original straight drive, forward defence and pull
-      batter-motion-all.js  all 28 stroke clips and the motion player
+      batter-motion-all.js  all the stroke clips and the motion player
       batter-shot-extensions.js  composes authored data from batter-shots/
-      batter-shots/     drive, back-foot, sweep/ramp and touch-shot pose families; variants.js builds strokes on them
+      batter-shots/     drive, back-foot, sweep/ramp and touch-shot pose families; cover-drive.js the drives through the
+                        off side, posed from footage; variants.js builds strokes on them
                         (upper cut, front-foot pull, slog-sweep, switch hit, smother, jab, fend, sway, duck)
-      batter-catalog.js  input-family and shot-label routes to the 37 clips (charging and inside-out play their stroke's)
+      batter-catalog.js  input-family and shot-label routes to the 38 clips (charging and inside-out play their stroke's)
     hud.js            HUD entry points, mini-map, banners, scorecard, speech bubbles; the announcements' banner
     display-font.js   the display font: the title and announcements (FOUR!, SIX!, WICKET!, LBW!, OUT) at any scale,
                       two-tone fill, line, base, outline and shadow, in a palette for each

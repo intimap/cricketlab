@@ -11,6 +11,10 @@ import { clipForShot } from "../render/batter/batter-catalog.js";
  * On a clean contact the realised label gives the intended placement; an edge's exit does not.
  */
 
+/** Hit harder than this (sim/batting.js charge), a cover drive finishes with a full flourish rather than held up short. */
+const HARD_HIT = 0.7;
+const flourished = (name, shot) => (name === "coverDrive" && shot?.charge > HARD_HIT ? "coverDriveFull" : name);
+
 /** The strokes with clips of their own. */
 const PLAYED = new Set(["drive", "loft", "cutpull", "ramp", "sweep", "reverseSweep", "defend"]);
 /** Slower than this (m/s) and it's a spinner's ball, for the smother. */
@@ -63,7 +67,7 @@ export function rigStroke(scene, cur) {
     return { name: "leave", type: "leave", contactAt: scene.arrival("drive"), window: 0.22, frontFoot: false };
   }
   const type = cur.shot.type ?? cur.swingType;
-  const name = attemptedStroke(cur);
+  const name = flourished(attemptedStroke(cur), cur.shot);
   if (!name) return null;
   const frontFoot = feetOf(cur.shot, cur.delivery.pitchedAt?.z ?? 5).stride !== "back";
   if (type === "defend" && Number.isFinite(cur.defendAt)) {

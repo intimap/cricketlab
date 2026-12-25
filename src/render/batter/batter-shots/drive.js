@@ -1,6 +1,8 @@
 // Authored poses on the current Cricket Lab rig.
+import { extendOffSideDrives } from "./cover-drive.js";
+
 export function extendDriveShots({ clip, stance, clips }) {
-  const out = {};
+  const out = extendOffSideDrives({ clip, stance });
   const weight = (phase) => (phase === "Load" ? 0.3 : phase === "Stride" ? 0.65 : phase === "Recover" ? 0.4 : 1);
   function drive(id, name, offsets, contacts, finish) {
     const source = clips.straightDrive;
@@ -15,20 +17,6 @@ export function extendDriveShots({ clip, stance, clips }) {
     });
     return (out[id] = clip(name, source.downswing, source.plant, frames, { group: "Front-foot drives" }));
   }
-  drive(
-    "offDrive",
-    "Off drive",
-    { frontFootX: 2, chestX: 1, headX: 1, px: 2, py: -1, shoulderTurn: 5 },
-    { px: 21, py: -45, angle: 5, plane: 0.7, batFace: 1 },
-    { px: 5, py: -78, angle: -158, plane: 0.65, batFace: 0.4 },
-  );
-  drive(
-    "coverDrive",
-    "Cover drive",
-    { frontFootX: 4, chestX: 3, headX: 2, px: 4, py: -2, shoulderTurn: 8 },
-    { px: 24, py: -46, angle: 14, plane: 0.35, batFace: 1 },
-    { px: 10, py: -77, angle: -145, plane: 0.45, batFace: 0.42 },
-  );
   drive(
     "squareDrive",
     "Square drive",
@@ -85,8 +73,15 @@ export function extendDriveShots({ clip, stance, clips }) {
     plane: 0.74,
     batFace: 0.38,
   });
-  loft("loftedOffDrive", "offDrive", "Lofted off drive", { px: 5, py: -81, angle: -165, plane: 0.63, batFace: 0.42 });
-  loft("loftedCoverDrive", "coverDrive", "Lofted cover drive", { px: 10, py: -80, angle: -148, plane: 0.36, batFace: 0.44 });
+  loft("loftedOffDrive", "offDrive", "Lofted off drive", { px: 14, py: -96, angle: -135, plane: 0.7, toOff: 45, batFace: 0.6 });
+  loft("loftedCoverDrive", "coverDrive", "Lofted cover drive", {
+    px: 16,
+    py: -96,
+    angle: -130,
+    plane: 0.5,
+    toOff: 95,
+    batFace: 0.6,
+  });
   loft("loftedOnDrive", "onDrive", "Lofted on drive", { px: -8, py: -80, angle: -156, plane: 0.48, batFace: 0.38 });
   loft("loftedSquareDrive", "squareDrive", "Lofted square drive", { px: 20, py: -76, angle: 128, plane: 0.08, batFace: 0.48 });
 

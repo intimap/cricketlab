@@ -26,6 +26,7 @@ float softly(highp sampler2DShadow map, mat4 view, vec3 at, float spread) {
 
 /** Textures on what's built and what grows, and the haze. Needs world and eye. */
 const CONSOLE = `
+uniform int kind;
 // How much lighter or darker the texture is here. Too small to see, it fades out.
 float grain(int paint, vec3 at, vec3 n, bool turf) {
   vec2 t = abs(n.y) > 0.7 ? at.xz : vec2(abs(n.x) > abs(n.z) ? at.z : at.x, at.y);
@@ -35,6 +36,14 @@ float grain(int paint, vec3 at, vec3 n, bool turf) {
     // Blades close to, tufts further off, and patches of better and worse grass over the whole field; the pitch is rolled flat.
     bool strip = abs(t.x) < 1.53 && abs(t.y - 10.06) < 11.3;
     float blades = noise(t * vec2(46.0, 15.0)) * 0.6 + noise(t * vec2(19.0, 8.0) + 3.0) * 0.4;
+#ifdef KEPT
+    // Printed once a view, so there's time for each tuft: long blades lit along one side, bare specks between, and a rolled pitch's grain.
+    vec2 b = strip ? t * vec2(70.0, 21.0) : t * vec2(88.0, 24.0) + noise(t * 7.0) * 2.0;
+    float near = 1.0 - smoothstep(0.012, 0.06, px);
+    blades += (noise(b) - noise(b + vec2(0.45, 0.2))) * (strip ? 0.5 : 1.1) * near;
+    blades -= smoothstep(0.68, 0.9, noise(t * 23.0 + 8.0)) * (strip ? 0.35 : 0.22) * near;
+    if (strip) blades += (noise(t * vec2(0.9, 4.0)) - 0.5) * 0.7 * broad;
+#endif
     return 1.0 + (blades - 0.5) * (strip ? 0.16 : 0.42) * fine + (noise(t * 3.1 + 5.0) - 0.5) * (strip ? 0.08 : 0.12) * broad + (noise(t * 0.45) * 0.6 + noise(t * 0.12 + 4.0) * 0.4 - 0.5) * 0.22;
   }
   float k = 1.0 + (noise(t * 6.0) - 0.5) * 0.14 * fine + (noise(t * 0.7 + 3.0) - 0.5) * 0.16;
@@ -53,11 +62,28 @@ vec3 hazed(vec3 c, vec3 at) {
 }`;
 
 /** People in the seats show from further off than in the poster, or a stadium looks empty. */
-const FULL_SEATS = livelySeats(SURFACE).replace("smoothstep(0.3, 0.62,", "smoothstep(1.0, 2.6,");
+const FULL_SEATS = livelySeats(SURFACE)
+  .replace("smoothstep(0.3, 0.62,", "smoothstep(1.0, 2.6,")
+  // The pitch's wear is a stain in it here, not flecks of another ink.
+  .replace(
+    "if (fleck < 0.2 + worn * 0.75) lit = mix(lit, inks[INK_worn], near);",
+    "lit = mix(lit, inks[INK_worn], near * 0.6 * smoothstep(0.42, 0.12, fleck - worn * 0.75));",
+  );
+
+/** Leaves: ragged round the edge of each clump, and every one tipped its own way, so the light breaks up over them. */
+const LEAVES = `
+  if (kind == 1 && int(ink.w + 0.5) == PAINT_leaf) {
+    vec3 to = eye - world; float px = length(to) * 0.0011;
+    float ruffle = noise(world.xy * 1.9 + world.z * 1.3) * 0.6 + noise(world.zy * 4.1 + world.x * 2.3) * 0.4;
+    float edge = abs(dot(normalize(normal), normalize(to)));
+    if (edge < (ruffle - 0.18) * 0.95 * (1.0 - smoothstep(0.2, 0.9, px))) discard;
+    n = normalize(n + (vec3(noise(world.yz * 2.6), noise(world.zx * 2.6 + 5.0), noise(world.xy * 2.6 + 9.0)) - 0.5) * 1.3);
+  }`;
 
 const LIT = `
   vec3 lit, shaded, n = facing(normal); int paint = int(ink.w + 0.5);
   bool turf = surface(paint, ink.rgb, world, sqrt(max(0.0, 1.0 - n.y * n.y)), lit, shaded);
+${LEAVES}
   float k = grain(paint, world, n, turf);
   float open = softly(ground, groundView, world + n * 0.3, 1.0);
   // Flat ground is as light as it gets, however low the sun.
@@ -72,6 +98,7 @@ const LIT = `
   if (paint == PAINT_sign) { lit = signAt(world) * mix(1.0, 1.15, lampsLit); shaded = lit * mix(0.72, 1.0, lampsLit); k = 1.0; }`;
 
 export const SCENERY_FRAGMENT = `
+#define KEPT
 in vec3 world; in vec3 normal; flat in vec4 ink;
 layout(location = 0) out vec4 plain; layout(location = 1) out vec4 inShadow;
 ${COMMON}${PRINT}${SHADE}${FULL_SEATS}${SOFT}${CONSOLE}${SIGN_SHADER}
@@ -123,6 +150,7 @@ void main() {
 /** The players' models (y2k-models.js), lit the same way, with the shade their sheets hold in the hollows. */
 export { CROWD_VERTEX } from "./y2k-crowd-shader.js";
 export { MODEL_VERTEX } from "./y2k-model-shader.js";
+export { CONTACT_VERTEX, CONTACT_FRAGMENT } from "./y2k-contacts.js";
 export const MODEL_FRAGMENT = `
 in vec3 world; in vec3 normal; out vec4 colour; uniform float push;
 ${COMMON}${PRINT}${SHADE}${SOFT}${CONSOLE}${MODEL_SURFACE}
@@ -168,21 +196,26 @@ void main() {
   plain = vec4(c, 1.0); inShadow = vec4(c, 0.0);
 }`;
 
-/** The finished picture: a glow bled from what's bright, a little more contrast and colour. Rain in fine streaks. */
-export const PULL_VERTEX = FLARE_VERTEX;
-export const PULL_FRAGMENT = `
-in vec2 uv; out vec4 colour; uniform sampler2D src, last; uniform vec2 size; uniform float wet, smear;${FLARES}
+/** What's bright, spread out: drawn small and stretched, as it's all soft. */
+export const GLOW_FRAGMENT = `
+in vec2 uv; out vec4 colour; uniform sampler2D src;
 void main() {
-  vec2 px = 1.0 / size;
-  // Two close samples soften the edges a touch, as the console's own output did.
-  vec3 c = (texture(src, uv + px * vec2(0.3, 0.3)).rgb + texture(src, uv - px * vec2(0.3, 0.3)).rgb) * 0.5;
-  vec3 glow = vec3(0.0);
+  vec3 glow = vec3(0.0); vec2 px = vec2(1.0, 16.0 / 9.0) / 854.0;
   for (int i = 0; i < 12; i++) {
-    float a = float(i) * 2.39996, r = sqrt(float(i) + 0.5) * 4.2 * size.x / 854.0;
+    float a = float(i) * 2.39996, r = sqrt(float(i) + 0.5) * 4.2;
     vec3 t = texture(src, uv + vec2(cos(a), sin(a)) * r * px).rgb;
     glow += t * smoothstep(0.62, 1.0, max(t.r, max(t.g, t.b)));
   }
-  c = 1.0 - (1.0 - c) * (1.0 - glow / 12.0 * 0.32);
+  colour = vec4(glow / 12.0, 1.0);
+}`;
+
+/** The finished picture: a glow bled from what's bright, a little more contrast and colour. Rain in fine streaks. */
+export const PULL_VERTEX = FLARE_VERTEX;
+export const PULL_FRAGMENT = `
+in vec2 uv; out vec4 colour; uniform sampler2D src, last, glow; uniform vec2 size; uniform float wet, smear;${FLARES}
+void main() {
+  vec3 c = texture(src, uv).rgb;
+  c = 1.0 - (1.0 - c) * (1.0 - texture(glow, uv).rgb * 0.32);
   c = mix(c, c * c * (3.0 - 2.0 * c), 0.35);
   c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 1.06);
   c = 1.0 - (1.0 - c) * (1.0 - min(vec3(0.96), inTheLens(uv)));

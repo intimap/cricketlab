@@ -24,6 +24,15 @@ const cross = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z
 export function addModel(out, one) {
   const { kit, plain, umpire } = one;
   const j = dressed(kit, one.joints);
+  for (const s of SIDES) {
+    out.contacts?.add(mix(j["heel" + s], j["ball" + s], 0.6), 0.21, 0.62);
+    out.contacts?.add(j["knee" + s], 0.24, 0.5);
+  }
+  out.contacts?.add(
+    { x: (j.heelL.x + j.heelR.x) / 2, y: Math.min(j.heelL.y, j.heelR.y), z: (j.heelL.z + j.heelR.z) / 2 },
+    0.55,
+    0.3,
+  );
   // Near enough to see, he's a proper model (y2k-wardrobe.js); far off, or till they're loaded, he's made of capsules.
   if (!plain && out.models?.ready && addDressed(out.models, one, j)) return;
   const size = (kit.height ?? 1.82) / 1.82;

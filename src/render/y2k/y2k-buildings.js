@@ -4,6 +4,8 @@ import { MID_PITCH } from "../../sim/geometry.js";
 import { PAINT, colour } from "../poster/solids.js";
 import { seatFan } from "./y2k-crowd.js";
 import { modelFile } from "./y2k-files.js";
+import { fullTrees } from "./y2k-trees.js";
+import { tree } from "../poster/poster-trees.js";
 
 /**
  * The Y2K look's pavilions, stands and scoreboards: pieces modelled in Blender (tools/blender/buildings.py), repeated and
@@ -63,6 +65,7 @@ export function buildingsFor(map) {
 
   return {
     person: seatFan,
+    trees: (s, p) => fullTrees(s, p, tree),
     fans: { meshes, paints: extras.paints },
     sightscreen(s, p, c, way, usual) {
       usual(s, p, c, way);

@@ -1,7 +1,10 @@
-import { context, program, texture, target, FULLSCREEN } from "../../engine/gl.js";
+import { context, program, texture, FULLSCREEN } from "../../engine/gl.js";
 import { CAPSULE_FLOATS, CAPSULE_TEXELS, Capsules, SHAPES_ACROSS, capsuleMesh } from "./solids.js";
-import { capsuleArray, depthTarget, depthTexture, faceArray } from "./poster-buffers.js";
+import { capsuleArray, depthTarget, depthTexture, faceArray, fromCapsule } from "./poster-buffers.js";
+import { runsSeen, slicedCapsules, slicedFaces } from "./slices.js";
+import { Targets } from "./poster-targets.js";
 import { buildScenery, groundOf } from "./poster-ground.js";
+import { CORNER_FLOATS } from "./scenery.js";
 import { POSTER_LENS, cameraMatrix, closePinhole, lightMatrix } from "./lens.js";
 import { MID_PITCH } from "../../sim/geometry.js";
 import { layMarks, lightFor, printing, solid, telling } from "./poster-tell.js";
@@ -11,6 +14,7 @@ import { Extras } from "../y2k/y2k-extras.js";
 import { PACKED, seatsIn } from "../y2k/y2k-crowd.js";
 import { addBoards } from "../y2k/y2k-signs.js";
 import { Models } from "../y2k/y2k-models.js";
+import { Contacts } from "../y2k/y2k-contacts.js";
 import { buildingsFor } from "../y2k/y2k-buildings.js";
 
 /**
@@ -24,28 +28,34 @@ import { buildingsFor } from "../y2k/y2k-buildings.js";
 const SHOWN = 326;
 /** The whole ground's shadow map: how much it covers each way (m). */
 const GROUND_HALF = 128;
-/** Samples a pixel for a moving camera. */
-const SAMPLES = 4;
 /** Extra rows of sky printed above the frame, for the camera to tilt up into. */
 const ABOVE = 120;
 const PEOPLE = 1408;
+/** The turf's corners: the first face of the scenery (poster-ground.js buildScenery). */
+const TURF = 6;
+/** The whole picture, as far off as can be: for the sky. */
+const BEHIND = FULLSCREEN.replace("0.0, 1.0); }", "1.0, 1.0); }");
 
 /** How finely it's printed: "full", or "light" for a slower machine; or "y2k", another look altogether (render/y2k/). */
 const QUALITY = {
   full: { w: 1280, h: 720, shadows: 2048, round: 16, rings: 3, waists: 4 },
-  y2k: { w: 854, h: 480, shadows: 1024, round: 14, rings: 2, waists: 3, y2k: true, close: [24, 5, 4] },
+  y2k: { w: 1280, h: 720, shadows: 1024, round: 14, rings: 2, waists: 3, y2k: true, close: [24, 5, 4], far: [8, 2, 1] },
   y2kLight: { w: 640, h: 360, shadows: 1024, round: 10, rings: 2, waists: 2, y2k: true },
   light: { w: 800, h: 450, shadows: 1024, round: 10, rings: 2, waists: 2 },
 };
 
-/** The printer for a map, or null if this browser can't. */
-export function createPoster(map, quality = "full") {
+const sized = (w) => ({ w, h: Math.round((w * 9) / 16) });
+
+/** The printer for a map, or null if this browser can't. `width`: how wide a picture, if not as the quality says. */
+export function createPoster(map, quality = "full", width = 0) {
   if (typeof document === "undefined") return null;
   const canvas = document.createElement("canvas");
   const gl = context(canvas);
   if (!gl) return null;
   try {
-    return new Poster(gl, canvas, map, QUALITY[quality] ?? QUALITY.full);
+    const q = { ...(QUALITY[quality] ?? QUALITY.full) };
+    if (width) Object.assign(q, sized(width));
+    return new Poster(gl, canvas, map, q);
   } catch (err) {
     console.warn("Poster look unavailable:", err);
     return null;
@@ -63,8 +73,6 @@ class Poster {
   constructor(gl, canvas, map, q) {
     Object.assign(this, { gl, canvas, q });
     this.people.modelled = !!q.y2k;
-    canvas.width = q.w;
-    canvas.height = q.h;
     canvas.addEventListener("webglcontextlost", () => (this.lost = true));
     this.extras = q.y2k ? new Extras(gl, q, map) : null;
     const shaders = q.y2k ? { ...inked, ...y2k } : inked;
@@ -72,7 +80,7 @@ class Poster {
     this.programs = {
       scenery: make(shaders.SOLID_VERTEX, shaders.SCENERY_FRAGMENT),
       moving: make(shaders.SOLID_VERTEX, shaders.MOVING_FRAGMENT),
-      sky: make(FULLSCREEN, shaders.SKY_FRAGMENT),
+      sky: make(BEHIND, shaders.SKY_FRAGMENT),
       depth: make(shaders.SOLID_VERTEX, shaders.DEPTH_FRAGMENT),
       lay: make(FULLSCREEN, shaders.LAY_FRAGMENT),
       people: make(shaders.SOLID_VERTEX, shaders.PEOPLE_FRAGMENT),
@@ -82,6 +90,9 @@ class Poster {
     };
     if (q.y2k) {
       this.models = this.people.models = new Models(gl);
+      this.people.contacts = new Contacts();
+      this.programs.contacts = make(shaders.CONTACT_VERTEX, shaders.CONTACT_FRAGMENT);
+      this.programs.glow = make(FULLSCREEN, shaders.GLOW_FRAGMENT);
       this.programs.crowd = make(shaders.CROWD_VERTEX, shaders.MOVING_FRAGMENT);
       this.programs.crowdDepth = make(shaders.CROWD_VERTEX, shaders.DEPTH_FRAGMENT);
       this.programs.models = make(shaders.MODEL_VERTEX, shaders.MODEL_FRAGMENT);
@@ -93,6 +104,8 @@ class Poster {
     /** How far out the cutaway starts (m) for a camera above a stadium: just past the fence. */
     this.cutaway = map.parts.some((p) => p.kind === "bowl") ? map.fence.radius + 0.5 : 0;
     this.moving = capsuleArray(gl, capsuleMesh(q.round, q.rings, q.waists), this.people.data, gl.DYNAMIC_DRAW);
+    // Plainer, for shadows and for players only a few pixels tall.
+    this.farOff = q.far ? capsuleArray(gl, capsuleMesh(...q.far), null, 0, this.moving.buffer) : this.moving;
     // Rounder, for a camera close enough to see the corners.
     this.closeUp = q.close ? capsuleArray(gl, capsuleMesh(...q.close), null, 0, this.moving.buffer) : this.moving;
 
@@ -106,11 +119,29 @@ class Poster {
     this.shade = depthTarget(gl, q.shadows, q.shadows, [], this.shadowMap);
     this.groundMap = depthTexture(gl, q.shadows, q.shadows, true);
     this.groundShade = depthTarget(gl, q.shadows, q.shadows, [], this.groundMap);
-    this.frame = texture(gl, q.w, q.h, { linear: true });
-    this.scene = depthTarget(gl, q.w, q.h, [this.frame], depthTexture(gl, q.w, q.h));
-    this.paper = texture(gl, q.w, q.h);
-    const paper = target(gl, q.w, q.h, [this.paper]);
-    paper.bind();
+    this.fit();
+  }
+
+  /** Print `w` wide from now on. */
+  resize(w) {
+    if (w === this.q.w) return;
+    Object.assign(this.q, sized(w));
+    this.fit();
+  }
+
+  /** Everything as big as the picture, made to its size. */
+  fit() {
+    const { gl, q, canvas } = this;
+    canvas.width = q.w;
+    canvas.height = q.h;
+    this.targets?.free();
+    this.sheets.clear();
+    this.targets = new Targets(gl, q.w, q.h, { glow: q.y2k });
+    this.extras?.fit();
+    if (q.y2k) return;
+    this.paper = this.targets.sheetOf(q.w, q.h);
+    this.targets.into(q.w, q.h, [this.paper], this.targets.depths(q.w, q.h)).bind();
+    gl.disable(gl.DEPTH_TEST);
     this.programs.paper.use();
     this.programs.paper.f("size", q.w, q.h);
     this.fullscreen();
@@ -122,13 +153,21 @@ class Poster {
     const parts = q.y2k ? buildingsFor(map) : {};
     this.awaiting = parts ? null : map;
     const scenery = buildScenery(map, q.y2k ? { packed: PACKED, parts: parts ?? {}, more: addBoards } : {});
-    this.faces = { vao: faceArray(gl, scenery.faces), corners: scenery.corners };
+    // The turf first, then what's on it.
+    const [turf, built] = [
+      scenery.faces.subarray(0, TURF * CORNER_FLOATS),
+      slicedFaces(scenery.faces.subarray(TURF * CORNER_FLOATS)),
+    ];
+    const faces = new Float32Array(scenery.faces.length);
+    faces.set(turf);
+    faces.set(built.data, turf.length);
+    this.faces = { vao: faceArray(gl, faces), corners: scenery.corners, slices: built.slices };
     const { capsules } = scenery;
     if (this.extras) this.extras.seats = seatsIn(map, capsules, scenery.seats);
     this.extras?.raise(scenery, parts?.fans);
-    const still = capsules.data.subarray(0, capsules.count * CAPSULE_FLOATS);
-    this.still = { ...capsuleArray(gl, capsuleMesh(9, 2), still, gl.STATIC_DRAW), count: capsules.count };
-    this.stillPlain = { ...capsuleArray(gl, capsuleMesh(6, 1), still, gl.STATIC_DRAW), count: capsules.count };
+    const { data: still, slices } = slicedCapsules(capsules.data.subarray(0, capsules.count * CAPSULE_FLOATS));
+    this.still = { ...capsuleArray(gl, capsuleMesh(9, 2), still, gl.STATIC_DRAW), count: capsules.count, slices };
+    this.stillPlain = { ...capsuleArray(gl, capsuleMesh(6, 1), still, gl.STATIC_DRAW), count: capsules.count, slices };
   }
 
   /** The buildings have come: put them up, and print every view afresh (into the same textures). */
@@ -141,24 +180,6 @@ class Poster {
   /** Give the graphics card its memory back. */
   close() {
     this.gl.getExtension("WEBGL_lose_context")?.loseContext();
-  }
-
-  /** The many-sampled frame for a moving camera, made the first time it's wanted. */
-  smoothTarget() {
-    if (this.smooth) return this.smooth;
-    const { gl, q } = this;
-    const f = gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, f);
-    for (const [at, format] of [
-      [gl.COLOR_ATTACHMENT0, gl.RGBA8],
-      [gl.DEPTH_ATTACHMENT, gl.DEPTH_COMPONENT24],
-    ]) {
-      const r = gl.createRenderbuffer();
-      gl.bindRenderbuffer(gl.RENDERBUFFER, r);
-      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, SAMPLES, format, q.w, q.h);
-      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, r);
-    }
-    return (this.smooth = f);
   }
 
   fullscreen() {
@@ -189,26 +210,23 @@ class Poster {
       s = sheets.get(oldest);
       sheets.delete(oldest);
     } else {
-      const plain = texture(gl, q.w, h);
-      const inShadow = texture(gl, q.w, h);
-      const depth = depthTexture(gl, q.w, h);
-      s = { plain, inShadow, depth, target: depthTarget(gl, q.w, h, [plain, inShadow], depth) };
+      s = this.targets.sheet(h);
     }
     sheets.set(view.key, s);
-    s.target.bind();
     gl.disable(gl.SCISSOR_TEST);
-    gl.clear(gl.DEPTH_BUFFER_BIT);
-    this.printSky(view, -ABOVE, rows);
-    this.printScenery(this.programs.scenery, view, cameraMatrix(view.camera, -ABOVE, rows), this.still);
+    this.targets.printSheet(s, () => {
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      this.printScenery(this.programs.scenery, view, cameraMatrix(view.camera, -ABOVE, rows), this.still);
+      this.printSky(view, -ABOVE, rows);
+    });
     return s;
   }
 
+  /** Behind everything already there, so none of it's drawn where it can't be seen. */
   printSky(view, top, rows) {
-    const { gl } = this;
     const { sky } = this.programs;
     const { f, cx, cy, right, up, forward } = view.camera;
     const axis = (name, v) => sky.f(name, v.x, v.y, v.z);
-    gl.disable(gl.DEPTH_TEST);
     sky.use();
     sky.v3s("inks", view.inks.floats);
     sky.f("lens", f, cx, cy);
@@ -220,16 +238,31 @@ class Poster {
     sky.f("cloudy", view.inks.cloud);
     sky.f("stars", view.time === "night" && view.inks.soft < 0.5 ? 1 : 0);
     this.fullscreen();
-    gl.enable(gl.DEPTH_TEST);
   }
 
+  /** What stands on the ground, then the turf, which costs the most: only where it shows. */
   printScenery(p, view, matrix, capsules) {
     const { gl } = this;
     telling(this, p, view, matrix);
     p.i("kind", 0);
     gl.bindVertexArray(this.faces.vao);
-    gl.drawArrays(gl.TRIANGLES, 0, this.faces.corners);
-    this.drawCapsules(p, capsules, capsules.count);
+    const turned = view.turned ? -1 : 1;
+    for (const [first, count] of runsSeen(this.faces.slices, matrix, turned))
+      gl.drawArrays(gl.TRIANGLES, TURF + first * 3, count * 3);
+    p.i("kind", 1);
+    gl.bindVertexArray(capsules.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, capsules.buffer);
+    for (const [first, count] of runsSeen(capsules.slices, matrix, turned)) {
+      fromCapsule(gl, first);
+      gl.drawElementsInstanced(gl.TRIANGLES, capsules.corners, gl.UNSIGNED_SHORT, 0, count);
+    }
+    fromCapsule(gl, 0);
+    // (What lies flat on it stays on top.)
+    gl.depthFunc(gl.LESS);
+    p.i("kind", 0);
+    gl.bindVertexArray(this.faces.vao);
+    gl.drawArrays(gl.TRIANGLES, 0, TURF);
+    gl.depthFunc(gl.LEQUAL);
   }
 
   /** The people watching, who are never still: over the scenery, as they're the only part of it that moves. */
@@ -292,7 +325,7 @@ class Poster {
     solid(this, depth);
     depth.m("view", this.lightView);
     depth.f("turned", 1);
-    this.drawCapsules(depth, this.moving, this.casting ?? people.count);
+    this.drawCapsules(depth, this.farOff, this.casting ?? people.count);
     if (this.models?.send().length) {
       this.programs.modelsDepth.use();
       this.programs.modelsDepth.m("view", this.lightView);
@@ -309,7 +342,7 @@ class Poster {
     people.f("turned", 1);
     people.f("hatch", this.q.w / 213);
     people.f("push", this.push);
-    this.drawCapsules(people, view.near ? this.closeUp : this.moving, this.people.count);
+    this.drawCapsules(people, view.near ? this.closeUp : view.above ? this.farOff : this.moving, this.people.count);
     if (!this.models?.runs?.length) return;
     const { models } = this.programs;
     models.use();
@@ -340,7 +373,7 @@ class Poster {
     this.shadePlayers(view, { x: 0, z: 13 }, 21);
     const sheet = this.sheet(view);
 
-    this.scene.bind();
+    this.targets.smooth.bind();
     this.mask(view);
     // The sheet says how far off everything is, so the players pass behind and in front of it.
     gl.depthFunc(gl.ALWAYS);
@@ -361,7 +394,9 @@ class Poster {
     const matrix = cameraMatrix(view.camera, -tilt);
     this.printCrowd(view, matrix);
     if (marks) layMarks(this, marks);
+    this.people.contacts?.draw(gl, this.programs.contacts, matrix);
     this.printPeople(view, matrix);
+    this.targets.settle();
     return this.pull({ ...view, tilt });
   }
 
@@ -371,36 +406,42 @@ class Poster {
    * where the players' shadows are wanted, `shade` { centre, half }. Returns the canvas.
    */
   drawMoving(view) {
-    const { gl, q } = this;
+    const { gl } = this;
     view = { ...view, moving: true };
     this.shadePlayers(view, view.shade.centre, view.shade.half);
     const matrix = cameraMatrix(view.camera);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.smoothTarget());
-    gl.viewport(0, 0, q.w, q.h);
+    this.targets.smooth.bind();
     this.mask(view);
     gl.clear(gl.DEPTH_BUFFER_BIT);
-    this.printSky(view, 0, 360);
-    this.printScenery(this.programs.moving, view, matrix, view.near ? this.still : this.stillPlain);
-    this.printCrowd(view, matrix);
+    // Nearest first, so nothing's coloured in only to be covered.
     this.printPeople(view, matrix);
-    gl.disable(gl.SCISSOR_TEST);
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.smooth);
-    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.scene.f);
-    gl.blitFramebuffer(0, 0, q.w, q.h, 0, 0, q.w, q.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
-    this.mask(view);
+    this.printCrowd(view, matrix);
+    this.printScenery(this.programs.moving, view, matrix, view.near ? this.still : this.stillPlain);
+    this.printSky(view, 0, 360);
+    this.people.contacts?.draw(gl, this.programs.contacts, matrix);
+    this.targets.settle();
     return this.pull(view);
   }
 
   /** The print pulled onto the canvas: the paper's grain over it all. */
   pull(view) {
     const { gl, q } = this;
-    const { pull } = this.programs;
+    const { pull, glow } = this.programs;
+    const { frame, glowing } = this.targets;
     gl.disable(gl.DEPTH_TEST);
+    if (glow) {
+      glowing.bind();
+      glow.use();
+      glow.tex("src", 0, frame);
+      this.fullscreen();
+    }
+    this.mask(view);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, q.w, q.h);
     pull.use();
-    pull.tex("src", 0, this.frame);
-    pull.tex("sheet", 1, this.paper);
+    pull.tex("src", 0, frame);
+    pull.tex("sheet", 1, this.paper ?? frame);
+    pull.tex("glow", 2, this.targets.glow ?? frame);
     pull.f("size", q.w, q.h);
     pull.f("paper", ...view.inks.named.paper);
     pull.f("wet", view.wet ?? 0);

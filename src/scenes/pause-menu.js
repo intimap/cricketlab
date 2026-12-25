@@ -10,10 +10,8 @@ import { lookLabel, cycleLook } from "./look-setting.js";
 import { voiceLabel, toggleVoice, voiceBox, updateVoiceBox, voicesKept, forgetVoices, onPhone } from "./voice-setting.js";
 import { speechProgress } from "../engine/speech.js";
 import { drawVoiceBox } from "../render/voice-box.js";
-import { CRT_PRESET_NAMES, crtPreset } from "../engine/crt-settings.js";
 import { CONTROL_NAMES, controlsSetting, cycleControls } from "./bat-stick.js";
 import { updatePracticeScreen, drawPracticeScreen } from "./practice-session.js";
-import { updateScreenPage, drawScreenPage } from "./pause-screen.js";
 import { TEXT, hint } from "../render/text-styles.js";
 
 const ITEMS = [
@@ -27,7 +25,6 @@ const ITEMS = [
   "WALK-OUTS",
   "LOOK",
   "CONTROLS",
-  "SCREEN",
   "SOUND",
   "AUDIO MIX",
   "QUIT TO MENU",
@@ -40,7 +37,6 @@ const LESSON_ITEMS = [
   "INSTRUCTIONS",
   "LOOK",
   "CONTROLS",
-  "SCREEN",
   "SOUND",
   "AUDIO MIX",
   "LEAVE THE LESSON",
@@ -160,7 +156,7 @@ const inside = (x, y, w, h) => mouse.x >= x && mouse.x < x + w && mouse.y >= y &
 /** The Esc menu: resume, scorecard, instructions, sound, quit. */
 export class PauseMenu {
   sel = 0;
-  /** "menu", "card", "help", "mix", "practice" (scenes/practice-session.js) or "crt" (scenes/pause-screen.js). */
+  /** "menu", "card", "help", "mix" or "practice" (scenes/practice-session.js). */
   screen = "menu";
   page = 0;
   /** The menu's items: practice has PRACTICE where a match has its SCORECARD. */
@@ -200,10 +196,6 @@ export class PauseMenu {
     }
     if (this.screen === "practice") {
       updatePracticeScreen(this, scene);
-      return null;
-    }
-    if (this.screen === "crt") {
-      updateScreenPage(this);
       return null;
     }
     if (this.screen !== "menu") {
@@ -282,10 +274,6 @@ export class PauseMenu {
       case "LOOK":
         cycleLook();
         return null;
-      case "SCREEN":
-        this.screen = "crt";
-        this.srow = 0;
-        return null;
       case "CONTROLS":
         cycleControls();
         return null;
@@ -308,10 +296,6 @@ export class PauseMenu {
     }
     if (this.screen === "practice") {
       drawPracticeScreen(this, scene);
-      return;
-    }
-    if (this.screen === "crt") {
-      drawScreenPage(this, scene?.now ?? 0);
       return;
     }
     if (this.screen === "card") {
@@ -347,11 +331,9 @@ export class PauseMenu {
                     ? `WALK-OUTS: ${walkoutLevel()}`
                     : item === "LOOK"
                       ? `LOOK: ${lookLabel()}`
-                      : item === "SCREEN"
-                        ? `SCREEN: ${CRT_PRESET_NAMES[crtPreset()]}`
-                        : item === "CONTROLS"
-                          ? `CONTROLS: ${CONTROL_NAMES[controlsSetting()]}`
-                          : item;
+                      : item === "CONTROLS"
+                        ? `CONTROLS: ${CONTROL_NAMES[controlsSetting()]}`
+                        : item;
       drawText(label, WIDTH / 2, y, { align: "center", color: selected ? COLORS.gold : COLORS.cream });
     });
     if (voiceBox()) drawVoiceBox(voiceBox(), speechProgress(), onPhone(), scene?.now ?? 0);

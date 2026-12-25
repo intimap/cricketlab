@@ -19,8 +19,6 @@ import { ASSISTS, ASSIST_NAMES, assistSetting } from "./assists.js";
 import { lookLabel, cycleLook, posterWanted, y2kWanted } from "./look-setting.js";
 import { drawBackdrop, drawTitleBand } from "./poster-cover.js";
 import { EFFECTS, EFFECT_NAMES, DEFAULT_EFFECTS } from "../render/lighting.js";
-import { CRT_PRESET_NAMES, crtPreset, cycleCrtPreset } from "../engine/crt-settings.js";
-import { screenRows, stepScreenRow, screenBlurb } from "./menu-screen.js";
 import { CONTROL_NAMES, controlsSetting, cycleControls } from "./bat-stick.js";
 import { LAST_VERSION, BUILD_STAMP } from "../version.js";
 import { CLUB_IDS, CLUB_NAMES } from "../sim/season-clubs.js";
@@ -110,7 +108,7 @@ export class Menu {
   /** Lighting effects: this machine's setting, kept apart from the match choices (render/lighting.js). */
   get effectsRow() {
     const setting = load("effects", DEFAULT_EFFECTS);
-    const stepped = setting === "auto" && load("effectsAuto", "full") === "simple";
+    const stepped = !posterWanted() && setting === "auto" && load("effectsAuto", "full") === "simple";
     return ["effects", "EFFECTS", `${EFFECT_NAMES[setting] ?? EFFECT_NAMES.auto}${stepped ? " (SIMPLE)" : ""}`];
   }
 
@@ -118,7 +116,6 @@ export class Menu {
   get rows() {
     const cfg = this.cfg;
     if (this.page === "teams") return [];
-    if (this.page === "screen") return screenRows();
     if (this.page === "setup") {
       // When play starts, and (in a Test or a long game) the time it goes on to.
       const end = endTime(cfg);
@@ -133,7 +130,6 @@ export class Menu {
         ["assist", "ASSIST", ASSIST_NAMES[assistSetting()]],
         ["look", "LOOK", lookLabel()],
         this.effectsRow,
-        ["screen", "SCREEN", CRT_PRESET_NAMES[crtPreset()]],
         ["controls", "CONTROLS", CONTROL_NAMES[controlsSetting()]],
         ["voice", "VOICE", voiceLabel()],
         ...(y2kWanted() ? [["music", "MUSIC", menuMusic() ? "ON" : "OFF"]] : []),
@@ -214,12 +210,10 @@ export class Menu {
         save("effects", cycle(EFFECTS, load("effects", DEFAULT_EFFECTS), dir));
         // Choosing AUTO again lets it try full effects afresh.
         save("effectsAuto", "full");
-        save("posterAuto", "full");
-        save("y2kAuto", "y2k");
+        save("posterWidth", 1280);
+        save("y2kWidth", 1280);
       }
       if (key === "look") cycleLook();
-      if (key === "screen") cycleCrtPreset(dir);
-      if (this.page === "screen") stepScreenRow(key, dir);
       if (key === "controls") cycleControls(dir);
       if (key === "voice") toggleVoice();
       if (key === "music") toggleMenuMusic();
@@ -227,10 +221,6 @@ export class Menu {
     }
     const go = keys.pressed("Enter") || keys.pressed("Space");
     if (keys.pressed("Escape") && this.page === "setup") return this.turn("teams");
-    // The SCREEN page: Enter on DONE (or Esc) goes back; Enter on SCREEN goes to it.
-    if (this.page === "screen" && (keys.pressed("Escape") || (go && key === "done"))) return this.turn("setup", "screen");
-    if (this.page === "screen") return;
-    if (go && key === "screen") return this.turn("screen", "crtPreset");
     if (go && key === "voice") return void toggleVoice();
     if (go && key === "music") return toggleMenuMusic();
     if (!go) return;
@@ -259,9 +249,7 @@ export class Menu {
   get blurb() {
     const { cfg } = this;
     const key = this.rows[this.sel]?.[0];
-    if (this.page === "screen") return screenBlurb(key);
     if (this.page === "setup") {
-      if (key === "screen") return hint(["LEFT/RIGHT", "PRESET"], ["ENTER", "ADJUST EACH PART"]);
       if (key === "voice") return "HEAR THE COMMENTATORS AS WELL AS READ THEM: A ONE-OFF DOWNLOAD, KEPT BY THIS BROWSER.";
       if (key === "music") return "DRUM AND BASS ON THESE PAGES. ITS VOLUME IS IN A MATCH'S AUDIO MIX.";
       return PITCH_TYPES[cfg.pitch].blurb;
@@ -296,7 +284,6 @@ export class Menu {
       {
         teams: this.practice ? "PRACTICE: WHO BATS, WHO BOWLS" : `${what}: CHOOSE THE TEAMS`,
         setup: `${what}: WHERE AND WHEN`,
-        screen: "SCREEN: THE CRT LOOK",
       }[this.page] ?? "";
     if (heading) drawText(heading, WIDTH / 2, 78, { align: "center", ...TEXT.body });
     drawText(this.version, WIDTH / 2, 346, { align: "center", ...TEXT.secondary });
@@ -325,8 +312,7 @@ export class Menu {
       if (selected) drawChosen(panel.x + 8, y - 4 + snug, panel.w - 16, step - 1);
       drawText(label, panel.x + 20, y, { ...TEXT.secondary });
       const color = selected ? COLORS.gold : COLORS.cream;
-      // The SCREEN page's labels are longer (BRIGHTNESS).
-      const valueX = panel.x + (this.page === "screen" ? 100 : 80);
+      const valueX = panel.x + 80;
       if (!BUTTONS.has(key)) drawText(`< ${value} >`, valueX, y, { color, align: "left" });
       else drawText(value, panel.x + panel.w / 2, y, { color, align: "center" });
     });

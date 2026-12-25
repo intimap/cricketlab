@@ -1,5 +1,7 @@
 import { crowdLife } from "./crowd-life.js";
+import { shownWidth } from "../engine/screen.js";
 import { load, save } from "../engine/storage.js";
+import { Pace } from "../engine/pace.js";
 import { createPoster } from "../render/poster/poster.js";
 import { canBuild } from "../render/poster/poster-ground.js";
 import { inksFor } from "../render/poster/inks.js";
@@ -17,22 +19,40 @@ import { bowlingEnd } from "./venue-view.js";
 /** The printer in use: { map, quality, poster } (poster null if this browser can't). */
 let press = null;
 
-/** The look's own print ("full" or "y2k"), or its lighter one on SIMPLE effects, or where AUTO has found the full print too slow (watchPace). */
+/** The look's own print ("full" or "y2k"), or its lighter one on SIMPLE effects. */
 function quality() {
-  const setting = effectsSetting();
-  if (y2kWanted()) return setting === "auto" ? load("y2kAuto", "y2k") : setting === "full" ? "y2k" : "y2kLight";
-  if (setting === "auto") return load("posterAuto", "full");
-  return setting === "full" ? "full" : "light";
+  const light = effectsSetting() === "simple";
+  return y2kWanted() ? (light ? "y2kLight" : "y2k") : light ? "light" : "full";
 }
 
+/** How wide a picture AUTO may print, biggest first, and the one it starts with. */
+const WIDTHS = [1920, 1600, 1280, 1066, 854, 640];
+const START = 1280;
+/** AUTO's sizes here: none wider than the window can show, nor than a phone's battery would like. */
+function widths() {
+  const shown = shownWidth();
+  const most = y2kWanted() && !matchMedia("(pointer: coarse)").matches ? shown : START;
+  return WIDTHS.filter((w) => w <= Math.max(START, most * 1.05));
+}
+/** What AUTO last settled on for this look, kept by the browser. */
+const keptAs = () => (y2kWanted() ? "y2kWidth" : "posterWidth");
+
 /** How many times finer than the 640 x 360 frame the words and panels are printed, at most (engine/screen.js setPrinted). */
-export const lettersFineness = () => (quality() === "full" || quality() === "y2k" ? 3 : 2);
+export const lettersFineness = () =>
+  press?.pace ? (press.sizes[press.pace.size] > 854 ? 3 : 2) : effectsSetting() === "simple" ? 2 : 3;
 
 export function pressFor(map) {
   const q = quality();
-  if (press?.map !== map || press.quality !== q || press.poster?.lost) {
+  if (press?.map !== map || press.quality !== q || !!press.pace !== (effectsSetting() === "auto") || press.poster?.lost) {
     press?.poster?.close();
-    press = { map, quality: q, poster: createPoster(map, q) };
+    press = { map, quality: q };
+    if (effectsSetting() === "auto") {
+      const sizes = widths();
+      const kept = sizes.indexOf(load(keptAs(), START));
+      press.sizes = sizes;
+      press.pace = new Pace(kept < 0 ? sizes.indexOf(START) : kept, sizes.length);
+    }
+    press.poster = createPoster(map, q, press.sizes?.[press.pace.size]);
     if (!press.poster) posterFailed();
   }
   return press.poster;
@@ -86,30 +106,19 @@ export function viewOf(scene, fromBowler) {
   return { ...lastView, crowd, wet, smear: scene.replaying ? 0.4 : 0, rows: scene.replaying ? 360 : undefined };
 }
 
-// --- AUTO: is the full print too much for this machine? ---
+// --- AUTO: how big a picture can this machine print smoothly? (engine/pace.js) ---
 
-/** Frames left out while it settles, then frames timed; slower than this (ms, most of them) steps it down. */
-const SETTLE = 40;
-const SAMPLE = 100;
-const SLOW_MS = 21;
-/** What each full print steps down to: the setting it's remembered in, and the lighter one. */
-const STEPS = { full: ["posterAuto", "light"], y2k: ["y2kAuto", "y2kLight"] };
-const gaps = { still: [], moving: [] };
-let lastAt = 0;
+let last = { at: 0, kind: null };
 
-/**
- * The time between frames, as only that counts the graphics card's work too: for the close view and for a moving
- * camera, each decided once.
- */
+/** Called after each print: `kind` "still" for the close view, "moving" for a moving camera. */
 export function watchPace(kind) {
   const now = performance.now();
-  const gap = now - lastAt;
-  lastAt = now;
-  if (effectsSetting() !== "auto" || !STEPS[press.quality] || press.paced?.[kind] || gap > 100) return;
-  gaps[kind].push(gap);
-  if (gaps[kind].length < SETTLE + SAMPLE) return;
-  press.paced = { ...press.paced, [kind]: true };
-  const timed = gaps[kind].slice(SETTLE).sort((a, b) => a - b);
-  gaps[kind] = [];
-  if (timed[SAMPLE >> 1] > SLOW_MS) save(...STEPS[press.quality]);
+  const gap = now - last.at;
+  const cut = kind !== last.kind;
+  last = { at: now, kind };
+  if (!press.pace) return;
+  const size = press.pace.tick(gap, cut);
+  if (size === null) return;
+  press.poster.resize(press.sizes[size]);
+  save(keptAs(), press.sizes[size]);
 }

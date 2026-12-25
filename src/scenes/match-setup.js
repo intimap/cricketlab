@@ -6,6 +6,7 @@ import { projectWide, unprojectWide } from "../render/camera.js";
 import * as input from "./match-input.js";
 import { act } from "./player-actions.js";
 import { updateDeclareKey } from "./match-test.js";
+import { inLane, startsItself } from "./nets-flow.js";
 
 /**
  * Between balls in the match scene: the keys there (sim an over, view the field), the bowling setup
@@ -30,7 +31,8 @@ export function betweenBalls(scene) {
     return true;
   }
   if (updateDeclareKey(scene)) return true;
-  if (keys.pressed("KeyV")) {
+  // (There's no field in the nets.)
+  if (keys.pressed("KeyV") && !inLane(scene)) {
     scene.setPhase("fieldEdit");
     scene.view = "wide";
     return true;
@@ -40,7 +42,10 @@ export function betweenBalls(scene) {
 
 export function updateReady(scene) {
   if (scene.betweenBalls()) return;
-  if (scene.phaseT > 0.25 && keys.pressed("Space")) scene.setPhase("runup");
+  if (startsItself(scene) || (scene.phaseT > 0.25 && keys.pressed("Space"))) {
+    scene.netsGoing = true;
+    scene.setPhase("runup");
+  }
 }
 
 export function updateSetup(scene) {
@@ -52,7 +57,7 @@ export function updateSetup(scene) {
     if (keys.pressed(`Digit${i + 1}`)) act(scene, { type: "delivery", delivery: skills.repertoire[i] });
   }
   if (keys.pressed("KeyE")) act(scene, { type: "effort", effort: EFFORTS[(EFFORTS.indexOf(scene.effort) + 1) % 3] });
-  if (keys.pressed("KeyF")) scene.cyclePreset();
+  if (keys.pressed("KeyF") && !inLane(scene)) scene.cyclePreset();
   if (keys.pressed("KeyN") && scene.inn.newBallAvailable) act(scene, { type: "newBall" });
   if (keys.pressed("Enter") && scene.advice) act(scene, { type: "takeAdvice", plan: scene.advice.intent });
   if (keys.pressed("Space")) {

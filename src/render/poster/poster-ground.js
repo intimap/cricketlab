@@ -6,6 +6,7 @@ import { at, CORNER_FLOATS, glass, rim, round, Scenery, spotAt } from "./scenery
 import { LANDMARKS } from "./poster-landmarks.js";
 import { STADIUM } from "./poster-stadium.js";
 import { trees } from "./poster-trees.js";
+import { addFrames } from "./net-lane.js";
 
 /**
  * A ground's scenery in solid shapes, from its map (render/venue/venue-map.js): the pavilion, stands, banks,
@@ -164,11 +165,16 @@ export function buildScenery(map, { packed = 1, parts = {}, more } = {}) {
     s.quad(rim(a, radius, foot), rim(b, radius, foot), rim(b, radius, height), rim(a, radius, height), ...paint);
   });
   if (gate) for (const side of [-gap, gap]) s.post(polar(start + side, radius), 0.09, height + 0.25, 0.09, PAINT.paper);
+  if (map.lanes) addFrames(s, map.lanes);
   more?.(s, map);
   const { capsules, seats, fans } = s;
   const slopes = s.own ? new Float32Array(s.slopes) : null;
   return { faces: new Float32Array(s.faces), corners: s.faces.length / CORNER_FLOATS, capsules, seats, fans, slopes };
 }
 
-/** What the turf's sheet is told about a map: is it paved past the fence, and its beach { bearing, sand, sea } if any. */
-export const groundOf = (map) => ({ paved: !!map.grass.paved, shore: map.parts.find((p) => p.kind === "shore") ?? null });
+/** What the turf's sheet is told about a map: is it paved past the fence, its beach { bearing, sand, sea } if any, and its row of nets. */
+export const groundOf = (map) => ({
+  paved: !!map.grass.paved,
+  shore: map.parts.find((p) => p.kind === "shore") ?? null,
+  lanes: map.lanes ?? null,
+});

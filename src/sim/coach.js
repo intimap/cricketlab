@@ -1,10 +1,11 @@
 import { deliveryName, crossingAtZ, lengthName, lineName, movementText } from "./delivery.js";
 import { shotSuitability, CONTACT_Z_FRONT } from "./batting.js";
-import { footworkWord, footworkTip } from "./footwork-words.js";
+import { footworkWord, footworkTip, wantedStride } from "./footwork-words.js";
 
 /**
  * The nets coach: a verdict on every ball. Pure functions of what happened,
- * returning { title, lines, grade } where grade is "good", "ok" or "poor".
+ * returning { title, lines, grade, brief } where grade is "good", "ok" or "poor" and brief the same in one
+ * line, { title, detail }, for when the next ball's already on its way.
  * Thresholds are named below so the coach's strictness can be tuned.
  */
 
@@ -32,7 +33,22 @@ const SHOT_NAMES = {
 /** The main options; "defendBack" is defence on the back foot. */
 const CHOICES = ["drive", "cutpull", "loft", "defend", "defendBack", "leave"];
 const ms = (s) => `${Math.round(Math.abs(s) * 1000)} MS`;
+const lateOrEarly = (s) => `${ms(s)} ${s > 0 ? "LATE" : "EARLY"}`;
 const kmh = (d) => Math.round(d.speed * 3.6);
+
+/** What to do instead, and what the feet got wrong, in as few words as will do. */
+const INSTEAD = {
+  drive: "DRIVE THAT",
+  cutpull: "GO BACK AND HIT THAT",
+  loft: "GO OVER THE TOP",
+  defend: "BLOCK THAT",
+  defendBack: "BLOCK THAT OFF THE BACK FOOT",
+  leave: "LEAVE THAT",
+};
+const FEET = { crease: "MOVE YOUR FEET", acrossLine: "TOO FAR ACROSS", outOfReach: "TOO WIDE TO REACH" };
+const feetInBrief = (feet, pitchZ) =>
+  feet.key === "wrongFoot" ? `WRONG FOOT: ${wantedStride(pitchZ) === "back" ? "GO BACK" : "GO FORWARD"}` : FEET[feet.key];
+const inBrief = (title, ...detail) => ({ title, detail: detail.filter(Boolean).join("  -  ") });
 
 /** "138 KM/H OUTSWINGER, GOOD LENGTH, OUTSIDE OFF" */
 export function describeDelivery(d, spinner) {
@@ -91,7 +107,7 @@ export function battingFeedback({ delivery, shot, rec, spinner, res = null }) {
   if (shot && type !== "leave") {
     const err = shot.timingError ?? 0;
     timingGood = Math.abs(err) <= TIMING_PERFECT;
-    lines.push(timingGood ? "TIMING: PERFECT" : `TIMING: ${ms(err)} ${err > 0 ? "LATE" : "EARLY"}`);
+    lines.push(timingGood ? "TIMING: PERFECT" : `TIMING: ${lateOrEarly(err)}`);
   }
 
   // Was it the right shot? Compare with the best of the main options.
@@ -131,7 +147,13 @@ export function battingFeedback({ delivery, shot, rec, spinner, res = null }) {
   const good = !rec.wicket && goodChoice && feetGood && (timingGood || type === "leave") && rec.contact !== "none";
   const poor = !!rec.wicket || (!goodChoice && rec.contact === "none") || (shot && Math.abs(shot.timingError ?? 0) > TIMING_BAD);
   if (tip) lines.push(`COACH: ${tip}`);
-  return { title: resultText(rec), lines, grade: good ? "good" : poor ? "poor" : "ok" };
+  const timed = !shot || type === "leave" ? "" : timingGood ? "PERFECT TIMING" : lateOrEarly(shot.timingError);
+  const brief = inBrief(
+    type === "leave" && goodChoice && !rec.wicket ? "GOOD LEAVE" : contactText(rec),
+    timed,
+    !feetGood ? feetInBrief(feet, pitchZ) : !goodChoice && INSTEAD[best],
+  );
+  return { title: resultText(rec), lines, grade: good ? "good" : poor ? "poor" : "ok", brief };
 }
 
 /** Feedback for the player's bowling: release, where it landed against the target, movement, the result. */
@@ -172,5 +194,7 @@ export function bowlingFeedback({ delivery, intent, releaseError, perfect, rec, 
   const onTarget = Math.abs(lengthOff) <= LENGTH_MISS && Math.abs(lineOff) <= LINE_MISS && !delivery.noBall;
   const grade = rec.wicket || (onTarget && (rec.beatBat || rec.total === 0)) ? "good" : !onTarget || rec.boundary ? "poor" : "ok";
   const batter = rec.wicket ? `OUT - ${rec.wicket.how.toUpperCase()}` : rec.beatBat ? "BEATEN!" : resultText(rec);
-  return { title: batter, lines, grade };
+  const release = delivery.noBall ? "NO BALL: LET GO SOONER" : perfect ? "PERFECT RELEASE" : lateOrEarly(releaseError);
+  const landed = `${lengthName(pitchZ, spinner).toUpperCase()}, ${lineName(lineAt).toUpperCase()}`;
+  return { title: batter, lines, grade, brief: inBrief(batter, landed, release) };
 }

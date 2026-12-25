@@ -6,7 +6,7 @@ import { load, save } from "../engine/storage.js";
 import { PITCH_TYPES } from "../sim/conditions.js";
 import { FORMATS, MATCH_TYPES, matchTypeOf } from "../sim/formats.js";
 import { boardFor } from "../sim/leaderboard.js";
-import { GROUNDS, GROUND_CHOICES, DEFAULT_GROUND } from "../render/grounds.js";
+import { GROUNDS, GROUND_CHOICES, DEFAULT_GROUND, groundFor } from "../render/grounds.js";
 import { prepareVenue } from "../render/venue/venue-build.js";
 import { drawGroundPreview } from "./ground-preview.js";
 import { ballKindFor } from "./match-light.js";
@@ -104,8 +104,8 @@ export class Menu {
       // Practice chooses batting or bowling on its own page (scenes/menu-practice.js).
       const mode = ["mode", "YOU", cfg.mode === "bat" ? "BAT FIRST" : "BOWL FIRST"];
       return [
-        ["ground", "GROUND", GROUNDS[cfg.ground].name],
-        ...(this.practice ? [] : [mode]),
+        // (And practice is always in the nets.)
+        ...(this.practice ? [] : [["ground", "GROUND", GROUNDS[cfg.ground].name], mode]),
         ["pitch", "PITCH", PITCH_TYPES[cfg.pitch].name],
         ["light", "TIME", time],
         ["assist", "ASSIST", ASSIST_NAMES[assistSetting()]],
@@ -140,7 +140,7 @@ export class Menu {
   update(dt) {
     this.t += dt;
     // A ground built from a map draws its scenery while you choose, so the match starts straight away.
-    if (!posterWanted()) prepareVenue(GROUNDS[this.cfg.ground], ballKindFor(this.cfg), 4, this.game.images);
+    if (!posterWanted()) prepareVenue(groundFor(this.cfg), ballKindFor(this.cfg), 4, this.game.images);
     if (this.page === "teams") return this.practice ? updatePractice(this) : updateTeams(this);
     if (welcoming()) return updateWelcome(this.game);
     if (voiceBox()) return updateVoiceBox();

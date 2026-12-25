@@ -19,6 +19,8 @@ const DAMPING = 0.9;
 /** How far up (px) the camera wants to tilt for this ball, from where the ball is on screen. */
 export function tiltWanted(scene) {
   const cur = scene.cur;
+  // There's a net overhead.
+  if (scene.ground?.venue?.lanes) return 0;
   const live = cur?.play?.live;
   if (!live || !cur.contactDone || live.dead || live.ball.held >= 0 || live.ball.throwing) return 0;
   const b = live.ball.pos;

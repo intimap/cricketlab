@@ -229,6 +229,12 @@ export const sfx = {
   bounce() {
     tone(120, 0.05, 0.25, "sine", 0, -40);
   },
+  /** Into the netting, at `speed` m/s: a soft slap and the frame's rattle. */
+  net(speed) {
+    const hard = Math.min(1, speed / 32);
+    noiseBurst(0.16, 1500 + 900 * hard, 0.6, 0.06 + 0.16 * hard);
+    tone(210, 0.12, 0.05 + 0.07 * hard, "sine", 0.02, -90);
+  },
   gloves() {
     tone(220, 0.05, 0.3, "sine", 0, -80);
     noiseBurst(0.04, 900, 1, 0.25);

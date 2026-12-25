@@ -1,6 +1,7 @@
 import { PARKLANDS_MAP } from "./venue/parklands-map.js";
 import { CITY_BOWL_MAP } from "./venue/city-bowl-map.js";
 import { BAYSIDE_MAP } from "./venue/bayside-map.js";
+import { NETS_MAP } from "./venue/nets-map.js";
 import { HOME_GROUNDS } from "./home-grounds.js";
 import { tvWideCamera } from "./venue/venue-cameras.js";
 
@@ -34,6 +35,13 @@ for (const { id, map, pitch } of Object.values(HOME_GROUNDS)) GROUNDS[id] = from
 /** The grounds the menu offers, in order. */
 export const GROUND_CHOICES = Object.keys(GROUNDS);
 export const DEFAULT_GROUND = "parklands";
+
+/** Where practice is: not one of the grounds to choose, as there's no match to play on it. */
+export const NETS_GROUND = fromMap(NETS_MAP);
+
+/** The ground for a menu's or a match's choices: the nets for practice (and the lessons that say so), else the one chosen. */
+export const groundFor = (cfg) =>
+  cfg.format === "nets" || cfg.inNets ? NETS_GROUND : (GROUNDS[cfg.ground] ?? GROUNDS[DEFAULT_GROUND]);
 
 /**
  * How each pitch type looks: base colour, its specks, how wear changes it,

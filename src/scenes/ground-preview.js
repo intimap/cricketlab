@@ -1,7 +1,7 @@
 import { ctx, fillRect, drawPanel, COLORS } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { TEXT } from "../render/text-styles.js";
-import { GROUNDS } from "../render/grounds.js";
+import { groundFor } from "../render/grounds.js";
 import { LIGHTS } from "../render/light.js";
 import { weatherLight } from "../render/weather-look.js";
 import { venueGround } from "../render/venue/venue-build.js";
@@ -23,9 +23,8 @@ let art = null;
 let artKey = "";
 
 function pictureOf(cfg, images) {
-  const ground = GROUNDS[cfg.ground];
-  if (!ground) return null;
-  const key = `${cfg.ground}:${cfg.light}:${cfg.pitch}:${ballKindFor(cfg)}`;
+  const ground = groundFor(cfg);
+  const key = `${ground.name}:${cfg.light}:${cfg.pitch}:${ballKindFor(cfg)}`;
   if (key !== artKey) {
     const look = weatherLight(LIGHTS[cfg.light] ?? LIGHTS.afternoon, "sunny", false);
     const pitch = { type: { id: cfg.pitch }, wear: 0, roughPatches: [] };
@@ -41,7 +40,7 @@ export function drawGroundPreview(cfg, images, now) {
   const { x, y, w, h } = PREVIEW;
   drawPanel(x - 4, y - 4, w + 8, h + 20);
   drawPreviewAt(cfg, images, now, PREVIEW);
-  drawText(GROUNDS[cfg.ground]?.name ?? "", x + w / 2, y + h + 5, { align: "center", color: COLORS.gold });
+  drawText(groundFor(cfg).name, x + w / 2, y + h + 5, { align: "center", color: COLORS.gold });
 }
 
 /** Just the picture, filling { x, y, w, h }. */

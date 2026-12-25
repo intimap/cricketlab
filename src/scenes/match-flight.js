@@ -8,6 +8,7 @@ import * as beats from "./booth-beats.js";
 import { keys } from "../engine/input.js";
 import { sfx } from "../engine/audio.js";
 import { PITCH_LENGTH } from "../sim/geometry.js";
+import { netsPlayTime, inLane, netsEvents, watchNet } from "./nets-flow.js";
 import { timeFactor, onContact, hitStop, kick, pulse, slowMo } from "./match-feedback.js";
 
 /**
@@ -18,8 +19,6 @@ import { timeFactor, onContact, hitStop, kick, pulse, slowMo } from "./match-fee
 
 /** Ball time runs slower while the player is waiting to play a shot. */
 const PLAYER_SLOWMO = 0.8;
-/** Nets: seconds the ball stays in play after reaching the bat. */
-const NETS_PLAY_TIME = 1.6;
 
 export function updateFlight(scene, dt) {
   const cur = scene.cur;
@@ -53,7 +52,7 @@ export function updateFlight(scene, dt) {
       }
     } else if (res.padHit) {
       sfx.pad();
-      if (res.lbw || res.lbwNote) {
+      if ((res.lbw || res.lbwNote) && !inLane(scene)) {
         sfx.appeal();
         scene.banner("HOWZAT?", COLORS.cream, 0.9, 3, 60);
       }
@@ -65,8 +64,13 @@ export function updateFlight(scene, dt) {
   if (cur.contactDone) {
     const live = play.live;
     for (let i = 0; live.t < cur.t && i++ < 50; ) live.step(Math.min(1 / 120, cur.t - live.t + 1e-6));
-    scene.handleEvents(live.events);
-    catchMoment(scene, live);
+    if (inLane(scene)) {
+      netsEvents(scene, live.events);
+      watchNet(scene);
+    } else {
+      scene.handleEvents(live.events);
+      catchMoment(scene, live);
+    }
     if (scene.cam === "auto" && scene.view === "close" && !res.touchedBat && cur.t > res.start.t + 0.9 && !live.dead)
       scene.view = "wide";
     if (
@@ -79,14 +83,14 @@ export function updateFlight(scene, dt) {
     ) {
       scene.view = "wide";
     }
-    if (scene.human === "bat" && scene.phase === "flight") {
+    if (scene.human === "bat" && scene.phase === "flight" && !inLane(scene)) {
       if (keys.pressed("ArrowUp")) act(scene, { type: "run", end: 1 });
       if (keys.pressed("ArrowDown")) act(scene, { type: "run", end: 0 });
       // Close to his crease: dive for it (sim/running.js).
       if (keys.pressed("Space") && live.runners.some((r) => canDive(live, r))) act(scene, { type: "dive" });
     }
     // Fielding: a press timed to a catch, and calling the throw (both optional; sim/fielding-calls.js).
-    if (scene.human === "bowl" && scene.phase === "flight" && !live.dead) {
+    if (scene.human === "bowl" && scene.phase === "flight" && !live.dead && !inLane(scene)) {
       if (live.plan?.kind === "catch" && !live.safe && !cur.catchPrompted) {
         cur.catchPrompted = true;
         scene.flash("CATCH IT! SPACE AS IT ARRIVES", COLORS.gold);
@@ -97,7 +101,7 @@ export function updateFlight(scene, dt) {
     }
     // Nets: no fielders to wait for, so the ball is done soon after it reaches the bat (but not in a running or
     // fielding lesson: scenes/lesson-scene.js).
-    if (scene.nets && !scene.playsOut && !live.dead && cur.contactDone && live.t - cur.play.res.start.t > NETS_PLAY_TIME) {
+    if (scene.nets && !scene.playsOut && !live.dead && cur.contactDone && live.t - cur.play.res.start.t > netsPlayTime(scene)) {
       live.dead = true;
       live.deadAt = live.t;
     }

@@ -2,7 +2,7 @@ import { drawText } from "../engine/text.js";
 import { WIDTH, COLORS } from "../engine/screen.js";
 import { drawDisplayText } from "../render/display-font.js";
 import { hint, TEXT } from "../render/text-styles.js";
-import { GROUNDS } from "../render/grounds.js";
+import { groundFor } from "../render/grounds.js";
 import { drawBlurb, drawSettingRows, drawTitleRows, drawVersion } from "../render/y2k/y2k-menu.js";
 import { drawCorners, drawHeading, drawKeys, drawMetal } from "../render/y2k/y2k-parts.js";
 import { drawVersus, drawY2kSheet, Y2K_SHEET } from "../render/y2k/y2k-teams.js";
@@ -32,7 +32,7 @@ export function drawY2kPage(menu, about) {
   const place = { x: 318, y: TOP, w: 308, h: 173 };
   drawPreviewAt(menu.cfg, menu.game.images, menu.t, place);
   drawCorners(place.x + 6, place.y + 6, place.w - 12, place.h - 12);
-  drawMetal(GROUNDS[menu.cfg.ground]?.name ?? "", place.x + 14, place.y + place.h - 14, 12);
+  drawMetal(groundFor(menu.cfg).name, place.x + 14, place.y + place.h - 14, 12);
   drawBlurb(blurb, place.x, TOP + 181, place.w);
   drawSettingRows(rows, menu.sel, isButton, { x: 14, y: TOP, w: 292, now: menu.t, name: "SETTINGS" });
   drawKeys(hint(["UP/DOWN", "CHOOSE"], ["LEFT/RIGHT", "CHANGE"], ["ENTER", "START"], ["ESC", "BACK"]));

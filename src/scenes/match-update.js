@@ -13,6 +13,7 @@ import { ASSISTS, setAssist } from "./assists.js";
 import { updateScorecardPages } from "./scorecard-pages.js";
 import { tapeFrame, replayOrReturn, updateReplay } from "./replay.js";
 import { updateWalkOut } from "./walk-out.js";
+import { nextInNets, quickNets } from "./nets-flow.js";
 
 /** How long the over's summary stays up while bowling, unless Space moves on (s). */
 const OVER_SUMMARY_TIME = 8;
@@ -55,6 +56,8 @@ export function updateMatch(scene, dt) {
   }
   if (keys.pressed("Escape") && scene.phase !== "inningsEnd" && scene.phase !== "fieldEdit") {
     scene.pausedFrom = scene.phase;
+    // In the nets the bowler waits to be told again.
+    scene.netsGoing = false;
     scene.pauseMenu.open(scene.nets, scene.phase === "ready" || scene.phase === "setup", !!scene.lesson);
     scene.setPhase("pause");
     return;
@@ -96,6 +99,10 @@ export function updateMatch(scene, dt) {
       if (skipCelebration(scene)) break;
       const wicket = !!scene.cur?.done?.rec.wicket;
       if (wicket && scene.cur.play?.live && !scene.nets) gatherRound(scene, dt);
+      if (quickNets(scene)) {
+        nextInNets(scene);
+        break;
+      }
       if (scene.nets) {
         // Take your time over the coach's verdict.
         if (scene.phaseT > 0.6 && (keys.pressed("Space") || keys.pressed("Enter"))) scene.setPhase("return");

@@ -10,7 +10,7 @@ import { pickBowler } from "../sim/ai.js";
 import { callDuration } from "../render/booth.js";
 import { kitsFor } from "../render/match-kits.js";
 import { updateVenue, venueArt } from "./venue-view.js";
-import { GROUNDS, DEFAULT_GROUND } from "../render/grounds.js";
+import { groundFor } from "../render/grounds.js";
 import { stepTilt } from "./close-tilt.js";
 import { setCloseLens, setWideCamera } from "../render/camera.js";
 import { drawMatch } from "./match-view.js";
@@ -35,6 +35,7 @@ import { updateLight, ballKindFor } from "./match-light.js";
 import { assistSetting, noteAssist } from "./assists.js";
 import { changePractice, practiceLine } from "./practice-session.js";
 import { finishSeasonMatch } from "./season-match.js";
+import { inLane } from "./nets-flow.js";
 
 /**
  * One innings, played ball by ball. Phases:
@@ -104,7 +105,9 @@ export class MatchScene {
     noteAssist(this.match, this.assist);
     this.nets = this.match.nets;
     /** The ground's backgrounds, built from its data and the pitch (and rebuilt as it wears). */
-    this.ground = GROUNDS[cfg.ground] ?? GROUNDS[DEFAULT_GROUND];
+    this.ground = groundFor(cfg);
+    // In the nets the camera stays behind the batter (scenes/nets-flow.js).
+    if (inLane(this)) this.cam = "close";
     setWideCamera(this.ground.wide.camera);
     // The time of day and the weather, with the effects this machine is set to (scenes/match-light.js).
     updateLight(this);
@@ -112,7 +115,7 @@ export class MatchScene {
     this.ballKind = ballKindFor(cfg);
     this.buildGround();
     /** Nets: balls faced or bowled, and how many the coach rated good. */
-    this.netsTally = { balls: 0, good: 0 };
+    this.netsTally = { balls: 0, good: 0, streak: 0, best: 0 };
     /** Nets: the coach's verdict on the last ball. */
     this.feedback = null;
     const inn = this.match.inn;

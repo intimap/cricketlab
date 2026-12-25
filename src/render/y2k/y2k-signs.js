@@ -29,6 +29,8 @@ const SCREEN_GAP = 6.4;
 
 /** Add the ring to a map's scenery, open at the players' gate and the sightscreens. */
 export function addBoards(s, map) {
+  // Nobody advertises at the nets.
+  if (map.lanes) return;
   const degrees = (m) => (m / BOARDS.radius) * (180 / Math.PI);
   const gate = gateOf(map);
   const gaps = map.parts.filter((p) => p.kind === "sightscreen").map((p) => [p.bearing, degrees(SCREEN_GAP)]);

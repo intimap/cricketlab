@@ -8,7 +8,7 @@ import { inkFor, skinned } from "../engine/print.js";
 import { drawBust, playerBust } from "../render/y2k/y2k-busts.js";
 import { drawY2kSpeed } from "../render/y2k/y2k-callouts.js";
 import { drawY2kRelease } from "../render/y2k/y2k-meters.js";
-import { drawText, wrapText } from "../engine/text.js";
+import { drawText } from "../engine/text.js";
 import { clamp } from "../math.js";
 import { CREASE } from "../sim/geometry.js";
 import { movementParts, deliveryName } from "../sim/delivery.js";
@@ -35,6 +35,8 @@ import { swingGauge } from "./bat-stick.js";
 import { drawSwingGauge } from "../render/swing-gauge.js";
 import { TEXT, hint } from "../render/text-styles.js";
 import { drawPanelTitle } from "../render/panel-title.js";
+import { drawNetsLine } from "../render/nets-line.js";
+import { inLane, netsLineOf } from "./nets-flow.js";
 
 /** Where the swing gauge sits: to the left of the striker, clear of his swing and the timing meter. */
 const GAUGE_AT = { x: 232, y: 200 };
@@ -112,7 +114,15 @@ export function drawPanels(scene) {
   const cur = scene.cur;
   const res = cur?.play?.res;
   const blink = Math.floor(scene.now * 3) % 2 === 0;
-  if (scene.human === "bowl" && scene.phase === "flight" && cur?.contactDone && res?.padHit && !cur.appealed && blink) {
+  if (
+    scene.human === "bowl" &&
+    scene.phase === "flight" &&
+    cur?.contactDone &&
+    res?.padHit &&
+    !cur.appealed &&
+    blink &&
+    !inLane(scene)
+  ) {
     drawText(hint(["H", "APPEAL!"]), WIDTH / 2, 6, { ...PANEL_TEXT, ...TEXT.cta, scale: 2 });
   }
   if (scene.phase === "appeal" && blink) drawText(hint(["H", "APPEAL!"]), WIDTH / 2, 6, { ...PANEL_TEXT, ...TEXT.cta, scale: 2 });
@@ -179,7 +189,8 @@ export function drawPanels(scene) {
     });
   }
 
-  if (scene.feedback && (scene.phase === "after" || scene.phase === "return")) drawCoachCard(scene);
+  const said = netsLineOf(scene);
+  if (said) drawNetsLine(said);
   if (SPEED_GUN_PHASES.has(scene.phase)) drawSpeedGun(scene);
   if (METER_PHASES.has(scene.phase)) drawBatterPanel(scene);
   if (scene.phase === "pause") scene.pauseMenu.draw(inn, scene.closeEnd, ASSIST_NAMES[scene.assist], scene);
@@ -259,27 +270,6 @@ function drawBatterPanel(scene) {
     now: scene.now,
     top: 4,
   });
-}
-
-/** Nets: the coach's verdict on the last ball. */
-function drawCoachCard(scene) {
-  const fb = scene.feedback;
-  const lines = fb.lines.flatMap((l) => wrapText(l, 62));
-  const h = 48 + lines.length * 10;
-  const x = 110;
-  const y = 34;
-  const accent = fb.grade === "good" ? COLORS.mint : fb.grade === "poor" ? COLORS.red : COLORS.gold;
-  drawPanel(x, y, 420, h, "rgba(10,28,18,0.92)", accent);
-  const tally = scene.netsTally;
-  drawText("COACH", x + 8, y + 5, { color: accent, scale: 2 });
-  drawText(`BALL ${tally.balls}  GOOD ${tally.good}`, x + 412, y + 9, { ...TEXT.secondary, align: "right" });
-  drawText(fb.title, x + 8, y + 23, { color: accent });
-  lines.forEach((line, i) =>
-    drawText(line, x + 8, y + 33 + i * 10, { color: line.startsWith("COACH:") ? COLORS.gold : COLORS.cream }),
-  );
-  if (scene.phase === "after" && scene.phaseT > 0.6) {
-    drawText(hint(["SPACE", "NEXT BALL"]), x + 210, y + h - 9, { align: "center", ...TEXT.cta });
-  }
 }
 
 /** Bar showing the run-up against the release window, and where the last release landed. */

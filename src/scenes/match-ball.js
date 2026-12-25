@@ -25,6 +25,7 @@ import { readWord } from "../sim/plans.js";
 import { rainDue, openRain, stopForRain } from "./match-rain.js";
 import { updateLight } from "./match-light.js";
 import { rememberBall } from "./broadcast-commentary.js";
+import { endInNets, quickNets, shortRunup } from "./nets-flow.js";
 
 /** How long (real s) before the computer lets go the length cue flashes, batting (assists.js cue). */
 export const LENGTH_CUE = 0.5;
@@ -82,7 +83,8 @@ export function nextBall(scene) {
     scene.match.startOver();
   }
   scene.particles = [];
-  scene.feedback = null;
+  // (In the nets the coach's line stays up while the next ball's on its way.)
+  if (!quickNets(scene)) scene.feedback = null;
   scene.walkOff = null;
   scene.sledges = [];
   scene.timeScale = 1;
@@ -111,7 +113,7 @@ export function newBall(scene, intent, aiReleaseError) {
   const runup = scene.human === "bowl" ? planRunup(style, intent.effort, scene.inn.bowler.stamina) : null;
   // The gold zone is wider on EASY and narrower on HARD (scenes/assists.js).
   if (runup) runup.zone *= assistOf(scene).zone;
-  const runupDur = runup ? runup.dur : spinner ? 1.5 : style === "fast" ? 2.5 : 2.2;
+  const runupDur = runup ? runup.dur : shortRunup(scene, spinner ? 1.5 : style === "fast" ? 2.5 : 2.2);
   return {
     intent,
     aiReleaseError,
@@ -192,6 +194,7 @@ export function release(scene, releaseError, rhythm) {
 
 export function ballDead(scene) {
   const cur = scene.cur;
+  if (quickNets(scene)) return endInNets(scene);
   // A pad hit that might be LBW: appeal first, then the umpire, then perhaps DRS.
   if (!cur.lbwChecked && scene.match.lbwAppeal(cur.play)) {
     cur.lbwChecked = true;
@@ -227,8 +230,8 @@ export function completeBall(scene) {
     scene.banner(`WEAKNESS: ${done.rec.scout.tag}`, COLORS.gold, 2.2, 2, 150, scene.now + 0.6);
   if (scene.nets) {
     scene.feedback = scene.coachFeedback(done.rec);
+    if (quickNets(scene)) return;
     scene.netsTally.balls++;
-    if (scene.feedback.grade === "good") scene.netsTally.good++;
     if (done.rec.wicket) {
       const lbw = done.rec.wicket.how === "lbw";
       scene.big(lbw ? "LBW!" : "OUT!", COLORS.red, done.rec.wicket.how.toUpperCase(), 1.6, lbw ? "lbw" : "out");

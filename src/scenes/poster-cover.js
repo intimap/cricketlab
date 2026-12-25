@@ -1,7 +1,7 @@
 import { WIDTH, HEIGHT, COLORS, ctx, fillRect } from "../engine/screen.js";
 import { sampleGameBatterMotion } from "../render/batter/batter-motion-all.js";
 import { UNITS_PER_METRE } from "../render/batter/batter-skeleton.js";
-import { GROUNDS } from "../render/grounds.js";
+import { groundFor } from "../render/grounds.js";
 import { playerKit } from "../render/kit.js";
 import { pinhole } from "../render/poster/lens.js";
 import { addStumps } from "../render/poster/poster-props.js";
@@ -44,7 +44,7 @@ const kept = (canvas) => {
 
 /** The prints for the menu's choices: { cover, preview, fresh (they're for this choice) }, or null before the first. */
 export function coverFor(cfg) {
-  const key = [y2kWanted(), cfg.ground, cfg.light, cfg.pitch, cfg.team].join();
+  const key = [y2kWanted(), groundFor(cfg).name, cfg.light, cfg.pitch, cfg.team].join();
   const now = performance.now();
   if (key !== wanted.key) wanted = { key, since: now };
   if (prints?.key !== key && (!prints || now - wanted.since > SETTLED)) prints = print(cfg, key) ?? prints;
@@ -52,7 +52,7 @@ export function coverFor(cfg) {
 }
 
 function print(cfg, key) {
-  const map = GROUNDS[cfg.ground]?.venue;
+  const map = groundFor(cfg).venue;
   const poster = map && pressFor(map);
   if (!poster) return null;
   const { people } = poster;

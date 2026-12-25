@@ -65,6 +65,15 @@ change its level, and settings are kept on this device. M still mutes everything
 spoken. The first time, a box explains the one-off download (about 20 MB, kept by the browser, then offline) with
 DOWNLOAD and NOT NOW; REMOVE VOICES (Esc menu) forgets it. On a device that falls a ball behind, it goes back to text.
 
+## The nets
+
+Practice is ball after ball. You bat in a net on the practice ground, and once you've faced up (Space) the bowler
+keeps coming: about four seconds from one ball to the next, off a shorter run-up but at his full pace. Press Space,
+Enter or S after a shot to have the next one sooner. The camera stays behind you, the netting stops the ball, and a
+wicket (LBW too) is called and forgotten: no appeal, review or replay. The coach gives one line on each ball while
+the next bowler runs in; Esc then PRACTICE has all of it for the last one. Along the bottom are the balls, the good
+ones, the times out and how many good ones in a row. Bowling, you pick each ball as in a match.
+
 ## High scores
 
 Every finished match ends on an arcade high-score screen: the result (won or lost by so many
@@ -201,6 +210,7 @@ src/
                       CMUdict, rules, a names table), paths.js (where the worker and voice/ are)
   sim/                the cricket model, no drawing in here
     geometry.js       pitch dimensions and the world coordinate system
+    net-lane.js       a practice net: where a ball meets the netting, how it bulges, and the ball dropping off it
     handedness.js     left-handers: the sim in the striker's frame, deliveries mirrored into it
     rng.js            seedable random numbers
     teams.js          how a squad becomes players: skills by role and class, bowling styles, looks
@@ -329,6 +339,7 @@ src/
       poster-figure.js  a player in solid shapes on the shared skeleton: build, headgear, hair, beard, pads
       poster-props.js   bats, stumps, the ball with its edge, its streak and where it pitched
       poster-ground.js  a ground's scenery from its map: the turf, fence, pavilion, stands, banks and lights
+      net-lane.js       practice nets: the steel frames, and the netting drawn over the picture with the ball in it
       poster-stadium.js the big bowls, the arcaded stands and the big screens
       poster-landmarks.js hills, the spire, the fort's wall, the lighthouse, the pier, yachts and bathing boxes
       poster-trees.js   each kind of tree
@@ -376,6 +387,7 @@ src/
                       Bayside Oval and the teams' home grounds)
       venue-map.js      the map's format: its frame, bearings, the ends turning with the bowling, fingerprints, the players' gate
       parklands-map.js  Parklands as a map: pavilion, terrace, stands, banks, scoreboard, trees, lights
+      nets-map.js       the practice ground, as a map: the lanes, a pavilion, sheds, trees, two floodlights
       venue-cameras.js  the close camera, the wide TV camera, the replays' side-on camera and the walk-outs' low gate
                         camera as pinholes in the map's frame
       venue-raster.js   the small renderer: faces with a depth test, sprites, the ground; per-pixel normals and layers
@@ -486,6 +498,8 @@ src/
     score-bar.js      two-line batting/bowling strip with partnership; the bottom line's plain text
     practice-bar.js   practice's strip in place of the score bar: batter, bowler, the ball asked for, the count
     practice-panel.js practice's settings panel (the menu's practice page, the Esc menu's PRACTICE)
+    nets-line.js      practice's one line from the coach, at the batter's feet
+    coach-card.js     all he said about the last ball, on the Esc menu's PRACTICE screen
     call-line.js      the HUD's bottom line: the over's caller (little head and surname) calling the ball
     team-flag.js      pixel team flags framing the bottom score strip
     over-balls.js     shaded delivery spheres with runs, wickets and extras
@@ -528,7 +542,8 @@ src/
     season-store.js   the season saved in the browser, for CONTINUE SEASON
     menu-practice.js  the menu's practice page in its place: the squad, who bats and bowls, the ball asked for
     practice-rows.js  practice's choices as panel rows, and moving them (menu page and session)
-    practice-session.js  practice in the match scene: the Esc menu's PRACTICE panel, the change action, the strip
+    practice-session.js  practice in the match scene: the Esc menu's PRACTICE screen, the change action, the strip
+    nets-flow.js      ball after ball in the nets: the short run-up, the call, the next ball, the ball in the netting
     match.js          the match scene: state, phases, camera, banners
     match-update.js   one frame of the match scene: pause and camera keys, then the phase's update
     match-shadows.js  the close view's cast shadows, laid before anyone is drawn; the players shaded from the sun's side
@@ -615,7 +630,7 @@ src/
     run-bar.js        when the run bar shows and what's on it (render/run-bar.js draws it)
     match-positions.js where the non-striker and bowler are, shared by both views
     match-striker.js  where the striker is drawn, and the blade onto the ball at contact
-    match-panels.js   the panels over the picture: setup, speed gun, meters, coach card, release meter, feedback
+    match-panels.js   the panels over the picture: setup, speed gun, meters, the coach's line, release meter, feedback
     audio-mix.js      pause-menu controls for effects, crowd and broadcast volumes
     pause-menu.js     the Esc menu: scorecard, instructions, view, assists, commentary, screen, sound
     scorecard-pages.js the scorecard's two pages, the card and the CHARTS: flipping them and picking whose balls

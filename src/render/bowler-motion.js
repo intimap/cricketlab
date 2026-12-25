@@ -33,7 +33,8 @@ export function bowlerPose(scene, side) {
     const action = bowlerAction(style, at, runTime, scene.now ?? 0);
     return { x: line - action.pelvis.x * arm, z: action.pelvis.z, rig: { action, line, style, arm } };
   };
-  const breaking = breakingOut(scene, cur, acting, arm);
+  // (In the nets he just gets on with the next one.)
+  const breaking = scene.ground?.venue?.lanes ? null : breakingOut(scene, cur, acting, arm);
   if (breaking) return breaking;
   const now = acting(tr);
   return {

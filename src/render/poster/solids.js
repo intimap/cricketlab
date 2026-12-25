@@ -70,6 +70,8 @@ export const SHAPES_ACROSS = CAPSULE_TEXELS * 64;
 export class Capsules {
   /** Whole models to be drawn with them (render/y2k/y2k-models.js), if the look has any. */
   models = null;
+  /** Where things stand on the ground (render/y2k/y2k-contacts.js), if the look darkens it there. */
+  contacts = null;
 
   constructor(max) {
     this.data = new Float32Array(max * CAPSULE_FLOATS);
@@ -79,6 +81,7 @@ export class Capsules {
   clear() {
     this.count = 0;
     this.models?.clear();
+    this.contacts?.clear();
   }
 
   /** Everything added since the list held `from`, `k` times as big about the ground at `foot`. */

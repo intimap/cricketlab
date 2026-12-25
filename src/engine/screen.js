@@ -1,6 +1,5 @@
 // The game draws into a fixed 640x360 offscreen canvas, which is scaled up
-// (pixelated) onto the visible canvas once per frame, or through the CRT pass (engine/crt.js).
-import { createCrt, crtEnabled, throughGlass } from "./crt.js";
+// (pixelated) onto the visible canvas once per frame.
 import { inkFor, overprint, printPanel, smoothEllipse, smoothLine, smoothPolygon, smoothRing, skinBar } from "./print.js";
 
 export const WIDTH = 640;
@@ -37,10 +36,8 @@ let bufferCtx;
 let fine = 1;
 let screen;
 let screenCtx;
-/** The element shown: the plain canvas and the CRT canvas, one at a time. */
+/** The element shown, with the canvas in it. */
 let frame;
-let crtCanvas;
-let crt = null;
 
 export function initScreen(container) {
   buffer = document.createElement("canvas");
@@ -55,9 +52,6 @@ export function initScreen(container) {
   screen = document.createElement("canvas");
   frame.appendChild(screen);
   screenCtx = screen.getContext("2d");
-  crtCanvas = document.createElement("canvas");
-  frame.appendChild(crtCanvas);
-  crt = createCrt(crtCanvas);
 
   const resize = () => {
     const dpr = window.devicePixelRatio || 1;
@@ -73,10 +67,8 @@ export function initScreen(container) {
     const cssH = Math.round(HEIGHT * scale);
     frame.style.width = cssW + "px";
     frame.style.height = cssH + "px";
-    for (const canvas of [screen, crtCanvas]) {
-      canvas.width = Math.round(cssW * dpr);
-      canvas.height = Math.round(cssH * dpr);
-    }
+    screen.width = Math.round(cssW * dpr);
+    screen.height = Math.round(cssH * dpr);
     screenCtx.imageSmoothingEnabled = false;
   };
   window.addEventListener("resize", resize);
@@ -97,11 +89,10 @@ export function setPrinted(on, most = 3) {
   bufferCtx.setTransform(fine, 0, 0, fine, 0, 0);
   bufferCtx.imageSmoothingEnabled = false;
 }
+/** How many of the window's own pixels the picture is across. */
+export const shownWidth = () => screen?.width ?? WIDTH;
 /** Is what's drawn now being printed? (Not on a scratch canvas: those are pixel art.) */
 export const printed = () => fine > 1 && ctx === bufferCtx;
-
-/** Whether the picture is going through the CRT pass right now. */
-const crtShowing = () => !!crt && crtEnabled();
 
 /**
  * Run `draw` with every drawing call going to `target` (a 2D context) instead of the frame buffer, e.g. to
@@ -153,7 +144,7 @@ export function drawCut(draw, box, cuts) {
 
 /** A picture of any size to show behind this frame (the poster look), and how the frame was shaken when it was laid. */
 let under = null;
-/** Both together, for the CRT and for screenshots. */
+/** Both together, for screenshots. */
 let joined = null;
 
 /**
@@ -208,25 +199,20 @@ export function framePicture() {
   return joined;
 }
 
-/** The last frame shown, as it was before the CRT, until the next is presented. */
-export const lastPicture = () => (crtShowing() && joined ? joined : screen);
+/** The last frame shown, until the next is presented. */
+export const lastPicture = () => screen;
 
-/** Copy the frame buffer to the visible canvas (through the CRT, if it's on). */
+/** Copy the frame buffer to the visible canvas. */
 export function present() {
-  const tube = crtShowing();
-  screen.style.visibility = tube ? "hidden" : "visible";
-  crtCanvas.style.visibility = tube ? "visible" : "hidden";
-  if (tube) crt.draw(framePicture(), performance.now() / 1000, WIDTH, HEIGHT);
-  else lay(screenCtx, screen.width, screen.height);
+  lay(screenCtx, screen.width, screen.height);
   under = null;
 }
 
-/** Convert a mouse event to frame-buffer coordinates (through the curve of the glass, with the CRT on). */
+/** Convert a mouse event to frame-buffer coordinates. */
 export function toGameCoords(event) {
   const rect = frame.getBoundingClientRect();
-  let u = (event.clientX - rect.left) / rect.width;
-  let v = (event.clientY - rect.top) / rect.height;
-  if (crtShowing()) ({ u, v } = throughGlass(u, v));
+  const u = (event.clientX - rect.left) / rect.width;
+  const v = (event.clientY - rect.top) / rect.height;
   return { x: u * WIDTH, y: v * HEIGHT };
 }
 

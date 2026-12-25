@@ -10,7 +10,7 @@ import { BATTER_CLIPS } from "../render/batter/batter-motion-all.js";
 export const RIG_BLEND_IN = 0.12;
 export const RIG_BLEND_OUT = 0.24;
 /** Crossfades start and finish at rest, so neither end of a blend jolts. */
-const smooth = (k) => k * k * (3 - 2 * k);
+export const smooth = (k) => k * k * (3 - 2 * k);
 
 /**
  * The striker's pose `rel` s from contact in stroke `name`, which started `window` s before contact from

@@ -1,13 +1,18 @@
 import { load, save } from "../engine/storage.js";
 
 /**
- * The LOOK setting, from the menu and the pause menu: PIXEL (the painted pixel art) POSTER (flat inks from
- * solid shapes, like a 1930s railway poster: render/poster/) or Y2K (the same shapes as an early-2000s console
- * drew them: render/y2k/). Remembered in this browser.
+ * The LOOK setting, from the menu and the pause menu: Y2K (solid shapes as an early-2000s console drew them:
+ * render/y2k/) or POSTER (the same shapes in flat inks, like a 1930s railway poster: render/poster/). Remembered in
+ * this browser.
+ *
+ * The first look, PIXEL (the painted pixel art), is parked: it's what a browser that can't draw the others gets, but
+ * it isn't offered. To bring it back, add "PIXEL" to LOOKS.
  */
-const LOOKS = ["PIXEL", "POSTER", "Y2K"];
+const LOOKS = ["Y2K", "POSTER"];
 
-let look = LOOKS.includes(load("look", "PIXEL")) ? load("look", "PIXEL") : "PIXEL";
+// Anyone who had PIXEL, or hasn't chosen, gets the first.
+const saved = load("look", LOOKS[0]);
+let look = LOOKS.includes(saved) ? saved : LOOKS[0];
 
 /** False once a browser has turned out not to be able to print it (scenes/poster-press.js): pixels, then. */
 let able = true;

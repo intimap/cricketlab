@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { pressKey, releaseKey, keys, endFrame } from "../src/engine/input.js";
 import { pollGamepads, MENU_PAD } from "../src/engine/gamepad.js";
 import { strokeFor } from "../src/sim/strokes.js";
+import { setControls } from "../src/scenes/bat-stick.js";
+// The step's part in it is tools/step-swing.test.mjs's.
+setControls("buttons");
 const controlShot = (button, feet) => strokeFor(button, feet);
 import { PLAYER_ACROSS } from "../src/sim/feet.js";
 import { updateFeet, updateButtons, feetSoFar } from "../src/scenes/bat-controls.js";

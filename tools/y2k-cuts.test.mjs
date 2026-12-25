@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { cutBetween, replayHold } from "../src/scenes/y2k-cuts.js";
+import { cycleLook, lookLabel } from "../src/scenes/look-setting.js";
 
 test("the Y2K look wipes between screens and views, with the logo only before a replay", () => {
   const menu = { page: "game" };
@@ -17,4 +18,8 @@ test("the Y2K look wipes between screens and views, with the logo only before a 
   );
 });
 
-test("replays only wait for the logo in the Y2K look", () => assert.equal(replayHold(), 0));
+test("replays only wait for the logo in the Y2K look", () => {
+  assert.ok(lookLabel() === "Y2K" && replayHold() > 0);
+  cycleLook();
+  assert.equal(replayHold(), 0);
+});

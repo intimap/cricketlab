@@ -44,6 +44,12 @@ export function faceArray(gl, data) {
   return vao;
 }
 
+/** Have the array of capsules in use start at the one numbered `first`. */
+export function fromCapsule(gl, first) {
+  // Where it is, its colour and its way (3 to 6), then who it melts into (8).
+  [3, 4, 5, 6, 8].forEach((slot, i) => attribute(gl, slot, 4, CAPSULE_FLOATS, first * CAPSULE_FLOATS + i * 4, 1));
+}
+
 /** Capsules (solids.js): one mesh drawn many times, a line of `data` each. */
 /** `shared`: the buffer of another array of the same capsules, to draw them with this mesh instead. */
 export function capsuleArray(gl, mesh, data, usage, shared = null) {
@@ -53,8 +59,7 @@ export function capsuleArray(gl, mesh, data, usage, shared = null) {
   attribute(gl, 7, 4, 4, 0);
   const buffer = shared ?? fill(gl, data, usage);
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  // Where it is, its colour and its way (3 to 6), then who it melts into (8).
-  [3, 4, 5, 6, 8].forEach((slot, i) => attribute(gl, slot, 4, CAPSULE_FLOATS, i * 4, 1));
+  fromCapsule(gl, 0);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.index, gl.STATIC_DRAW);
   return { vao, buffer, corners: mesh.index.length };

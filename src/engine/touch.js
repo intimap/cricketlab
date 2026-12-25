@@ -1,13 +1,14 @@
 import { pressKey, releaseKey } from "./input.js";
 import { setStick, clearStick, setStickPresent } from "./analog.js";
+import { touchHints } from "./touch-hints.js";
 
 /**
  * On-screen buttons for phones and tablets: each one presses a key the game
  * already reads, so the scenes don't know the difference. Only built on a
  * touch screen. The buttons shown follow what the player is doing (the
  * scene's `touchMode`: "menu", "entry" (typing a name), "bat" or "bowl"), and
- * a REVIEW or APPEAL button appears only while one can be made (the scene's
- * `touchCalls`). In a match a MENU button sits top left; batting, a tap on the
+ * a REVIEW or APPEAL (or, in a lesson, MOVE ON) button appears only while it can be made (the scene's
+ * `touchCalls`). A lesson points at the one to use (its `touchHint`: engine/touch-hints.js). In a match a MENU button sits top left; batting, a tap on the
  * picture is GO (face up, skip, dive), so the sticks have the sides to themselves.
  *
  * Buttons: [label, key code, modes they show in (all if omitted), style?]. A
@@ -17,7 +18,8 @@ import { setStick, clearStick, setStickPresent } from "./analog.js";
  * a stick for the batter's feet (it presses the arrows, two at once on a
  * diagonal); POWER is a plain button the game reads as a tap to arm it. Batting
  * with the bat on a stick ("batStick"), the shot buttons give way to a second
- * stick, the analog one the scene reads for the swing (engine/analog.js).
+ * stick, the analog one the scene reads for the swing (engine/analog.js); stepping
+ * and swinging ("batStep"), it's that stick with a LOFT button over it.
  */
 const PAD = [
   ["▲", "ArrowUp", "up"],
@@ -32,9 +34,12 @@ const MENU = ["MENU", "Escape"];
 const CALLS = [
   ["REVIEW", "KeyR", "review"],
   ["APPEAL", "KeyH", "appeal"],
+  ["MOVE ON", "KeyN", "skip"],
 ];
-/** The modes where a tap on the picture is GO. */
-const TAP_GO = ["bat", "batStick"];
+/** The batting modes: a tap on the picture is GO, and the feet have their stick. */
+const TAP_GO = ["bat", "batStick", "batStep"];
+/** Those with the second round stick, for the bat. */
+const SWING_STICK = ["batStick", "batStep"];
 
 const ACTIONS = {
   menu: [
@@ -55,6 +60,7 @@ const ACTIONS = {
     ["POWER", "ShiftLeft"],
   ],
   batStick: [],
+  batStep: [["LOFT", "KeyW", "big"]],
   bowl: [
     ["1", "Digit1", "small"],
     ["2", "Digit2", "small"],
@@ -101,7 +107,7 @@ const CSS = `
 @media (orientation: portrait) { .tc-rotate { display: flex; } }
 `;
 
-/** Build the buttons if this is a touch screen; returns update(mode, epoch), called each frame. */
+/** Build the buttons if this is a touch screen; returns update(mode, epoch, calls, hint), called each frame. */
 export function initTouch() {
   if (!matchMedia("(pointer: coarse)").matches) return () => {};
   document.documentElement.classList.add("touch-device");
@@ -119,6 +125,8 @@ export function initTouch() {
   for (const type of ["contextmenu", "gesturestart", "dblclick"]) document.addEventListener(type, (e) => e.preventDefault());
 
   const shown = [];
+  /** Key code → the buttons that press it. */
+  const pressing = new Map();
   /** Release functions for the toggles that are on. */
   const latched = new Set();
   const button = (parent, [label, code, extra], modes) => {
@@ -151,6 +159,7 @@ export function initTouch() {
     b.addEventListener("pointercancel", up);
     parent.appendChild(b);
     shown.push({ el: b, modes });
+    pressing.set(code, [...(pressing.get(code) ?? []), b]);
     return b;
   };
   const box = (cls) => {
@@ -161,7 +170,7 @@ export function initTouch() {
   };
 
   const left = box("tc-left");
-  const menu = button(left, MENU, ["bat", "batStick", "bowl"]);
+  const menu = button(left, MENU, [...TAP_GO, "bowl"]);
   menu.classList.add("tc-menu");
   const pad = document.createElement("div");
   pad.className = "tc-pad";
@@ -169,7 +178,7 @@ export function initTouch() {
   for (const p of PAD) button(pad, p, null);
   shown.push({ el: pad, modes: ["menu", "entry", "bowl"] });
   const stick = feetStick(left);
-  shown.push({ el: stick.el, modes: ["bat", "batStick"] });
+  shown.push({ el: stick.el, modes: TAP_GO });
   const act = document.createElement("div");
   act.className = "tc-grid";
   const actions = box("tc-act");
@@ -181,7 +190,7 @@ export function initTouch() {
   actions.appendChild(act);
   // The bat on a stick: under GO, where the thumb rests.
   const swing = swingStick(actions);
-  shown.push({ el: swing.el, modes: ["batStick"] });
+  shown.push({ el: swing.el, modes: SWING_STICK });
   for (const [mode, list] of Object.entries(ACTIONS)) {
     // Small buttons (the numbered balls) share a row along the top.
     if (list.some((a) => a[2] === "small")) {
@@ -212,10 +221,12 @@ export function initTouch() {
       releaseKey("Space");
     });
 
+  const point = touchHints(pressing, { feet: stick.el, swing: swing.el });
   let current = null;
   let epoch;
   let callsShown = "";
-  return (mode, nextEpoch, wanted = []) => {
+  return (mode, nextEpoch, wanted = [], hint = null) => {
+    point(hint);
     if (nextEpoch !== epoch) {
       epoch = nextEpoch;
       for (const release of [...latched]) release();
@@ -226,8 +237,8 @@ export function initTouch() {
       for (const c of callButtons) c.el.style.display = wanted.includes(c.name) ? "" : "none";
     }
     if (mode === current) return;
-    if (current === "bat" || current === "batStick") stick.letGo();
-    if (current === "batStick") swing.letGo();
+    if (TAP_GO.includes(current)) stick.letGo();
+    if (SWING_STICK.includes(current)) swing.letGo();
     current = mode;
     for (const s of shown) s.el.style.display = !s.modes || s.modes.includes(mode) ? "" : "none";
     for (const c of callButtons) c.el.style.display = wanted.includes(c.name) ? "" : "none";

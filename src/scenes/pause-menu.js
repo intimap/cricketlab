@@ -10,10 +10,8 @@ import { lookLabel, cycleLook } from "./look-setting.js";
 import { voiceLabel, toggleVoice, voiceBox, updateVoiceBox, voicesKept, forgetVoices, onPhone } from "./voice-setting.js";
 import { speechProgress } from "../engine/speech.js";
 import { drawVoiceBox } from "../render/voice-box.js";
-import { CRT_PRESET_NAMES, crtPreset } from "../engine/crt-settings.js";
 import { CONTROL_NAMES, controlsSetting, cycleControls } from "./bat-stick.js";
 import { updatePracticeScreen, drawPracticeScreen } from "./practice-session.js";
-import { updateScreenPage, drawScreenPage } from "./pause-screen.js";
 import { TEXT, hint } from "../render/text-styles.js";
 
 const ITEMS = [
@@ -27,10 +25,21 @@ const ITEMS = [
   "WALK-OUTS",
   "LOOK",
   "CONTROLS",
-  "SCREEN",
   "SOUND",
   "AUDIO MIX",
   "QUIT TO MENU",
+];
+/** In a lesson (scenes/lesson-scene.js). */
+const LESSON_ITEMS = [
+  "RESUME",
+  "SKIP THIS STEP",
+  "START AGAIN",
+  "INSTRUCTIONS",
+  "LOOK",
+  "CONTROLS",
+  "SOUND",
+  "AUDIO MIX",
+  "LEAVE THE LESSON",
 ];
 const MENU_X = 220;
 const MENU_W = 200;
@@ -50,11 +59,26 @@ const PAGES = [
       ["LEFT / RIGHT", "ACROSS TO THE OFF SIDE, OR AWAY TO LEG"],
       ["FORWARD TWICE", "DOWN THE PITCH.  HELD IN THE RUN-UP: THE TRIGGER"],
       ["S  A  W  D", "ATTACK  DEFEND  LOFT  IMPROVISE (SWEEPS, RAMP BACK)"],
-      ["SHIFT", "POWER: HOLD IT, OR TAP TO ARM IT FOR THE BALL"],
       ["NO BUTTON", "LEAVE IT.  LATE = FINER, EARLY = SQUARER"],
       ["UP / DOWN", "AFTER THE SHOT: RUN (AGAIN = KEEP RUNNING), OR BACK"],
       ["SPACE", "DIVE FOR THE CREASE WHEN IT FLASHES (DOWN A MOMENT)"],
-      ["GAMEPAD", "STICK FEET  A ATTACK  X DEFEND  Y LOFT  B IMPROV  RB POWER"],
+      ["GAMEPAD", "STICK FEET  A ATTACK  X DEFEND  Y LOFT  B IMPROVISE"],
+    ],
+  },
+  {
+    title: "THE SWING",
+    rows: [
+      ["CONTROLS", "STEP AND SWING (SETUP PAGE OR THIS MENU)"],
+      ["1. STEP", "ANY WAY WITH THE FEET: THE BAT GOES BACK"],
+      ["2. SWING", "THE TIME BETWEEN THE TWO IS HOW HARD YOU HIT IT"],
+      ["SMALL GAP", "A POKE: SOFT, SAFE, ALONG THE GROUND"],
+      ["BIG GAP", "A FULL SWING: POWER, AND LESS ROOM FOR ERROR"],
+      ["TOO LONG", "NO MORE POWER, AND THE TIMING GOES LOOSE"],
+      ["RIGHT STICK", "UP = ATTACK  DOWN = BLOCK  OUT TO A SIDE = SWEEP"],
+      ["", "(A GAMEPAD OR A TOUCH SCREEN, WHICH HAS A LOFT BUTTON TOO)"],
+      ["", "THE BAR BESIDE HIM SHOWS THE SWING (NOT ON HARD)"],
+      ["BUTTONS", "THE OTHER WAY: ONE PRESS LIFTS THE BAT AND SWINGS IT"],
+      ["SHIFT", "WITH BUTTONS, POWER: HOLD IT, OR TAP TO ARM IT (RB ON A PAD)"],
     ],
   },
   {
@@ -124,7 +148,7 @@ const PAGES = [
     ],
   },
 ];
-const TAB_W = 120;
+const TAB_W = 102;
 const TABS_X = WIDTH / 2 - (TAB_W * PAGES.length) / 2;
 
 const inside = (x, y, w, h) => mouse.x >= x && mouse.x < x + w && mouse.y >= y && mouse.y < y + h;
@@ -132,7 +156,7 @@ const inside = (x, y, w, h) => mouse.x >= x && mouse.x < x + w && mouse.y >= y &
 /** The Esc menu: resume, scorecard, instructions, sound, quit. */
 export class PauseMenu {
   sel = 0;
-  /** "menu", "card", "help", "mix", "practice" (scenes/practice-session.js) or "crt" (scenes/pause-screen.js). */
+  /** "menu", "card", "help", "mix" or "practice" (scenes/practice-session.js). */
   screen = "menu";
   page = 0;
   /** The menu's items: practice has PRACTICE where a match has its SCORECARD. */
@@ -144,21 +168,21 @@ export class PauseMenu {
    * `practice`: the nets (PRACTICE in place of the SCORECARD); `between`: paused between balls in a match,
    * when the field can be set and an over simulated from here too (the touch screen has no keys for them).
    */
-  open(practice = false, between = false) {
+  open(practice = false, between = false, lesson = false) {
     this.sel = 0;
     this.screen = "menu";
     // The nets have no walk-outs to set.
     const items = practice
       ? ITEMS.filter((item) => item !== "WALK-OUTS").map((item) => (item === "SCORECARD" ? "PRACTICE" : item))
       : [...ITEMS];
-    if (between && !practice) items.splice(2, 0, "SET THE FIELD", "SIM AN OVER");
-    this.items = items;
+    if (between && !practice && !lesson) items.splice(2, 0, "SET THE FIELD", "SIM AN OVER");
+    this.items = lesson ? LESSON_ITEMS : items;
     this.lastMouse = { x: mouse.x, y: mouse.y };
   }
 
   /**
    * Handle input (`scene`: the match, for the PRACTICE screen); returns "resume", "view" (swap the close
-   * camera's end), "assist" (the next level), "field", "sim", "quit" or null.
+   * camera's end), "assist" (the next level), "field", "sim", "skipStep", "again", "quit" or null.
    */
   update(scene) {
     // The voice download box takes every key while it's open.
@@ -172,10 +196,6 @@ export class PauseMenu {
     }
     if (this.screen === "practice") {
       updatePracticeScreen(this, scene);
-      return null;
-    }
-    if (this.screen === "crt") {
-      updateScreenPage(this);
       return null;
     }
     if (this.screen !== "menu") {
@@ -196,7 +216,7 @@ export class PauseMenu {
     if (keys.pressed("Escape")) return "resume";
     // REMOVE VOICES is there only while the voices are kept in this browser.
     const items = [...this.items];
-    if (voicesKept()) items.splice(items.indexOf("VOICE") + 1, 0, "REMOVE VOICES");
+    if (voicesKept() && items.includes("VOICE")) items.splice(items.indexOf("VOICE") + 1, 0, "REMOVE VOICES");
     this.shown = items;
     if (keys.pressed("ArrowUp")) this.sel = (this.sel + items.length - 1) % items.length;
     if (keys.pressed("ArrowDown")) this.sel = (this.sel + 1) % items.length;
@@ -217,6 +237,10 @@ export class PauseMenu {
         this.screen = "card";
         this.cardPages = scorecardPages();
         return null;
+      case "SKIP THIS STEP":
+        return "skipStep";
+      case "START AGAIN":
+        return "again";
       case "PRACTICE":
         this.screen = "practice";
         this.prow = 0;
@@ -250,10 +274,6 @@ export class PauseMenu {
       case "LOOK":
         cycleLook();
         return null;
-      case "SCREEN":
-        this.screen = "crt";
-        this.srow = 0;
-        return null;
       case "CONTROLS":
         cycleControls();
         return null;
@@ -276,10 +296,6 @@ export class PauseMenu {
     }
     if (this.screen === "practice") {
       drawPracticeScreen(this, scene);
-      return;
-    }
-    if (this.screen === "crt") {
-      drawScreenPage(this, scene?.now ?? 0);
       return;
     }
     if (this.screen === "card") {
@@ -315,11 +331,9 @@ export class PauseMenu {
                     ? `WALK-OUTS: ${walkoutLevel()}`
                     : item === "LOOK"
                       ? `LOOK: ${lookLabel()}`
-                      : item === "SCREEN"
-                        ? `SCREEN: ${CRT_PRESET_NAMES[crtPreset()]}`
-                        : item === "CONTROLS"
-                          ? `CONTROLS: ${CONTROL_NAMES[controlsSetting()]}`
-                          : item;
+                      : item === "CONTROLS"
+                        ? `CONTROLS: ${CONTROL_NAMES[controlsSetting()]}`
+                        : item;
       drawText(label, WIDTH / 2, y, { align: "center", color: selected ? COLORS.gold : COLORS.cream });
     });
     if (voiceBox()) drawVoiceBox(voiceBox(), speechProgress(), onPhone(), scene?.now ?? 0);

@@ -31,6 +31,7 @@ export const ASSET_URLS = {
 /** The Y2K look's models (built by tools/blender/). (Dashes keep the quotes, which build-single.py looks for.) */
 export const MODEL_URLS = {
   "y2k-people": new URL("../assets/models/y2k-people.glb", import.meta.url),
+  "y2k-heads": new URL("../assets/models/y2k-heads.glb", import.meta.url),
   "y2k-ground": new URL("../assets/models/y2k-ground.glb", import.meta.url),
 };
 

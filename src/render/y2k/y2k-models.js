@@ -5,8 +5,9 @@ import { modelFile } from "./y2k-files.js";
 /**
  * The Y2K look's models on the graphics card: everyone's shirt, head, pads and so on are each one mesh from
  * assets/models/y2k-people.glb (built by tools/blender/), drawn once for all who wear it, each bent to its wearer's pose.
- * What each player wears is decided in y2k-wardrobe.js.
+ * Their heads and hair are in y2k-heads.glb. What each player wears is decided in y2k-wardrobe.js.
  */
+const FILES = ["y2k-people", "y2k-heads"];
 
 /** Most poses (players and bats) and pieces in a frame. */
 const POSES = 40;
@@ -22,13 +23,13 @@ export class Models {
 
   constructor(gl) {
     this.gl = gl;
-    modelFile("y2k-people");
+    for (const id of FILES) modelFile(id);
   }
 
   /** Are they here yet? (Until they are, the players are drawn from capsules.) */
   get ready() {
-    const file = this.meshes ? null : modelFile("y2k-people");
-    if (file) this.upload(file);
+    const files = this.meshes ? [] : FILES.map(modelFile);
+    if (files.length && files.every(Boolean)) this.upload(files);
     return !!this.meshes;
   }
 
@@ -50,7 +51,7 @@ export class Models {
       this.pieces.push({ mesh, data: [row, left ? -1 : 1, made, puff, ...rgb, more, ...trim, other] });
   }
 
-  upload({ meshes, images }) {
+  upload(files) {
     const { gl } = this;
     const sheet = (picture) => {
       const t = gl.createTexture();
@@ -62,14 +63,17 @@ export class Models {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LOD, 3);
       return t;
     };
-    this.normals = sheet(images.normals);
-    this.masks = sheet(images.masks);
     this.bones = texture(gl, BONES.length * BONE_TEXELS, POSES, { internal: gl.RGBA32F, type: gl.FLOAT });
     this.worn = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this.worn);
     gl.bufferData(gl.ARRAY_BUFFER, PIECES * PIECE_FLOATS * 4, gl.DYNAMIC_DRAW);
     this.meshes = {};
-    for (const [name, mesh] of Object.entries(meshes)) this.meshes[name] = this.array(mesh);
+    for (const { meshes, images } of files) {
+      // (Only the heads have paint.)
+      const [normals, masks] = [sheet(images.normals), sheet(images.masks)];
+      const sheets = { normals, masks, paint: images.paint ? sheet(images.paint) : masks };
+      for (const [name, mesh] of Object.entries(meshes)) this.meshes[name] = { ...this.array(mesh), sheets };
+    }
     gl.bindVertexArray(null);
   }
 
@@ -118,10 +122,15 @@ export class Models {
     if (!this.runs?.length) return;
     const { gl } = this;
     p.tex("poses", 6, this.bones);
-    p.tex("normals", 7, this.normals);
-    p.tex("masks", 8, this.masks);
+    let worn = null;
     for (const { mesh, first, count } of this.runs) {
       if (!mesh) continue;
+      if (mesh.sheets !== worn) {
+        worn = mesh.sheets;
+        p.tex("normals", 7, worn.normals);
+        p.tex("masks", 8, worn.masks);
+        p.tex("paint", 9, worn.paint);
+      }
       gl.bindVertexArray(mesh.vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.worn);
       for (let i = 0; i < 3; i++)

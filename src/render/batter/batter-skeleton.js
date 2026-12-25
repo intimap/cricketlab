@@ -157,13 +157,40 @@ export function withBatterDepth(pose) {
   };
 }
 
-/** Blend targets before IK, rather than lerping solved knees/elbows and shortening their bones. */
-function blendGoals(a, b, k) {
+/**
+ * Opened up to a ball on his legs, `k` (0..1) of the way: hips and shoulders round towards the bowler, never less open
+ * than the stroke has them, the front foot stepped across to leg (`lift` off the ground on the way) and pointing up the pitch, the back one turned after it.
+ */
+const OPEN = { hips: 22 * RAD, shoulders: 36 * RAD, frontToe: 60 * RAD, backToe: 25 * RAD, step: 20, hipStep: 4 };
+function opened(g, k, lift = 0) {
+  if (!(k > 0)) return g;
+  const round = (turn, to) => turn - k * Math.max(0, turn - to);
+  const point = (yaw, to) => yaw + k * Math.max(0, to - yaw);
+  const leg = (at, by) => ({ ...at, x: at.x - k * by });
+  return {
+    ...g,
+    hipTurn: round(g.hipTurn, OPEN.hips),
+    shoulderTurn: round(g.shoulderTurn, OPEN.shoulders),
+    frontToeYaw: point(g.frontToeYaw, OPEN.frontToe),
+    backToeYaw: point(g.backToeYaw, OPEN.backToe),
+    frontFoot: { ...leg(g.frontFoot, OPEN.step), y: g.frontFoot.y + lift },
+    pelvis: leg(g.pelvis, OPEN.hipStep),
+    // His weight goes with the step: chest and head stay over his hips. His hands stay on the ball's line.
+    chest: leg(g.chest, OPEN.hipStep),
+    head: leg(g.head, OPEN.hipStep),
+  };
+}
+
+/**
+ * Blend targets before IK, rather than lerping solved knees/elbows and shortening their bones. The bat turns the short
+ * way round, or through `turn` (radians) when the caller has kept track of it: mid-swing the short way can change sides.
+ */
+function blendGoals(a, b, k, turn = null) {
   const result = {};
   for (const key of Object.keys(b)) {
     result[key] = typeof b[key] === "number" ? a[key] + (b[key] - a[key]) * k : mix3(a[key], b[key], k);
   }
-  const delta = Math.atan2(Math.sin(b.angle - a.angle), Math.cos(b.angle - a.angle));
+  const delta = turn ?? Math.atan2(Math.sin(b.angle - a.angle), Math.cos(b.angle - a.angle));
   result.angle = a.angle + delta * k;
   result.batDir = {
     x: Math.sin(result.angle) * Math.cos(result.azimuth),
@@ -176,7 +203,12 @@ function blendGoals(a, b, k) {
 function poseGoals(pose) {
   const current = goalsFor(pose);
   if (!pose.from) return current;
-  return blendGoals(current, poseGoals(pose.from), Math.max(0, Math.min(1, pose.fromK)));
+  return blendGoals(
+    current,
+    poseGoals(pose.from),
+    Math.max(0, Math.min(1, pose.fromK)),
+    pose.fromTurn === undefined ? null : (pose.fromTurn * Math.PI) / 180,
+  );
 }
 
 function hipsAt(pelvis, turn, half) {
@@ -220,10 +252,10 @@ const limb = (root, target, upper, lower, way) =>
 
 /**
  * Canonical XYZ skeleton. It is independent of the camera and never changes match physics. `pose.build`
- * (slim, average, stocky) sizes his hips and shoulders.
+ * (slim, average, stocky) sizes his hips and shoulders; `pose.open` (0..1) turns him to a ball on his legs, `openLift` lifts the foot that steps.
  */
 export function solveBatterSkeleton(pose) {
-  const g = poseGoals(pose);
+  const g = opened(poseGoals(pose), pose.open, pose.openLift);
   const size = sizesFor(pose.build);
   const originalPelvis = g.pelvis;
   let pelvis = { ...g.pelvis };

@@ -1,3 +1,4 @@
+import { inPicture, sliceOf } from "../poster/slices.js";
 import { CAPSULE_FLOATS, PAINT } from "../poster/solids.js";
 import { rim, spanOf } from "../poster/scenery.js";
 import { MID_PITCH } from "../../sim/geometry.js";
@@ -43,21 +44,8 @@ const roused = ({ data }) => 0.05 + 0.9 * ((data[4] * 7.31) % 1);
 /** The shader's sums are rougher than these: nobody this close to getting up or sitting down is left out. */
 const NEARLY = 0.002;
 /** They're drawn a wedge of the ground at a time, so the ones behind the camera needn't be. */
-const WEDGES = 12;
-const wedgeOf = ({ data: [x, , z] }) => Math.floor((Math.atan2(x, z - MID_PITCH) / (2 * Math.PI) + 0.5) * WEDGES) % WEDGES;
-
-/** Is any of `box` ([low, high] corners) in the picture? `turned` is -1 with the bowling from the other end. */
-function inPicture([low, high], matrix, turned) {
-  const outside = [0, 0, 0, 0, 0];
-  for (let i = 0; i < 8; i++) {
-    const x = (i & 1 ? high : low)[0] * turned;
-    const y = (i & 2 ? high : low)[1];
-    const z = MID_PITCH + ((i & 4 ? high : low)[2] - MID_PITCH) * turned;
-    const [cx, cy, , w] = [0, 1, 2, 3].map((r) => matrix[r] * x + matrix[4 + r] * y + matrix[8 + r] * z + matrix[12 + r]);
-    [cx < -w, cx > w, cy < -w, cy > w, w < 0].forEach((out, k) => (outside[k] += out));
-  }
-  return outside.every((n) => n < 8);
-}
+const WEDGES = 20;
+const wedgeOf = ({ data: [x, , z] }) => sliceOf(x, z, WEDGES);
 
 /** The box round some fans, with room to jump about in: [low, high]. */
 function boxRound(list) {

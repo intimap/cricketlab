@@ -88,14 +88,14 @@ export function addBit(out, p) {
 }
 
 const BALL = { white: colour("#ffffff"), red: colour("#d0202a"), pink: colour("#f2509a") };
-/** What rings it, so it stands out on the pitch, the players and the sky alike. */
-const EDGE = { white: colour("#141c3c"), red: colour("#fff6e0"), pink: colour("#1a1838") };
 const STREAK = { pace: colour("#ffffff"), spin: colour("#ffdf8a") };
-/** The smallest it's drawn (screen px): at true size it's under a pixel at the far end. */
-const LEAST_PX = 2.3;
-const BIGGER = 1.3;
+/**
+ * The smallest it's drawn (its radius, screen px): at true size it's under a pixel at the far end. A little over the
+ * PIXEL look's 1.5, as its edge is soft here.
+ */
+const LEAST_PX = 1.8;
 
-const ballRadius = (p, cam, least = LEAST_PX) => Math.max(BALL_RADIUS * BIGGER, least / pixelsPerMetre(cam, p));
+const ballRadius = (p, cam, least = LEAST_PX) => Math.max(BALL_RADIUS, least / pixelsPerMetre(cam, p));
 
 /** Straight on past `p` from the camera, as a unit vector. */
 function towards(p, { eye }) {
@@ -104,16 +104,11 @@ function towards(p, { eye }) {
 }
 
 /**
- * The ball at `p`, bold enough to follow: a flat disc of colour with a hard edge. `cam` is the camera
- * (render/poster/lens.js pinhole); `held`, in the bowler's hand, it's nearer its real size.
+ * The ball at `p`: a plain disc of colour, its true size but never too small to follow. `cam` is the camera
+ * (render/poster/lens.js pinhole); `held`, in the bowler's hand, it can be a little smaller.
  */
 export function addBall(out, p, cam, kind = "white", held = false) {
-  const px = 1 / pixelsPerMetre(cam, p);
   const r = ballRadius(p, cam, held ? 1.3 : LEAST_PX);
-  // The edge is the same ball a little bigger and just behind, as seen from the camera.
-  const rim = add(p, towards(p, cam), r * 2.2);
-  const edge = r * 1.02 + (held ? 0.6 : 1.25) * px;
-  out.add(rim, edge, rim, edge, PAINT.bright, EDGE[kind] ?? EDGE.white);
   out.add(p, r, p, r, PAINT.bright, BALL[kind] ?? BALL.white);
 }
 

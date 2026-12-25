@@ -16,6 +16,8 @@ import { lettersFineness } from "./scenes/poster-press.js";
 import { Menu } from "./scenes/menu.js";
 import { BootScene } from "./scenes/y2k-boot.js";
 import { MatchScene } from "./scenes/match.js";
+import { LessonScene } from "./scenes/lesson-scene.js";
+import { LessonsPage } from "./scenes/lessons-page.js";
 import { ScoreboardScene } from "./scenes/scoreboard.js";
 import { warmScores } from "./engine/scores.js";
 import { SeasonScene } from "./scenes/season-scene.js";
@@ -81,7 +83,7 @@ class Game {
       pollGamepads(this.scene.padBinding);
       if (keys.pressed("KeyM")) toggleMute();
       this.scene.update(dt);
-      touch(this.scene.touchMode, this.scene.touchEpoch, this.scene.touchCalls ?? []);
+      touch(this.scene.touchMode, this.scene.touchEpoch, this.scene.touchCalls ?? [], this.scene.touchHint);
       watchCuts(this.scene, dt);
       tickSounds(this.scene, !(this.scene instanceof MatchScene) && !this.scene.quiet);
       this.scene.draw();
@@ -95,6 +97,14 @@ class Game {
 
   startMatch(cfg) {
     this.scene = new MatchScene(this, cfg);
+  }
+
+  /** HOW TO PLAY (scenes/lessons-page.js), with `id`'s lesson picked, and a lesson itself. */
+  showLessons(id) {
+    this.scene = new LessonsPage(this, id);
+  }
+  startLesson(id) {
+    this.scene = new LessonScene(this, id);
   }
 
   /** The season screen (scenes/season-scene.js), for a season new or saved. */

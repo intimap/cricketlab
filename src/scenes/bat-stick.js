@@ -27,27 +27,27 @@ import { assistOf } from "./assists.js";
  *   up is the shot's own line; pulled round to a corner first and pushed across, it goes that way).
  */
 
-export const CONTROLS = ["buttons", "stick", "stickplus"];
-export const CONTROL_NAMES = { buttons: "BUTTONS", stick: "STICK", stickplus: "STICK PLUS" };
+export const CONTROLS = ["step", "buttons", "stick", "stickplus"];
+export const CONTROL_NAMES = { step: "STEP AND SWING", buttons: "BUTTONS", stick: "STICK", stickplus: "STICK PLUS" };
 
-/** A touch screen (the touch controls show for one: engine/touch.js). */
-const touchScreen = () => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
-/**
- * A new player at a desktop bats with the buttons; on a touch screen, with the stick (the second round stick).
- * Either can be changed, and the choice is kept.
- */
-export const DEFAULT_CONTROLS = touchScreen() ? "stick" : "buttons";
+/** Everyone starts on STEP AND SWING (scenes/step-swing.js); it can be changed, and the choice is kept. */
+export const DEFAULT_CONTROLS = "step";
+// Whoever played before it came in is moved to it, the once.
+if (!load("steppedUp", false)) {
+  save("controls", DEFAULT_CONTROLS);
+  save("steppedUp", true);
+}
 let setting = CONTROLS.includes(load("controls", DEFAULT_CONTROLS)) ? load("controls", DEFAULT_CONTROLS) : DEFAULT_CONTROLS;
 export const controlsSetting = () => setting;
 export function setControls(value) {
-  setting = CONTROLS.includes(value) ? value : "buttons";
+  setting = CONTROLS.includes(value) ? value : DEFAULT_CONTROLS;
   save("controls", setting);
 }
 export const cycleControls = (dir = 1) =>
   setControls(CONTROLS[(CONTROLS.indexOf(setting) + dir + CONTROLS.length) % CONTROLS.length]);
 
 /** The setting puts the bat on a stick (STICK or STICK PLUS). */
-export const stickSetting = () => setting !== "buttons";
+export const stickSetting = () => setting === "stick" || setting === "stickplus";
 /** STICK PLUS: rolled sweeps and an aimed follow-through. */
 export const stickPlus = () => setting === "stickplus";
 

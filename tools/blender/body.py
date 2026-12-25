@@ -41,16 +41,6 @@ for x in (1, -1):
     shirt_folds.fan(e + V(0, 0.03, 0.06), e + V(0.01 * x, -0.06, 0.05), 4, (0.03, 0.02, 0.01), 0.005, 0.010)
 
 
-def collar(p):
-    q = p - V(0, 1.553, -0.016)
-    y = q[..., 1] + q[..., 2] * -0.32
-    r = np.sqrt(q[..., 0] ** 2 + (q[..., 2] * 0.98) ** 2)
-    band = np.maximum(np.abs(r - (0.071 - y * 0.42)) - 0.0055, np.abs(y) - 0.022)
-    # Open at the front.
-    gap = np.abs(q[..., 0]) - 0.012 - np.maximum(0, 0.012 - y) * 0.35
-    return np.where(q[..., 2] < 0, np.maximum(band, -gap), band)
-
-
 def shirt_smooth(p):
     q = sided(p)
     d = loft(q, TRUNK, 2.25)
@@ -72,7 +62,8 @@ def shirt(p, fine=True):
     s, off = arm_at(q)
     d = np.where((s > 0.1) & (off < 0.13), within(d, s - CUFF, 0.008), d)
     d = carve(d, rod(p, (0, 1.50, -0.02), (0, 1.75, -0.04), 0.060, 0.062), 0.008)
-    d = np.minimum(d, collar(p))
+    # Its neck stops inside the collar.
+    d = within(d, p[..., 1] - 1.543 - (p[..., 2] + 0.016) * 0.32, 0.004)
     if fine:
         # Hems, the placket and its buttons, the seams at the shoulders.
         d += 0.0016 * gauss(p[..., 1] - HEM - 0.03, 0.003) * (off > 0.12)
@@ -89,7 +80,7 @@ def shirt_masks(p, n):
     q = sided(p)
     s, off = arm_at(q)
     sleeve = (s > 0.012) & (off < 0.1)
-    trim = ((s > CUFF - 0.028) & (off < 0.1)) | (collar(p) < 0.002)
+    trim = ((s > CUFF - 0.028) & (off < 0.1))
     # Panels down his sides, curving up under the arms, a light stripe along their edge.
     edge = np.interp(p[..., 1], [0.8, 1.0, 1.15, 1.3, 1.38, 1.43], [0.140, 0.132, 0.130, 0.146, 0.172, 0.24])
     side = q[..., 0] - edge
@@ -101,6 +92,26 @@ def shirt_masks(p, n):
     cap = sleeve & (n @ D > 0.9 if n.ndim == 2 else False) & (q[..., 0] > 0.3)
     dark = np.maximum(dark * 1.0, 1.0 * (inside | cap))
     return dark, (stripe | top) * 1.0, trim * 1.0, dark * 0
+
+
+def collar(p, fine=True):
+    """Turned down over the shirt round the neck, open at the front, its points on his chest."""
+    q = p - V(0, 1.553, -0.016)
+    x, y, z = np.abs(q[..., 0]), q[..., 1] - q[..., 2] * 0.32, q[..., 2]
+    r = np.sqrt(x**2 + (z * 0.98) ** 2)
+    # It leans out from his neck and folds over: solid under the fold, as a wall that thin wouldn't mesh.
+    fold = np.maximum(r - (0.0755 + (0.020 - y) * 0.50), (0.066 + (0.020 - y) * 0.10) - r)
+    lying = np.maximum(np.abs(shirt_smooth(p) - 0.001) - 0.0085, np.maximum(r - 0.125, y - 0.008))
+    drop = 0.030 + 0.030 * ramp(0.02, -0.075, z) * ramp(0.075, 0.03, x)
+    d = within(within(blend(fold, lying, 0.006), y - 0.022, 0.005), -drop - y, 0.003)
+    # Open at the front, wider towards the bottom.
+    open_ = 0.012 + np.maximum(0, 0.022 - y) * 0.42 - x
+    return np.where(z < 0, within(d, open_ * 0.9, 0.004), d)
+
+
+def collar_masks(p, n):
+    z = p[..., 0] * 0
+    return z, z, z + 1, z
 
 
 def shirt_weights(p):

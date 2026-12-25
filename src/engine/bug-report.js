@@ -1,8 +1,8 @@
 /**
  * The bug-report box, for test builds only (main.js turns it on when the build has a stamp).
  *
- * F1 freezes the game, keeps the frame it last drew (the frame buffer, so the box itself and the CRT look
- * are never in it), and opens a box over the game: drag on the picture to mark the problem, type a note (or
+ * F1 freezes the game, keeps the frame it last drew (the frame buffer, so the box itself is
+ * never in it), and opens a box over the game: drag on the picture to mark the problem, type a note (or
  * speak it, where the viewer offers dictation), and SEND. Each report goes to the artifact's shared
  * database as two documents, so Claude can list reports without loading every picture:
  *   bugReports/<id>  { id, at, status: "new", note, box, stamp, context }

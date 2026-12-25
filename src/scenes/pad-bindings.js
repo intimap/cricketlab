@@ -1,5 +1,6 @@
 import { MENU_PAD } from "../engine/gamepad.js";
 import { batWithStick } from "./bat-stick.js";
+import { stepSwing } from "./step-swing.js";
 
 /**
  * What a gamepad's buttons press in a match (engine/gamepad.js; standard layout 0 A, 1 B, 2 X, 3 Y, 4 LB,
@@ -18,6 +19,9 @@ export const BAT_PAD = Object.freeze({
   8: "KeyV",
   9: "Escape",
 });
+
+/** STEP AND SWING: the same, with nothing for power (the step does it); the right stick swings too. */
+export const BAT_STEP_PAD = Object.freeze({ ...BAT_PAD, 5: undefined, 7: undefined });
 
 /**
  * Batting with the bat on the right stick (CONTROLS: STICK): the shot and power buttons do nothing, so a
@@ -53,5 +57,6 @@ export function bowlPad(scene) {
 export function matchPad(scene) {
   if (scene.phase === "pause") return PAUSE_PAD;
   if (scene.human !== "bat") return bowlPad(scene);
+  if (stepSwing()) return BAT_STEP_PAD;
   return batWithStick() ? BAT_STICK_PAD : BAT_PAD;
 }

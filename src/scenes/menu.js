@@ -19,8 +19,6 @@ import { ASSISTS, ASSIST_NAMES, assistSetting } from "./assists.js";
 import { lookLabel, cycleLook, posterWanted, y2kWanted } from "./look-setting.js";
 import { drawBackdrop, drawTitleBand } from "./poster-cover.js";
 import { EFFECTS, EFFECT_NAMES, DEFAULT_EFFECTS } from "../render/lighting.js";
-import { CRT_PRESET_NAMES, crtPreset, cycleCrtPreset } from "../engine/crt-settings.js";
-import { screenRows, stepScreenRow, screenBlurb } from "./menu-screen.js";
 import { CONTROL_NAMES, controlsSetting, cycleControls } from "./bat-stick.js";
 import { LAST_VERSION, BUILD_STAMP } from "../version.js";
 import { CLUB_IDS, CLUB_NAMES } from "../sim/season-clubs.js";
@@ -31,6 +29,7 @@ import { voiceLabel, toggleVoice, voiceBox, updateVoiceBox, onPhone } from "./vo
 import { menuMusic, toggleMenuMusic } from "./y2k-sounds.js";
 import { drawY2kPage } from "./y2k-pages.js";
 import { speechProgress } from "../engine/speech.js";
+import { drawWelcome, updateWelcome, welcoming } from "./welcome.js";
 import { drawVoiceBox } from "../render/voice-box.js";
 
 const MODES = ["bat", "bowl"];
@@ -109,7 +108,7 @@ export class Menu {
   /** Lighting effects: this machine's setting, kept apart from the match choices (render/lighting.js). */
   get effectsRow() {
     const setting = load("effects", DEFAULT_EFFECTS);
-    const stepped = setting === "auto" && load("effectsAuto", "full") === "simple";
+    const stepped = !posterWanted() && setting === "auto" && load("effectsAuto", "full") === "simple";
     return ["effects", "EFFECTS", `${EFFECT_NAMES[setting] ?? EFFECT_NAMES.auto}${stepped ? " (SIMPLE)" : ""}`];
   }
 
@@ -117,7 +116,6 @@ export class Menu {
   get rows() {
     const cfg = this.cfg;
     if (this.page === "teams") return [];
-    if (this.page === "screen") return screenRows();
     if (this.page === "setup") {
       // When play starts, and (in a Test or a long game) the time it goes on to.
       const end = endTime(cfg);
@@ -132,7 +130,6 @@ export class Menu {
         ["assist", "ASSIST", ASSIST_NAMES[assistSetting()]],
         ["look", "LOOK", lookLabel()],
         this.effectsRow,
-        ["screen", "SCREEN", CRT_PRESET_NAMES[crtPreset()]],
         ["controls", "CONTROLS", CONTROL_NAMES[controlsSetting()]],
         ["voice", "VOICE", voiceLabel()],
         ...(y2kWanted() ? [["music", "MUSIC", menuMusic() ? "ON" : "OFF"]] : []),
@@ -140,8 +137,9 @@ export class Menu {
         ["back", "", "<  BACK"],
       ];
     }
+    const learn = ["learn", "", "HOW TO PLAY  >"];
     const play = ["play", "PLAY", { nets: "PRACTICE", season: "A SEASON" }[cfg.format] ?? "A MATCH"];
-    if (this.practice) return [play, ["next", "", "NEXT  >"]];
+    if (this.practice) return [play, ["next", "", "NEXT  >"], learn];
     // A season (scenes/season-scene.js): carry on with the saved one, or start another as a club.
     if (cfg.format === "season") {
       const saved = hasSeason();
@@ -160,6 +158,7 @@ export class Menu {
       rows.push(["start", "", `START  >     (${done}/${CLASSICS.length} WON)`]);
     } else rows.push(["next", "", "NEXT  >"]);
     if (boardFor(cfg)) rows.push(["scores", "", "HIGH SCORES  >"]);
+    rows.push(learn);
     return rows;
   }
 
@@ -168,6 +167,7 @@ export class Menu {
     // A ground built from a map draws its scenery while you choose, so the match starts straight away.
     if (!posterWanted()) prepareVenue(GROUNDS[this.cfg.ground], ballKindFor(this.cfg), 4, this.game.images);
     if (this.page === "teams") return this.practice ? updatePractice(this) : updateTeams(this);
+    if (welcoming()) return updateWelcome(this.game);
     if (voiceBox()) return updateVoiceBox();
     const rows = this.rows;
     if (keys.pressed("ArrowUp")) {
@@ -210,12 +210,10 @@ export class Menu {
         save("effects", cycle(EFFECTS, load("effects", DEFAULT_EFFECTS), dir));
         // Choosing AUTO again lets it try full effects afresh.
         save("effectsAuto", "full");
-        save("posterAuto", "full");
-        save("y2kAuto", "y2k");
+        save("posterWidth", 1280);
+        save("y2kWidth", 1280);
       }
       if (key === "look") cycleLook();
-      if (key === "screen") cycleCrtPreset(dir);
-      if (this.page === "screen") stepScreenRow(key, dir);
       if (key === "controls") cycleControls(dir);
       if (key === "voice") toggleVoice();
       if (key === "music") toggleMenuMusic();
@@ -223,16 +221,13 @@ export class Menu {
     }
     const go = keys.pressed("Enter") || keys.pressed("Space");
     if (keys.pressed("Escape") && this.page === "setup") return this.turn("teams");
-    // The SCREEN page: Enter on DONE (or Esc) goes back; Enter on SCREEN goes to it.
-    if (this.page === "screen" && (keys.pressed("Escape") || (go && key === "done"))) return this.turn("setup", "screen");
-    if (this.page === "screen") return;
-    if (go && key === "screen") return this.turn("screen", "crtPreset");
     if (go && key === "voice") return void toggleVoice();
     if (go && key === "music") return toggleMenuMusic();
     if (!go) return;
     save("menu", cfg);
     sfx.click();
-    if (key === "scores") this.game.showScores({ ...cfg });
+    if (key === "learn") this.game.showLessons();
+    else if (key === "scores") this.game.showScores({ ...cfg });
     else if (key === "next") this.turn("teams");
     else if (key === "continueSeason") this.game.showSeason(loadSeason());
     else if (key === "newSeason") this.game.showSeason(createSeason(CLUB_IDS.includes(cfg.club) ? cfg.club : CLUB_IDS[0]));
@@ -254,9 +249,7 @@ export class Menu {
   get blurb() {
     const { cfg } = this;
     const key = this.rows[this.sel]?.[0];
-    if (this.page === "screen") return screenBlurb(key);
     if (this.page === "setup") {
-      if (key === "screen") return hint(["LEFT/RIGHT", "PRESET"], ["ENTER", "ADJUST EACH PART"]);
       if (key === "voice") return "HEAR THE COMMENTATORS AS WELL AS READ THEM: A ONE-OFF DOWNLOAD, KEPT BY THIS BROWSER.";
       if (key === "music") return "DRUM AND BASS ON THESE PAGES. ITS VOLUME IS IN A MATCH'S AUDIO MIX.";
       return PITCH_TYPES[cfg.pitch].blurb;
@@ -277,6 +270,7 @@ export class Menu {
       this.sel = Math.min(this.sel, Math.max(0, rows.length - 1));
       drawY2kPage(this, { rows, what, blurb, version, isButton: (key) => BUTTONS.has(key) });
       if (voiceBox()) drawVoiceBox(voiceBox(), speechProgress(), onPhone(), this.t);
+      if (welcoming()) drawWelcome();
       return;
     }
     // The poster look's title page is the poster itself, with the choices low on the left; its other pages darken it.
@@ -290,7 +284,6 @@ export class Menu {
       {
         teams: this.practice ? "PRACTICE: WHO BATS, WHO BOWLS" : `${what}: CHOOSE THE TEAMS`,
         setup: `${what}: WHERE AND WHEN`,
-        screen: "SCREEN: THE CRT LOOK",
       }[this.page] ?? "";
     if (heading) drawText(heading, WIDTH / 2, 78, { align: "center", ...TEXT.body });
     drawText(this.version, WIDTH / 2, 346, { align: "center", ...TEXT.secondary });
@@ -319,15 +312,15 @@ export class Menu {
       if (selected) drawChosen(panel.x + 8, y - 4 + snug, panel.w - 16, step - 1);
       drawText(label, panel.x + 20, y, { ...TEXT.secondary });
       const color = selected ? COLORS.gold : COLORS.cream;
-      // The SCREEN page's labels are longer (BRIGHTNESS).
-      const valueX = panel.x + (this.page === "screen" ? 100 : 80);
+      const valueX = panel.x + 80;
       if (!BUTTONS.has(key)) drawText(`< ${value} >`, valueX, y, { color, align: "left" });
       else drawText(value, panel.x + panel.w / 2, y, { color, align: "center" });
     });
     lines.forEach((line, i) => drawText(line, panel.x + panel.w / 2, blurbY + i * 10, { align: "center", ...TEXT.secondary }));
     if (voiceBox()) drawVoiceBox(voiceBox(), speechProgress(), onPhone(), this.t);
+    if (welcoming()) drawWelcome();
   }
 }
 
 /** Rows that are pressed rather than changed with left and right. */
-const BUTTONS = new Set(["next", "start", "back", "scores", "done", "continueSeason", "newSeason"]);
+const BUTTONS = new Set(["next", "start", "back", "scores", "done", "learn", "continueSeason", "newSeason"]);

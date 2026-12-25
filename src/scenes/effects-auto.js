@@ -1,4 +1,5 @@
 import { load, save } from "../engine/storage.js";
+import { posterWanted } from "./look-setting.js";
 import { lookFor, DEFAULT_EFFECTS } from "../render/lighting.js";
 
 /**
@@ -22,9 +23,9 @@ export function startLook(light) {
   return lookFor(light, setting === "auto" ? load("effectsAuto", "full") : setting);
 }
 
-/** Draw the match (`draw`), timing it while AUTO is still deciding. */
+/** Draw the match (`draw`), timing it while AUTO is still deciding. (The printed looks change their size instead: poster-press.js.) */
 export function drawTimed(scene, draw) {
-  if (scene.effectsChecked || effectsSetting() !== "auto" || !scene.light.fx.shadows) return draw();
+  if (posterWanted() || scene.effectsChecked || effectsSetting() !== "auto" || !scene.light.fx.shadows) return draw();
   const start = performance.now();
   draw();
   const times = (scene.drawTimes ??= []);

@@ -96,6 +96,7 @@ function addField(poster, scene, camera) {
       bat: one.bat ? joints.bat : null,
       headwear: one.umpire ? "hat" : one.bat ? "helmet" : one.rig ? "bare" : "cap",
       plain: tall < DETAILED,
+      mood: one.rig ? "bowling" : one.pose,
     });
     people.swell(from, at, bigger);
   }

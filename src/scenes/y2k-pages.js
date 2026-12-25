@@ -28,21 +28,14 @@ export function drawY2kPage(menu, about) {
   }
   if (menu.page === "teams") return menu.practice ? drawNets(menu) : drawSides(menu, what);
   drawY2kBackdrop(menu.game, 0.6);
-  const screen = menu.page === "screen";
-  drawHeading(screen ? "SCREEN" : "WHERE AND WHEN", screen ? "THE CRT LOOK" : what);
+  drawHeading("WHERE AND WHEN", what);
   const place = { x: 318, y: TOP, w: 308, h: 173 };
   drawPreviewAt(menu.cfg, menu.game.images, menu.t, place);
   drawCorners(place.x + 6, place.y + 6, place.w - 12, place.h - 12);
   drawMetal(GROUNDS[menu.cfg.ground]?.name ?? "", place.x + 14, place.y + place.h - 14, 12);
   drawBlurb(blurb, place.x, TOP + 181, place.w);
-  drawSettingRows(rows, menu.sel, isButton, { x: 14, y: TOP, w: 292, now: menu.t, name: screen ? "PICTURE" : "SETTINGS" });
-  const out = screen
-    ? [["ESC", "BACK"]]
-    : [
-        ["ENTER", "START"],
-        ["ESC", "BACK"],
-      ];
-  drawKeys(hint(["UP/DOWN", "CHOOSE"], ["LEFT/RIGHT", "CHANGE"], ...out));
+  drawSettingRows(rows, menu.sel, isButton, { x: 14, y: TOP, w: 292, now: menu.t, name: "SETTINGS" });
+  drawKeys(hint(["UP/DOWN", "CHOOSE"], ["LEFT/RIGHT", "CHANGE"], ["ENTER", "START"], ["ESC", "BACK"]));
 }
 
 /** Practice: the squad with the batter and bowler lit, and what to practise. */

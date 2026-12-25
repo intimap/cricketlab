@@ -97,7 +97,7 @@ export function addBatting(people, { pose, kit, place }, w, plain = false) {
     (p) => ({ x: -p.x * w, y: p.y, z: p.z }),
   );
   const { x, y, z } = sk.batDir;
-  addFigure(people, { joints, kit, batter: true, headwear: "helmet", grip: { x: -x * w, y: -y, z: -z }, plain });
+  addFigure(people, { joints, kit, batter: true, headwear: "helmet", grip: { x: -x * w, y: -y, z: -z }, plain, mood: "batting" });
   const point = (p) => ({ x: (place.x + p.x * place.size) * w, y: p.y * place.size, z: place.z + p.z * place.size });
   const mesh = batMesh(sk);
   const faces = mesh.faces.map((f) => ({ kind: f.kind, points: f.points.map(point) }));

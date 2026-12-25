@@ -9,9 +9,10 @@
 import { Match } from "../src/sim/match.js";
 import { Rng } from "../src/sim/rng.js";
 import { australia, england } from "../src/sim/teams.js";
-import { NORMAL_CHARGE } from "../src/sim/batting.js";
+import { NORMAL_CHARGE, SWING_TIME } from "../src/sim/batting.js";
+import { GAP, swingFrom } from "../src/sim/step-swing.js";
 import { PLAYER_TIMING_WINDOW, POWER_CHARGE } from "../src/sim/shot-timing.js";
-import { computerFeet } from "../src/sim/feet.js";
+import { computerFeet, contactFor } from "../src/sim/feet.js";
 import { shotBearing, AIM_RANGE } from "../src/sim/shot-direction.js";
 import { bearingOf } from "../src/sim/geometry.js";
 import { angleDiff } from "../src/math.js";
@@ -59,7 +60,8 @@ function gapAim(shot, intent, inn) {
 
 /**
  * Each row: a name, his timing (sd of the error, s), his feet for the sensible shot, power on every attack, and
- * how he aims (STICK PLUS: "random" or "gaps"; none, the shot's own line).
+ * how he aims (STICK PLUS: "random" or "gaps"; none, the shot's own line), his gap between step and swing (s, or
+ * "suit") and the assist level's timing window.
  */
 const rows = [
   ["perfect timing", 0, right],
@@ -71,11 +73,20 @@ const rows = [
   ["good timing, always back", 0.025, always("back")],
   ["good timing, aimed at random", 0.025, right, false, "random"],
   ["good timing, aimed into the gaps", 0.025, right, false, "gaps"],
+  // STEP AND SWING (sim/step-swing.js): the gap that suits the ball, or the same one every time.
+  ["step: good timing, gap to suit", 0.025, right, false, null, "suit"],
+  ["step: good timing, always a poke", 0.025, right, false, null, 0.05],
+  ["step: good timing, always 200 ms", 0.025, right, false, null, GAP.normal],
+  ["step: good timing, always full", 0.025, right, false, null, 0.4],
+  ["step: average timing, gap to suit", 0.05, right, false, null, "suit"],
+  ["step: average timing, always full", 0.05, right, false, null, 0.4],
+  ["step: EASY average, gap to suit", 0.05, right, false, null, "suit", 1.3],
+  ["step: EASY average, always full", 0.05, right, false, null, 0.4, 1.3],
 ];
 
 const only = process.env.ROWS?.split(",").map(Number);
 const from = Number(process.env.FROM ?? 1);
-for (const [name, sd, choose, power, aiming] of rows.filter((_, i) => !only || only.includes(i))) {
+for (const [name, sd, choose, power, aiming, step, ease = 1] of rows.filter((_, i) => !only || only.includes(i))) {
   const t = { runs: 0, legal: 0, wkts: 0, fours: 0, sixes: 0, middled: 0, edged: 0, played: 0, how: {} };
   for (let seed = from; seed < from + n; seed++) {
     const m = new Match(
@@ -101,6 +112,19 @@ for (const [name, sd, choose, power, aiming] of rows.filter((_, i) => !only || o
         timingError: sd ? hand.normal(0, sd) : 0,
         windowMult: PLAYER_TIMING_WINDOW,
       };
+      if (step && attacking) {
+        const gap = step === "suit" ? (sensible.charge >= POWER_FROM ? GAP.full : GAP.normal) : step;
+        // He steps that long before he swings (EASY's feet are made for him), so a late step may be half made.
+        if (ease === 1) {
+          const at = contactFor(d, shot.feet, m.inn.bat[m.inn.striker].p.bat.footwork).at;
+          if (at) shot.feet = { ...shot.feet, from: Math.max(0, at.t - SWING_TIME[shot.type] - gap) };
+        }
+        const swing = swingFrom(gap);
+        shot.charge = swing.charge;
+        shot.soft = swing.soft;
+        shot.windowMult *= swing.window;
+      }
+      shot.windowMult *= ease;
       if (aiming && AIMABLE.includes(shot.type)) shot.aim = aiming === "random" ? hand.range(-1, 1) : gapAim(shot, intent, inn);
       const play = m.resolve(intent, d, shot, false);
       play.live.setup.aiRunning = true;

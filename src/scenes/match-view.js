@@ -136,7 +136,8 @@ export function drawMatch(scene) {
   const booth = boothShowing(scene.booth, scene.now);
   const typed = scene.callLine ? "" : scene.commentary.slice(0, Math.floor(scene.commT * 70));
   // Practice has no score: its own strip (render/practice-bar.js).
-  if (scene.nets) drawPracticeBar(practiceBarOf(scene, label, typed));
+  if (scene.nets && scene.lesson) scene.drawStrip();
+  else if (scene.nets) drawPracticeBar(practiceBarOf(scene, label, typed));
   else drawScoreBar(scene.inn, typed, label, statusLine(scene));
   if (scene.callLine) drawCallLine(scene.callLine, scene.now, HUD_Y + 31);
   // The score in the corner (and the weather beside it), except over the full scorecard and the pause menu.

@@ -13,6 +13,12 @@ export class Extras {
   constructor(gl, q, map) {
     Object.assign(this, { gl, q, map });
     this.signs = signSheet(gl);
+  }
+
+  /** The last picture, as big as the picture is now. */
+  fit() {
+    const { gl, q } = this;
+    if (this.last) gl.deleteTexture(this.last);
     // (The canvas has no see-through part, so neither may this.)
     this.last = texture(gl, q.w, q.h, { internal: gl.RGB8, format: gl.RGB, linear: true });
     this.smeared = false;

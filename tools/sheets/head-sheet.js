@@ -7,27 +7,31 @@ import { lookFrom } from "../../src/render/poster/lens.js";
 import { addFigure } from "../../src/render/poster/poster-figure.js";
 import { createPoster } from "../../src/render/poster/poster.js";
 import { y2kInksFor } from "../../src/render/y2k/y2k-inks.js";
-import { headOf } from "../../src/render/y2k/y2k-wardrobe.js";
+import { packed } from "../../src/render/y2k/y2k-moods.js";
 import { loadModels } from "../../src/render/y2k/y2k-files.js";
 import { standing } from "../../src/scenes/poster-people.js";
 import { CREASE } from "../../src/sim/geometry.js";
 
-// Head, hair, his looks and what he's wearing.
+// Head, hair, his looks, what he's wearing and what his face is doing.
+const [PALE, SAND, TAN, BROWN, DARK] = ["#efc3a0", "#e2ab85", "#c99068", "#8d5a3b", "#5e3a24"];
 const ROWS = [
-  ["headLean", "hairCrop", { skin: "#e8b48c", hair: "#7a4a22", beard: "none" }, "bare"],
-  ["headLean", "hairParting", { skin: "#d8a27a", hair: "#3b2a1e", beard: "stubble" }, "bare"],
-  ["headLean", "hairCurls", { skin: "#c08a5c", hair: "#1c120c", beard: "full", hairStyle: "curly" }, "bare"],
-  ["headBroad", "hairCrop", { skin: "#8a5a38", hair: "#14100c", beard: "none" }, "bare"],
-  ["headBroad", "hairCurls", { skin: "#5c3a24", hair: "#14100c", beard: "stubble", hairStyle: "curly" }, "bare"],
-  ["headBroad", "hairParting", { skin: "#e0a987", hair: "#a85a24", beard: "full" }, "bare"],
-  ["headBroad", null, { skin: "#a06a44", hair: "#14100c", beard: "moustache", hairStyle: "bald" }, "bare"],
-  ["headLean", "hairCrop", { skin: "#d8a27a", hair: "#3b2a1e", beard: "stubble" }, "cap"],
-  ["headBroad", "hairCrop", { skin: "#8a5a38", hair: "#14100c", beard: "full" }, "helmet"],
+  ["headLean", "hairSwept", { skin: SAND, hair: "#5a3d26", beard: "stubble" }, "bare", {}],
+  ["headBroad", "hairAfro", { skin: DARK, hair: "#1c1714", beard: "none" }, "bare", { smile: 0.8 }],
+  ["headRound", "hairReceding", { skin: PALE, hair: "#82603f", beard: "short" }, "bare", {}],
+  ["headLong", "hairLong", { skin: SAND, hair: "#c4a062", beard: "moustache" }, "bare", {}],
+  ["headYoung", "hairTail", { skin: TAN, hair: "#1c1714", beard: "none" }, "bare", { smile: 1, open: 0.5 }],
+  ["headCraggy", "hairCrop", { skin: SAND, hair: "#9a958c", beard: "stubble" }, "bare", { frown: 1 }],
+  ["headLean", "hairParting", { skin: TAN, hair: "#1c1714", beard: "long" }, "bare", {}],
+  ["headBroad", "hairCurls", { skin: BROWN, hair: "#1c1714", beard: "full" }, "bare", { open: 1, frown: -1 }],
+  ["headRound", null, { skin: BROWN, hair: "#1c1714", beard: "moustache", hairStyle: "bald" }, "bare", { shut: 1 }],
+  ["headYoung", null, { skin: DARK, hair: "#1c1714", beard: "short", hairStyle: "buzz" }, "bare", { shut: 0.5 }],
+  ["headCraggy", "hairParting", { skin: PALE, hair: "#b05a2c", beard: "full" }, "cap", {}],
+  ["headLong", "hairLong", { skin: SAND, hair: "#33241a", beard: "stubble" }, "helmet", { open: 0.3, frown: 1 }],
 ];
 const far = location.search.includes("far");
 const TURNS = far ? [0, 35] : [0, 40, 88];
 const [W, H] = far ? [160, 240] : [290, 300];
-const ACROSS = far ? 9 : 2;
+const ACROSS = far ? 12 : 2;
 const COLOURS = { colour: "#1f5a32", colour2: "#f2c230", abbr: "AUS" };
 
 await loadModels();
@@ -39,18 +43,15 @@ out.height = H * Math.ceil(ROWS.length / ACROSS);
 const c = out.getContext("2d");
 // (The first frames wait for the buildings.)
 for (let warm = 0; warm < 2; warm++)
-  ROWS.forEach(([head, locks, look, headwear], i) => {
-    // Someone whose name gives him this head and hair.
-    let number = 0;
-    let kit;
-    do kit = playerKit(teamKit(COLOURS, true), { name: `P${number}`, look: { ...look, number: number++ } });
-    while (headOf(kit, kit.hairStyle).head !== head || (locks && headOf(kit, kit.hairStyle).locks !== locks));
+  ROWS.forEach(([head, locks, look, headwear, mood], i) => {
+    const full = look.beard === "full" ? "P0" : "P1";
+    const kit = { ...playerKit(teamKit(COLOURS, true), { name: full, look }), head, locks };
     TURNS.forEach((turn, k) => {
       const { people } = poster;
       people.clear();
       poster.casting = null;
       const joints = standing(figureJoints({ kit, pose: "stand", rest: "sides", phase: 0.3 }, 180 - turn), 0, CREASE);
-      addFigure(people, { joints, kit, headwear, face: true });
+      addFigure(people, { joints, kit, headwear, face: true, expression: packed(mood) });
       const at = joints.head;
       const eye = { x: at.x + 0.05, y: at.y + (far ? 0.2 : 0.02), z: CREASE + (far ? 5 : 1.05) };
       const camera = { ...lookFrom(eye, { x: at.x, y: at.y - (far ? 0.55 : 0.03), z: CREASE }), cx: 320, cy: 180 };

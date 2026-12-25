@@ -115,10 +115,10 @@ def bake(side, at, uv, tri, f, masks, scene):
     return np.concatenate([n * 0.5 + 0.5, k[..., None]], -1), m
 
 
-def packed(sizes, sheet):
-    """Squares on a sheet this wide, biggest first, in shelves."""
+def packed(sizes, sheet, high=None):
+    """Squares on a sheet this wide (and high, if it's not square), biggest first, in shelves."""
     spots = {}
-    free = [(0, 0, sheet, sheet)]
+    free = [(0, 0, sheet, high or sheet)]
     for name, s in sorted(sizes.items(), key=lambda kv: -kv[1]):
         free.sort(key=lambda r: (min(r[2], r[3]), r[1]))
         i = next(i for i, r in enumerate(free) if r[2] >= s and r[3] >= s)

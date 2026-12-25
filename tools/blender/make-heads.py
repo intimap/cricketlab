@@ -3,7 +3,7 @@
     pip install bpy==5.3.1 scikit-image scipy pillow
     python tools/blender/make-heads.py [--check DIR]
 
-Each is sculpted and painted in heads.py. They share three sheets: the way out and the shade (normals.webp), the paint
+Each is sculpted and painted in heads.py and hair.py. They share three sheets: the way out and the shade (normals.webp), the paint
 (paint.webp), and what's eye, brow, beard and scalp (masks.webp; for hair, how thick it is). src/render/y2k/y2k-models.js
 reads the result.
 """
@@ -15,7 +15,7 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-import body, glb_file, heads
+import body, glb_file, hair, heads
 from meshing import built, lists, packed, picture
 from shapes import V
 from skeleton import BONES
@@ -25,11 +25,13 @@ ap.add_argument("--part", help="(one part of a build: its name and the file it g
 ap.add_argument("--check", help="also save the sheets here, as pictures")
 ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/models/y2k-heads.glb"))
 args = ap.parse_args()
-SHEET = 1024
+WIDE, HIGH = 2048, 1024
 FACE_BOX = ((-0.13, 1.50, -0.20), (0.13, 1.86, 0.10))
-HAIR_BOX = ((-0.24, 1.50, -0.26), (0.24, 1.93, 0.20))
-PARTS = [*(("head", k) for k in heads.FACES), *(("hair", k) for k in heads.STYLES)]
+HAIR_BOX = ((-0.15, 1.56, -0.16), (0.15, 1.88, 0.20))
+PARTS = [*(("head", k) for k in heads.FACES), *(("hair", k) for k in hair.STYLES)]
 SIDE = {"head": 512, "hair": 256}
+# Triangles for the bigger ones.
+HAIRY = {"afro": 1100, "curls": 1100, "long": 1000, "tail": 1000}
 named = lambda kind, key: kind + key.capitalize()
 
 
@@ -46,10 +48,10 @@ def make(kind, key):
         return built(name, heads.solid(key), paint, body.head_weights, FACE_BOX, 0.0022, 2600, SIDE[kind], wrap=lambda p: heads.wrapped(body.face_at(p)))
 
     def strands(p, n):
-        tone, thick = heads.hair_paint(key)(p, n)
+        tone, thick = hair.paint(key)(p, n)
         return tone, np.stack([thick] * 4, -1)
 
-    return built(name, heads.hair_solid(key), seven(strands), body.on_head, HAIR_BOX, 0.0035, 900, SIDE[kind])
+    return built(name, hair.solid(key), seven(strands), hair.bones, HAIR_BOX, 0.0032, HAIRY.get(key, 800), SIDE[kind])
 
 
 def main():
@@ -59,18 +61,18 @@ def main():
     run = lambda part: subprocess.run([sys.executable, __file__, "--part", "-".join(part), file(named(*part))], check=True, stdout=subprocess.DEVNULL)
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         list(pool.map(run, PARTS))
-    spots = packed({named(*p): SIDE[p[0]] for p in PARTS}, SHEET)
-    out, colour, meshes = np.zeros((SHEET, SHEET, 4)), np.zeros((SHEET, SHEET, 7)), {}
+    spots = packed({named(*p): SIDE[p[0]] for p in PARTS}, WIDE, HIGH)
+    out, colour, meshes = np.zeros((HIGH, WIDE, 4)), np.zeros((HIGH, WIDE, 7)), {}
     for part in PARTS:
         name, side = named(*part), SIDE[part[0]]
         x, y = spots[name]
         m = pickle.load(open(file(name), "rb"))
         out[y : y + side, x : x + side] = m["out"]
         colour[y : y + side, x : x + side] = m["colour"]
-        meshes[name] = lists({**m, "uv": (m["uv"] * side + V(x, y)) / SHEET})
+        meshes[name] = lists({**m, "uv": (m["uv"] * side + V(x, y)) / V(WIDE, HIGH)})
         print(f"{name}: {len(m['tri'])} triangles, {len(m['at'])} corners")
     images = {}
-    for name, sheet, q in (("normals", out, 88), ("paint", colour[..., :3], 88), ("masks", colour[..., 3:], 84)):
+    for name, sheet, q in (("normals", out, 82), ("paint", colour[..., :3], 84), ("masks", colour[..., 3:], 80)):
         images[name], im = picture(sheet, q)
         if args.check:
             im.convert("RGB").save(os.path.join(args.check, name + ".png"))

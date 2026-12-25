@@ -4,7 +4,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { readGlb } from "../src/engine/glb.js";
 import { BONES, POSE_FLOATS, writePose } from "../src/render/y2k/y2k-bones.js";
-import { headOf } from "../src/render/y2k/y2k-wardrobe.js";
+import { HEADS, headOf } from "../src/render/y2k/y2k-looks.js";
+import { blinking, faceNow, packed } from "../src/render/y2k/y2k-moods.js";
+import { playerKit } from "../src/render/kit.js";
+import { teamKit } from "../src/render/skins.js";
+import { TEAMS } from "../src/sim/team-list.js";
 import { figureJoints } from "../src/render/figures.js";
 import { dressed } from "../src/render/rig/cloth.js";
 
@@ -21,27 +25,52 @@ test("the players' models have the game's bones, and every piece the wardrobe as
   assert.deepEqual(extras.bones, BONES);
   assert.deepEqual(Object.keys(images).sort(), ["masks", "normals"]);
   for (const [, name] of source("y2k-wardrobe").matchAll(/wear\("(\w+)"/g)) assert.ok(meshes[name], name);
-  for (const name of ["hairLong", "hand", "glove", "mitt", "bat"]) assert.ok(meshes[name], name);
+  for (const name of ["hand", "glove", "mitt", "bat"]) assert.ok(meshes[name], name);
   for (const [name, m] of Object.entries(meshes)) assert.ok(Math.max(...m.index) < m.count, name);
 });
 
 test("everyone has a head and hair that's in the files, always the same ones for his name", () => {
   const { meshes, images, extras } = file("y2k-heads");
-  const people = file("y2k-people").meshes;
   assert.deepEqual(extras.bones, BONES);
   assert.deepEqual(Object.keys(images).sort(), ["masks", "normals", "paint"]);
   const seen = new Set();
-  for (let number = 0; number < 60; number++)
-    for (const style of ["short", "swept", "curly", "afro", "long", "bald"]) {
-      const kit = { name: `P${number}`, number };
-      const { head, locks, made } = headOf(kit, style);
-      assert.ok(meshes[head], head);
-      assert.equal(locks === null, style === "bald");
-      if (locks) assert.ok((made === "locks" ? meshes : people)[locks], locks);
-      assert.deepEqual(headOf(kit, style), { head, locks, made });
-      seen.add(head).add(locks);
+  for (let number = 0; number < 200; number++)
+    for (const hairStyle of ["short", "buzz", "swept", "curly", "afro", "long", "bald"]) {
+      const kit = { name: `P${number}`, number, hairStyle, skin: number % 2 ? "#5e3a24" : "#efc3a0", beard: "full" };
+      const his = headOf(kit);
+      assert.ok(meshes[his.head], his.head);
+      assert.ok(HEADS[his.head] > 0.9, his.head);
+      if (his.locks) assert.ok(meshes[his.locks], his.locks);
+      if (hairStyle === "bald" || hairStyle === "buzz") assert.equal(his.locks, null);
+      assert.ok(his.dye >= 0 && his.beard > 0);
+      assert.deepEqual(headOf(kit), his);
+      seen.add(his.head).add(his.locks);
     }
   for (const name of Object.keys(meshes)) assert.ok(seen.has(name), `${name} is never worn`);
+});
+
+test("no two in a side of eleven are all that alike", () => {
+  for (const make of Object.values(TEAMS)) {
+    const team = make();
+    const looks = team.players.map((p) => {
+      const { head, locks, beard } = headOf(playerKit(teamKit(team, true), p));
+      return `${head} ${locks} ${beard}`;
+    });
+    assert.ok(new Set(looks).size >= looks.length - 2, `${team.name}: ${looks}`);
+  }
+});
+
+test("a face blinks now and then, and shouts for a wicket", () => {
+  const shut = Array.from({ length: 1000 }, (_, i) => blinking(7, i / 50));
+  const share = shut.filter((k) => k > 0.5).length / shut.length;
+  assert.ok(share > 0.01 && share < 0.08, `${share}`);
+  assert.equal(packed({}) >> 12, 8);
+  const open = (n) => n & 15;
+  assert.equal(open(faceNow("calm", 0, 1)), 0);
+  assert.ok(open(faceNow("appeal", 0, 1)) > 5);
+  // Eased from one to the next.
+  faceNow("calm", 9, 5);
+  assert.ok(open(faceNow("appeal", 9, 5.02)) < 5);
 });
 
 test("every piece the buildings ask for is in the ground's file", () => {

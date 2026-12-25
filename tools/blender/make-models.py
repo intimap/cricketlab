@@ -29,17 +29,13 @@ args = ap.parse_args()
 SHEET = 1024
 
 on = lambda *names: lambda p: body.on_head(p)
-hd = ((-0.24, 1.50, -0.26), (0.24, 1.93, 0.20))
 # name: (solid, masks, weights, box, voxel (m), triangles, side of its square on the sheet)
 PARTS = {
-    "shirt": (body.shirt, body.shirt_masks, body.shirt_weights, ((-0.42, 0.80, -0.20), (0.42, 1.62, 0.20)), 0.0060, 2000, 448),
+    "shirt": (body.shirt, body.shirt_masks, body.shirt_weights, ((-0.42, 0.80, -0.20), (0.42, 1.62, 0.20)), 0.0060, 2000, 512),
     "trousers": (body.trousers, body.trousers_masks, body.trousers_weights, ((-0.27, 0.0, -0.19), (0.27, 1.12, 0.19)), 0.0060, 1500, 416),
-    "head": (body.head, body.head_masks, body.head_weights, ((-0.13, 1.50, -0.20), (0.13, 1.86, 0.10)), 0.0030, 1900, 384),
+    "collar": (body.collar, body.collar_masks, body.shirt_weights, ((-0.14, 1.44, -0.15), (0.14, 1.62, 0.13)), 0.0020, 900, 192),
     "arm": (body.arm, body.arm_masks, body.arm_weights, ((0.18, 0.98, -0.09), (0.72, 1.52, 0.09)), 0.0040, 420, 128),
     "hand": (body.hand, body.arm_masks, body.hand_weights, ((0.60, 0.86, -0.11), (0.78, 1.10, 0.06)), 0.0022, 700, 160),
-    "hairShort": (body.hair("short"), body.arm_masks, body.on_head, hd, 0.0035, 500, 128),
-    "hairLong": (body.hair("long"), body.arm_masks, body.on_head, hd, 0.0035, 600, 128),
-    "hairCurly": (body.hair("curly"), body.arm_masks, body.on_head, hd, 0.0035, 700, 128),
     "cap": (kit.cap, kit.cap_masks, body.on_head, ((-0.16, 1.70, -0.27), (0.16, 1.88, 0.12)), 0.0030, 560, 160),
     "hat": (kit.hat, kit.hat_masks, body.on_head, ((-0.20, 1.70, -0.27), (0.20, 1.88, 0.18)), 0.0032, 600, 128),
     "helmet": (kit.helmet, kit.helmet_masks, body.on_head, ((-0.15, 1.62, -0.24), (0.15, 1.88, 0.12)), 0.0028, 1100, 224),
@@ -52,7 +48,7 @@ PARTS = {
 
 
 # What else shades a part.
-OVER = {"head": ("shirt",), "trousers": ("shirt", "boot"), "arm": ("shirt",), "shirt": ("trousers",)}
+OVER = {"collar": ("shirt",), "trousers": ("shirt", "boot"), "arm": ("shirt",), "shirt": ("trousers",)}
 
 
 def make(name):

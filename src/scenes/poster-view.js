@@ -72,6 +72,7 @@ function addPerson(people, one, w, fromBowler, now) {
     batter: one.bat,
     bat: one.bat ? joints.bat : null,
     headwear: one.role === "bowler" ? "bare" : usualHeadwear(one),
+    mood: one.rig ? "bowling" : one.pose,
   });
 }
 

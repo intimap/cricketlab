@@ -5,13 +5,14 @@ import { CAPSULE_TEXELS, PAINT, SHAPES_ACROSS } from "./solids.js";
 /** The poster's shaders. Every surface is printed flat: one ink in the light, another in the shade. */
 
 const define = (prefix, names) => names.map(([name, i]) => `#define ${prefix}_${name} ${i}`).join("\n");
-export const COMMON = `
-${define("INK", [...new Map(INKS.map((name, i) => [name, i]).reverse())])}
-${define("PAINT", Object.entries(PAINT))}
-uniform vec3 inks[${INKS.length}];
+export const COMMON_NOISE = `
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }`;
+export const COMMON = `
+${define("INK", [...new Map(INKS.map((name, i) => [name, i]).reverse())])}
+${define("PAINT", Object.entries(PAINT))}
+uniform vec3 inks[${INKS.length}];${COMMON_NOISE}`;
 
 /** Solid shapes: flat faces (kind 0) and capsules (kind 1). `turned` -1 swaps the ground's ends. */
 export const SOLID_VERTEX = `

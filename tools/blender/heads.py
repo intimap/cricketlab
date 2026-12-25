@@ -1,4 +1,4 @@
-"""The players' heads: each a face of his own (FACES), sculpted as a solid and painted, and the hair that goes on them.
+"""The players' heads: each a face of his own (FACES), sculpted as a solid and painted. Their hair's in hair.py.
 
 Worked in the head's own space (body.face_at): a unit from its middle to its crown, x to the side, y up, z out of the
 face. All the faces are made up.
@@ -10,11 +10,19 @@ from shapes import V, ball, blend, carve, egg, gauss, length, ramp, rod, within
 # How each face differs from an even one: sizes are times, places are units added.
 EVEN = dict(
     wide=1.0, jaw=0.41, chin=1.0, chin_y=-0.82, chin_z=0.57, cheek=1.0, hollow=0.5, brow=1.0, nose=1.0, bridge=0.0,
-    wings=1.0, tip=0.0, lips=1.0, mouth=1.0, eyes=1.0, hood=0.0, tilt=0.0, ears=1.0, age=0.2, thick=1.0, iris=(0.30, 0.17, 0.08),
+    wings=1.0, tip=0.0, lips=1.0, mouth=1.0, eyes=1.0, hood=0.0, tilt=0.0, full=0.0, ears=1.0, age=0.2, thick=1.0, iris=(0.30, 0.17, 0.08),
 )
 FACES = {
     # Lean and long: high cheekbones, a strong straight nose, deep eyes.
     "lean": dict(wide=0.96, jaw=0.345, chin=0.85, chin_y=-0.84, chin_z=0.565, cheek=0.95, hollow=0.45, brow=1.0, nose=1.02, bridge=0.012, tip=-0.02, wings=0.95, lips=1.0, hood=0.2, age=0.3, iris=(0.20, 0.27, 0.30)),
+    # Round: soft cheeks, a small nose, wide-set and good-humoured.
+    "round": dict(wide=1.05, jaw=0.385, chin=0.95, chin_y=-0.79, chin_z=0.560, cheek=1.05, hollow=0.0, full=1.0, brow=0.9, nose=0.92, bridge=-0.010, wings=1.10, lips=1.05, mouth=0.98, eyes=0.98, tilt=0.03, ears=1.0, age=0.15, thick=1.12, iris=(0.20, 0.28, 0.20)),
+    # Long: a big high-bridged nose, a deep chin, heavy lids.
+    "long": dict(wide=0.95, jaw=0.340, chin=1.05, chin_y=-0.885, chin_z=0.575, cheek=0.9, hollow=0.40, brow=1.15, nose=1.09, bridge=0.030, tip=-0.010, wings=1.05, lips=0.92, mouth=1.02, hood=0.45, tilt=-0.05, ears=1.12, age=0.40, thick=0.95),
+    # Young: a narrow chin, open eyes, a neat straight nose.
+    "young": dict(wide=0.98, jaw=0.335, chin=0.80, chin_y=-0.795, chin_z=0.555, cheek=1.0, hollow=0.15, brow=0.72, nose=0.93, bridge=0.0, wings=1.0, lips=1.14, mouth=0.95, eyes=1.08, tilt=0.06, ears=1.02, age=0.0, thick=0.92),
+    # Craggy: he's played a long time, mostly in the sun.
+    "craggy": dict(wide=1.02, jaw=0.392, chin=1.12, chin_y=-0.84, chin_z=0.580, cheek=1.05, hollow=0.60, brow=1.25, nose=1.10, bridge=0.018, tip=-0.01, wings=1.18, lips=0.80, mouth=1.06, hood=0.75, tilt=-0.06, ears=1.15, age=1.0, thick=1.05, iris=(0.22, 0.30, 0.34)),
     # Broad and square: a wide jaw, a short broad nose, full lips and cheeks.
     "broad": dict(wide=1.05, jaw=0.400, chin=1.05, chin_y=-0.81, chin_z=0.555, cheek=0.95, hollow=0.05, brow=0.9, nose=0.94, bridge=-0.012, wings=1.22, lips=1.22, mouth=1.06, ears=0.95, age=0.1, thick=1.10),
 }
@@ -63,6 +71,8 @@ def sculpt(p, F):
     d = blend(d, rod(q, (j, -0.53, 0.06), (0.10 * F["chin"], cy + 0.05, cz - 0.10), 0.09, 0.11), 0.26)
     d = blend(d, egg(p, (0, cy, cz), (0.150 * F["chin"], 0.115, 0.12)), 0.20)
     d = carve(d, egg(q, (0.56 * w, -0.34, 0.50), (0.08, 0.15, 0.16)), 0.06 + 0.12 * F["hollow"])
+    if F["full"]:
+        d = blend(d, egg(q, (0.34 * w, -0.36, 0.34), (0.15, 0.20, 0.20)), 0.16)
     # Brow over the sockets.
     d = blend(d, rod(q, (0.07, 0.225, 0.69), (0.42 * w, 0.245, 0.50), 0.070 * F["brow"], 0.055 * F["brow"]), 0.10)
     d = carve(d, egg(q, (0.27, 0.055, 0.80), (0.165, 0.100, 0.165)), 0.13)
@@ -84,13 +94,17 @@ def sculpt(p, F):
     d = carve(d, egg(p, (0, -0.590, 0.70), (0.13, 0.024, 0.045)), 0.09)
     # The fold from the nose past the mouth, deeper with age.
     d = carve(d, rod(q, (0.155 * F["wings"], -0.20, 0.755), (0.262 * m, -0.42, 0.695), 0.004, 0.004), 0.030 + 0.045 * F["age"])
-    # Ears: a rim, a bowl and a lobe.
+    # Ears: standing off the head behind, a rim round a bowl, the fold inside it, the little flap in front and a lobe.
     e = F["ears"]
-    at = V(0.665 * w, 0.0, -0.09)
-    ear = egg(q, at, (0.050, 0.185 * e, 0.115 * e))
-    ear = blend(ear, ball(q, at + V(-0.01, -0.155 * e, 0.045), 0.045), 0.05)
-    ear = carve(ear, egg(q, at + V(0.055, 0.025, 0.015), (0.036, 0.105 * e, 0.058 * e)), 0.025)
-    d = blend(d, ear, 0.05)
+    at = V(0.690 * w, 0.0, -0.09)
+    r = (q - at) @ V(*[[1, 0, 0.30], [0, 1, 0], [-0.30, 0, 1]])
+    ear = egg(r, (0, 0, 0), (0.042, 0.195 * e, 0.125 * e))
+    ear = carve(ear, egg(r, (0.052, 0.020, 0.012), (0.044, 0.140 * e, 0.080 * e)), 0.018)
+    ear = blend(ear, rod(r, (0.014, 0.075 * e, -0.030), (0.016, -0.065 * e, -0.020), 0.010, 0.012), 0.02)
+    ear = blend(ear, ball(r, (0.012, -0.015, 0.085 * e), 0.022), 0.02)
+    ear = blend(ear, ball(r, (-0.002, -0.170 * e, 0.030), 0.040), 0.05)
+    d = blend(d, rod(q, (0.57 * w, 0.09, -0.06), (0.57 * w, -0.09, -0.04), 0.06, 0.06), 0.05)
+    d = blend(d, ear, 0.030)
     # Eyes, their lids over them.
     size = BALL * F["eyes"] ** 0.5
     top, low = lids(q, F)
@@ -117,8 +131,10 @@ def wrapped(p):
     u = np.sign(a) * np.abs(a) ** 0.72
     # Up and down by height, but by angle over the crown, where it's flat.
     out = np.sqrt(p[..., 0] ** 2 + (p[..., 2] + 0.12) ** 2)
-    v = np.where(p[..., 1] < 0.3, p[..., 1], 0.3 + 0.72 * np.arctan2(p[..., 1] - 0.3, out))
-    return np.stack([0.5 + u * 0.40, (1.45 - np.maximum(v, -1.6)) / 3.1], -1)
+    # (Leaning forward, so what's under the nose and chin comes below their tips however they droop.)
+    lean = 0.42 * np.maximum(0, p[..., 2] - 0.1)
+    v = lean + np.where(p[..., 1] < 0.3, p[..., 1], 0.3 + 0.72 * np.arctan2(p[..., 1] - 0.3, out))
+    return np.stack([0.5 + u * 0.40, (1.60 - np.maximum(v, -1.6)) / 3.25], -1)
 
 
 def solid(name):
@@ -143,14 +159,16 @@ def specks(x, y, seed=0):
     return a * (1 - v) + b * v - 0.5
 
 
-def hairline(p):
-    """Above 0 where hair grows on the scalp, in units from its edge."""
+def hairline(p, back=0.0):
+    """Above 0 where hair grows on the scalp, in units from its edge. `back`: how far it's receded."""
     x = np.abs(p[..., 0])
-    front = 0.600 - 0.025 * gauss(x, 0.14) + 0.075 * gauss(x - 0.33, 0.11)
+    front = 0.600 - 0.025 * gauss(x, 0.14) + 0.075 * gauss(x - 0.33, 0.11) + back * (0.10 + 0.24 * gauss(x - 0.30, 0.15))
     # Forward of the ear it's a sideburn's edge; behind it, the nape.
     edge = p[..., 1] - (front - ramp(0.42, 0.60, x) * 0.62)
-    side = p[..., 1] + 0.16 - ramp(0.02, -0.25, p[..., 2]) * -0.34
-    return np.where(p[..., 2] > 0.10, np.minimum(edge, 0.42 - p[..., 2] + 2.2 * np.maximum(0, p[..., 1] - 0.28)), p[..., 1] + 0.16 + 0.32 * ramp(-0.05, -0.35, p[..., 2]))
+    grown = np.where(p[..., 2] > 0.10, np.minimum(edge, 0.17 + 0.20 * ramp(0.02, 0.32, p[..., 1]) - p[..., 2] + 2.2 * np.maximum(0, p[..., 1] - 0.32)), p[..., 1] + 0.16 + 0.32 * ramp(-0.05, -0.35, p[..., 2]))
+    # Cut round the ear.
+    ear = (length(np.stack([(p[..., 1] - 0.0) / 0.235, (p[..., 2] + 0.09) / 0.165], -1)) - 1) * 0.17
+    return np.minimum(grown, np.where(x > 0.45, ear, 1))
 
 
 def paint(p, n, F):
@@ -213,7 +231,7 @@ def paint(p, n, F):
     dab(0.30 * np.clip(specks(p[..., 0] * 6 + 7, y * 6 + z * 4, 3) * 2, 0, 1), (0.95, 0.84, 0.82))
     dab(0.22 * np.clip(-specks(p[..., 0] * 8 + 3, y * 8 + z * 5, 4) * 2, 0, 1), (1.05, 1.03, 0.97))
     dab(0.22 * np.clip(specks(p[..., 0] * 75, y * 75 + z * 40, 5) * 2, 0, 1), (0.84, 0.77, 0.75))
-    dab(0.45 * ramp(0.40, 0.47, specks(p[..., 0] * 13 + 40 * age, y * 13 + z * 9, 12)) * face, (0.80, 0.68, 0.63))
+    dab(0.22 * ramp(0.40, 0.47, specks(p[..., 0] * 13 + 40 * age, y * 13 + z * 9, 12)) * face, (0.80, 0.68, 0.63))
     # The bowl of the ear.
     dab(0.6 * gauss(length((q - V(0.70 * F["wide"], 0.02, -0.07)) * V(0.6, 1, 1.5)), 0.070), (0.58, 0.44, 0.42))
     # Eyes: soft lashes, thickest outside, and the lid's crease; then the eye itself, in the lid's shadow.
@@ -249,79 +267,3 @@ def paint(p, n, F):
     scalp = ramp(-0.10, 0.05, hairline(p) + 0.05 * specks(np.arctan2(p[..., 0], z) * 22, y * 9, 4)) * (y > -0.55)
     masks = [is_eye * 1.0, brow.clip(0, 1), beard.clip(0, 1) * (1 - is_eye), scalp.clip(0, 1)]
     return skin.clip(0, 1), np.stack([np.broadcast_to(k, p.shape[:-1]) for k in masks], -1)
-
-
-# ---------------------------------------------------------------- hair
-
-
-def crop(p, F):
-    """Short all over, shorter at the sides, brushed up a little at the front."""
-    a = np.arctan2(p[..., 0], p[..., 2] + 0.1)
-    w = F["wide"]
-    up = ramp(0.35, 0.85, p[..., 1])
-    d = egg(p, (0, 0.25, -0.12), (0.676 * w, 0.742, 0.812)) - 0.050 * up
-    d = blend(d, egg(p, (0, 0.33, 0.27), (0.51 * w, 0.470, 0.435)), 0.16)
-    # Tufts, no two alike.
-    x, y, z = p[..., 0], p[..., 1], p[..., 2]
-    tufts = specks(x * 7 + z * 2, z * 6 - x * 2, 21) + 0.6 * specks(x * 15 + z * 4, z * 11 + y * 3, 22)
-    return d - 0.055 * up * tufts - 0.010
-
-
-def parting(p, F):
-    """Combed over from a parting on his left, longer on top."""
-    w = F["wide"]
-    x = p[..., 0]
-    d = egg(p, (0, 0.25, -0.13), (0.688 * w, 0.75, 0.825))
-    d = blend(d, egg(p, (0, 0.33, 0.27), (0.54 * w, 0.49, 0.46)), 0.16)
-    sweep = rod(p, (-0.30, 0.84, 0.36), (0.36, 0.66, 0.50), 0.17, 0.12)
-    sweep = blend(sweep, rod(p, (-0.32, 0.90, 0.0), (0.46, 0.74, 0.02), 0.17, 0.13), 0.14)
-    sweep = blend(sweep, rod(p, (-0.28, 0.86, -0.38), (0.44, 0.66, -0.42), 0.17, 0.14), 0.14)
-    d = blend(d, sweep, 0.12)
-    line = np.abs(x + 0.40 - 0.05 * p[..., 2]) * ramp(0.4, 0.6, p[..., 1]) + 9 * (p[..., 1] < 0.45)
-    d = d + 0.016 * gauss(line, 0.018) * ramp(-0.6, -0.3, p[..., 2])
-    lock = np.sin((p[..., 2] - 0.35 * x) * 24 + np.sin(x * 5) * 1.2)
-    return d - (0.007 * lock + 0.030 * specks((p[..., 2] - 0.35 * x) * 9, x * 3, 23)) * ramp(0.35, 0.7, p[..., 1])
-
-
-def curls(p, F):
-    """Tight curls, high on top."""
-    w = F["wide"]
-    up = ramp(0.20, 0.75, p[..., 1])
-    d = egg(p, (0, 0.27, -0.12), (0.70 * w, 0.76, 0.84)) - 0.09 * up
-    d = blend(d, egg(p, (0, 0.35, 0.26), (0.53 * w, 0.52, 0.45)), 0.18)
-    a, b, c = p[..., 0] * 15 + np.sin(p[..., 1] * 9), p[..., 1] * 15 + np.sin(p[..., 2] * 8), p[..., 2] * 15 + np.sin(p[..., 0] * 9)
-    return d - (0.026 + 0.012 * up) * np.sin(a) * np.sin(b) * np.sin(c) - 0.012 * np.sin(a * 2.1 + 1) * np.sin(b * 2.3) * np.sin(c * 1.9)
-
-
-STYLES = {"crop": crop, "parting": parting, "curls": curls}
-
-
-def hair_solid(style, F=EVEN):
-    def f(p, fine=True):
-        p = face_at(p)
-        # A little past where it grows: its painted edge does the rest.
-        d = within(STYLES[style](p, F), -(hairline(p) + 0.07) * 0.6, 0.04)
-        ear = egg(sided(p), (0.74, 0.0, -0.06), (0.16, 0.20, 0.135))
-        return carve(d, ear, 0.03) * UNIT * 0.7
-
-    return f
-
-
-def hair_paint(style):
-    """Its strands as a multiplier, and how thick it is there (a ragged edge where it thins)."""
-    def f(p, n):
-        x, y, z = p[..., 0], p[..., 1], p[..., 2]
-        a = np.arctan2(x, z + 0.1)
-        if style == "curls":
-            s = 0.9 * specks(x * 26 + z * 9, y * 26 - z * 13, 1) + 0.6 * specks(x * 60, y * 60 + z * 40, 2)
-        elif style == "parting":
-            t = ramp(0.35, 0.6, y)
-            s = (1.0 * specks((z - 0.35 * x) * 34, x * 5, 1) + 0.5 * specks((z - 0.35 * x) * 85, x * 8, 2)) * t + (1.0 * specks(a * 26, y * 4, 3) + 0.5 * specks(a * 60, y * 6, 4)) * (1 - t)
-        else:
-            s = 0.9 * specks(a * 26, y * 6 + z * 3, 1) + 0.6 * specks(a * 62, y * 12 + z * 7, 2)
-        tone = 0.50 * (1 + 0.95 * s) * (0.80 + 0.28 * ramp(-0.2, 0.9, n[..., 1]))
-        edge = hairline(p) + 0.01
-        ragged = specks(a * 34, y * 5, 6) * 0.035 + specks(a * 110, y * 8, 7) * 0.075
-        return np.repeat(tone[..., None], 3, -1).clip(0, 1), ramp(-0.035, 0.045, edge + ragged)
-
-    return f

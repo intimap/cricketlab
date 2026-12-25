@@ -150,7 +150,7 @@ export function drawY2kFaceOff(game, sides) {
       -way * (APART + out),
       CREASE,
     );
-    addFigure(people, { joints, kit, headwear: "cap", face: true });
+    addFigure(people, { joints, kit, headwear: "cap", face: true, mood: "proud" });
   });
   const drift = Math.sin(now * 0.4) * 0.3;
   const eye = { x: drift, y: 1.15, z: CREASE + 5.6 };

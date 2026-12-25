@@ -1,119 +1,128 @@
+import { FULLSCREEN, context, program } from "../../engine/gl.js";
 import { ctx } from "../../engine/screen.js";
 import { LOOKS } from "../commentator-looks.js";
+import { figureJoints } from "../figures.js";
+import { cameraMatrix, lookFrom } from "../poster/lens.js";
 import { colour } from "../poster/solids.js";
-import { BUST_FRAGMENT, BUST_VERTEX } from "./y2k-bust-shader.js";
+import { dressed } from "../rig/cloth.js";
+import { BACKDROP_FRAGMENT, BUST_FRAGMENT } from "./y2k-bust-shader.js";
+import { numberFor } from "./y2k-looks.js";
+import { MODEL_VERTEX } from "./y2k-model-shader.js";
+import { Models } from "./y2k-models.js";
+import { blinking, packed } from "./y2k-moods.js";
+import { addDressed } from "./y2k-wardrobe.js";
 
 /**
  * Head-and-shoulders portraits for the Y2K look, rendered once each on a small canvas of their own and kept: the
- * commentators (a picture for each shape of the mouth) and the players in their caps. A browser that can't do it
+ * commentators (a picture for each shape of the mouth) and the players in their caps, with the heads they have on the field. A browser that can't do it
  * gets the poster's (drawBust says no).
  */
 
 /** How many pixels across a portrait is kept at, and how many portraits are kept. */
-const FINE = 200;
+const FINE = 288;
 const KEPT = 80;
 
-const STYLES = { bald: 0, short: 1, swept: 2, receding: 3, curly: 4, afro: 4, long: 5, ponytail: 5, mullet: 5 };
-const BEARDS = { none: 0, stubble: 1, moustache: 2, beard: 3, short: 3, full: 3, long: 4 };
-const HATS = { none: 0, cap: 1, helmet: 2, panama: 3 };
-
-/** The commentators' faces: old Ashby swept back, sharp Bramley, broad Hale under his panama. */
+/** The commentators' heads: old Ashby swept back, sharp Bramley going at the temples, broad Hale under his panama. */
 const CALLERS = {
-  ashby: { jaw: 1, nose: 1, age: 1, style: "swept", turn: 0.38 },
-  bramley: { jaw: 0.88, nose: 1.16, age: 0.25, style: "receding", turn: -0.34 },
-  hale: { jaw: 1.14, nose: 0.9, age: 0.55, style: "short", wear: "panama", turn: 0.3 },
+  ashby: { head: "headCraggy", locks: "hairSwept", build: "average", turn: 0.42, mood: { smile: 0.15 } },
+  bramley: { head: "headLong", locks: "hairReceding", build: "slim", turn: -0.4, mood: { frown: 0.15 } },
+  hale: { head: "headRound", locks: "hairCrop", build: "stocky", turn: 0.34, mood: { smile: 0.5 } },
 };
+/** How far open each shape of the mouth is. */
+const MOUTHS = [0, 0.4, 0.85];
 
 const createCanvas = (width, height) => Object.assign(document.createElement("canvas"), { width, height });
 
 /** A commentator as a bust. */
 export function callerBust(id) {
-  const look = LOOKS[id];
+  const { jacket, shirt, tie, skin, hair, hat, band } = LOOKS[id];
+  const { head, locks, build, turn, mood } = CALLERS[id];
   return {
     id,
-    ...CALLERS[id],
-    skin: look.skin,
-    hair: look.hair,
-    coat: look.jacket,
-    shirt: look.shirt,
-    tie: look.tie,
-    hat: look.hat,
-    band: look.band,
+    turn,
+    mood,
+    kit: { name: id, head, locks, build, skin, hair, hat, shirt: jacket, pants: jacket, cap: band ?? jacket, height: 1.82 },
+    wear: hat ? "hat" : "bare",
     sky: id === "bramley" ? "#c8541c" : id === "hale" ? "#1c9a8c" : "#2c6ae0",
-    tailored: true,
+    tailored: { coat: jacket, shirt, tie },
   };
 }
 
-/** A number from 0 to 1 that's always the same for a name. */
-function drawnFrom(name, salt) {
-  let n = 2166136261 ^ salt;
-  for (const ch of name) n = Math.imul(n ^ ch.charCodeAt(0), 16777619);
-  return ((n ^ (n >>> 13)) >>> 0) / 4294967296;
-}
-
-/** The shape of a player's face, always the same for his name: jaw and nose around 1, age 0 to 1. */
-export const faceOf = (name) => ({
-  jaw: 0.88 + 0.26 * drawnFrom(name, 7),
-  nose: 0.86 + 0.32 * drawnFrom(name, 19),
-  age: 0.7 * drawnFrom(name, 31) ** 2,
-});
-
-/** A player as a bust in his kit (render/kit.js playerKit), under `wear`: cap, helmet or none. */
+/** A player as a bust in his kit (render/kit.js playerKit), under `wear`: cap, helmet or none. His head's the one he has on the field. */
 export const playerBust = (name, kit, wear = "cap") => ({
   id: `${name} ${wear} ${kit.shirt} ${kit.cap}`,
-  ...faceOf(name),
-  turn: 0.36,
-  skin: kit.skin,
-  hair: kit.hair ?? "#3b2a1e",
-  style: kit.hairStyle ?? "short",
-  beard: kit.beard,
-  wear,
-  hat: kit.cap,
-  band: kit.cap2 && kit.cap2 !== kit.shirt ? kit.cap2 : kit.cap,
-  coat: kit.shirt,
+  turn: 0.42,
+  mood: { smile: 0.12 },
+  kit,
+  wear: wear === "none" ? "bare" : wear,
   sky: kit.shirt === "#f4f1e6" ? kit.cap : kit.shirt,
 });
 
-/** The press: { canvas, gl, at (uniforms) }, made when first wanted; null once it's known this browser can't. */
+/** The press: { canvas, gl, models, backdrop, people, empty }, made when first wanted; null once it's known this browser can't. */
 let press;
 
 function build() {
   const canvas = createCanvas(FINE, FINE);
-  const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, preserveDrawingBuffer: true });
+  const gl = context(canvas, { antialias: true, preserveDrawingBuffer: true });
   if (!gl) return null;
-  const program = gl.createProgram();
-  for (const [kind, source] of [
-    [gl.VERTEX_SHADER, BUST_VERTEX],
-    [gl.FRAGMENT_SHADER, BUST_FRAGMENT],
-  ]) {
-    const shader = gl.createShader(kind);
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(shader));
+  try {
+    return {
+      canvas,
+      gl,
+      models: new Models(gl),
+      backdrop: program(gl, FULLSCREEN, BACKDROP_FRAGMENT),
+      people: program(gl, MODEL_VERTEX, BUST_FRAGMENT),
+      empty: gl.createVertexArray(),
+    };
+  } catch (err) {
+    console.warn("No portraits:", err);
+    return null;
   }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-  gl.useProgram(program);
-  gl.bindVertexArray(gl.createVertexArray());
-  gl.viewport(0, 0, FINE, FINE);
-  return { canvas, gl, at: (name) => gl.getUniformLocation(program, name) };
 }
 
-function render(bust, mouth) {
+/** Stood facing the camera, `turn` radians round to one side (the figures' x runs the other way from the world's). */
+function posed(kit, turn) {
+  const joints = figureJoints({ kit, pose: "stand", rest: "sides", phase: 0.3 }, 180 - (turn * 180) / Math.PI);
+  return dressed(
+    kit,
+    Object.fromEntries(Object.entries(joints).map(([k, p]) => [k, p?.y === undefined ? p : { ...p, x: -p.x }])),
+  );
+}
+
+/** A square camera on his head and shoulders. */
+function framing(head) {
+  const eye = { x: head.x, y: head.y + 0.03, z: head.z + 2.4 };
+  return { eye, view: cameraMatrix(lookFrom(eye, { ...head, y: head.y - 0.035 }, 3300), -140, 640) };
+}
+
+/** null if this browser can't, undefined if his model's still on its way. */
+function render(bust, mouth, shut) {
   if (press === undefined) press = build();
   if (!press || press.gl.isContextLost()) return null;
-  const { canvas, gl, at } = press;
-  const colours = { skin: bust.skin, hair: bust.hair, coat: bust.coat, sky: bust.sky };
-  Object.assign(colours, { shirt: bust.shirt, tie: bust.tie, hat: bust.hat, band: bust.band });
-  for (const [name, value] of Object.entries(colours)) gl.uniform3fv(at(name), colour(value ?? "#ffffff"));
-  for (const name of ["jaw", "nose", "age", "turn"]) gl.uniform1f(at(name), bust[name]);
-  gl.uniform1f(at("mouth"), mouth / 2);
-  gl.uniform1i(at("style"), STYLES[bust.style] ?? 1);
-  gl.uniform1i(at("beard"), BEARDS[bust.beard ?? "none"] ?? 3);
-  gl.uniform1i(at("wear"), HATS[bust.wear ?? "none"]);
-  gl.uniform1i(at("tailored"), bust.tailored ? 1 : 0);
+  const { canvas, gl, models, backdrop, people, empty } = press;
+  if (!models.ready) return undefined;
+  const j = posed(bust.kit, bust.turn);
+  const { eye, view } = framing(j.head);
+  models.clear();
+  const expression = packed({ ...bust.mood, open: MOUTHS[mouth], shut: shut ? 1 : 0 });
+  addDressed(models, { kit: bust.kit, headwear: bust.wear, expression }, j);
+  models.send();
+  gl.viewport(0, 0, FINE, FINE);
+  gl.disable(gl.DEPTH_TEST);
+  gl.bindVertexArray(empty);
+  backdrop.use();
+  backdrop.f("sky", ...colour(bust.sky));
   gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.enable(gl.DEPTH_TEST);
+  gl.clear(gl.DEPTH_BUFFER_BIT);
+  people.use();
+  people.m("view", view);
+  people.f("eye", eye.x, eye.y, eye.z);
+  people.f("sky", ...colour(bust.sky));
+  people.i("tailored", bust.tailored ? 1 : 0);
+  for (const [name, value] of Object.entries(bust.tailored ?? {})) people.f(name, ...colour(value));
+  models.draw(people);
+  gl.bindVertexArray(null);
   const kept = createCanvas(FINE, FINE);
   kept.getContext("2d").drawImage(canvas, 0, 0);
   return kept;
@@ -121,12 +130,15 @@ function render(bust, mouth) {
 
 const pictures = new Map();
 
-/** A bust's picture, `mouth` shut (0), half open (1) or open (2); null if this browser can't. */
+/** A bust's picture, `mouth` shut (0), half open (1) or open (2), blinking now and then; null if this browser can't. */
 export function bustPicture(bust, mouth = 0) {
-  const key = `${bust.id} ${mouth}`;
+  const shut = blinking(numberFor(bust.id), performance.now() / 1000) > 0.6;
+  const key = `${bust.id} ${mouth} ${shut}`;
   if (!pictures.has(key)) {
+    const picture = render(bust, mouth, shut);
+    if (picture === undefined) return null;
     if (pictures.size >= KEPT) pictures.delete(pictures.keys().next().value);
-    pictures.set(key, render(bust, mouth));
+    pictures.set(key, picture);
   }
   return pictures.get(key);
 }
@@ -159,7 +171,7 @@ export function drawBustHead(bust, x, y, size, mouth = 0) {
   ctx.save();
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(picture, FINE * 0.18, FINE * 0.06, FINE * 0.64, FINE * 0.64, x, y, size, size);
+  ctx.drawImage(picture, FINE * 0.2, FINE * 0.05, FINE * 0.6, FINE * 0.6, x, y, size, size);
   ctx.restore();
   return true;
 }

@@ -61,6 +61,7 @@ export function drawPosterGate(scene, cam, walkers, coming, k) {
       batter: true,
       bat: joints.bat,
       headwear: w.headwear ?? "helmet",
+      mood: w.pose,
     });
   }
   const lead = walkers.slice(0, coming);

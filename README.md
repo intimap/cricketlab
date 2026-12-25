@@ -161,7 +161,7 @@ Each computer batter has a hidden weakness (loose outside off, a compulsive hook
 ```
 index.html            page shell
 assets/               the few images: layers painted over the map-built grounds (venues/), the clouds and the menus' backdrop;
-                      the Y2K look's models (models/, built by tools/blender/: y2k-people, y2k-heads (heads.py, make-heads.py) and y2k-ground)
+                      the Y2K look's models (models/, built by tools/blender/: y2k-people, y2k-heads (heads.py, hair.py, make-heads.py) and y2k-ground)
 src/
   main.js             boot, asset loading, game loop, scene switching
   assets.js           every image the game loads, by id
@@ -342,8 +342,11 @@ src/
       y2k-buildings.js  pavilions, stands, scoreboards and the crowd: Blender pieces repeated to fit each ground
       y2k-models.js   the players' models (assets/models/, made by tools/blender/) on the graphics card: loading, posing, drawing
       y2k-bones.js    how the models follow the shared skeleton: a bone for each part, from the built pose to his joints
-      y2k-wardrobe.js what each player wears: which models, in what colours; and the bat (and which head and hair is his)
-      y2k-model-shader.js  their shaders: skinning, panels and trim, eyes and beards, shine
+      y2k-wardrobe.js what each player wears: which models, in what colours; and the bat
+      y2k-looks.js      which head, haircut and beard each player has
+      y2k-moods.js      what his face is doing: a mood for each pose, and blinking
+      y2k-face-shader.js  how a face moves, grows a beard, blinks and opens its mouth
+      y2k-model-shader.js  their shaders: skinning, panels and trim, shine
       y2k-cloth.js      what's painted on them by the shader: folds, seams, pad ribs, hair and faces
       y2k-parts.js      what its pages are built from: metal headings, leaning buttons, meters, table stripes
       y2k-menu.js       its lists of choices: the title page's buttons and the settings rows
@@ -355,8 +358,8 @@ src/
       y2k-motion.js     how its screens move: gliding values, what's just changed, lists coming in a row at a time
       y2k-meters.js     its timing meters: the release, the swing, the run bar
       y2k-moments.js    its announcements and the walk-outs' captions
-      y2k-busts.js      its portraits: the commentators and the players, each rendered once and kept
-      y2k-bust-shader.js  the head and shoulders they're made from
+      y2k-busts.js      its portraits: the commentators and the players, from the same models as on the field, each rendered once and kept
+      y2k-bust-shader.js  how they're lit, their backdrop, and the commentators' jackets
       y2k-boot.js       its start-up picture
       y2k-signs.js      the advertising boards (invented sponsors: SIGNS)
       y2k-crowd.js      the crowd: modelled people drawn many times over, only those in the picture; and where they sit, for the flashes

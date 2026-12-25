@@ -8,8 +8,15 @@ export function strikerOut(scene) {
   return !!(cur?.play && cur.done?.rec.wicket?.batter === cur.play.striker && scene.phase !== "flight" && !scene.nets);
 }
 
-/** Somebody out, before he walks. */
-export const dejected = (scene) => ({ pose: "dismissed", phase: scene.phase === "after" ? scene.phaseT : 3 });
+/** Pitched nearer his stumps than this (m), the ball that bowled him was a yorker. */
+const YORKED = 2.6;
+
+/** Somebody out, before he walks: down in a heap if a yorker's bowled him. */
+export function dejected(scene) {
+  const { cur } = scene;
+  const yorked = cur?.done?.rec.wicket?.how === "bowled" && cur.delivery?.pitchedAt?.z < YORKED;
+  return { pose: yorked ? "crumpled" : "dismissed", phase: scene.phase === "after" ? scene.phaseT : 3 };
+}
 
 /** The bowler's end umpire: his signal, or watching with his hands together in front of him. */
 export const umpireNow = (scene) => signalled(scene) ?? { pose: "stand", phase: scene.now, rest: "front" };

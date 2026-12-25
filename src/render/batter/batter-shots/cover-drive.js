@@ -1,4 +1,4 @@
-// The drives through the off side, posed from footage of real cover drives: the hands stay low behind him and lead
+// The drives through the off side, and the one straight back past the bowler, posed from footage of real cover drives: the hands stay low behind him and lead
 // the bat down, the blade goes on after the ball, and he finishes tall and side-on behind a high front elbow.
 
 /** His feet in line down the pitch rather than sprawled across it, and his weight out over the front knee. */
@@ -8,7 +8,7 @@ const PLANTED = { frontFootX: 13, frontFootY: -16, frontLift: 0, backFootX: -6, 
  * One of them. `contact` is where bat meets ball; `through` just after, and `finish` how he ends up, each saying how
  * far towards the off side the blade goes on (`toOff`, degrees round from the line its plane gives).
  */
-function throughTheOffSide(clip, stance, name, { contact, through, finish }) {
+function throughTheOffSide(clip, stance, name, { contact, through, finish, lead = {} }) {
   // The blade has turned to the off side by the time it passes straight down, so it never dips to leg.
   const partWay = { toOff: through.toOff * 0.9 };
   const met = { py: -46, plane: 0.35, ...contact };
@@ -41,7 +41,7 @@ function throughTheOffSide(clip, stance, name, { contact, through, finish }) {
       { ...PLANTED, px: 16, py: -52, angle: 118, chestX: 14, headX: 20, hipTurn: 78, shoulderTurn: 82, batFace: 0.6 },
     ],
     // The hands lead: down by his front hip with the blade still trailing behind them.
-    [-0.042, "Hands lead", { px: 20, py: -46, angle: 76, plane: 0.5, batFace: 0.8, shoulderTurn: 77 }],
+    [-0.042, "Hands lead", { px: 20, py: -46, angle: 76, plane: 0.5, batFace: 0.8, shoulderTurn: 77, ...lead }],
     [0, "Contact", { ...met, batFace: 1, chestX: 15, headX: 21, hipTurn: 68, shoulderTurn: 70 }],
     [0.02, "Through the ball", partWay],
     [0.06, "Extension", { shoulderTurn: 64, chestX: 16, headX: 21, backHeel: 2, ...through }],
@@ -88,6 +88,13 @@ export function extendOffSideDrives({ clip, stance }) {
   const cover = { px: 24, angle: 14 };
   const off = { px: 21, py: -45, angle: 5, plane: 0.7 };
   return {
+    // Timed straight back: the full face held up to it, his hands stopping under his chin.
+    straightDrive: make("Straight drive", {
+      lead: { angle: 66 },
+      contact: { px: 19, py: -44, angle: 5, plane: 0.78 },
+      through: { px: 18, py: -60, angle: -44, plane: 0.86, toOff: 6, batFace: 1 },
+      finish: { px: 14, py: -78, handZ: 50, angle: -30, plane: 0.88, toOff: 8, batFace: 1 },
+    }),
     offDrive: make("Off drive", {
       contact: off,
       through: { px: 23, py: -62, angle: -48, plane: 0.7, toOff: 40, batFace: 1 },

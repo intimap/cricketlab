@@ -35,14 +35,25 @@ test("the hands lead the bat down", () => {
   assert.ok(topHand.y < head.y - 18 && batToe.y > topHand.y - 10);
 });
 
-test("only a cover drive hit hard gets the flourish", () => {
-  const played = (charge, shotName) => {
-    const cur = { delivery: { pitchedAt: { z: 5 }, samples: [] }, swingAt: 0.6, backliftAt: 0.4, swingType: "drive" };
-    cur.shot = { type: "drive", charge, feet: { stride: "forward", across: 0 } };
+test("strokes hit hard get their flourish, and a yorker slogged to leg is the helicopter", () => {
+  const played = (charge, shotName, type = "drive", pitchZ = 5) => {
+    const cur = { delivery: { pitchedAt: { z: pitchZ }, samples: [] }, swingAt: 0.6, backliftAt: 0.4, swingType: type };
+    cur.shot = { type, charge, feet: { stride: type === "cutpull" ? "back" : "forward", across: 0 } };
     cur.play = { res: { contact: { kind: "middle", shotName, at: { x: 0.4, y: 0.4 } } } };
     return rigStroke({}, cur).name;
   };
-  assert.equal(played(0.25, "cover drive"), "coverDrive");
-  assert.equal(played(0.95, "cover drive"), "coverDriveFull");
-  assert.equal(played(0.95, "straight drive"), "straightDrive");
+  const strokes = [
+    ["cover drive", "drive", "coverDrive"],
+    ["straight drive", "drive", "straightDrive"],
+    ["clip off the pads", "drive", "clipOffPads"],
+    ["cut", "cutpull", "cut"],
+  ];
+  for (const [shotName, type, clip] of strokes) {
+    assert.equal(played(0.25, shotName, type), clip);
+    assert.equal(played(0.95, shotName, type), `${clip}Full`);
+  }
+  assert.equal(played(0.95, "off drive"), "offDrive");
+  assert.equal(played(0.95, "slog over midwicket", "loft", 1.8), "helicopter");
+  assert.equal(played(0.5, "slog over midwicket", "loft", 1.8), "slogMidwicket", "not hit hard enough");
+  assert.equal(played(0.95, "slog over midwicket", "loft", 5), "slogMidwicket", "not full enough");
 });

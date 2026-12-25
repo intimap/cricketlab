@@ -250,8 +250,10 @@ export const BATTER_CLIPS = {
       0,
       "Contact",
       {
-        px: 9,
+        px: 10,
         py: -61,
+        // Arms straight out in front of him.
+        handZ: 31,
         angle: -88,
         plane: 0,
         batFace: 1,
@@ -268,8 +270,9 @@ export const BATTER_CLIPS = {
       0.075,
       "Rotate through",
       {
-        px: -11,
-        py: -58.5,
+        px: -13,
+        py: -60,
+        handZ: 27,
         // The bat carries its speed on through the ball rather than stopping at it.
         angle: -130,
         batFace: 0.72,
@@ -282,9 +285,13 @@ export const BATTER_CLIPS = {
       },
       "out",
     ],
-    [0.22, "Finish", { px: -17, py: -68, angle: -144, batFace: 0.38, hipTurn: -4, shoulderTurn: -30, chestX: -1, headX: 1 }],
+    [
+      0.22,
+      "Finish",
+      { px: -20, py: -72, handZ: 17, angle: -146, batFace: 0.38, hipTurn: -4, shoulderTurn: -30, chestX: -1, headX: 1 },
+    ],
     [0.38, "Hold", {}],
-    [0.47, "Unwind", { px: -10, py: -48, angle: -110, batFace: 0.5 }],
+    [0.47, "Unwind", { px: -10, py: -48, handZ: undefined, angle: -110, batFace: 0.5 }],
     [
       0.59,
       "Recover",

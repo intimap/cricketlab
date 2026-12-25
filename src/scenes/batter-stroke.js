@@ -11,9 +11,24 @@ import { clipForShot } from "../render/batter/batter-catalog.js";
  * On a clean contact the realised label gives the intended placement; an edge's exit does not.
  */
 
-/** Hit harder than this (sim/batting.js charge), a cover drive finishes with a full flourish rather than held up short. */
+/** Hit harder than this (sim/batting.js charge), a stroke is played with a full flourish rather than held up short. */
 const HARD_HIT = 0.7;
-const flourished = (name, shot) => (name === "coverDrive" && shot?.charge > HARD_HIT ? "coverDriveFull" : name);
+/** Those strokes, and the clip each has for it. */
+const FLOURISHED = {
+  coverDrive: "coverDriveFull",
+  straightDrive: "straightDriveFull",
+  cut: "cutFull",
+  clipOffPads: "clipOffPadsFull",
+};
+/** Pitched nearer him than this (m), it's right up at his toes. */
+const YORKER = 2.6;
+
+/** The clip for a stroke as hard as he hit it: a yorker slogged to leg is whipped up off his toes, the helicopter. */
+function flourished(name, cur) {
+  if (!(cur.shot?.charge > HARD_HIT)) return name;
+  if (name === "slogMidwicket" && cur.delivery.pitchedAt?.z < YORKER) return "helicopter";
+  return FLOURISHED[name] ?? name;
+}
 
 /** The strokes with clips of their own. */
 const PLAYED = new Set(["drive", "loft", "cutpull", "ramp", "sweep", "reverseSweep", "defend"]);
@@ -67,7 +82,7 @@ export function rigStroke(scene, cur) {
     return { name: "leave", type: "leave", contactAt: scene.arrival("drive"), window: 0.22, frontFoot: false };
   }
   const type = cur.shot.type ?? cur.swingType;
-  const name = flourished(attemptedStroke(cur), cur.shot);
+  const name = flourished(attemptedStroke(cur), cur);
   if (!name) return null;
   const frontFoot = feetOf(cur.shot, cur.delivery.pitchedAt?.z ?? 5).stride !== "back";
   if (type === "defend" && Number.isFinite(cur.defendAt)) {

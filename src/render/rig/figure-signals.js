@@ -231,6 +231,33 @@ export function dismissed(t) {
   };
 }
 
+/** Yorked: his legs go from under him, down on his haunches over his bat, till he gets up and goes as anyone out does. */
+export function crumpled(t) {
+  const down = smooth(-0.1, 0.32, t) * (1 - smooth(1.5, 2.2, t));
+  const sag = 0.015 * wave(t, 1.9);
+  const spec = { bat: [0.02, -1, 0.12], ...dismissed(Math.max(0, t - 1.6)) };
+  const squat = pose({
+    pelvis: [0, 0.42 + sag, -0.12],
+    hips: -6,
+    shoulders: 10,
+    pitch: 46,
+    curl: 14,
+    look: [0, 34],
+    feet: [
+      [-0.2, 0, 0.1],
+      [0.18, 0, -0.08],
+    ],
+    toes: [0, 24],
+    hands: [
+      [-0.04, 0.8 + sag, 0.44],
+      [0.04, 0.73 + sag, 0.45],
+    ],
+    elbows: ELBOWS_OUT,
+    bat: [0.03, -1, 0.1],
+  });
+  return { ...mixSpecs(spec, squat, down) };
+}
+
 /** Fifty or a hundred: the helmet end of the bat up to the crowd, turning to all sides of the ground. */
 export function raiseBat(t) {
   const up = smooth(0, 0.55, t);

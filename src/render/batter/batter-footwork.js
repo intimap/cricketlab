@@ -10,7 +10,7 @@ const smooth = (x) => {
 
 // Leg-side strokes open the hips and chest square to the wicket after contact (hips 0 degrees,
 // shoulders just past at -5). Clips that already turn further keep their own rotation.
-const LEG_SIDE = /pull|hook|glance|clipOff|onDrive|slogMidwicket/i;
+const LEG_SIDE = /pull|hook|glance|clipOff|onDrive|slogMidwicket|helicopter/i;
 const SQUARE_HIPS = 0;
 const SQUARE_SHOULDERS = -5;
 
@@ -41,7 +41,7 @@ function style(name) {
       pivot: /lateCut/i.test(name) ? 20 : 38,
       sign: -1,
     };
-  const loft = /loft|slog/i.test(name);
+  const loft = /loft|slog|helicopter/i.test(name);
   // Through the off side he stays side-on: his own poses say how far he turns, with only a little more here.
   if (/offDrive|coverDrive/i.test(name))
     return { lead: "front", x: 2, z: loft ? 10 : 9, lift: 5, hip: loft ? 18 : 10, torso: loft ? 20 : 10, pivot: 34, sign: -1 };

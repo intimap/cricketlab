@@ -449,7 +449,8 @@ src/
       limb-chain.js     a limb drawn through its joints in one piece, so knees and elbows bend round (the batter's too);
                         in sprite style in bands, and several chains as one shape (drawMergedBands)
     bowler/           the bowler
-      bowler-styles.js  the five actions as data: timing, distances, angles from take-off to follow-through
+      bowler-styles.js  the actions as data: timing, distances, angles from take-off to follow-through; the fast
+                        bowlers' express and slinging ones, and which of them a bowler has for good (actionOf)
       bowler-action.js  his pose through a ball: the run-up's gait, the keyed delivery, standing
       bowler-skeleton.js  his joints on the shared skeleton (render/rig/): his own height and build, the bowling arm straight
       bowler-draw.js    drawing him (render/rig/figure-draw.js) from either end
@@ -471,10 +472,11 @@ src/
       batter-motion.js  the original straight drive, forward defence and pull
       batter-motion-all.js  all the stroke clips and the motion player
       batter-shot-extensions.js  composes authored data from batter-shots/
-      batter-shots/     drive, back-foot, sweep/ramp and touch-shot pose families; cover-drive.js the drives through the
-                        off side, posed from footage; variants.js builds strokes on them
-                        (upper cut, front-foot pull, slog-sweep, switch hit, smother, jab, fend, sway, duck)
-      batter-catalog.js  input-family and shot-label routes to the 38 clips (charging and inside-out play their stroke's)
+      batter-shots/     drive, back-foot, sweep/ramp and touch-shot pose families; cover-drive.js the straight
+                        and off-side drives, cuts.js, scoop.js and big-hits.js (slog, helicopter, whipped clip), all
+                        posed from footage; variants.js builds strokes on them
+                        (front-foot pull, slog-sweep, switch hit, smother, jab, fend, sway, duck)
+      batter-catalog.js  input-family and shot-label routes to the 42 clips (charging and inside-out play their stroke's)
     hud.js            HUD entry points, mini-map, banners, scorecard, speech bubbles; the announcements' banner
     display-font.js   the display font: the title and announcements (FOUR!, SIX!, WICKET!, LBW!, OUT) at any scale,
                       two-tone fill, line, base, outline and shadow, in a palette for each
@@ -571,7 +573,7 @@ src/
     bowling-side.js   per-bowler side selection and setup controls
     batter-pose.js    the striker's pose through a ball: stance, trigger, backlift, strokes, follow-throughs
     batter-blend.js   how a stroke joins the stance either side of it, eased in and out
-    batter-stroke.js  presentation-only selection (named as sim/strokes.js names it) and the attack/block/leave clocks
+    batter-stroke.js  presentation-only selection (named as sim/strokes.js names it) and the attack/block/leave clocks; what's hit hard gets its stroke's full flourish
     batter-line.js    the striker opening up, hips and shoulders round and front foot across, to a ball on his legs (the picture only)
     match-view.js     drawing for the match scene: the close and wide views (drawPicture, the field alone, for replays too)
     close-cast.js     who and what is in the close view just now, as data both looks draw from

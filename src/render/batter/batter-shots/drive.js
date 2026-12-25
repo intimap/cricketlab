@@ -2,10 +2,11 @@
 import { extendOffSideDrives } from "./cover-drive.js";
 
 export function extendDriveShots({ clip, stance, clips }) {
-  const out = extendOffSideDrives({ clip, stance });
+  // The straight drive hit hard is the one the drives below are shaped from; timed, he holds the full face up to it.
+  const out = { ...extendOffSideDrives({ clip, stance }), straightDriveFull: clips.straightDrive };
   const weight = (phase) => (phase === "Load" ? 0.3 : phase === "Stride" ? 0.65 : phase === "Recover" ? 0.4 : 1);
   function drive(id, name, offsets, contacts, finish) {
-    const source = clips.straightDrive;
+    const source = out.straightDriveFull;
     const frames = source.frames.map((f, i) => {
       if (i === 0 || i === source.frames.length - 1) return [f.time, f.phase, stance(), f.ease];
       const pose = { ...f.pose };
@@ -32,12 +33,12 @@ export function extendDriveShots({ clip, stance, clips }) {
     { px: -7, py: -76, angle: -158, plane: 0.65, batFace: 0.38 },
   );
 
-  function loft(id, sourceId, name, finish) {
-    const source = out[sourceId] ?? clips[sourceId];
+  function loft(id, sourceId, name, finish, planted = {}) {
+    const source = out[sourceId];
     const frames = source.frames.map((f, i) => {
       if (i === 0) return [f.time - 0.03, f.phase, stance(), f.ease];
       if (i === source.frames.length - 1) return [1.05, "Ready", stance(), f.ease];
-      const pose = { ...f.pose };
+      const pose = { ...f.pose, ...(f.phase === "Load" ? {} : planted) };
       let time = f.time;
       if (time < 0) time *= 0.1 / source.downswing;
       if (f.phase === "Load" || f.phase === "Stride" || f.time === -source.downswing) {
@@ -66,84 +67,28 @@ export function extendDriveShots({ clip, stance, clips }) {
     });
     return (out[id] = clip(name, 0.1, { front: [-0.065, 0.48], back: [frames[0][0], 0.48] }, frames, { group: "Lofted shots" }));
   }
-  loft("loftedStraightDrive", "straightDrive", "Lofted straight drive", {
-    px: 1,
-    py: -82,
-    angle: -177,
+  // Hands right up over his head, the bat laid flat behind it.
+  loft("loftedStraightDrive", "straightDriveFull", "Lofted straight drive", {
+    px: 6,
+    py: -98,
+    // Up in front of him, so his front elbow stays ahead of his face.
+    handZ: 45,
+    angle: -248,
     plane: 0.74,
-    batFace: 0.38,
+    toOff: 45,
+    batFace: 0.5,
   });
   loft("loftedOffDrive", "offDrive", "Lofted off drive", { px: 14, py: -96, angle: -135, plane: 0.7, toOff: 45, batFace: 0.6 });
-  loft("loftedCoverDrive", "coverDrive", "Lofted cover drive", {
-    px: 16,
-    py: -96,
-    angle: -130,
-    plane: 0.5,
-    toOff: 95,
-    batFace: 0.6,
-  });
+  // A long stride and the hands thrown high after it, his chest opening up.
+  loft(
+    "loftedCoverDrive",
+    "coverDrive",
+    "Lofted cover drive",
+    { px: 13, py: -101, angle: -128, plane: 0.5, toOff: 88, batFace: 0.6, shoulderTurn: 44, hipTurn: 50 },
+    { frontFootX: 17, frontFootY: -18 },
+  );
   loft("loftedOnDrive", "onDrive", "Lofted on drive", { px: -8, py: -80, angle: -156, plane: 0.48, batFace: 0.38 });
   loft("loftedSquareDrive", "squareDrive", "Lofted square drive", { px: 20, py: -76, angle: 128, plane: 0.08, batFace: 0.48 });
-
-  out.slogMidwicket = clip(
-    "Slog over midwicket",
-    0.1,
-    { front: [-0.12, 0.42], back: [-0.12, 0.42] },
-    [
-      [-0.35, "Stance", stance()],
-      [
-        -0.25,
-        "Set the base",
-        {
-          frontFootX: 13,
-          frontFootY: -12,
-          frontLift: 3,
-          backFootX: -10,
-          backFootY: -1,
-          pelvisX: -2,
-          pelvisY: -43,
-          chestX: 6,
-          headX: 9,
-          px: 17,
-          py: -59,
-          angle: 108,
-          plane: 0.3,
-          hipTurn: 76,
-          shoulderTurn: 84,
-        },
-      ],
-      [-0.12, "Plant", { frontLift: 0, px: 18, py: -63, angle: 133 }],
-      [-0.1, "Coil", { hipTurn: 66, shoulderTurn: 80 }, "in"],
-      [0, "Contact", { px: 14, py: -46, angle: -45, plane: 0, batFace: 1, hipTurn: 15, shoulderTurn: 0 }],
-      [
-        0.13,
-        "Rotate through",
-        { px: -8, py: -64, angle: -123, hipTurn: -8, shoulderTurn: -24, frontHeel: 2, backHeel: 2, batFace: 0.7 },
-        "out",
-      ],
-      [0.29, "Finish", { px: -18, py: -78, angle: -155, plane: 0.15, batFace: 0.4, shoulderTurn: -30 }],
-      [0.42, "Hold", {}],
-      [0.6, "Unwind", { px: -7, py: -51, angle: -112, frontHeel: 0, backHeel: 0 }],
-      [
-        0.76,
-        "Recover",
-        {
-          px: 11,
-          py: -48,
-          angle: -38,
-          plane: 0.45,
-          frontFootX: 9,
-          frontFootY: -10,
-          backFootX: -9,
-          backFootY: -1,
-          hipTurn: 70,
-          shoulderTurn: 63,
-        },
-      ],
-      [1.01, "Ready", stance()],
-    ],
-    { group: "Lofted shots" },
-  );
 
   return out;
 }

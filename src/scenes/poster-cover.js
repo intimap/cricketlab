@@ -65,7 +65,7 @@ function print(cfg, key) {
 
   people.clear();
   addStumps(people, 0, false);
-  const team = squad(cfg.team);
+  const team = squad(cfg.team, cfg);
   const kit = playerKit(teamKit(team, true), team.players[0]);
   const size = kit.height / 1.82 / UNITS_PER_METRE;
   addBatting(people, { pose: sampleGameBatterMotion(STROKE.clip, STROKE.at), kit, place: { x: STRIKER_X, z: CREASE, size } }, 1);

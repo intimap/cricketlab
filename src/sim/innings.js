@@ -128,7 +128,7 @@ export class Innings {
   }
 
   /**
-   * Begin part-way through (a Classic Match): `overs` already bowled, `runs`
+   * Begin part-way through: `overs` already bowled, `runs`
    * scored and `wkts` down. The fallen batters get a share of the runs, and
    * the ball and pitch are worn to match.
    */

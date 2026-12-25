@@ -21,6 +21,7 @@ export function drawTeamFlag(team, x, y) {
   if (team.abbr === "PAK") return pakistan(x, y, w, h);
   if (team.abbr === "SL") return sriLanka(x, y, w, h);
   if (team.abbr === "WI") return westIndies(x, y, w, h);
+  if (NEWER[team.abbr]) return NEWER[team.abbr](x, y, w, h);
   const canton = team.abbr === "AUS" || team.abbr === "NZ";
   fillRect(x, y, w, h, team.abbr === "AUS" ? "#172a50" : team.abbr === "NZ" ? "#14306e" : team.colour);
   if (!canton) {
@@ -173,3 +174,38 @@ function westIndies(x, y, w, h) {
   for (const dx of [-5, -3, -1]) fillRect(cx + dx, top + 6, 1, 6, COLORS.cream);
   fillRect(cx - 5, top + 5, 5, 1, COLORS.cream);
 }
+
+/** Upright bands of equal width. */
+const bands = (x, y, w, h, colours) => colours.forEach((c, i) => fillRect(x + (i * w) / 3, y, w / 3, h, c));
+
+/** The newer Test sides' flags: a red sun on green; two tricolours, one with its emblem; and stripes with a white hoist. */
+const NEWER = {
+  BAN(x, y, w, h) {
+    fillRect(x, y, w, h, "#0b6a4a");
+    for (const [dy, half] of [
+      [4, 3],
+      [5, 5],
+      [7, 6],
+      [13, 5],
+      [15, 3],
+    ])
+      fillRect(x + 16 - half, y + dy, half * 2, dy === 7 ? 6 : dy === 13 || dy === 5 ? 2 : 1, "#e03a3e");
+  },
+  AFG(x, y, w, h) {
+    bands(x, y, w, h, ["#141414", "#c0302c", "#0f7a3c"]);
+    fillRect(x + 15, y + 9, 6, 4, COLORS.cream);
+    fillRect(x + 17, y + 7, 2, 2, COLORS.cream);
+  },
+  IRE: (x, y, w, h) => bands(x, y, w, h, ["#169b62", COLORS.cream, "#ff883e"]),
+  ZIM(x, y, w, h) {
+    ["#2f8a3a", "#f4c81e", "#d0282e", "#141414", "#d0282e", "#f4c81e", "#2f8a3a"].forEach((c, i) =>
+      fillRect(x, y + (i === 0 ? 0 : i * 3 - 1), w, i === 0 ? 2 : 3, c),
+    );
+    for (let i = 0; i < h / 2; i++) {
+      fillRect(x, y + i, i + 2, 1, COLORS.cream);
+      fillRect(x, y + h - 1 - i, i + 2, 1, COLORS.cream);
+    }
+    fillRect(x + 2, y + 8, 4, 4, "#d0282e");
+    fillRect(x + 3, y + 9, 2, 2, "#f4c81e");
+  },
+};

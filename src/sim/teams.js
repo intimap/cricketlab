@@ -167,7 +167,12 @@ export function bowler(style, quality, overrides = {}) {
   return { ...s, accuracy: scale(s.accuracy), swing: scale(s.swing), seam: scale(s.seam), spin: scale(s.spin) };
 }
 
-export function makeTeam(name, abbr, colour, colour2, seed, roster) {
+/**
+ * A team from its squad (`roster`). `sides` says who plays in each format, as { t20, odi, test }, each
+ * { captain, keeper, xi: [...] } by surname (or full name, where two share one); without it the first eleven play.
+ * Everyone in the squad is rated whoever's playing, so a player is as good in one format as in another.
+ */
+export function makeTeam(name, abbr, colour, colour2, seed, roster, sides = null, format = "test") {
   const rng = new Rng(seed);
   // Weaknesses come from their own stream so they don't disturb the ratings.
   const quirks = new Rng(seed * 31 + 7);
@@ -192,7 +197,28 @@ export function makeTeam(name, abbr, colour, colour2, seed, roster) {
       debut: !!p.debut,
     };
   });
-  return { name, abbr, colour, colour2, players: players.slice(0, 11), reserves: players.slice(11) };
+  if (!sides) return { name, abbr, colour, colour2, players: players.slice(0, 11), reserves: players.slice(11) };
+  const xi = pickSide(players, sides[format] ?? sides.test, `${name} ${format}`);
+  return { name, abbr, colour, colour2, format, players: xi, reserves: players.filter((p) => !xi.includes(p)) };
+}
+
+/** The eleven named, in batting order, with who captains and who keeps. */
+function pickSide(players, { captain, keeper, xi }, what) {
+  const find = (who) => {
+    const found = players.filter((p) => p.name === who || p.short === who);
+    if (found.length !== 1) throw new Error(`${what}: ${found.length} players called ${who}`);
+    return found[0];
+  };
+  const side = xi.map(find);
+  const gloves = find(keeper);
+  const specialist = gloves.keeper;
+  for (const p of players) p.keeper = p === gloves;
+  find(captain).captain = true;
+  if (specialist) return side;
+  // A batter who keeps in this format only: tidy, if not a specialist.
+  for (const [skill, least] of Object.entries({ keeping: 0.74, catching: 0.76, reflexes: 0.74 }))
+    gloves.field[skill] = Math.max(gloves.field[skill], least);
+  return side;
 }
 
 // The two squads that were here live in sim/squads/ with the rest; re-exported for existing callers.

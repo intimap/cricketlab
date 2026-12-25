@@ -4,18 +4,22 @@
 //   node tools/sim-report.mjs            100 innings, mixed pitches, 90 overs
 //   node tools/sim-report.mjs 300 dust   300 innings on one pitch type
 //   OVERS=20 node tools/sim-report.mjs   a T20 innings (the short game's tempo)
+//   OVERS=50 node tools/sim-report.mjs   an ODI's
 //   TESTMATCH=1 node tools/sim-report.mjs   a Test's first innings (whole Tests: tools/test-report.mjs)
 //
+// All twelve teams against each other: tools/team-report.mjs.
 // Compare before/after a change: same seeds every run, so differences are the change.
 import { Match } from "../src/sim/match.js";
 import { Rng } from "../src/sim/rng.js";
-import { australia, england } from "../src/sim/teams.js";
+import { TEAMS } from "../src/sim/team-list.js";
 import { PITCH_TYPES } from "../src/sim/conditions.js";
 
 const innings = Number(process.argv[2] ?? 100);
 const overs = Number(process.env.OVERS ?? 90);
 // Given a length, it's the first innings of a full match, played at that format's tempo; without, an untimed innings.
 const opts = process.env.TESTMATCH ? { test: true } : process.env.OVERS ? { innings: 2 } : {};
+// Australia v England, each with its side for the format.
+const side = opts.innings ? (overs <= 20 ? "t20" : "odi") : "test";
 const pitchArg = process.argv[3];
 const pitchIds = pitchArg ? [pitchArg] : Object.keys(PITCH_TYPES);
 
@@ -24,7 +28,7 @@ const how = {};
 const moments = {};
 const plans = {};
 for (let seed = 1; seed <= innings; seed++) {
-  const m = new Match(australia(), england(), pitchIds[seed % pitchIds.length], overs, new Rng(seed), "bat", opts);
+  const m = new Match(TEAMS.AUS(side), TEAMS.ENG(side), pitchIds[seed % pitchIds.length], overs, new Rng(seed), "bat", opts);
   while (!m.inn.isOver) {
     const plan = m.inn.overPlan;
     const { rec } = m.simBall();

@@ -139,7 +139,7 @@ export class MatchScene {
     return ending.endingOf(this);
   }
 
-  /** Does this game's result go on a high-score table (a finished match or Classic Match)? */
+  /** Does this game's result go on a high-score table (a finished match)? */
   get hasScoreboard() {
     return ending.hasScoreboard(this);
   }

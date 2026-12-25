@@ -36,10 +36,18 @@ const POTS = {
 /** As inksFor. Each ground has the colours of its own that it has in the poster look. */
 export function y2kInksFor(time, weather, pitch, place) {
   const inks = inksFor(time, weather, pitch, place, POTS, 0.4);
-  if (time !== "evening") return inks;
-  // A sunset goes up into violet, whatever colour the ground's own is at the horizon.
   const { named } = inks;
-  named.sky = named.sky.map((v, i) => v * 0.25 + VIOLET[i] * 0.75);
+  const towards = (ink, to, share) => (named[ink] = named[ink].map((v, i) => v * (1 - share) + to[i] * share));
+  // A sunset goes up into violet, whatever colour the ground's own is at the horizon.
+  if (time === "evening") towards("sky", VIOLET, 0.75);
+  // Most far hills are green; bare ones are rock.
+  else if (time !== "night" && ROCK[place]) for (const [ink, to] of Object.entries(ROCK[place])) towards(ink, to, 0.85);
+  else return inks;
   return { ...inks, floats: new Float32Array(INKS.flatMap((k) => named[k])) };
 }
+/** Bare hills and mountains, by the map's name, in the sun and in the shade. */
+const ROCK = {
+  "SAFFRON PARK": { hill: [0.62, 0.48, 0.34], hillShade: [0.4, 0.3, 0.26] },
+  "MSASA PARK": { hill: [0.6, 0.55, 0.48], hillShade: [0.38, 0.36, 0.34] },
+};
 const VIOLET = [0.16, 0.12, 0.42];

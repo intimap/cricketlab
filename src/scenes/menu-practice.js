@@ -26,7 +26,7 @@ const BOWL_MARK = "#1c3e5c";
 
 /** The page's state: the menu's choices, the practice settings made good for the squad. */
 function stateOf(cfg) {
-  const team = squad(cfg.team);
+  const team = squad(cfg.team, cfg);
   cfg.practice = fixPractice(cfg.practice ?? {}, team);
   return { settings: cfg.practice, team, mode: cfg.mode, pitch: cfg.pitch };
 }
@@ -49,7 +49,7 @@ export function updatePractice(menu) {
     if (key === "mode") cfg.mode = cfg.mode === "bat" ? "bowl" : "bat";
     else if (key === "team") {
       cfg.team = TEAM_IDS[(TEAM_IDS.indexOf(cfg.team) + dir + TEAM_IDS.length) % TEAM_IDS.length];
-      cfg.practice = fixPractice(cfg.practice, squad(cfg.team));
+      cfg.practice = fixPractice(cfg.practice, squad(cfg.team, cfg));
     } else cfg.practice = stepRow(stateOf(cfg), key, dir);
     sfx.click();
   }

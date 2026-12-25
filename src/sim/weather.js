@@ -87,6 +87,10 @@ const CLIMATES = {
   fiveRivers: { sunny: 4, overcast: 1, humid: 1, hot: 5, rain: 0 },
   fortGreen: { sunny: 2, overcast: 2, humid: 5, hot: 2, rain: 2 },
   tradewinds: { sunny: 5, overcast: 1, humid: 3, hot: 2, rain: 1 },
+  shapla: { sunny: 2, overcast: 2, humid: 6, hot: 2, rain: 2 },
+  saffron: { sunny: 6, overcast: 1, humid: 0, hot: 3, rain: 1 },
+  loughside: { sunny: 2, overcast: 5, humid: 1, hot: 0, rain: 4 },
+  msasa: { sunny: 6, overcast: 1, humid: 1, hot: 2, rain: 1 },
   default: { sunny: 4, overcast: 2, humid: 2, hot: 2, rain: 1 },
 };
 

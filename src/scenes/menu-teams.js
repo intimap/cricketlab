@@ -2,6 +2,7 @@ import { WIDTH, COLORS } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { keys } from "../engine/input.js";
 import { sfx } from "../engine/audio.js";
+import { sideFor } from "../sim/formats.js";
 import { TEAMS, TEAM_IDS } from "../sim/team-list.js";
 import { drawTeamSheet, SHEET } from "../render/team-sheet.js";
 import { HOME_GROUNDS } from "../render/home-grounds.js";
@@ -18,11 +19,13 @@ const SIDES = ["team", "opponent"];
 const GAP = 6;
 const TOP = 92;
 
-/** Squads are built once for showing (sim/team-list.js builds a fresh one for each match). */
+/** A team's side for the match chosen, built once for showing (sim/team-list.js builds a fresh one for each match). */
 const shown = new Map();
-export const squad = (id) => {
-  if (!shown.has(id)) shown.set(id, (TEAMS[id] ?? TEAMS.AUS)());
-  return shown.get(id);
+export const squad = (id, cfg) => {
+  const side = sideFor(cfg);
+  const key = `${id} ${side}`;
+  if (!shown.has(key)) shown.set(key, (TEAMS[id] ?? TEAMS.AUS)(side));
+  return shown.get(key);
 };
 
 export function updateTeams(menu) {
@@ -68,7 +71,11 @@ export function drawTeams(menu) {
   const left = (WIDTH - 2 * SHEET.w - GAP) / 2;
   const labels = menu.practice ? ["YOUR SIDE", "FACING"] : ["YOU", "THE COMPUTER"];
   SIDES.forEach((key, i) =>
-    drawTeamSheet(squad(cfg[key]), left + i * (SHEET.w + GAP), TOP, { label: labels[i], active: menu.side === i, now: menu.t }),
+    drawTeamSheet(squad(cfg[key], cfg), left + i * (SHEET.w + GAP), TOP, {
+      label: labels[i],
+      active: menu.side === i,
+      now: menu.t,
+    }),
   );
   drawText(hint(["LEFT/RIGHT", "SIDE"], ["UP/DOWN", "TEAM"], ["ENTER", "NEXT"], ["ESC", "BACK"]), WIDTH / 2, TOP + SHEET.h + 10, {
     align: "center",

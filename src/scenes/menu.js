@@ -4,7 +4,7 @@ import { keys } from "../engine/input.js";
 import { sfx } from "../engine/audio.js";
 import { load, save } from "../engine/storage.js";
 import { PITCH_TYPES } from "../sim/conditions.js";
-import { FORMATS, CLASSICS, OVERS_CHOICES } from "../sim/formats.js";
+import { FORMATS, MATCH_TYPES, matchTypeOf } from "../sim/formats.js";
 import { boardFor } from "../sim/leaderboard.js";
 import { GROUNDS, GROUND_CHOICES, DEFAULT_GROUND } from "../render/grounds.js";
 import { prepareVenue } from "../render/venue/venue-build.js";
@@ -34,26 +34,14 @@ import { drawVoiceBox } from "../render/voice-box.js";
 
 const MODES = ["bat", "bowl"];
 const PITCHES = ["green", "dust", "cracked"];
-const CLASSIC_IDS = CLASSICS.map((c) => c.id);
 const GROUND_IDS = GROUND_CHOICES;
 const LIGHT_IDS = Object.keys(LIGHTS);
 /** A new player's matches start in the afternoon. */
 const DEFAULT_LIGHT = "afternoon";
 
-/** The overs a side in the start-up match, the one friends compete on. */
-const DEFAULT_MATCH_OVERS = 10;
-
-/** The kinds of match on offer: a Test, a one-innings-a-side match of so many overs, or a Classic. */
-const MATCH_TYPES = [
-  { format: "test", name: "TEST MATCH (5 DAYS)" },
-  ...OVERS_CHOICES.match
-    .slice()
-    .reverse()
-    .map((overs) => ({ format: "match", overs, name: `${overs} OVERS A SIDE` })),
-  { format: "classic", name: "CLASSIC MATCHES" },
-];
-const typeOf = (cfg) =>
-  MATCH_TYPES.find((t) => t.format === cfg.format && (t.overs === undefined || t.overs === cfg.overs)) ?? MATCH_TYPES[0];
+/** The match each visit starts on, the one friends compete on. */
+const FIRST_MATCH = MATCH_TYPES[0];
+const typeOf = (cfg) => matchTypeOf(cfg) ?? FIRST_MATCH;
 
 const cycle = (list, value, dir) => list[(list.indexOf(value) + dir + list.length) % list.length];
 
@@ -68,15 +56,14 @@ export class Menu {
   sel = 0;
   /** "game" (what to play), "teams" (who: scenes/menu-teams.js) or "setup" (where and when). */
   page = "game";
-  /** The last game chosen is remembered, except that each visit starts on a 10-over match (see the constructor). */
+  /** The last game chosen is remembered, except that each visit starts on a T20 (see the constructor). */
   cfg = {
     format: "match",
     mode: "bat",
     team: "AUS",
     opponent: "ENG",
     pitch: "green",
-    overs: DEFAULT_MATCH_OVERS,
-    classic: CLASSIC_IDS[0],
+    overs: FIRST_MATCH.overs,
     ground: DEFAULT_GROUND,
     light: DEFAULT_LIGHT,
     ...load("menu", {}),
@@ -87,18 +74,12 @@ export class Menu {
 
   constructor(game) {
     this.game = game;
-    if (!FORMATS[this.cfg.format]) this.cfg.format = "match";
-    if (!CLASSIC_IDS.includes(this.cfg.classic)) this.cfg.classic = CLASSIC_IDS[0];
     if (!GROUND_IDS.includes(this.cfg.ground)) this.cfg.ground = DEFAULT_GROUND;
     if (!LIGHTS[this.cfg.light]) this.cfg.light = DEFAULT_LIGHT;
-    // The game opens on the 10-over match everyone's high scores are set in, with NEXT picked.
-    this.cfg.format = "match";
-    this.cfg.overs = DEFAULT_MATCH_OVERS;
+    // The game opens on the T20 everyone's high scores are set in, with NEXT picked.
+    this.cfg.format = FIRST_MATCH.format;
+    this.cfg.overs = FIRST_MATCH.overs;
     this.sel = this.rows.findIndex(([key]) => key === "next");
-  }
-
-  get classic() {
-    return CLASSICS.find((c) => c.id === this.cfg.classic);
   }
 
   get practice() {
@@ -150,13 +131,7 @@ export class Menu {
         ["newSeason", "", saved ? "NEW SEASON (REPLACES SAVED)  >" : "NEW SEASON  >"],
       ];
     }
-    const rows = [play, ["type", "MATCH", typeOf(cfg).name]];
-    if (cfg.format === "classic") {
-      const won = load("classicsWon", {});
-      const done = CLASSIC_IDS.filter((id) => won[id]).length;
-      rows.push(["classic", "CHALLENGE", `${this.classic.title}${won[cfg.classic] ? "  WON" : ""}`]);
-      rows.push(["start", "", `START  >     (${done}/${CLASSICS.length} WON)`]);
-    } else rows.push(["next", "", "NEXT  >"]);
+    const rows = [play, ["type", "MATCH", typeOf(cfg).name], ["next", "", "NEXT  >"]];
     if (boardFor(cfg)) rows.push(["scores", "", "HIGH SCORES  >"]);
     rows.push(learn);
     return rows;
@@ -217,7 +192,6 @@ export class Menu {
       if (key === "controls") cycleControls(dir);
       if (key === "voice") toggleVoice();
       if (key === "music") toggleMenuMusic();
-      if (key === "classic") cfg.classic = cycle(CLASSIC_IDS, cfg.classic, dir);
     }
     const go = keys.pressed("Enter") || keys.pressed("Space");
     if (keys.pressed("Escape") && this.page === "setup") return this.turn("teams");
@@ -254,8 +228,7 @@ export class Menu {
       if (key === "music") return "DRUM AND BASS ON THESE PAGES. ITS VOLUME IS IN A MATCH'S AUDIO MIX.";
       return PITCH_TYPES[cfg.pitch].blurb;
     }
-    if (cfg.format !== "classic") return FORMATS[cfg.format].blurb;
-    return `${this.classic.blurb} YOU ${this.classic.human === "bat" ? "BAT" : "BOWL"}.`;
+    return (matchTypeOf(cfg) ?? FORMATS[cfg.format]).blurb;
   }
 
   /** When this version was made (the last merge), for the foot of the page. */

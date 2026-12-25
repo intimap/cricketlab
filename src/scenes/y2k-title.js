@@ -55,7 +55,7 @@ export function drawY2kBackdrop(game, wash) {
   poster.casting = null;
   addStumps(people, 0, false);
   addStumps(people, PITCH_LENGTH, false);
-  const team = squad(cfg.team);
+  const team = squad(cfg.team, cfg);
   const kit = playerKit(teamKit(team, true), team.players[0]);
   const stroke = STROKES[Math.floor(now / EACH) % STROKES.length];
   const t = (now % EACH) - MET;

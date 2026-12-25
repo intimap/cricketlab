@@ -53,7 +53,7 @@ function drawNets(menu) {
 /** Who's playing: a sheet either side, and each side's best player between them. */
 function drawSides(menu, what) {
   const { cfg } = menu;
-  const sides = [squad(cfg.team), squad(cfg.opponent)];
+  const sides = [squad(cfg.team, cfg), squad(cfg.opponent, cfg)];
   drawY2kFaceOff(menu.game, sides);
   drawHeading("TEAMS", what);
   drawVersus(sides.map((team) => starOf(team).name));

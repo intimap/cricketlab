@@ -69,6 +69,7 @@ export function drawTeamSheet(team, x, y, { label, active, now, marks = {} }) {
     if (marks[i]) fillRect(x + 6, row - 3, w - 12, ROW - 1, marks[i]);
     drawText(String(i + 1), x + at.number + 11, row, { align: "right", ...TEXT.secondary });
     drawText(p.name.toUpperCase(), x + at.name, row, { ...TEXT.body });
+    if (p.captain) drawText("C", x + at.hand - 4, row, { align: "right", color: COLORS.gold });
     drawText(left ? "LH" : "RH", x + at.hand, row, { color: left ? COLORS.gold : COLORS.dim });
     const rating = playerRating(p);
     drawText(String(rating), x + at.rating, row, { color: ratingColour(rating) });

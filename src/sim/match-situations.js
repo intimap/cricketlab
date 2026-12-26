@@ -1,4 +1,5 @@
 import { leadOf } from "./test-match.js";
+import { powerplayOvers } from "./powerplay.js";
 
 /**
  * The match's own situations for the box (TODO: commentary): the end of a chase (the last two overs, the
@@ -8,8 +9,6 @@ import { leadOf } from "./test-match.js";
  * facts } for sim/booth-context.js and the over's start (sim/booth-editor.js).
  */
 
-/** Overs in the fielding restrictions at the start of an innings. */
-const POWERPLAY = { t20: 6, odi: 10 };
 /** A chase's need against the balls left: easy, even or steep. */
 const ease = (need, left) => (need <= left * 0.75 ? "easy" : need <= left * 1.5 ? "even" : "steep");
 
@@ -58,9 +57,10 @@ export function overStartSituations(inn, match, format) {
       const lead = leadOf(match, inn.batTeam);
       if (lead >= 250) add("declarationPush", null, 55, { lead });
     }
-  } else if (POWERPLAY[format]) {
-    if (inn.overNo === 0) add("powerplay", "start", 60, { overs: POWERPLAY[format] });
-    else if (inn.overNo === POWERPLAY[format]) add("powerplay", "end", 60, { overs: POWERPLAY[format] });
+  } else if (format === "t20" || format === "odi") {
+    const overs = powerplayOvers(inn.oversLimit);
+    if (inn.overNo === 0) add("powerplay", "start", 60, { overs });
+    else if (inn.overNo === overs) add("powerplay", "end", 60, { overs });
   }
   return out.sort((a, b) => b.priority - a.priority);
 }

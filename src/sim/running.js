@@ -10,6 +10,9 @@ import { windUp } from "./fielder-throw.js";
 /** How badly computer batters misjudge a run (seconds, standard deviation, for an average runner). */
 const RUN_MISJUDGE = 0.36;
 
+/** How much surer (s) the computer's batters want to be of a second or third than of the first. */
+const AGAIN_MARGIN = 0.35;
+
 /**
  * Diving for the crease: within DIVE_RANGE (m) of the crease he's making for, a running batter can dive. His
  * bat grounds DIVE_GAIN (m) short of where his feet would have (about 0.15 s sooner), but he's down for
@@ -245,7 +248,7 @@ export function aiRun(live) {
   const slowest = Math.min(...live.runners.map((r) => r.speed));
   const runTime = RUN_LENGTH / slowest + (live.runsAttempted === 0 ? 0.32 : 0.36);
   // The batters' usual margin, less what the format, the chase and their nature will risk (sim/ai.js).
-  const safety = 0.85 - 0.6 * aggression - (live.setup.aiRunRisk ?? 0);
+  const safety = 0.85 - 0.6 * aggression - (live.setup.aiRunRisk ?? 0) + (live.runsAttempted > 0 ? AGAIN_MARGIN : 0);
   if (live.misjudge === null) {
     const running = (live.setup.striker.bat.running + live.setup.nonStriker.bat.running) / 2;
     // Pressure makes them hurry their calls.

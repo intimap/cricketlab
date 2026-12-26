@@ -1,4 +1,5 @@
 import { clamp } from "../math.js";
+import { inPowerplay } from "./powerplay.js";
 
 /**
  * How the format and the batter change the computer's game (TODO.md, Batting stream 7).
@@ -12,20 +13,28 @@ import { clamp } from "../math.js";
  * more of them, one who goes back to the full ones gets it fuller, and one who never moves gets the lengths mixed.
  */
 
+/** How often a limited-overs batter looks for a single: in the powerplay and at the death, and in between (more in a longer game). */
+const WORK_HITTING = 0.35;
+const WORK_MIDDLE = 0.55;
+
 /** The computer batter's style for the format: scales and chances for pickShot (sim/ai.js). */
 export function battingStyle(inn) {
   const tempo = inn.tempo ?? 0;
   return {
     /** Times the usual odds of leaving a ball alone. */
-    leave: inn.test ? 2 : 1 - 0.6 * tempo,
+    leave: inn.test ? 2 : tempo > 0 ? 0.5 - 0.1 * tempo : 1,
     /** Chance (times his aggression) a drive is lofted instead. */
-    loft: 0.35 * tempo,
+    loft: 0.28 * tempo,
+    /** Times the odds he goes over the top of a spinner: with men back on the rope, he picks his moments. */
+    overSpin: tempo > 0 ? 0.35 + 0.65 * tempo : 1,
     /** Chance (times his aggression) he ramps a full one from a quick. */
     ramp: 0.06 * Math.max(0, tempo - 0.5),
     /** Chance (times his aggression and nimbleness) he charges, on top of the usual. */
     charge: 0.25 * tempo,
+    /** Chance (less the more he's attacking) he works a straight one into a gap for a single. */
+    work: tempo > 0 ? (inPowerplay(inn) || deathOvers(inn) ? WORK_HITTING : WORK_MIDDLE + 0.25 * (1 - tempo)) : 0,
     /** Times his usual swing. */
-    power: 1 + 0.3 * tempo,
+    power: tempo > 0 ? 1.15 + 0.5 * tempo : 1,
   };
 }
 

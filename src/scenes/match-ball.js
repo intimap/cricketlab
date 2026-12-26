@@ -20,6 +20,7 @@ import { rhythmBeats, actionTimes } from "../render/bowler/bowler-action.js";
 import { suggestBall } from "./bowling-advice.js";
 import { ballRing } from "./ball-ring.js";
 import { assistOf } from "./assists.js";
+import { noteCaptain } from "./captain-notes.js";
 import { act } from "./player-actions.js";
 import { readWord } from "../sim/plans.js";
 import { keepMatch } from "./match-store.js";
@@ -104,7 +105,7 @@ export function nextBall(scene) {
     // On EASY the keeper's ball is already chosen.
     if (assistOf(scene).advice === "selected") act(scene, { type: "takeAdvice", plan: scene.advice.intent });
   }
-  beats.onNextBall(scene);
+  beats.onNextBall(scene, noteCaptain(scene));
 }
 
 export function newBall(scene, intent, aiReleaseError) {

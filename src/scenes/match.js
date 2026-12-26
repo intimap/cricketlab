@@ -1,3 +1,4 @@
+import { setCaptain } from "./captain-notes.js";
 import { callFromBooth } from "./broadcast-commentary.js";
 import { matchPad } from "./pad-bindings.js";
 import { COLORS } from "../engine/screen.js";
@@ -107,6 +108,7 @@ export class MatchScene {
     /** How much help the player gets (scenes/assists.js); the match keeps the easiest level used. */
     this.assist = assistSetting();
     noteAssist(this.match, this.assist);
+    setCaptain(this);
     this.nets = this.match.nets;
     /** The ground's backgrounds, built from its data and the pitch (and rebuilt as it wears). */
     this.ground = groundFor(cfg);

@@ -16,12 +16,14 @@ import { plainCall } from "./call.js";
 import { footworkWord } from "./footwork-words.js";
 import { nextEye, offStrikeEye, eyeMultiplier } from "./eye.js";
 import { BallInPlay } from "./ball-in-play.js";
-import { pickBowler, pickOverPlan, pickFieldPreset, pickDeliveryPlan, pickShot, battingAggression, runningRisk } from "./ai.js";
+import { setCaptainsField, bowlToPlan, DEFAULT_SHARPNESS } from "./captain.js";
+import { pickBowler, pickOverPlan, pickDeliveryPlan, pickShot, battingAggression, runningRisk } from "./ai.js";
 import { describeBall } from "./plans.js";
 import { clamp } from "../math.js";
 import { bearingOf } from "./geometry.js";
 import { TestClock, TEST_WEAR, testOverEnded, testNextInnings, testResult } from "./test-match.js";
 import { showerComes, limitedRain, revisedTarget } from "./rain.js";
+import { outsideRing } from "./powerplay.js";
 import { callBouncer } from "./bouncer-law.js";
 import { practicePlan, keepPractice } from "./practice.js";
 
@@ -38,6 +40,10 @@ const UMPIRE_ERROR = 0.15;
  */
 export class Match {
   needOver = true;
+  /** How sharply the computer's captain adapts, 0..1 (sim/captain.js); the scene sets it from the player's level. */
+  sharp = DEFAULT_SHARPNESS;
+  /** Is the computer setting the field for this over? */
+  captained = false;
   /** Every innings so far; `inn` is the one in progress. */
   innings = [];
 
@@ -127,8 +133,10 @@ export class Match {
     return isSpinner(this.inn.bowler?.p.bowl);
   }
 
-  startOver(bowlerIdx) {
+  /** A new over. `simulated`: the computer captains the player's side too, as nobody else is there to. */
+  startOver(bowlerIdx, simulated = false) {
     const inn = this.inn;
+    const captained = simulated || this.human !== "bowl";
     this.needOver = false;
     inn.setBowler(bowlerIdx ?? pickBowler(inn));
     // A new bowler mid-over (the last one taken off) starts the bouncer count afresh.
@@ -136,12 +144,21 @@ export class Match {
     // Bowling, the player's captain plans with only what the player has seen given away (sim/scouting.js).
     const known = this.human === "bowl" ? !!inn.bat[inn.striker].weaknessShown : undefined;
     inn.overPlan = pickOverPlan(inn, this.rng, known);
-    if (this.human !== "bowl" && !inn.customField) inn.setPreset(pickFieldPreset(inn));
-    if (inn.newBallAvailable && this.human !== "bowl") inn.takeNewBall();
+    this.captained = captained && !inn.customField;
+    if (this.captained) setCaptainsField(inn, this.captainSharp);
+    if (inn.newBallAvailable && captained) inn.takeNewBall();
+  }
+
+  /** The level sets how sharp the opposition is; the player's own side, simulated, always has a steady captain. */
+  get captainSharp() {
+    return this.human === "bowl" ? DEFAULT_SHARPNESS : this.sharp;
   }
 
   aiPlan() {
-    const plan = pickDeliveryPlan(this.inn, this.rng);
+    // The sharpest captains move the field ball by ball; the rest wait for the end of the over.
+    const sharp = this.captainSharp;
+    if (this.captained && sharp >= 0.9) setCaptainsField(this.inn, sharp);
+    const plan = bowlToPlan(this.inn, pickDeliveryPlan(this.inn, this.rng), sharp, this.rng);
     // Practice: the ball the player asked for, its line allowed for (sim/practice.js).
     if (this.practice) return practicePlan(this, plan, this.rng);
     // The computer's lines are set for where the ball should arrive; deliver() allows for the turn.
@@ -207,12 +224,14 @@ export class Match {
     const striker = inn.bat[inn.striker];
     const nonStriker = inn.bat[inn.nonStriker];
     // Where the fielders are (plus the bowler, straight), for a well-hit ball to find the gaps.
-    const field = [0, ...inn.placements.slice(0, 9).map((p) => bearingOf(p.pos.x, p.pos.z))];
+    const spots = inn.placements.slice(0, 9).map((p) => p.pos);
+    const field = [0, ...spots.map((p) => bearingOf(p.x, p.z))];
+    const near = [0, ...spots.filter((p) => !outsideRing(p)).map((p) => bearingOf(p.x, p.z))];
     // Every batter's eye, the computer's as well as the player's, helps the shot (see eye.js).
     shot.eyeMult = eyeMultiplier(striker.eye);
     // And his own bat (sim/bats.js).
     shot.blade = striker.p.blade;
-    const res = resolveDelivery(delivery, shot, striker.p.bat, state, inn.ball, this.spinner, this.rng, field);
+    const res = resolveDelivery(delivery, shot, striker.p.bat, state, inn.ball, this.spinner, this.rng, field, near);
     const wind = windInOver(this.weather, inn.overNo);
     const live = new BallInPlay({
       res,
@@ -412,7 +431,7 @@ export class Match {
 
   /** Play one ball entirely on the AI. */
   simBall() {
-    if (this.needOver) this.startOver();
+    if (this.needOver) this.startOver(undefined, true);
     const { intent, releaseError } = this.aiPlan();
     const delivery = this.deliver(intent, releaseError);
     const shot = this.aiShot(delivery);

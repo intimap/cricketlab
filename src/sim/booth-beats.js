@@ -65,6 +65,7 @@ const VERB = [
 const EDGE = byCase("edge");
 const NO_BAT = byCase("noBat");
 const BLOCK = anyLines("block");
+const FIELD_MOVED = voiceLines("fieldMoved");
 
 /**
  * The stroke as he plays it: { shot, contact, shotName, touched, padHit, exit } (batting.js's result).
@@ -183,6 +184,9 @@ function extraFor(inn, fresh, opening, style, striker, field, facts, pick) {
   if (inn.wkts <= 2 && striker.balls >= 24 && other.balls >= 24 && inn.pressure < 0.3) return pick(PHASE.set);
   return null;
 }
+
+/** The captain has moved a man to where the batter is scoring (sim/captain.js): voice `who` says so. */
+export const fieldMovedCall = (who, moved, pick) => fill(pick(FIELD_MOVED[who]), { to: moved.to });
 
 /** The field worth mentioning now: a reading that hasn't been said for this field already. */
 export function fieldCall(inn, saidKeys) {

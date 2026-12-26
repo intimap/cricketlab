@@ -6,6 +6,8 @@ import { computerFeet } from "./feet.js";
 import { battingStyle, styledCharge, deathOvers, deathBall, lengthAgainstFeet, TEST_FULLER } from "./styles.js";
 import { describeBall, readAgainst, exploits, difficulty } from "./plans.js";
 import { TEST_BATTING as TEST } from "./test-match.js";
+import { pickFieldPreset } from "./captain.js";
+import { inPowerplay } from "./powerplay.js";
 
 /**
  * How wayward the computer's shot timing is (times its ratings' spread). Tuned against simulated innings
@@ -22,14 +24,20 @@ const AI_SHOT_POWER = 0.8;
 const PRESSURE_AGGRESSION = 0.15;
 const SLOG_FROM = 0.45;
 const SLOG_RATE = 0.35;
-/** Chasing: the required rate (runs per over) at which batters play their normal game. */
-const CHASE_PAR_RATE = 4.5;
+/** Chasing: the required rate (runs per over) at which batters play their normal game, more in a shorter one. */
+const chasePar = (inn) => (inn.test ? 4.5 : 3 + 2 * inn.tempo);
 /** Chasing: extra aggression per run an over above (or below) par. */
 const CHASE_PUSH_PER_RUN = 0.08;
 /** Chasing: the most the run rate can push aggression either way. */
 const CHASE_MAX_PUSH = 0.45;
-/** Extra aggression at full limited-overs tempo (see Innings.tempo). */
-const LIMITED_OVERS_PUSH = 0.45;
+/** Extra aggression in any limited-overs game, and at its full tempo (see Innings.tempo). */
+const LIMITED_OVERS_BASE = 0.16;
+const LIMITED_OVERS_PUSH = 0.5;
+/** And in the powerplay, with the boundary open (times the tempo). */
+const POWERPLAY_PUSH = 0.3;
+
+// The captain sets the field in sim/captain.js; older callers import it from here.
+export { pickFieldPreset };
 
 /** Pick the best available bowler for the next over, given conditions and fatigue. */
 export function pickBowler(inn) {
@@ -91,18 +99,6 @@ export function pickOverPlan(inn, rng, known) {
   if (weakness === "inswingYorker" && swinging) return "setup";
   if (inn.pressure > 0.45 && rng.chance(0.6)) return "squeeze";
   return swinging ? "setup" : "corridor";
-}
-
-export function pickFieldPreset(inn) {
-  const bowler = inn.bowler;
-  if (bowler && isSpinner(bowler.p.bowl)) return inn.overPlan === "squeeze" ? "ring" : "spin";
-  if (inn.overPlan === "short") return "bouncer";
-  if (inn.overPlan === "squeeze") return "ring";
-  const batter = inn.bat[inn.striker];
-  const state = inn.batterState(inn.striker);
-  if (inn.ball.overs < 25 || state.settled < 0.25 || inn.ball.reverse > 0.3) return "attacking";
-  if (batter.runs > 60 && inn.ball.hardness < 0.7) return "defensive";
-  return "balanced";
 }
 
 /** What the computer bowler tries to bowl next, and how cleanly it's released. */
@@ -231,11 +227,13 @@ export function battingAggression(inn, index) {
   a += clamp(b.dotStreak / 25) * 0.25 * (1 - b.p.bat.temperament);
   if (inn.wkts >= 7) a += 0.15;
   if (!inn.test && inn.oversLimit * 6 - inn.legal < 30) a += 0.15;
+  // Only two men out: hit over and through the ring while it lasts.
+  if (inPowerplay(inn)) a += POWERPLAY_PUSH * inn.tempo;
   if (inn.ball.hardness > 0.85 && inn.ball.overs < 10) a -= 0.12;
   // Pressure gets to the impatient ones.
   a += inn.pressure * PRESSURE_AGGRESSION * (1.1 - b.p.bat.temperament);
   if (inn.freeHit) a += 0.5;
-  a += chaseAggression(inn) + inn.tempo * LIMITED_OVERS_PUSH;
+  a += chaseAggression(inn) + (inn.tempo > 0 ? LIMITED_OVERS_BASE + inn.tempo * LIMITED_OVERS_PUSH : 0);
   if (inn.test) a -= TEST.caution;
   return clamp(a, 0.05, 0.98);
 }
@@ -259,7 +257,7 @@ export function runningRisk(inn, index) {
   const forDraw = inn.test && rate > TEST.drawRate;
   if (rate !== null && rate !== Infinity && inn.ballsLeft > 0 && !forDraw) {
     const scoring = inn.legal ? (6 * inn.runs) / inn.legal : rate;
-    const behind = clamp((rate - Math.max(scoring, CHASE_PAR_RATE)) / 3);
+    const behind = clamp((rate - Math.max(scoring, chasePar(inn))) / 3);
     const late = clamp(1 - inn.ballsLeft / 60);
     risk += RUN_RISK_CHASE * behind * (0.4 + 0.6 * late);
   }
@@ -275,7 +273,7 @@ function chaseAggression(inn) {
   if (rate === null) return 0;
   if (inn.test && rate > TEST.drawRate) return TEST.forDraw;
   if (rate === Infinity || inn.runsNeeded > inn.ballsLeft * 3) return CHASE_MAX_PUSH;
-  const push = clamp((rate - CHASE_PAR_RATE) * CHASE_PUSH_PER_RUN, -CHASE_MAX_PUSH, CHASE_MAX_PUSH);
+  const push = clamp((rate - chasePar(inn)) * CHASE_PUSH_PER_RUN, -CHASE_MAX_PUSH, CHASE_MAX_PUSH);
   const wicketsLeft = 10 - inn.wkts;
   return push * (wicketsLeft <= 2 ? 0.6 : 1);
 }
@@ -329,7 +327,8 @@ export function pickShot(d, inn, rng) {
     // Yorker on the stumps: dig it out, unless he's going for broke.
     type = roll < aggression * 0.3 ? "drive" : "defend";
   } else if (pitchZ < 4.2 && pitchZ > 1.3) {
-    type = roll < 0.5 + aggression * 0.45 ? (spinner && rng.chance(aggression * 0.35) ? "loft" : "drive") : "defend";
+    type =
+      roll < 0.5 + aggression * 0.45 ? (spinner && rng.chance(aggression * 0.35 * style.overSpin) ? "loft" : "drive") : "defend";
   } else if (pitchZ > 8 && onStumps) {
     type = roll < 0.25 + aggression * 0.45 ? "cutpull" : "defend";
   } else if (onStumps) {
@@ -357,7 +356,7 @@ export function pickShot(d, inn, rng) {
     type = "drive";
     softPush = true;
   }
-  if (spinner && type === "drive" && rng.chance(aggression * 0.25)) type = "loft";
+  if (spinner && type === "drive" && rng.chance(aggression * 0.25 * style.overSpin)) type = "loft";
   // The format's style: lofted drives in a hurry, the odd ramp off a quick (sim/styles.js).
   if (!spinner && type === "drive" && rng.chance(style.loft * aggression)) type = "loft";
   if (!spinner && type === "drive" && pitchZ > 1.5 && pitchZ < 5 && rng.chance(style.ramp * aggression)) type = "ramp";
@@ -373,12 +372,19 @@ export function pickShot(d, inn, rng) {
     type = rng.chance(0.15) ? "reverseSweep" : "sweep";
   }
 
+  // Limited overs: rather than block it or hit it hard to a fielder, work it into a gap for one.
+  const working =
+    (type === "defend" || type === "drive") && !slog && height < 1.1 && rng.chance(style.work * (1 - 0.5 * aggression));
+  if (working) type = "drive";
+
   let charge =
     type === "defend" || type === "leave"
       ? 0
-      : softPush
-        ? rng.range(0, 0.12)
-        : clamp(0.15 + aggression * 0.6 + rng.normal(0, 0.15) + (type === "loft" ? 0.15 : 0), 0.05, 1);
+      : working
+        ? rng.range(0.02, 0.3)
+        : softPush
+          ? rng.range(0, 0.12)
+          : clamp(0.15 + aggression * 0.6 + rng.normal(0, 0.15) + (type === "loft" ? 0.15 : 0), 0.05, 1);
   if (slog) charge = Math.max(charge, rng.range(0.8, 1));
   else if (batter.p.weakness === "hook" && type === "cutpull" && height > 1.1) charge = Math.max(charge, rng.range(0.5, 0.8));
   // He's seen this one before: he's lined it up.

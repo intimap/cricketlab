@@ -163,9 +163,11 @@ Each computer batter has a hidden weakness (loose outside off, a compulsive hook
   release from the other side of the stumps (the umpire stands on the other side too) and angle the ball across
   a right-hander, so aim a little straighter. Swing keeps its names by the batter: a left-armer's outswinger
   still goes away from a right-hander.
-- **Release timing:** the meter starts slowly and accelerates smoothly towards the gold zone. Release there for a perfect delivery. The zone shrinks as the bowler tires. A mistimed release is a loose ball (early drops it short, late drags it full, either drifts wide of off); only very late, in the red, is a no-ball, followed by a free hit.
+- **Release timing:** the meter starts slowly and accelerates smoothly towards the gold zone. Release there for a perfect delivery. The zone shrinks as the bowler tires. A mistimed release is a loose ball (early drops it short, late drags it full, either drifts wide of off); only very late, in the red, is a no-ball, followed by a free hit (not in a Test).
 - **Variations:** quicks have bouncers (two an over that pass the batter above the shoulder; a third is a no-ball and a first and final warning, and the next time in the innings the bowler is taken off and someone else finishes the over), yorkers (overpitch it and it's a full toss), slower balls and cutters; spinners have an arm ball, a googly (leg-spinners), and flight (**E** cycles flighted, stock and flat). On a worn pitch, especially the dust bowl, footmarks appear outside leg (and off) and turn sharply.
-- **Fields:** a new bowler starts with the field his captain would set. **F** cycles the presets and the traps (bouncer trap, leg slip, ring field); **V** lets you drag fielders.
+- **Fields:** a new bowler starts with the field his captain would set. **F** cycles the presets (attacking, balanced, powerplay, spread, defensive, spin) and the traps (bouncer trap, leg slip, ring field); **V** lets you drag fielders.
+- **Powerplay:** in a T20 only two may stand outside the ring (the line painted on the grass) for six overs, then five. In an ODI it's two for ten overs, four to the 40th, then five. It binds both sides: a fielder of yours dragged too far stops at the ring. Tests have no limit.
+- **The captain adapts:** score in one place and the computer's captain puts a man there; hit one sort of ball and he bowls you another. The screen and the commentators say when someone moves for you. He's slow to notice on EASY, steadier on NORMAL, and on HARD he watches every ball. Hit somewhere else and the gap comes back.
 
 ## How the code is organised
 
@@ -259,7 +261,9 @@ src/
     fielder-throw.js  release time, stumps or back to the bowler (relayed from the deep), shies, wild throws; the throw arriving (run-outs)
     fielding-calls.js the player's calls while fielding: a timed press for a catch, the throw's end
     field.js          field presets and position names
-    ai.js             computer bowler, field, delivery and shot choices
+    powerplay.js      the ring and how many may stand outside it, over by over
+    captain.js        the computer's captain: the field for the over, then men moved to where you score and balls you haven't hit
+    ai.js             computer bowler, delivery and shot choices
     innings.js        scorebook, cards, strike, bowler fatigue
     innings-charts.js every ball for the charts (where it pitched, where the shot got to), whose balls to show
     match.js          plays innings ball by ball, swaps sides, works out the result
@@ -572,6 +576,7 @@ src/
     match-ending.js   the end of an innings: the end screen's words, the wrap-up
     match-light.js    the light through the day, with the weather over it; the ball's colour
     assists.js        the assist level (EASY, NORMAL, HARD) and what each changes
+    captain-notes.js  the captaincy on screen: powerplay notices, a man moved for you, the ring's limit on your own field
     match-rain.js     rain stopping play in the scene: the covers, the panel, carrying on
     match-feedback.js what feedback to show and when: shot words, +/-PRESSURE, hit-stop, shakes in three sizes, the punch-in, a catch's slow motion
     match-audio.js    contact timbres and broadcast sound cues
@@ -665,6 +670,8 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   for his role); how they become skills in `sim/teams.js`; the ratings shown in `sim/ratings.js`.
 - **Pitch behaviour:** `PITCH_TYPES` in `sim/conditions.js`.
 - **AI tactics:** `sim/ai.js`.
+- **Captaincy:** which field when, and how the computer adapts, `sim/captain.js`; the ring's limits, `sim/powerplay.js`; the fields
+  themselves, `sim/field.js`.
 - **Fielding and running:** `sim/ball-in-play.js`; the batters' running in `sim/running.js`; fielders' movement,
   choices, catching and throwing in `sim/fielder-motion.js`, `fielder-ai.js`, `fielder-catch.js` and `fielder-throw.js`.
 - **The Y2K look:** colours in `render/y2k/y2k-inks.js` (the ground and players) and `engine/y2k-ui.js` (panels and

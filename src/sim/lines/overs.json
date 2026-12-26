@@ -142,6 +142,30 @@
       }
     },
     {
+      "situation": "fieldMoved",
+      "kind": "bowling",
+      "lines": {
+        "ashby": [
+          "A MAN GOES TO {to}. HE HAS SCORED THERE ONCE TOO OFTEN.",
+          "{to}, AND NOT BY ACCIDENT. THE CAPTAIN HAS BEEN WATCHING.",
+          "THE GAP HE LIKED HAS A FIELDER IN IT NOW. {to}.",
+          "THE CAPTAIN MOVES A MAN TO {to}. SOMEONE HAS BEEN KEEPING NOTES."
+        ],
+        "bramley": [
+          "THEY'VE SEEN WHERE HE HITS IT! A MAN GOES TO {to}!",
+          "{to} GOES IN! HE'LL HAVE TO FIND SOMEWHERE ELSE!",
+          "THE CAPTAIN'S HAD ENOUGH! A MAN BACK TO {to}!",
+          "MAN MOVING! IT'S {to}! THEY'VE WORKED HIM OUT!"
+        ],
+        "hale": [
+          "{to} NOW. SAME SHOT, AND IT'S ONE INSTEAD OF FOUR.",
+          "THEY'VE BLOCKED HIS BEST SHOT WITH {to}. LOOK AT WHAT THAT LEAVES OPEN.",
+          "A MAN AT {to}. SO THERE'S A GAP WHERE HE CAME FROM. USE IT.",
+          "GOOD CAPTAINCY. {to} COVERS WHERE THE RUNS HAVE GONE."
+        ]
+      }
+    },
+    {
       "situation": "planRead",
       "case": "short",
       "kind": "bowling",

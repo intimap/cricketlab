@@ -88,6 +88,7 @@ export const SITUATIONS = {
   changeReason: { facts: ["r", "stand"], cases: ["spin", "setBatter", "stand"] },
   newBall: { facts: ["n"], cases: ["due", "available", "taken"] },
   phase: { facts: ["left", "need"], cases: ["start", "set", "deathChase", "death"] },
+  fieldMoved: { facts: ["to"] },
   planRead: { cases: ["short", "corridor", "squeeze", "setup", "flight", "rough"] },
 
   // --- After the ball: the big moments and the state of the game (stories.json). ---

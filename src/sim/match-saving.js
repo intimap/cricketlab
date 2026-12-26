@@ -16,7 +16,7 @@ import { TestClock } from "./test-match.js";
  *
  * Change SAVE_VERSION when a match's insides change so that an old one wouldn't work: old saves are then ignored.
  */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 /** The kinds of object a match is made of, by the names they're saved under. */
 const KINDS = { Match, Innings, Pitch, Ball, Rng, Commentary, BoothEditor, BoothCaller, PackVoice, MomentTracker, TestClock };

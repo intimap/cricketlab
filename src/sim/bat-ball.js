@@ -28,8 +28,13 @@ const FRICTION = 0.25;
  */
 const SPIN_MOST = 120;
 const offBat = (spin) => SPIN_MOST * Math.tanh(spin / 330);
+/** A fine edge rubs this much less: it goes on with most of its pace, so it carries to the keeper. */
+const EDGE_SLIP = 0.75;
+/** How far round the edge the ball meets it (degrees), and how soon: a thin one hardly deflects, to the keeper. */
+const EDGE_ROUND = 83;
+const EDGE_CURVE = 1.4;
 /** How much an upright bat's edge turns the ball up as well as aside (its curve and the ball's climb). */
-const EDGE_LIFT = 0.22;
+const EDGE_LIFT = 0.3;
 /** Face turn (degrees) per second of timing error: about 3 degrees per 10 ms. */
 export const FACE_TURN = 300;
 /** An early shot's face rising through the arc: degrees per timing window early, past the first 0.7 of one. */
@@ -66,18 +71,18 @@ export function faceNormal(bearing, tilt) {
  * there and a bounce of `e`. Returns the ball's velocity after, its spin (rad/s, + topspin as it goes) and its
  * sidespin (rad/s about the vertical: it curls in the air).
  */
-export function collide(ball, bat, n, mass, e) {
+export function collide(ball, bat, n, mass, e, rub = FRICTION) {
   const rel = plus(ball, scale(bat, -1));
   const vn = dot(rel, n);
   // Already moving apart (a feather of a touch): it carries on.
   if (vn >= 0) return { vel: { ...ball }, spin: 0, side: 0 };
   const impulse = (-(1 + e) * vn) / (1 / BALL_MASS + 1 / mass);
   let vel = plus(ball, scale(n, impulse / BALL_MASS));
-  // Friction across the face: some of the slide goes, and turns the ball about n x slide (a face rolling up
+  // Friction across the face: some of the slide goes (a feather barely rubs), and turns the ball about n x slide (a face rolling up
   // over the ball, so the ball slides down it, is topspin; one going under it is backspin).
   const slide = plus(rel, scale(n, -vn));
-  vel = plus(vel, scale(slide, -FRICTION));
-  const turn = scale(cross(n, slide), (FRICTION * 2.5) / BALL_R);
+  vel = plus(vel, scale(slide, -rub));
+  const turn = scale(cross(n, slide), (rub * 2.5) / BALL_R);
   // Topspin about the axis across the ball's flight (up x its heading).
   const flat = Math.hypot(vel.x, vel.z);
   const spin = flat < 0.5 ? 0 : offBat((turn.x * vel.z - turn.z * vel.x) / flat);
@@ -112,9 +117,9 @@ export function strike({
   // An edge twists the bat in the hands: less of it counts, and it gives more.
   const edge = impact.edge ? 1 - impact.thickness : 0;
   // Big edges (sim/bats.js edgeKeep) keep more of the bat behind an edge.
-  const mass = effectiveMass(bat, along) * (1 - (0.8 - 0.4 * (bat.edgeKeep ?? 0.5)) * edge) * (1 - 0.7 * soft);
+  const mass = effectiveMass(bat, along) * (1 - (0.95 - 0.3 * (bat.edgeKeep ?? 0.5)) * edge) * (1 - 0.7 * soft);
   // Soft hands give with it: less bounce off the bat.
-  const e = restitution(hardness) * impact.energy * (1 - 0.15 * edge) * (1 - 0.5 * soft);
+  const e = restitution(hardness) * impact.energy * (1 - 0.6 * edge) * (1 - 0.5 * soft);
   const result = (faceBearing, edged) => {
     const face = faceNormal(faceBearing, tilt);
     let n = face;
@@ -123,12 +128,12 @@ export function strike({
       // upright bat's outside edge) a little upward, so an edge off a rising ball carries to the slips.
       const o = { x: offset.x, y: offset.y, z: 0 };
       const across = unit(plus(o, scale(face, -dot(o, face))));
-      const a = toRad(80 * Math.pow(edge, 0.7));
+      const a = toRad(EDGE_ROUND * (1 - Math.pow(1 - edge, EDGE_CURVE)));
       n = unit(plus(scale(face, Math.cos(a)), scale(across, Math.sin(a))));
       if (!impact.horizontal && offset.x > 0) n = unit(plus(n, { x: 0, y: EDGE_LIFT * edge, z: 0 }));
     }
     // The bat moves the way its face points (a block barely moves at all).
-    return collide(ball, scale(face, speed), n, mass, e);
+    return collide(ball, scale(face, speed), n, mass, e, FRICTION * (1 - (edged ? EDGE_SLIP : 0) * edge));
   };
   // Aim the face so the ball goes where the shot sends it (the incoming ball pushes it round): a few
   // halvings between facing the ball and facing where it should go, always facing the ball. A ramp is

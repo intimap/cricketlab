@@ -1,3 +1,4 @@
+import { powerplayOvers } from "./powerplay.js";
 import { MOMENT } from "./memory-moments.js";
 
 /**
@@ -103,7 +104,8 @@ function detectPhases(mem, ball, state, emit) {
   // The pitch turning, once a match.
   if (state.turnRatio >= TURN_FROM) emit(MOMENT.PHASE_TURN, "pitch", { w: ball.bowlerShort ?? ball.bowler });
   // The powerplay's last ball.
-  const pp = POWERPLAY_OVERS[state.format];
+  const pp =
+    POWERPLAY_OVERS[state.format] && (state.oversLimit ? powerplayOvers(state.oversLimit) : POWERPLAY_OVERS[state.format]);
   if (pp && ball.legal && state.legal === pp * 6)
     emit(MOMENT.PHASE_POWERPLAY_END, `${state.innings}`, {
       team: state.batName ?? state.batTeam,

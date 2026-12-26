@@ -35,7 +35,7 @@ const PRESETS = {
     spot("mid-on", -18, 27),
     spot("deep midwicket", -58, 60),
     spot("deep square leg", -100, 58),
-    spot("third man", 148, 58),
+    spot("third man", 148, 54),
   ],
   spin: [
     spot("slip", 172, 3.2),
@@ -57,7 +57,7 @@ const PRESETS = {
     spot("short leg", -95, 5.5),
     spot("leg gully", -140, 11),
     spot("deep square leg", -95, 60),
-    spot("deep fine leg", -155, 60),
+    spot("deep fine leg", -155, 55),
     spot("mid-on", -14, 28),
   ],
   // Slips plus a leg slip for the ball that's set up to come back in.
@@ -86,8 +86,36 @@ const PRESETS = {
   ],
 };
 
-export const PRESET_ORDER = ["attacking", "balanced", "defensive", "spin", "bouncer", "legSlip", "ring"];
+/** Limited-overs fields. The deep ones come first, most wanted first: the ring's limit brings the last ones in. */
+Object.assign(PRESETS, {
+  powerplay: [
+    spot("deep square leg", -98, 60),
+    spot("third man", 146, 54),
+    spot("first slip", 173, 15.2),
+    spot("backward point", 98, 24),
+    spot("cover", 58, 27),
+    spot("mid-off", 14, 29),
+    spot("mid-on", -16, 29),
+    spot("midwicket", -56, 26),
+    spot("short fine leg", -140, 24),
+  ],
+  spread: [
+    spot("deep midwicket", -56, 67),
+    spot("deep cover", 62, 66),
+    spot("long-on", -16, 70),
+    spot("deep square leg", -98, 60),
+    spot("long-off", 18, 70),
+    spot("short third", 140, 23),
+    spot("backward point", 88, 25),
+    spot("extra cover", 36, 28),
+    spot("midwicket", -46, 27),
+  ],
+});
+
+export const PRESET_ORDER = ["attacking", "balanced", "powerplay", "spread", "defensive", "spin", "bouncer", "legSlip", "ring"];
 export const PRESET_LABELS = {
+  powerplay: "POWERPLAY",
+  spread: "SPREAD",
   attacking: "ATTACKING",
   balanced: "BALANCED",
   defensive: "DEFENSIVE",

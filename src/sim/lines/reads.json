@@ -133,7 +133,11 @@
           "A FLICK OF THE WRISTS. NO MORE WAS REQUIRED.",
           "TURNED AWAY. THE BOWLER STRAYED."
         ],
-        "bramley": ["JUST CARESSED AWAY! LOVELY WRISTS!", "LEG GLANCE! LIKE A KNIFE THROUGH BUTTER!", "HE'S HELPED IT ON ITS WAY!"],
+        "bramley": [
+          "JUST CARESSED AWAY! LOVELY WRISTS!",
+          "LEG GLANCE! LIKE A KNIFE THROUGH BUTTER!",
+          "HE'S HELPED IT ON ITS WAY!"
+        ],
         "hale": [
           "ON THE PADS, AND HE'S USED THE PACE. YOU CAN'T BOWL THERE TO HIM.",
           "STRAYED ONTO THE PADS. THAT'S FREE RUNS.",
@@ -173,7 +177,11 @@
           "BEATEN FOR PACE. IT HAPPENS.",
           "THE BAT ARRIVED A TOUCH AFTER THE BALL."
         ],
-        "bramley": ["LATE ON IT! THE PACE HAS HURRIED HIM!", "HE'S BEEN HURRIED! THAT'S PACE!", "TOO LATE! THE BALL WAS PAST HIM!"],
+        "bramley": [
+          "LATE ON IT! THE PACE HAS HURRIED HIM!",
+          "HE'S BEEN HURRIED! THAT'S PACE!",
+          "TOO LATE! THE BALL WAS PAST HIM!"
+        ],
         "hale": [
           "LATE ON THE SHOT. HE HAS TO GET THE FEET MOVING SOONER.",
           "LATE ON IT. THE BACKLIFT IS TOO HIGH FOR THIS PACE.",
@@ -852,12 +860,12 @@
         "hale": [
           "RIGHT IN THE BLOCKHOLE. NOTHING TO HIT.",
           {
-            "text": "THAT'S THE BALL AT THE DEATH. LAND IT THERE SIX TIMES AND YOU WIN.",
+            "text": "SAVE THAT ONE FOR THE LAST OVER. LAND IT THERE SIX TIMES AND YOU WIN.",
             "formats": ["t20", "odi"]
           },
           "THE YORKER IS THE HARDEST BALL TO SCORE OFF. HE'LL TAKE THE DOT.",
           {
-            "text": "YORKERS AT THE DEATH. LAND SIX OF THEM AND IT'S A MAIDEN.",
+            "text": "YORKERS LIKE THAT. LAND SIX OF THEM AND IT'S A MAIDEN.",
             "formats": ["t20", "odi"]
           },
           "A YORKER AND THE BATTER HAS NOTHING. THAT'S THE SKILL.",
@@ -1211,11 +1219,7 @@
       "case": "fieldChange",
       "kind": "bowling",
       "lines": {
-        "ashby": [
-          "THE FIELD HAS MOVED. INTERESTING.",
-          "A FIELDER HAS WANDERED. ON PURPOSE.",
-          "A MAN MOVED. THE BATTER NOTICED."
-        ],
+        "ashby": ["THE FIELD HAS MOVED. INTERESTING.", "A FIELDER HAS WANDERED. ON PURPOSE.", "A MAN MOVED. THE BATTER NOTICED."],
         "bramley": [
           "A CHANGE IN THE FIELD! WHAT'S HE UP TO?",
           "THE FIELD'S CHANGED! SOMETHING'S UP!",
@@ -1264,7 +1268,12 @@
           "NOTHING BUT {types} THIS OVER.",
           "MORE {types} ON THE WAY."
         ],
-        "bramley": ["ALL {types} THIS OVER!", "{types} AND MORE {types}!", "HE KEEPS BOWLING {types}!", "IT'S ALL {types} TODAY!"],
+        "bramley": [
+          "ALL {types} THIS OVER!",
+          "{types} AND MORE {types}!",
+          "HE KEEPS BOWLING {types}!",
+          "IT'S ALL {types} TODAY!"
+        ],
         "hale": [
           "ALL {types}. A CHANGE MUST BE DUE.",
           "ALL {types}. NOW THE OTHER ONE.",

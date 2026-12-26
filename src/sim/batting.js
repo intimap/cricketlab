@@ -54,6 +54,12 @@ const HOOK_ERROR = 0.11;
  * hit or a lesser batter.
  */
 export const MAX_PLACEMENT = 22;
+/** The harder it's hit the less it can be placed: a gentle push goes where he likes, a full swing where it goes. */
+const placement = (shot) =>
+  // Aimed by the player (a stick), it's the aim that counts: the wrists only help.
+  shot.aim == null ? MAX_PLACEMENT * (1.7 - 1.2 * clamp(shot.charge ?? 0)) : MAX_PLACEMENT * (1 - 0.5 * Math.abs(shot.aim));
+/** Hit softer than this (0..1), it only has to beat the ring. */
+const GENTLE = 0.4;
 
 /** Extra bat error (times) from a stride he hadn't finished: off balance. */
 const OFF_BALANCE = 0.8;
@@ -104,17 +110,20 @@ function expectedAt(d, readTime, z, bat) {
  * Decide what happens when delivery `d` meets `shot`: bat contact, pad
  * (with an LBW verdict), bowled, wide, or through to the keeper. Returns the
  * result plus the ball's starting state for the live play that follows.
- * `field`: the fielders' bearings, for a well-struck ball to find the gaps.
+ * `field`: the fielders' bearings, for a well-struck ball to find the gaps; `near`: those in the ring, which
+ * are all a gently hit one has to beat.
  *
  * shot: { type: drive|cutpull|loft|defend|leave (or ramp/sweep/reverseSweep), charge, timingError, footwork? (m),
  *         foot? ("front"/"back", for defence), soft? (0..1, a poke's hands: sim/step-swing.js), windowMult?, eyeMult? (the batter's eye, see eye.js) }
  */
-export function resolveDelivery(d, shot, bat, state, ball, spinner, rng, field = []) {
+export function resolveDelivery(d, shot, bat, state, ball, spinner, rng, field = [], near = field) {
   const pitchZ = d.pitchedAt ? d.pitchedAt.z : 0;
   const feet = feetOf(shot, pitchZ);
   const footBack = feet.stride === "back";
   const meet = contactFor(d, feet, bat.footwork);
-  const contact = meet.at ? batContact(d, shot, bat, state, ball, spinner, meet, feet, pitchZ, rng, field) : noContact("beaten");
+  const contact = meet.at
+    ? batContact(d, shot, bat, state, ball, spinner, meet, feet, pitchZ, rng, shot.charge < GENTLE ? near : field)
+    : noContact("beaten");
   const res = {
     contact,
     touchedBat: contact.kind !== "none" && contact.kind !== "padPop",
@@ -330,7 +339,7 @@ function batContact(d, shot, bat, state, ball, spinner, meet, feet, pitchZ, rng,
     const stray = (5 + 18 * (1 - quality)) * (1 + AIM_STRAY * Math.abs(shot.aim ?? 0));
     const turn = finer * FACE_TURN * clamp(shot.timingError, -TURN_ERROR, TURN_ERROR) + rng.normal(0, stray);
     const meant = natural + aimOffset(shot.aim, defending) + turn * (isSweep(shot.type) ? 0.5 : 1);
-    const aim = defending ? meant : intoGap(meant, field, MAX_PLACEMENT * quality * (0.4 + 0.6 * bat.technique));
+    const aim = defending ? meant : intoGap(meant, field, placement(shot) * quality * (0.4 + 0.6 * bat.technique));
     const tilt =
       faceTilt(shot.type, back, height, shot.charge, Math.max(0, -timing), shot.variant) +
       rng.normal(0, 0.9 + 1.5 * (1 - quality)) +

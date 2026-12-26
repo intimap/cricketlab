@@ -2,6 +2,7 @@ import { COLORS } from "../engine/screen.js";
 import { sfx } from "../engine/audio.js";
 import { isSpinner } from "../sim/teams.js";
 import { PRESET_LABELS, positionName } from "../sim/field.js";
+import { placeWithin } from "./captain-notes.js";
 import { pickFieldPreset } from "../sim/ai.js";
 import { takeAdvice } from "./bowling-advice.js";
 
@@ -85,9 +86,7 @@ export function act(scene, action) {
       (scene.bowlingSides ??= new Map()).set(inn.currentBowler, action.side);
       return sfx.click();
     case "placeFielder":
-      inn.placements[action.idx] = { name: positionName(action.pos), pos: action.pos };
-      inn.customField = true;
-      return;
+      return placeFielder(scene, action.idx, action.pos);
     case "simulate":
       return scene.simulate(action.overs);
     case "catchPress":
@@ -103,6 +102,13 @@ export function act(scene, action) {
     default:
       throw new Error(`Unknown player action: ${action.type}`);
   }
+}
+
+/** The player's fielder `idx` goes to `pos`, or as near as the ring's limit allows. */
+function placeFielder(scene, idx, wanted) {
+  const pos = placeWithin(scene, idx, wanted);
+  scene.inn.placements[idx] = { name: positionName(pos), pos };
+  scene.inn.customField = true;
 }
 
 /**

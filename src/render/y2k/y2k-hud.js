@@ -1,3 +1,4 @@
+import { snugly } from "../../engine/lettering.js";
 import { WIDTH, HEIGHT, ctx } from "../../engine/screen.js";
 import { drawText, textWidth } from "../../engine/text.js";
 import { TEXT } from "../text-styles.js";
@@ -271,7 +272,7 @@ export function drawY2kPressure({ x, top, w, h, balance: now, atBat, atBall, pul
   ]);
   ctx.fill();
   ctx.restore();
-  drawText(tag, x + (w - 6) / 2, top + h + 6.5, { align: "center", ...TEXT.value });
+  snugly(() => drawText(tag, x + (w - 6) / 2, top + h + 6.5, { align: "center", ...TEXT.value }));
 }
 
 /** The radar: the ground from above on a lit dial, a beam sweeping round it. `blips`: { x, y, kind }, already placed on it. */

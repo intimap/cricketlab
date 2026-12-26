@@ -1,3 +1,4 @@
+import { snugly } from "../engine/lettering.js";
 import { COLORS, drawPanel, fillRect } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { clamp } from "../math.js";
@@ -72,6 +73,6 @@ export function drawBatterMeters({
   drawText("BALL", bx + bw, by + PRESSURE_BAR.h + 3, { align: "right", color: balance < -0.05 ? BALL_COLOUR : COLORS.dim });
   if (tag) {
     drawPanel(x, top + h + 2, w, 13, "rgba(60,18,10,0.9)", COLORS.red);
-    drawText(tag, x + w / 2, top + h + 5, { align: "center", ...TEXT.highlight });
+    snugly(() => drawText(tag, x + w / 2, top + h + 5, { align: "center", ...TEXT.highlight }));
   }
 }

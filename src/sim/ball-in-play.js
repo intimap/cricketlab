@@ -105,7 +105,7 @@ export class BallInPlay {
     for (const f of setup.fielders) addFielder(f.player, "field", f.place.name, f.place.pos);
 
     // progress runs from 0 (striker's end) to 1 (bowler's end).
-    const runSpeed = (p) => 5.9 + 2 * p.bat.running;
+    const runSpeed = (p) => 5.4 + 2 * p.bat.running;
     this.runners = [
       { bat: setup.strikerIdx, progress: 0, target: null, from: 0, startAt: 0, speed: runSpeed(setup.striker) },
       { bat: setup.nonStrikerIdx, progress: 1, target: null, from: 1, startAt: 0, speed: runSpeed(setup.nonStriker) },

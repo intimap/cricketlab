@@ -207,7 +207,7 @@ bool surface(int paint, vec3 own, vec3 at, float climb, out vec3 lit, out vec3 s
   if (q.x < 1.83) paper = max(paper, line(q.y - 8.84, w, px.y));
   if (q.x < 1.32) paper = max(paper, line(q.y - 10.06, w, px.y));
   if (q.y > 8.84 && q.y < 11.28) paper = max(paper, line(q.x - 1.32, w, px.x));
-  if (!nets) paper = max(paper, max(0.55 * line(r - CIRCLE, 0.05, pr), line(r - 66.17, 0.17, pr)));
+  if (!nets) paper = max(paper, max(0.55 * line(length(vec2(q.x, max(q.y - 10.06, 0.0))) - CIRCLE, 0.05, pr), line(r - 66.17, 0.17, pr)));
   lit = mix(lit, inks[INK_paper], paper); shaded = mix(shaded, inks[INK_cool], paper);
   if (covered > 0.0 && q.x < 1.9 && q.y < 11.7) {
     // The covers: pale sheets side by side, their seams and hems in shadow.

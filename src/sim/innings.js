@@ -1,6 +1,7 @@
 import { clamp } from "../math.js";
 import { Ball } from "./conditions.js";
-import { presetPlacements } from "./field.js";
+import { presetPlacements, positionName } from "./field.js";
+import { withinLimit, deepLimit } from "./powerplay.js";
 import { isSpinner } from "./teams.js";
 import { EFFORT_STAMINA } from "./delivery.js";
 import { chartBall } from "./innings-charts.js";
@@ -236,7 +237,8 @@ export class Innings {
 
   setPreset(preset) {
     this.preset = preset;
-    this.placements = presetPlacements(preset);
+    // Limited overs: only so many outside the ring (sim/powerplay.js).
+    this.placements = withinLimit(presetPlacements(preset), deepLimit(this), positionName);
     this.customField = false;
   }
 
@@ -298,7 +300,8 @@ export class Innings {
       if (batter.seen.length > 6) batter.seen.shift();
     }
     this.updatePressure(rec);
-    if (extra === "nb") this.freeHit = true;
+    // A free hit is a limited-overs rule.
+    if (extra === "nb") this.freeHit = !this.test;
     else if (rec.legal) this.freeHit = false;
 
     let symbol = rec.total === 0 ? "." : String(rec.total);

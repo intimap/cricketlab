@@ -1,3 +1,4 @@
+import { powerplayLine } from "./captain-notes.js";
 import { keys } from "../engine/input.js";
 import { COLORS } from "../engine/screen.js";
 import { GROUNDS, DEFAULT_GROUND } from "../render/grounds.js";
@@ -66,9 +67,9 @@ function forecastReport(scene) {
   };
 }
 
-/** The score bar's lower line in a Test (sim/test-match.js testStatus), else null for the usual chase line. */
+/** The score bar's lower line: a Test's state (sim/test-match.js testStatus), the powerplay, or null for the usual. */
 export function statusLine(scene) {
-  return scene.match.clock ? testStatus(scene.match) : null;
+  return scene.match.clock ? testStatus(scene.match) : powerplayLine(scene.inn);
 }
 
 /** An over has ended: in a Test the interval it brings (lunch, tea, stumps) takes the end-of-over banner's place. */

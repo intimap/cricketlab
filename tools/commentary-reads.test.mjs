@@ -39,11 +39,11 @@ test("the end of a chase is called by what's needed off what's left", () => {
 });
 
 test("the powerplay is marked at its start and its end, by format", () => {
-  const inn = (overNo) => ({ bowler: {}, bat: [{}], striker: 0, overNo, oversLimit: 20 });
+  const inn = (overNo, oversLimit = 20) => ({ bowler: {}, bat: [{}], striker: 0, overNo, oversLimit });
   assert.deepEqual(topics(overStartSituations(inn(0), null, "t20")), ["powerplay:start"]);
   assert.deepEqual(topics(overStartSituations(inn(6), null, "t20")), ["powerplay:end"]);
-  assert.deepEqual(topics(overStartSituations(inn(6), null, "odi")), []);
-  assert.deepEqual(topics(overStartSituations(inn(10), null, "odi")), ["powerplay:end"]);
+  assert.deepEqual(topics(overStartSituations(inn(6, 50), null, "odi")), []);
+  assert.deepEqual(topics(overStartSituations(inn(10, 50), null, "odi")), ["powerplay:end"]);
 });
 
 test("the run-up read is of the balls already bowled: bouncers, the same variation, a length hammered", () => {

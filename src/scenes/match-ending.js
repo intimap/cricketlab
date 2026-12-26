@@ -2,6 +2,7 @@ import { sfx } from "../engine/audio.js";
 import { boardFor } from "../sim/leaderboard.js";
 import * as beats from "./booth-beats.js";
 import { followOnChoice, testBreakEnding } from "./match-test.js";
+import { keepMatch } from "./match-store.js";
 import { scorecardPages } from "./scorecard-pages.js";
 import { hint } from "../render/text-styles.js";
 
@@ -11,6 +12,7 @@ import { hint } from "../render/text-styles.js";
  */
 
 export function endInnings(scene) {
+  keepMatch(scene);
   scene.setPhase("inningsEnd");
   scene.cardPages = scorecardPages();
   scene.followOn = followOnChoice(scene);

@@ -1,3 +1,4 @@
+import { wordsBigger } from "../engine/lettering.js";
 import { drawAim, drawLandingMarks } from "./ground-marks.js";
 import { drawMatchBroadcast } from "../render/match-broadcast.js";
 import { WIDTH, HEIGHT, ctx, fillRect, underlaid } from "../engine/screen.js";
@@ -130,8 +131,9 @@ export function drawMatch(scene) {
   const effort = scene.cur?.intent.effort ?? scene.effort;
   // Batting, what's coming isn't given away: the delivery shows once he's played it (with the speed gun).
   const played = !!scene.cur && (scene.cur.contactDone || scene.cur.t > 1.2);
+  // (On a phone the names need the room, and the panels say it anyway.)
   const label =
-    scene.inn.bowler && (scene.human === "bowl" || played)
+    scene.inn.bowler && !wordsBigger() && (scene.human === "bowl" || played)
       ? `${deliveryName(scene.cur?.intent.type ?? scene.deliveryType, scene.inn.bowler.p.bowl)} ${scene.spinner ? SPIN_EFFORT_NAMES[effort] : effort.toUpperCase()}`
       : "";
   // The caller's call for the ball on the bottom line (or, between times, the plain text), typing itself out.

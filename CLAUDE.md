@@ -61,6 +61,12 @@ from me narrows the checks to exactly that.
   grounds); a browser play-test (`python3 -m http.server 8000` + Playwright screenshots) only when a sheet can't
   show it, or when I ask.
 
+## The round table
+Four agents in `.claude/agents/`, one temperament each: `table-spark` (enthusiast), `table-steel` (competitor), `table-flint`
+(perfectionist), `table-willow` (easygoing newcomer). When I ask for a round table: each looks at the question alone, then
+all four answer each other, then report what they agree on, where they split and who changed their mind. Check their biggest
+claims before passing them on. They only read; nothing gets built from it until I say.
+
 ## Git workflow
 - Work on a branch. Commit for play-testing as `WIP (for testing, not merged): <feature>`.
 - When I say "merge", merge to `main` with `--no-ff` and the message `Merge <feature in plain words>`.

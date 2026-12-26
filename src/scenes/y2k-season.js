@@ -1,4 +1,6 @@
-import { hint } from "../render/text-styles.js";
+import { HEIGHT, WIDTH } from "../engine/screen.js";
+import { tapZone } from "../engine/taps.js";
+import { BACK_KEYS, PICK_KEYS } from "../render/foot-keys.js";
 import { drawHeading, drawKeys } from "../render/y2k/y2k-parts.js";
 import {
   drawY2kButtons,
@@ -26,7 +28,9 @@ export function drawY2kSeason(scene) {
   if (page === "results") drawResults(s);
   else if (page === "stats") drawStats(s);
   else return drawHub(scene);
-  drawKeys(hint(["ENTER / ESC", "BACK"]));
+  drawKeys(BACK_KEYS);
+  // (Anywhere will do: there's nothing else to press.)
+  tapZone(0, 0, WIDTH, HEIGHT, { dir: 0 });
 }
 
 function drawHub({ season: s, buttons, sel }) {
@@ -47,7 +51,7 @@ function drawHub({ season: s, buttons, sel }) {
     buttons.map(([, label]) => label),
     sel,
   );
-  drawKeys(hint(["UP/DOWN", "CHOOSE"], ["ENTER", "PICK"], ["ESC", "MENU"]));
+  drawKeys(PICK_KEYS);
 }
 
 function drawResults(s) {

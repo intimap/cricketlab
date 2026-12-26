@@ -1,5 +1,6 @@
 import { WIDTH, COLORS, ctx, printed } from "../../engine/screen.js";
 import { drawText, textWidth } from "../../engine/text.js";
+import { tapRow } from "../../engine/taps.js";
 import { TEXT } from "../text-styles.js";
 import { drawBox, drawCells, drawMetal, drawSlab, drawStripe } from "./y2k-parts.js";
 
@@ -68,6 +69,7 @@ export function drawY2kButtons(labels, sel) {
   labels.forEach((label, i) => {
     const on = i === sel;
     drawSlab(372 - i * 3 + (on ? 6 : 0), TOP + 126 + i * 25, 246, 20, on);
+    tapRow(i, 366, TOP + 124 + i * 25, 254, 25);
     drawText(label, 495 - i * 3 + (on ? 6 : 0), TOP + 133 + i * 25, { align: "center", color: on ? COLORS.white : COLORS.cream });
   });
 }

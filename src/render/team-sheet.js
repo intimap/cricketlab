@@ -4,7 +4,8 @@ import { drawTeamFlag, FLAG_SIZE } from "./team-flag.js";
 import { styleName } from "../sim/teams.js";
 import { bladeLabel } from "../sim/bats.js";
 import { playerRating, teamRatings } from "../sim/ratings.js";
-import { TEXT } from "./text-styles.js";
+import { TEXT, touchScreen } from "./text-styles.js";
+import { tapZone } from "../engine/taps.js";
 
 /** A team sheet's size on the team-selection screen (scenes/menu-teams.js). */
 export const SHEET = { w: 316, h: 216 };
@@ -32,15 +33,30 @@ function roleOf(p) {
  * short handle: sim/bats.js) and job, and the side's BAT and BOWL ratings by the name. `active` is the side the arrows change, shown with its arrows and a bright edge.
  * `marks` ({ index: colour }) lights players' rows: practice's batter and bowler.
  */
-export function drawTeamSheet(team, x, y, { label, active, now, marks = {} }) {
+export function drawTeamSheet(team, x, y, { label, active, now, marks = {}, side = null }) {
   const { w, h } = SHEET;
   drawPanel(x, y, w, h, active ? "#12321f" : "#0d2318", active ? COLORS.gold : COLORS.gold2);
+  // A tap anywhere on it brings the next team, and on its left-hand arrow the one before.
+  if (side !== null) {
+    tapZone(x, y, w, h, { side, dir: 1 });
+    tapZone(x, y - 6, w / 2, 40, { side, dir: -1 });
+    if (touchScreen())
+      for (const way of [-1, 1])
+        fillPolygon(
+          [
+            { x: x + w / 2 + way * 74, y: y + 5 },
+            { x: x + w / 2 + way * 74, y: y + 17 },
+            { x: x + w / 2 + way * 84, y: y + 11 },
+          ],
+          COLORS.gold,
+        );
+  }
   drawText(label, x + w / 2, y + 7, { align: "center", color: active ? COLORS.gold : COLORS.dim });
   drawTeamFlag(team, x + 14, y + 20);
   drawText(team.name.toUpperCase(), x + 14 + FLAG_SIZE.w + 10, y + 24, { ...TEXT.bigValue });
   const r = teamRatings(team);
   drawText(`BAT ${r.bat}  BOWL ${r.bowl}`, x + w - 16, y + 28, { align: "right", ...TEXT.body });
-  if (active && Math.floor(now * 2) % 2 === 0) {
+  if (active && !touchScreen() && Math.floor(now * 2) % 2 === 0) {
     // Up and down change the team: a small arrow above and below, left of the flag.
     const ax = x + 7;
     fillPolygon(

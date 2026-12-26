@@ -1,4 +1,5 @@
 import { load, save } from "../engine/storage.js";
+import { setCaptain } from "./captain-notes.js";
 
 /**
  * The assist level, EASY, NORMAL or HARD: how much help the player gets. Set on the menu's where-and-when page
@@ -76,6 +77,7 @@ export function setAssist(scene, level) {
   save("assist", level);
   scene.assist = level;
   noteAssist(scene.match, level);
+  setCaptain(scene);
 }
 
 /** The match keeps the easiest level it has been played at. */

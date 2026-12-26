@@ -20,8 +20,10 @@ import { rhythmBeats, actionTimes } from "../render/bowler/bowler-action.js";
 import { suggestBall } from "./bowling-advice.js";
 import { ballRing } from "./ball-ring.js";
 import { assistOf } from "./assists.js";
+import { noteCaptain } from "./captain-notes.js";
 import { act } from "./player-actions.js";
 import { readWord } from "../sim/plans.js";
+import { keepMatch } from "./match-store.js";
 import { rainDue, openRain, stopForRain } from "./match-rain.js";
 import { updateLight } from "./match-light.js";
 import { rememberBall } from "./broadcast-commentary.js";
@@ -103,7 +105,7 @@ export function nextBall(scene) {
     // On EASY the keeper's ball is already chosen.
     if (assistOf(scene).advice === "selected") act(scene, { type: "takeAdvice", plan: scene.advice.intent });
   }
-  beats.onNextBall(scene);
+  beats.onNextBall(scene, noteCaptain(scene));
 }
 
 export function newBall(scene, intent, aiReleaseError) {
@@ -293,6 +295,7 @@ export function completeBall(scene) {
     scene.chirp = { text: pickChirp(scene.inn.bowlTeam.abbr), t0: scene.now + 0.3 };
     scene.inn.pressure = clamp(scene.inn.pressure + 0.06);
   }
+  keepMatch(scene);
   scene.setPhase("after");
 }
 
@@ -387,6 +390,7 @@ export function simulate(scene, overs) {
   }
   scene.commentary = scene.simLines.length ? "Simulated. " + scene.match.overCommentary.overSummary(inn) : "";
   scene.callLine = null;
+  keepMatch(scene);
   scene.setPhase("simSummary");
 }
 

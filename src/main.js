@@ -1,11 +1,12 @@
 import { WIDTH, HEIGHT, COLORS, initScreen, setPrinted, present, framePicture, toGameCoords, fillRect } from "./engine/screen.js";
 import { drawText } from "./engine/text.js";
-import { initInput, keys, endFrame } from "./engine/input.js";
+import { initInput, keys, endFrame, pressKey, releaseKey } from "./engine/input.js";
+import { clearTaps, tapped } from "./engine/taps.js";
 import { initTouch } from "./engine/touch.js";
 import { pollGamepads } from "./engine/gamepad.js";
 import { unlockAudio, toggleMute } from "./engine/audio.js";
 import { loadAssets, FONT_SETS } from "./assets.js";
-import { loadLettering, setLettering } from "./engine/lettering.js";
+import { loadLettering, setLettering, setSmallWords } from "./engine/lettering.js";
 import { setSkin } from "./engine/print.js";
 import { Y2K_SKIN } from "./engine/y2k-ui.js";
 import { drawWipe, watchCuts } from "./scenes/y2k-cuts.js";
@@ -21,11 +22,13 @@ import { LessonsPage } from "./scenes/lessons-page.js";
 import { ScoreboardScene } from "./scenes/scoreboard.js";
 import { warmScores } from "./engine/scores.js";
 import { SeasonScene } from "./scenes/season-scene.js";
+import { loadSeason } from "./scenes/season-store.js";
+import { unpack } from "./scenes/match-store.js";
 import { battingFirst } from "./sim/season.js";
 import { BUILD_STAMP } from "./version.js";
 import { initBugReport, bugReportOpen } from "./engine/bug-report.js";
 import { bugContext } from "./scenes/bug-context.js";
-import { initVoice } from "./scenes/voice-setting.js";
+import { initVoice, onPhone } from "./scenes/voice-setting.js";
 
 function loadImage(url) {
   return new Promise((resolve, reject) => {
@@ -80,12 +83,19 @@ class Game {
       setPrinted(posterWanted(), lettersFineness());
       setSkin(y2kWanted() ? Y2K_SKIN : null);
       setLettering(y2kWanted() ? "console" : "jost");
+      setSmallWords(this.scene.onTheField && onPhone() ? 1.2 : 1);
       pollGamepads(this.scene.padBinding);
       if (keys.pressed("KeyM")) toggleMute();
+      const tap = tapped();
+      if (tap?.key) {
+        pressKey(tap.key);
+        releaseKey(tap.key);
+      }
       this.scene.update(dt);
       touch(this.scene.touchMode, this.scene.touchEpoch, this.scene.touchCalls ?? [], this.scene.touchHint);
       watchCuts(this.scene, dt);
       tickSounds(this.scene, !(this.scene instanceof MatchScene) && !this.scene.quiet);
+      clearTaps();
       this.scene.draw();
       drawWipe();
       present();
@@ -97,6 +107,12 @@ class Game {
 
   startMatch(cfg) {
     this.scene = new MatchScene(this, cfg);
+  }
+
+  /** Carry on with a kept match (scenes/match-store.js), an ordinary one or a season's. */
+  continueMatch(kept) {
+    if (kept.cfg.format === "season") this.season = loadSeason();
+    this.scene = new MatchScene(this, kept.cfg, unpack(kept), kept.scene);
   }
 
   /** HOW TO PLAY (scenes/lessons-page.js), with `id`'s lesson picked, and a lesson itself. */
@@ -127,6 +143,7 @@ class Game {
       mode,
       overs: 20,
       fixture: fixture.id,
+      seasonSeed: season.seed,
     });
   }
 

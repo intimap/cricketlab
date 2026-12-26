@@ -36,10 +36,10 @@ export function readField(placements, style) {
       text: `${batPad > 1 ? "SHORT LEG AND SILLY POINT" : "A BAT-PAD CATCHER"} IN -- WAITING FOR THE BAT-PAD CATCH.`,
     };
   if (legSlip) return { key: "legSlip", text: "A LEG SLIP IN -- THE PLAN IS SOMETHING DOWN THE LEG SIDE." };
-  if (deepLeg >= 2 && !spin)
-    return { key: "hookTrap", text: "TWO OUT ON THE LEG SIDE -- THEY'RE EXPECTING THE PULL. SHORT BALL INCOMING." };
   if (deep.length >= 4)
     return { key: "spread", text: `${count(deep.length)} ON THE FENCE -- THEY'RE DEFENDING NOW, SAVING BOUNDARIES.` };
+  if (deepLeg >= 2 && !spin)
+    return { key: "hookTrap", text: "TWO OUT ON THE LEG SIDE -- THEY'RE EXPECTING THE PULL. SHORT BALL INCOMING." };
   if (!deep.length && !slips) return { key: "ring", text: "EVERYONE IN THE RING -- THEY'RE SAVING THE SINGLE." };
   if (fineUp) return { key: "fineUp", text: "FINE LEG IS UP -- CUTTING OFF THE SINGLE. HE'LL HAVE TO ROTATE THE OTHER WAY." };
   if (slips === 2) return { key: "slips2", text: `TWO SLIPS${gully ? " AND A GULLY" : ""} -- STILL LOOKING FOR THE EDGE.` };

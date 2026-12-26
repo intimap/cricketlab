@@ -4,7 +4,8 @@ import { bladeLabel } from "../../sim/bats.js";
 import { playerRating, teamRatings } from "../../sim/ratings.js";
 import { styleName } from "../../sim/teams.js";
 import { drawTeamFlag } from "../team-flag.js";
-import { TEXT } from "../text-styles.js";
+import { TEXT, touchScreen } from "../text-styles.js";
+import { tapZone } from "../../engine/taps.js";
 import { changed, comingIn, glide, opened } from "./y2k-motion.js";
 import { drawCells, drawBox, drawMetal, drawStripe } from "./y2k-parts.js";
 
@@ -30,14 +31,16 @@ const jobOf = (p) =>
   p.keeper ? "KEEPER" : p.bowl ? styleName(p.bowl).replace("LEFT-ARM", "LA").replace("LA MEDIUM", "LA MED") : "BATTER";
 
 /** `active`: the side the arrows change. `marks` ({ index: colour }) lights players' rows, as practice does. */
-export function drawY2kSheet(team, x, y, { label, active = false, now = 0, marks = {} }) {
+export function drawY2kSheet(team, x, y, { label, active = false, now = 0, marks = {}, side = null }) {
   const { w, h } = Y2K_SHEET;
   drawBox(x, y, w, h, label);
+  // A tap anywhere on it brings the next team, and on the first of its two arrows the one before.
+  if (side !== null) drawSideTaps(x, y, w, h, side, active);
   if (active) {
     ctx.strokeStyle = "#ff7a10";
     ctx.lineWidth = 1.5;
     ctx.strokeRect(x - 1.5, y - 1.5, w + 3, h + 3);
-    drawPicker(x + w - 14, y + 8, now);
+    if (!touchScreen()) drawPicker(x + w - 14, y + 8, now);
   }
   // A new team's players come in one after another.
   const t = Math.min(opened(`sheet ${label}`), changed(`team ${label}`, team.name).t);
@@ -78,6 +81,23 @@ export function drawY2kSheet(team, x, y, { label, active = false, now = 0, marks
     drawText(jobOf(p), x + w - 6, row, { align: "right", color: p.keeper ? COLORS.gold : COLORS.dim });
   };
   team.players.forEach((p, i) => comingIn(ctx, t, i, () => player(p, i), x < 320 ? -18 : 18));
+}
+
+function drawSideTaps(x, y, w, h, side, active) {
+  tapZone(x, y, w, h, { side, dir: 1 });
+  tapZone(x + w - 74, y - 6, 38, 52, { side, dir: -1 });
+  if (!touchScreen()) return;
+  for (const way of [-1, 1]) {
+    const at = x + w - (way < 0 ? 52 : 18);
+    fillPolygon(
+      [
+        { x: at - way * 5, y: y + 2 },
+        { x: at - way * 5, y: y + 14 },
+        { x: at + way * 6, y: y + 8 },
+      ],
+      active ? COLORS.gold : COLORS.white,
+    );
+  }
 }
 
 /** Up and down change the team. */

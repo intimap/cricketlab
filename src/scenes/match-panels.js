@@ -1,3 +1,4 @@
+import { snugly } from "../engine/lettering.js";
 import { walkOnWide } from "./walk-out.js";
 import { selectedWicketSide } from "./bowling-side.js";
 import { drawSetupPanel } from "../render/bowling-setup.js";
@@ -14,6 +15,7 @@ import { CREASE } from "../sim/geometry.js";
 import { movementParts, deliveryName } from "../sim/delivery.js";
 import { styleName } from "../sim/teams.js";
 import { PRESET_LABELS } from "../sim/field.js";
+import { ringLine } from "./captain-notes.js";
 import { closeFromBowlerEnd, projectWide } from "../render/camera.js";
 import { playerKit } from "../render/sprites.js";
 import { drawTimingMeter, drawFloat } from "../render/feedback.js";
@@ -63,7 +65,7 @@ export const SPEED_GUN_MAX_H = 42;
 
 export function drawPanels(scene) {
   const inn = scene.inn;
-  if (scene.phase === "setup") drawSetupPanel(scene, selectedWicketSide(scene));
+  if (scene.phase === "setup") snugly(() => drawSetupPanel(scene, selectedWicketSide(scene)));
 
   if (scene.phase === "ready" && scene.human === "bat") {
     if (declareAdvice(scene)) {
@@ -175,7 +177,7 @@ export function drawPanels(scene) {
   }
 
   if (scene.phase === "fieldEdit") {
-    drawPanel(4, 4, 250, 34, "#0d2318");
+    drawPanel(4, 4, 250, ringLine(inn) ? 46 : 34, "#0d2318");
     drawText(
       scene.human === "bowl" ? hint(["MOUSE", "DRAG A FIELDER", "DRAG"], ["F", "PRESET"]) : "THE OPPOSITION FIELD",
       10,
@@ -187,11 +189,13 @@ export function drawPanels(scene) {
     drawText(`FIELD: ${inn.customField ? "CUSTOM" : PRESET_LABELS[inn.preset]}  ${hint(["V/ENTER", "DONE", "OK"])}`, 10, 22, {
       ...TEXT.cta,
     });
+    const ring = ringLine(inn);
+    if (ring) drawText(ring, 10, 34, { ...TEXT.body });
   }
 
   const said = netsLineOf(scene);
   if (said) drawNetsLine(said);
-  if (SPEED_GUN_PHASES.has(scene.phase)) drawSpeedGun(scene);
+  if (SPEED_GUN_PHASES.has(scene.phase)) snugly(() => drawSpeedGun(scene));
   if (METER_PHASES.has(scene.phase)) drawBatterPanel(scene);
   if (scene.phase === "pause") scene.pauseMenu.draw(inn, scene.closeEnd, ASSIST_NAMES[scene.assist], scene);
 

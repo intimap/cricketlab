@@ -1,6 +1,7 @@
 import { drawChosen, WIDTH, HEIGHT, COLORS, drawPanel, printed } from "../engine/screen.js";
 import { drawText, wrapText } from "../engine/text.js";
 import { keys } from "../engine/input.js";
+import { tapped, tapRow } from "../engine/taps.js";
 import { sfx } from "../engine/audio.js";
 import { load, save } from "../engine/storage.js";
 import { PITCH_TYPES } from "../sim/conditions.js";
@@ -24,11 +25,13 @@ import { LAST_VERSION, BUILD_STAMP } from "../version.js";
 import { CLUB_IDS, CLUB_NAMES } from "../sim/season-clubs.js";
 import { createSeason } from "../sim/season.js";
 import { hasSeason, loadSeason } from "./season-store.js";
-import { TEXT, hint } from "../render/text-styles.js";
+import { TEXT } from "../render/text-styles.js";
 import { voiceLabel, toggleVoice, voiceBox, updateVoiceBox, onPhone } from "./voice-setting.js";
 import { menuMusic, toggleMenuMusic } from "./y2k-sounds.js";
 import { drawY2kPage } from "./y2k-pages.js";
 import { speechProgress } from "../engine/speech.js";
+import { ask, asking, drawAsk, updateAsk } from "./ask-box.js";
+import { dropMatch, keptMatch, waitingMatch } from "./match-store.js";
 import { drawWelcome, updateWelcome, welcoming } from "./welcome.js";
 import { drawVoiceBox } from "../render/voice-box.js";
 
@@ -79,7 +82,23 @@ export class Menu {
     // The game opens on the T20 everyone's high scores are set in, with NEXT picked.
     this.cfg.format = FIRST_MATCH.format;
     this.cfg.overs = FIRST_MATCH.overs;
-    this.sel = this.rows.findIndex(([key]) => key === "next");
+    this.arrive();
+  }
+
+  /** At the title page: on a match that's waiting to be carried on, or else on NEXT. */
+  arrive() {
+    this.page = "game";
+    const keys = this.rows.map(([key]) => key);
+    this.sel = Math.max(0, keys.indexOf(this.waiting.length ? this.waiting[0][0] : "next"));
+  }
+
+  /** The matches saved part-way through (scenes/match-store.js) as rows, the last one played first. */
+  get waiting() {
+    return ["match", "season"]
+      .map((slot) => [`continue ${slot}`, waitingMatch(slot)])
+      .filter(([, kept]) => kept)
+      .sort((a, b) => b[1].at - a[1].at)
+      .map(([key, { about }]) => [key, "", `CONTINUE ${key.endsWith("season") ? "SEASON " : ""}MATCH: ${about.score}  >`]);
   }
 
   get practice() {
@@ -120,18 +139,19 @@ export class Menu {
     }
     const learn = ["learn", "", "HOW TO PLAY  >"];
     const play = ["play", "PLAY", { nets: "PRACTICE", season: "A SEASON" }[cfg.format] ?? "A MATCH"];
-    if (this.practice) return [play, ["next", "", "NEXT  >"], learn];
+    if (this.practice) return [...this.waiting, play, ["next", "", "NEXT  >"], learn];
     // A season (scenes/season-scene.js): carry on with the saved one, or start another as a club.
     if (cfg.format === "season") {
       const saved = hasSeason();
       return [
+        ...this.waiting,
         play,
         ...(saved ? [["continueSeason", "", "CONTINUE SEASON  >"]] : []),
         ["club", "CLUB", CLUB_NAMES[cfg.club] ?? CLUB_NAMES[CLUB_IDS[0]]],
         ["newSeason", "", saved ? "NEW SEASON (REPLACES SAVED)  >" : "NEW SEASON  >"],
       ];
     }
-    const rows = [play, ["type", "MATCH", typeOf(cfg).name], ["next", "", "NEXT  >"]];
+    const rows = [...this.waiting, play, ["type", "MATCH", typeOf(cfg).name], ["next", "", "NEXT  >"]];
     if (boardFor(cfg)) rows.push(["scores", "", "HIGH SCORES  >"]);
     rows.push(learn);
     return rows;
@@ -141,6 +161,7 @@ export class Menu {
     this.t += dt;
     // A ground built from a map draws its scenery while you choose, so the match starts straight away.
     if (!posterWanted()) prepareVenue(groundFor(this.cfg), ballKindFor(this.cfg), 4, this.game.images);
+    if (asking()) return updateAsk();
     if (this.page === "teams") return this.practice ? updatePractice(this) : updateTeams(this);
     if (welcoming()) return updateWelcome(this.game);
     if (voiceBox()) return updateVoiceBox();
@@ -153,10 +174,12 @@ export class Menu {
       this.sel = (this.sel + 1) % rows.length;
       sfx.click();
     }
-    const dir = keys.pressed("ArrowRight") ? 1 : keys.pressed("ArrowLeft") ? -1 : 0;
+    const tap = tapped();
+    if (tap?.row < rows.length) this.sel = tap.row;
     const cfg = this.cfg;
     const key = rows[this.sel][0];
-    if (dir && !BUTTONS.has(key)) {
+    const dir = keys.pressed("ArrowRight") ? 1 : keys.pressed("ArrowLeft") ? -1 : (tap?.dir ?? 0);
+    if (dir && !isButton(key)) {
       sfx.click();
       if (key === "play")
         cfg.format = cycle(
@@ -193,21 +216,48 @@ export class Menu {
       if (key === "voice") toggleVoice();
       if (key === "music") toggleMenuMusic();
     }
-    const go = keys.pressed("Enter") || keys.pressed("Space");
+    const go = keys.pressed("Enter") || keys.pressed("Space") || tap?.dir === 0;
     if (keys.pressed("Escape") && this.page === "setup") return this.turn("teams");
     if (go && key === "voice") return void toggleVoice();
     if (go && key === "music") return toggleMenuMusic();
     if (!go) return;
     save("menu", cfg);
     sfx.click();
-    if (key === "learn") this.game.showLessons();
+    if (key.startsWith("continue ")) this.game.continueMatch(keptMatch(key.slice(9)));
+    else if (key === "learn") this.game.showLessons();
     else if (key === "scores") this.game.showScores({ ...cfg });
     else if (key === "next") this.turn("teams");
     else if (key === "continueSeason") this.game.showSeason(loadSeason());
-    else if (key === "newSeason") this.game.showSeason(createSeason(CLUB_IDS.includes(cfg.club) ? cfg.club : CLUB_IDS[0]));
+    else if (key === "newSeason") this.newSeason();
     else if (key === "club" || cfg.format === "season") return;
     else if (key === "back") this.turn("teams");
-    else if (key === "start" || keys.pressed("Enter")) this.game.startMatch({ ...cfg });
+    else if (key === "start" || keys.pressed("Enter")) this.start();
+  }
+
+  /** Start the match chosen, making sure first if that means losing the one that's saved. */
+  start() {
+    const go = () => this.game.startMatch({ ...this.cfg });
+    const kept = this.practice ? null : keptMatch("match");
+    if (!kept) return go();
+    ask("LOSE THE SAVED MATCH?", `ONLY ONE IS KEPT AT A TIME. ${wordsFor(kept)}`, [
+      ["CARRY ON WITH THE SAVED ONE", () => this.game.continueMatch(kept)],
+      ["START THIS NEW ONE", go],
+      ["BACK"],
+    ]);
+  }
+
+  newSeason() {
+    const { club } = this.cfg;
+    const go = () => {
+      dropMatch("season");
+      this.game.showSeason(createSeason(CLUB_IDS.includes(club) ? club : CLUB_IDS[0]));
+    };
+    if (!hasSeason()) return go();
+    ask("LOSE THE SAVED SEASON?", "A NEW SEASON TAKES THE PLACE OF THE ONE YOU'RE PLAYING.", [
+      ["CARRY ON WITH THE SAVED ONE", () => this.game.showSeason(loadSeason())],
+      ["START A NEW SEASON", go],
+      ["BACK"],
+    ]);
   }
 
   /** Go to another page, with `key`'s row picked. */
@@ -228,6 +278,7 @@ export class Menu {
       if (key === "music") return "DRUM AND BASS ON THESE PAGES. ITS VOLUME IS IN A MATCH'S AUDIO MIX.";
       return PITCH_TYPES[cfg.pitch].blurb;
     }
+    if (key?.startsWith("continue ")) return `${wordsFor(keptMatch(key.slice(9)))} IT GOES ON FROM THE NEXT BALL.`;
     return (matchTypeOf(cfg) ?? FORMATS[cfg.format]).blurb;
   }
 
@@ -241,8 +292,9 @@ export class Menu {
     if (y2kWanted()) {
       const { rows, blurb, version } = this;
       this.sel = Math.min(this.sel, Math.max(0, rows.length - 1));
-      drawY2kPage(this, { rows, what, blurb, version, isButton: (key) => BUTTONS.has(key) });
+      drawY2kPage(this, { rows, what, blurb, version, isButton });
       if (voiceBox()) drawVoiceBox(voiceBox(), speechProgress(), onPhone(), this.t);
+      if (asking()) drawAsk();
       if (welcoming()) drawWelcome();
       return;
     }
@@ -286,14 +338,25 @@ export class Menu {
       drawText(label, panel.x + 20, y, { ...TEXT.secondary });
       const color = selected ? COLORS.gold : COLORS.cream;
       const valueX = panel.x + 80;
-      if (!BUTTONS.has(key)) drawText(`< ${value} >`, valueX, y, { color, align: "left" });
-      else drawText(value, panel.x + panel.w / 2, y, { color, align: "center" });
+      const row = [panel.x + 8, y - 4, panel.w - 16, step];
+      if (!isButton(key)) {
+        const wide = drawText(`< ${value} >`, valueX, y, { color, align: "left" });
+        tapRow(i, ...row, valueX, valueX + wide);
+      } else {
+        drawText(value, panel.x + panel.w / 2, y, { color, align: "center" });
+        tapRow(i, ...row);
+      }
     });
     lines.forEach((line, i) => drawText(line, panel.x + panel.w / 2, blurbY + i * 10, { align: "center", ...TEXT.secondary }));
     if (voiceBox()) drawVoiceBox(voiceBox(), speechProgress(), onPhone(), this.t);
+    if (asking()) drawAsk();
     if (welcoming()) drawWelcome();
   }
 }
 
 /** Rows that are pressed rather than changed with left and right. */
 const BUTTONS = new Set(["next", "start", "back", "scores", "done", "learn", "continueSeason", "newSeason"]);
+const isButton = (key) => BUTTONS.has(key) || key.startsWith("continue ");
+
+/** What a saved match is, in a sentence. */
+const wordsFor = ({ about }) => `${about.type}: ${about.state.toUpperCase()}.`;

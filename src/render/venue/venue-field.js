@@ -1,4 +1,5 @@
 import { MID_PITCH } from "../../sim/geometry.js";
+import { RING } from "../../sim/powerplay.js";
 import { PITCH_HALF, POPPING, POPPING_HALF, RETURN_X, STUMP_HEIGHT, pitchColours, rgb } from "../ground-paint.js";
 import { noise } from "./venue-materials.js";
 import { FLAG, LAYER } from "./venue-raster.js";
@@ -15,7 +16,8 @@ import { shoreGround } from "./venue-bay.js";
  * Lines are held to at least about a pixel wide, from the ground each pixel covers (venue-raster.js).
  */
 
-export const CIRCLE = 30;
+/** The fielding circle: the ring the fielders are held to in limited overs, two half-circles joined by straights. */
+export const CIRCLE = RING;
 const SURROUND = 0.26;
 const PITCH_END = MID_PITCH + 1.3;
 const ROPE = [244, 240, 214];
@@ -71,7 +73,7 @@ function outfieldInto(out, map, colours, x, z, footX, footZ, px, py) {
     out[0] = c[0];
     out[1] = c[1];
     out[2] = c[2];
-  } else if (Math.abs(r - CIRCLE) < held(0.06, nx, nz, footX, footZ)) {
+  } else if (Math.abs(Math.hypot(x, Math.max(Math.abs(z) - MID_PITCH, 0)) - CIRCLE) < held(0.06, nx, nz, footX, footZ)) {
     for (let k = 0; k < 3; k++) out[k] += (CIRCLE_LINE[k] - out[k]) * 0.4;
   }
   return true;

@@ -2,7 +2,16 @@ import { scheduleCalls, callDuration, fitsBox } from "../render/booth.js";
 import { fitsHud, shownOf } from "../render/call-line.js";
 import { GROUNDS } from "../render/grounds.js";
 import { TRACKING_TIME } from "../render/match-broadcast.js";
-import { setupCall, deliveryCall, shotCall, outcomeCall, overIntroParts, fieldCall, PLAN_READS } from "../sim/booth-beats.js";
+import {
+  setupCall,
+  deliveryCall,
+  shotCall,
+  outcomeCall,
+  overIntroParts,
+  fieldCall,
+  fieldMovedCall,
+  PLAN_READS,
+} from "../sim/booth-beats.js";
 import { COLORS } from "../engine/screen.js";
 import { venueCall } from "../sim/booth-venue-lines.js";
 import { wrapUpCall } from "../sim/booth-wrap-lines.js";
@@ -176,8 +185,9 @@ export function onDeclareAdvice(scene) {
 /**
  * The next ball is being set up. At an innings' start the box sets the scene (the ground and the pitch); at
  * an over's, the caller says who's bowling and the box why he's on, the phase, the field or his plan.
+ * `moved`: the man the computer's captain has just moved for the player, if any.
  */
-export function onNextBall(scene) {
+export function onNextBall(scene, moved = null) {
   if (!live(scene)) return;
   const beats = state(scene);
   const inn = scene.inn;
@@ -212,6 +222,12 @@ export function onNextBall(scene) {
     const field = fieldCall(inn, beats.fieldSaid);
     if (field && fitsBox(`A CHANGE IN THE FIELD. ${field}`))
       calls.push({ who: (lead(scene) + 2) % 3, text: `A CHANGE IN THE FIELD. ${field}`, priority: 30 });
+  }
+  if (moved) {
+    const who = (lead(scene) + 2) % 3;
+    const text = fieldMovedCall(who, moved, pick);
+    // It matters to the batter: kept through the run-up, whatever else is being said.
+    if (fitsBox(text)) calls.push({ who, text, keep: true, priority: 70 });
   }
   beats.field = sig;
   queue(scene, calls);

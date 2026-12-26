@@ -13,10 +13,21 @@ export function load(key, fallback) {
   }
 }
 
+/** Whether it was kept. */
 export function save(key, value) {
   try {
     localStorage.setItem(PREFIX + key, JSON.stringify(value));
+    return true;
   } catch {
     // Not remembered this time; nothing else to do.
+    return false;
+  }
+}
+
+export function forget(key) {
+  try {
+    localStorage.removeItem(PREFIX + key);
+  } catch {
+    // Nothing was kept, then.
   }
 }

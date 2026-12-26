@@ -1,5 +1,6 @@
 import { WIDTH, COLORS, ctx } from "../../engine/screen.js";
 import { drawText, textWidth, wrapText } from "../../engine/text.js";
+import { tapRow } from "../../engine/taps.js";
 import { TEXT } from "../text-styles.js";
 import { comingIn, glide, opened } from "./y2k-motion.js";
 import { drawBox, drawCells, drawSlab } from "./y2k-parts.js";
@@ -12,10 +13,12 @@ function drawValue(value, x, y, on, now, align = "left") {
   const w = textWidth(value);
   const left = align === "center" ? x - w / 2 : x;
   drawText(value, left, y, { color });
-  if (!on) return;
+  const ends = [left - 6, left + w + 6];
+  if (!on) return ends;
   const nudge = 1.5 + 1.5 * Math.sin(now * 7);
   drawText("<", left - 9 - nudge, y, { color });
   drawText(">", left + w + 4 + nudge, y, { color });
+  return ends;
 }
 
 /** The title page's: rows [key, label, value], `isButton(key)` for those that are only pressed. */
@@ -28,10 +31,13 @@ export function drawTitleRows(rows, sel, isButton, blurb, now) {
     // The one picked slides out from the rest.
     const [left, y] = [x + glide(`title ${i}`, on ? 10 : 0, { rate: 18 }) - i * 3 + rows.length * 3, top + i * step];
     drawSlab(left, y, w, h, on);
-    if (isButton(key))
+    if (isButton(key)) {
+      tapRow(i, left, y - 2, w, step);
       return void drawText(value, left + w / 2, y + 6, { align: "center", color: on ? COLORS.white : COLORS.cream });
+    }
     drawText(label, left + 16, y + 6, { color: on ? COLORS.white : COLORS.dim });
-    drawValue(value, left + w / 2 + 28, y + 6, on, now, "center");
+    const ends = drawValue(value, left + w / 2 + 28, y + 6, on, now, "center");
+    tapRow(i, left, y - 2, w, step, ...ends);
   };
   rows.forEach((one, i) => comingIn(ctx, t, i * 2, () => row(one, i), -60));
   wrapText(blurb, 62).forEach((line, i) => drawText(line, 26, 310 + i * 10, { ...TEXT.body, outline: COLORS.shade }));
@@ -51,7 +57,7 @@ export function drawSettingRows(rows, sel, isButton, { x, y, w, now, name }) {
     const on = i === sel;
     const ry = y + 19 + i * step;
     drawText(label, x + 16, ry + 4, { color: on ? COLORS.white : COLORS.dim });
-    drawValue(value, x + 110, ry + 4, on, now);
+    tapRow(i, x, ry - 1, w, step, ...drawValue(value, x + 110, ry + 4, on, now));
     if (LEVELS[value])
       drawCells(x + w - 76, ry + 4, 56, 7, glide(`level ${name} ${i}`, LEVELS[value] / 3), {
         cells: 3,
@@ -65,6 +71,7 @@ export function drawSettingRows(rows, sel, isButton, { x, y, w, now, name }) {
   buttons.forEach(([, , value], i) => {
     const on = settings.length + i === sel;
     drawSlab(x + i * each, foot, each - 4, 20, on);
+    tapRow(settings.length + i, x + i * each, foot - 2, each - 4, 26);
     drawText(value, x + i * each + each / 2 - 2, foot + 7, { align: "center", color: on ? COLORS.white : COLORS.cream });
   });
 }

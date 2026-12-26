@@ -22,8 +22,9 @@ export function trackBall(narrative, rec, inn) {
   if (!inn || !rec) return narrative;
   if (narrative.innings !== inn) {
     Object.assign(narrative, createNarrative(), { innings: inn });
-    summaries.set(inn, new Map());
   }
+  // (A match carried on from a save starts its summaries afresh.)
+  if (!summaries.has(inn)) summaries.set(inn, new Map());
   if (narrative.seen.has(rec)) return narrative;
   narrative.seen.add(rec);
   if (!narrative.over || narrative.over.number !== rec.over) {

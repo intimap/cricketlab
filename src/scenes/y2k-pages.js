@@ -1,7 +1,8 @@
 import { drawText } from "../engine/text.js";
 import { WIDTH, COLORS } from "../engine/screen.js";
 import { drawDisplayText } from "../render/display-font.js";
-import { hint, TEXT } from "../render/text-styles.js";
+import { TEXT } from "../render/text-styles.js";
+import { ROW_KEYS, SIDE_KEYS } from "../render/foot-keys.js";
 import { groundFor } from "../render/grounds.js";
 import { drawBlurb, drawSettingRows, drawTitleRows, drawVersion } from "../render/y2k/y2k-menu.js";
 import { drawCorners, drawHeading, drawKeys, drawMetal } from "../render/y2k/y2k-parts.js";
@@ -35,7 +36,7 @@ export function drawY2kPage(menu, about) {
   drawMetal(groundFor(menu.cfg).name, place.x + 14, place.y + place.h - 14, 12);
   drawBlurb(blurb, place.x, TOP + 181, place.w);
   drawSettingRows(rows, menu.sel, isButton, { x: 14, y: TOP, w: 292, now: menu.t, name: "SETTINGS" });
-  drawKeys(hint(["UP/DOWN", "CHOOSE"], ["LEFT/RIGHT", "CHANGE"], ["ENTER", "START"], ["ESC", "BACK"]));
+  drawKeys(ROW_KEYS("START"));
 }
 
 /** Practice: the squad with the batter and bowler lit, and what to practise. */
@@ -47,7 +48,7 @@ function drawNets(menu) {
   const [x, w] = [250, 376];
   drawSettingRows(rows, menu.prow ?? 0, () => false, { x, y: TOP, w, now: menu.t, name: "PRACTICE" });
   drawBlurb(practiceNote(menu.cfg), x, TOP + 32 + rows.length * 17, w);
-  drawKeys(hint(["UP/DOWN", "CHOOSE"], ["LEFT/RIGHT", "CHANGE"], ["ENTER", "NEXT"], ["ESC", "BACK"]));
+  drawKeys(ROW_KEYS("NEXT"));
 }
 
 /** Who's playing: a sheet either side, and each side's best player between them. */
@@ -62,8 +63,9 @@ function drawSides(menu, what) {
       label: i ? "THE COMPUTER" : "YOU",
       active: menu.side === i,
       now: menu.t,
+      side: i,
     }),
   );
   drawText(COLUMNS, WIDTH / 2, 324, { align: "center", ...TEXT.body, outline: COLORS.shade });
-  drawKeys(hint(["LEFT/RIGHT", "SIDE"], ["UP/DOWN", "TEAM"], ["ENTER", "NEXT"], ["ESC", "BACK"]));
+  drawKeys(SIDE_KEYS);
 }

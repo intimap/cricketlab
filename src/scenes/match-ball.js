@@ -22,6 +22,7 @@ import { ballRing } from "./ball-ring.js";
 import { assistOf } from "./assists.js";
 import { act } from "./player-actions.js";
 import { readWord } from "../sim/plans.js";
+import { keepMatch } from "./match-store.js";
 import { rainDue, openRain, stopForRain } from "./match-rain.js";
 import { updateLight } from "./match-light.js";
 import { rememberBall } from "./broadcast-commentary.js";
@@ -293,6 +294,7 @@ export function completeBall(scene) {
     scene.chirp = { text: pickChirp(scene.inn.bowlTeam.abbr), t0: scene.now + 0.3 };
     scene.inn.pressure = clamp(scene.inn.pressure + 0.06);
   }
+  keepMatch(scene);
   scene.setPhase("after");
 }
 
@@ -387,6 +389,7 @@ export function simulate(scene, overs) {
   }
   scene.commentary = scene.simLines.length ? "Simulated. " + scene.match.overCommentary.overSummary(inn) : "";
   scene.callLine = null;
+  keepMatch(scene);
   scene.setPhase("simSummary");
 }
 

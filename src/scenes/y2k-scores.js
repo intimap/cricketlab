@@ -33,7 +33,7 @@ export function drawY2kScores(scene, { title, shown, mine, note, help }) {
     });
   }
   drawText(note, WIDTH / 2, 325, { align: "center", ...TEXT.secondary });
-  drawKeys(hint(["ENTER", "MENU"]));
+  drawKeys([["ENTER", "MENU"]]);
 }
 
 /** After a match: how it went, and a box a letter for the name. */

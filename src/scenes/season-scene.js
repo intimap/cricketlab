@@ -1,6 +1,7 @@
 import { drawChosen, WIDTH, HEIGHT, COLORS, fillRect, drawPanel, printed } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { keys } from "../engine/input.js";
+import { tapped, tapRow, tapZone } from "../engine/taps.js";
 import { sfx } from "../engine/audio.js";
 import { MENU_PAD } from "../engine/gamepad.js";
 import { drawDisplayText } from "../render/display-font.js";
@@ -13,6 +14,7 @@ import {
   playerFixture,
   battingFirst,
   simFixture,
+  simOut,
   simRest,
   recordResult,
   currentFixtures,
@@ -21,8 +23,10 @@ import {
 } from "../sim/season.js";
 import { y2kWanted } from "./look-setting.js";
 import { drawY2kSeason } from "./y2k-season.js";
+import { dropMatch, keptFixture, unpack } from "./match-store.js";
 import { saveSeason } from "./season-store.js";
-import { TEXT, hint } from "../render/text-styles.js";
+import { TEXT } from "../render/text-styles.js";
+import { BACK_KEYS, drawFootKeys, PICK_KEYS } from "../render/foot-keys.js";
 import { drawPanelTitle } from "../render/panel-title.js";
 
 /**
@@ -45,13 +49,12 @@ export class SeasonScene {
   constructor(game, season) {
     this.game = game;
     this.season = season;
-    // A match quit part-way through counts as simulated.
-    const mine = playerFixture(season);
-    if (season.inProgress && mine?.id === season.inProgress) {
-      recordResult(season, simFixture(season, mine));
-      season.inProgress = null;
-    }
     this.settle();
+  }
+
+  /** The player's next match, if it's part-way through (scenes/match-store.js). */
+  get kept() {
+    return keptFixture(this.season, playerFixture(this.season));
   }
 
   /** Out of it (not in this round's finals): the rest is played out until it's the player's turn again or it's over. */
@@ -70,9 +73,10 @@ export class SeasonScene {
         ["stats", "SEASON STATS"],
         ["menu", "MENU"],
       ];
+    const { kept } = this;
     return [
-      ["play", "PLAY MATCH"],
-      ["sim", "SIM MATCH"],
+      ["play", kept ? `CONTINUE: ${kept.about.score}` : "PLAY MATCH"],
+      ["sim", kept ? "SIMULATE THE REST" : "SIM MATCH"],
       ["results", "LAST RESULTS"],
       ["stats", "SEASON STATS"],
       ["menu", "MENU"],
@@ -81,8 +85,9 @@ export class SeasonScene {
 
   update(dt) {
     this.t += dt;
+    const tap = tapped();
     if (this.page !== "hub") {
-      if (keys.pressed("Escape") || keys.pressed("Enter") || keys.pressed("Space") || keys.pressed("Backspace")) {
+      if (tap || keys.pressed("Escape") || keys.pressed("Enter") || keys.pressed("Space") || keys.pressed("Backspace")) {
         this.page = "hub";
         sfx.click();
       }
@@ -93,22 +98,23 @@ export class SeasonScene {
     if (keys.pressed("ArrowDown")) this.sel = (this.sel + 1) % buttons.length;
     this.sel = Math.min(this.sel, buttons.length - 1);
     if (keys.pressed("Escape")) return this.game.toMenu();
-    if (!keys.pressed("Enter") && !keys.pressed("Space")) return;
+    if (tap?.row < buttons.length) this.sel = tap.row;
+    if (!keys.pressed("Enter") && !keys.pressed("Space") && tap?.dir !== 0) return;
     sfx.click();
     const key = buttons[this.sel][0];
     if (key === "menu") return this.game.toMenu();
     if (key === "results" || key === "stats") return (this.page = key);
     const fixture = playerFixture(this.season);
     if (!fixture) return;
+    const { kept } = this;
     if (key === "sim") {
       simRest(this.season);
-      recordResult(this.season, simFixture(this.season, fixture));
+      recordResult(this.season, kept ? simOut(unpack(kept), fixture) : simFixture(this.season, fixture));
+      dropMatch("season");
       this.settle();
       return;
     }
-    // Play it: saved as under way, so quitting part-way counts as simulated.
-    this.season.inProgress = fixture.id;
-    saveSeason(this.season);
+    if (kept) return this.game.continueMatch(kept);
     this.game.startSeasonMatch(this.season, fixture);
   }
 
@@ -179,9 +185,10 @@ export class SeasonScene {
       const by = top + i * 18;
       const selected = i === this.sel;
       if (selected) drawChosen(x + 20, by - 4, 240, 15);
+      tapRow(i, x + 20, by - 5, 240, 18);
       drawText(label, x + 140, by, { align: "center", color: selected ? COLORS.gold : COLORS.cream });
     });
-    drawText(hint(["ARROWS", "CHOOSE"], ["ENTER", "PICK"], ["ESC", "MENU"]), WIDTH / 2, 262, { align: "center", ...TEXT.hint });
+    drawFootKeys(PICK_KEYS, WIDTH / 2, 262, TEXT.hint);
   }
 
   /** The last round played: each match, its scores and its best players. */
@@ -235,6 +242,8 @@ export class SeasonScene {
   }
 
   drawBack() {
-    drawText(hint(["ENTER / ESC", "BACK"]), WIDTH / 2, 270, { align: "center", ...TEXT.hint });
+    drawFootKeys(BACK_KEYS, WIDTH / 2, 270, TEXT.hint);
+    // (Anywhere will do: there's nothing else to press.)
+    tapZone(0, 0, WIDTH, HEIGHT, { dir: 0 });
   }
 }

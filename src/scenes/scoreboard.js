@@ -12,6 +12,7 @@ import { y2kWanted } from "./look-setting.js";
 import { drawY2kScores } from "./y2k-scores.js";
 import { NAME_MAX, NAME_CHARS, cleanName, boardFor, sortEntries, validEntry } from "../sim/leaderboard.js";
 import { matchTypeOf } from "../sim/formats.js";
+import { drawFootKeys } from "../render/foot-keys.js";
 import { TEXT, hint } from "../render/text-styles.js";
 
 /** A gamepad while typing a name: A to finish, B to take a letter back. */
@@ -278,6 +279,6 @@ export class ScoreboardScene {
     });
 
     drawText(this.note, WIDTH / 2, 300, { align: "center", ...TEXT.secondary });
-    drawText(hint(["ENTER", "MENU"]), WIDTH / 2, 334, { align: "center", ...TEXT.cta });
+    drawFootKeys([["ENTER", "MENU"]], WIDTH / 2, 334, TEXT.cta);
   }
 }

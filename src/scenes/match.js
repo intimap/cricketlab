@@ -34,6 +34,7 @@ import * as test from "./match-test.js";
 import { updateLight, ballKindFor } from "./match-light.js";
 import { assistSetting, noteAssist } from "./assists.js";
 import { changePractice, practiceLine } from "./practice-session.js";
+import { dropMatchOf, keepMatch, restoreScene } from "./match-store.js";
 import { finishSeasonMatch } from "./season-match.js";
 import { inLane } from "./nets-flow.js";
 
@@ -91,8 +92,11 @@ export class MatchScene {
   pausedFrom = "ready";
   pauseMenu = new PauseMenu();
 
-  /** cfg: the menu choice (see createMatch); `match`: carry on an existing match into its next innings. */
-  constructor(game, cfg, match = null) {
+  /**
+   * cfg: the menu choice (see createMatch); `match`: carry on an existing match into its next innings, or (with
+   * `kept`, what the scene knew) from where it was saved (scenes/match-store.js).
+   */
+  constructor(game, cfg, match = null, kept = null) {
     this.game = game;
     this.cfg = cfg;
     // The seed of the match's dice, kept so a bug report can start the same match again (cfg.seed replays one).
@@ -128,7 +132,11 @@ export class MatchScene {
       ? practiceLine(this)
       : inn.target !== null
         ? `${inn.batTeam.name} need ${inn.runsNeeded} to win off ${inn.ballsLeft} balls.`
-        : `${inn.batTeam.name} to bat on a ${pitch.name.toLowerCase()}. ${pitch.blurb}`;
+        : inn.legal
+          ? `${inn.batTeam.name} ${inn.runs}/${inn.wkts} after ${Math.floor(inn.legal / 6)}.${inn.legal % 6} overs.`
+          : `${inn.batTeam.name} to bat on a ${pitch.name.toLowerCase()}. ${pitch.blurb}`;
+    if (kept) restoreScene(this, kept);
+    else keepMatch(this);
     // The weather report first, then the first ball (or the choice of bowler).
     this.nextBall();
   }
@@ -164,6 +172,11 @@ export class MatchScene {
 
   /** Timing meter, floating words, hit-stop and eased bars (match-feedback.js). */
   juice = createFeedback();
+
+  /** The ball's in play, or about to be: no full page of words up (a phone then sets its small ones bigger: main.js). */
+  get onTheField() {
+    return !["pause", "inningsEnd", "chooseBowler", "simSummary", "forecast", "rain"].includes(this.phase);
+  }
 
   /** Counts up each ball, so on-screen toggles (POWER) switch off for the next one. */
   touchEpoch = 0;
@@ -240,6 +253,7 @@ export class MatchScene {
 
   /** The innings is over and acknowledged: the next innings, the high scores, or the menu. `enforce`: the follow-on call. */
   leaveInnings(enforce) {
+    if (!this.match.hasNextInnings) dropMatchOf(this.cfg);
     if (this.cfg.format === "season" && !this.match.hasNextInnings) return finishSeasonMatch(this);
     if (this.match.hasNextInnings) {
       this.match.nextInnings(enforce);
@@ -251,8 +265,10 @@ export class MatchScene {
     }
   }
 
-  /** Out of the match, from the pause menu. */
+  /** Out of the match, from the pause menu: it's saved as of the last ball, or as the field's now set for the next. */
   quit() {
+    if (this.pausedFrom === "setup") keepMatch(this);
+    if (!this.nets) this.game.menu.arrive();
     this.game.toMenu();
   }
 

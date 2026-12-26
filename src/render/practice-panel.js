@@ -1,5 +1,6 @@
 import { drawChosen, COLORS, fillRect, drawPanel } from "../engine/screen.js";
 import { drawText, textWidth } from "../engine/text.js";
+import { tapRow } from "../engine/taps.js";
 import { TEXT } from "./text-styles.js";
 import { drawPanelTitle } from "./panel-title.js";
 
@@ -25,7 +26,9 @@ export function drawPracticePanel(x, y, w, h, { title, rows, sel, now, step = PR
     const selected = sel === i;
     if (selected) drawChosen(x + 6, ry - 4, w - 12, step - 1);
     const color = selected ? COLORS.gold : COLORS.cream;
+    const row = [i, x + 6, ry - 4, w - 12, step];
     if (!label) {
+      tapRow(...row);
       drawText(value, x + w / 2, ry, { align: "center", color });
       return;
     }
@@ -33,6 +36,7 @@ export function drawPracticePanel(x, y, w, h, { title, rows, sel, now, step = PR
     // Shown between arrows when chosen (blinking), as the menu's rows are.
     const arrows = selected && Math.floor(now * 2) % 2 === 0;
     drawText(arrows ? `< ${value} >` : `  ${value}`, x + VALUE_X, ry, { color });
+    tapRow(...row, x + VALUE_X, x + VALUE_X + textWidth(`< ${value} >`));
   });
 }
 

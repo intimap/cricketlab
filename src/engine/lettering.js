@@ -52,9 +52,20 @@ export const setLettering = (name) => (set = ready.has(name) ? SETS[name] : SETS
 const faceOf = (weight) => (weight >= HEAVY ? set.big : set.words);
 /** (Jost has the odd sign the others lack.) */
 const fontOf = (size, weight) => `${weight} ${size}px "${faceOf(weight).family}", Jost`;
+/** Small words are set this much bigger: a phone's screen during play (main.js). */
+let smallWords = 1;
+export const setSmallWords = (times) => (smallWords = times);
+export const wordsBigger = () => smallWords > 1;
+/** Draw something with no room for them bigger. */
+export function snugly(draw) {
+  const was = smallWords;
+  smallWords = 1;
+  draw();
+  smallWords = was;
+}
 export function typeFor(scale) {
   const weight = WEIGHTS[Math.min(3, Math.round(scale))];
-  return { size: (ROWS / faceOf(weight).caps) * scale, weight };
+  return { size: (ROWS / faceOf(weight).caps) * scale * (scale <= 1 ? smallWords : 1), weight };
 }
 /** The type size whose capitals are `caps` px tall, in the big face. */
 export const sizeForCaps = (caps) => caps / set.big.caps;

@@ -1,3 +1,4 @@
+import { snugly } from "../engine/lettering.js";
 import { walkOnWide } from "./walk-out.js";
 import { selectedWicketSide } from "./bowling-side.js";
 import { drawSetupPanel } from "../render/bowling-setup.js";
@@ -63,7 +64,7 @@ export const SPEED_GUN_MAX_H = 42;
 
 export function drawPanels(scene) {
   const inn = scene.inn;
-  if (scene.phase === "setup") drawSetupPanel(scene, selectedWicketSide(scene));
+  if (scene.phase === "setup") snugly(() => drawSetupPanel(scene, selectedWicketSide(scene)));
 
   if (scene.phase === "ready" && scene.human === "bat") {
     if (declareAdvice(scene)) {
@@ -191,7 +192,7 @@ export function drawPanels(scene) {
 
   const said = netsLineOf(scene);
   if (said) drawNetsLine(said);
-  if (SPEED_GUN_PHASES.has(scene.phase)) drawSpeedGun(scene);
+  if (SPEED_GUN_PHASES.has(scene.phase)) snugly(() => drawSpeedGun(scene));
   if (METER_PHASES.has(scene.phase)) drawBatterPanel(scene);
   if (scene.phase === "pause") scene.pauseMenu.draw(inn, scene.closeEnd, ASSIST_NAMES[scene.assist], scene);
 

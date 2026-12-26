@@ -10,7 +10,7 @@ import { CLUBS, CLUB_IDS } from "./season-clubs.js";
  *
  * season: { version, seed, club, rounds: [[fixture...]...], finals: [[fixture...]...] (semis, then final),
  *           results: { fixtureId: result }, round (the round now being played; rounds.length + i in the finals),
- *           inProgress (the player's fixture id while it's being played), stats, champion }
+ *           stats, champion }
  * fixture: { id, home, away, round }. result: see resultOf.
  */
 
@@ -52,7 +52,6 @@ export function createSeason(club, seed = Math.floor(Math.random() * 2 ** 31)) {
     finals: [],
     results: {},
     round: 0,
-    inProgress: null,
     stats: { bat: {}, bowl: {} },
     champion: null,
   };
@@ -92,6 +91,16 @@ export function resultOf(match, fixture) {
 /** A team in a match back to its club id (the match holds the built squads). */
 const clubOf = (fixture, team) => (team.abbr === CLUBS[fixture.home]().abbr ? fixture.home : fixture.away);
 
+/** A match part-way through, played out by the computer from where it is. */
+export function simOut(match, fixture) {
+  for (let i = 0; i < 3000; i++) {
+    if (!match.inn.isOver) match.simBall();
+    else if (match.hasNextInnings) match.nextInnings();
+    else break;
+  }
+  return resultOf(match, fixture);
+}
+
 /** Play a fixture out on the computer, start to finish. */
 export function simFixture(season, fixture) {
   const first = battingFirst(season, fixture);
@@ -99,14 +108,7 @@ export function simFixture(season, fixture) {
   const match = new Match(CLUBS[first](), CLUBS[second](), "green", OVERS, new Rng(fixtureSeed(season, fixture.id)), "bat", {
     innings: 2,
   });
-  for (let i = 0; i < 2000 && !match.result; i++) {
-    if (match.inn.isOver) {
-      if (!match.hasNextInnings) break;
-      match.nextInnings();
-    }
-    match.simBall();
-  }
-  return resultOf(match, fixture);
+  return simOut(match, fixture);
 }
 
 /** The fixtures of the round now being played (regular season or finals), or [] once it's over. */
@@ -142,7 +144,6 @@ export function recordResult(season, result) {
       s.balls += p.balls;
     }
   }
-  if (season.inProgress === result.id) season.inProgress = null;
   advance(season);
   return season;
 }

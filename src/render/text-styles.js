@@ -28,7 +28,10 @@ export const TEXT = {
 };
 
 /** Whether this is a touch screen: hints then name the on-screen buttons (engine/touch.js) instead of keys. */
-const touch = () => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+export const touchScreen = () => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+
+/** What opens the pause menu. */
+export const menuKey = () => (touchScreen() ? "MENU" : "ESC");
 
 // The on-screen button for each key (engine/touch.js ACTIONS); a key that has none is left out of a touch hint.
 const BUTTONS = {
@@ -62,7 +65,7 @@ function touchKey(key) {
  * out; a pair may give its touch wording third instead (null hides it there).
  */
 export function hint(...pairs) {
-  const onTouch = touch();
+  const onTouch = touchScreen();
   return pairs
     .map(([key, action, touchWords]) => {
       if (!onTouch) return `${key} = ${action}`;

@@ -2,6 +2,7 @@ import { WIDTH, HEIGHT, COLORS, ctx, drawPanel } from "../../engine/screen.js";
 import { drawText } from "../../engine/text.js";
 import { HEAVY, lineWidth, sizeForCaps } from "../../engine/lettering.js";
 import { TEXT } from "../text-styles.js";
+import { drawFootKeys } from "../foot-keys.js";
 import { drawChrome } from "./chrome-text.js";
 import { opened, settle } from "./y2k-motion.js";
 
@@ -96,8 +97,8 @@ export function drawHeading(title, about = "") {
   ctx.restore();
 }
 
-/** The keys, along the strip at the foot of the page. */
-export const drawKeys = (words) => drawText(words, WIDTH / 2, HEIGHT - 14, { align: "center", ...TEXT.body });
+/** The keys (render/foot-keys.js), along the strip at the foot of the page. */
+export const drawKeys = (pairs) => drawFootKeys(pairs, WIDTH / 2, HEIGHT - 14, TEXT.body);
 
 /** A meter in leaning cells, `value` (0..1) of them lit. */
 export function drawCells(x, y, w, h, value, { cells = 12, color = "#5fe0ff" } = {}) {

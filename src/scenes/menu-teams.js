@@ -1,12 +1,14 @@
 import { WIDTH, COLORS } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { keys } from "../engine/input.js";
+import { tapped } from "../engine/taps.js";
 import { sfx } from "../engine/audio.js";
 import { sideFor } from "../sim/formats.js";
 import { TEAMS, TEAM_IDS } from "../sim/team-list.js";
 import { drawTeamSheet, SHEET } from "../render/team-sheet.js";
 import { HOME_GROUNDS } from "../render/home-grounds.js";
-import { TEXT, hint } from "../render/text-styles.js";
+import { TEXT } from "../render/text-styles.js";
+import { drawFootKeys, SIDE_KEYS } from "../render/foot-keys.js";
 
 /**
  * The menu's team-selection page: your side on the left and the computer's on the right, each with its
@@ -34,12 +36,16 @@ export function updateTeams(menu) {
   // Practice may have made your squad the computer's side: it takes the next one.
   if (cfg.opponent === cfg.team) cfg.opponent = TEAM_IDS[(TEAM_IDS.indexOf(cfg.team) + 1) % TEAM_IDS.length];
   // Left and right pick a side (yours on the left), as the panels sit; up and down change its team.
-  const side = keys.pressed("Tab") ? 1 - menu.side : keys.pressed("ArrowLeft") ? 0 : keys.pressed("ArrowRight") ? 1 : menu.side;
+  // (A tap on a side does both at once.)
+  const tap = tapped();
+  const side =
+    tap?.side ??
+    (keys.pressed("Tab") ? 1 - menu.side : keys.pressed("ArrowLeft") ? 0 : keys.pressed("ArrowRight") ? 1 : menu.side);
   if (side !== menu.side) {
     menu.side = side;
     sfx.click();
   }
-  const dir = keys.pressed("ArrowDown") ? 1 : keys.pressed("ArrowUp") ? -1 : 0;
+  const dir = keys.pressed("ArrowDown") ? 1 : keys.pressed("ArrowUp") ? -1 : (tap?.dir ?? 0);
   if (dir) {
     const key = SIDES[menu.side];
     const other = cfg[SIDES[1 - menu.side]];
@@ -75,12 +81,10 @@ export function drawTeams(menu) {
       label: labels[i],
       active: menu.side === i,
       now: menu.t,
+      side: i,
     }),
   );
-  drawText(hint(["LEFT/RIGHT", "SIDE"], ["UP/DOWN", "TEAM"], ["ENTER", "NEXT"], ["ESC", "BACK"]), WIDTH / 2, TOP + SHEET.h + 10, {
-    align: "center",
-    ...TEXT.hint,
-  });
+  drawFootKeys(SIDE_KEYS, WIDTH / 2, TOP + SHEET.h + 10, TEXT.hint);
   drawText("RATING /100 (BAT OR BOWL)   BAT: WEIGHT (KG)  + BIG EDGES  L / S HANDLE", WIDTH / 2, TOP + SHEET.h + 22, {
     align: "center",
     ...TEXT.secondary,

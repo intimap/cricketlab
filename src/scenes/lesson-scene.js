@@ -14,6 +14,7 @@ import { endChoicesTop } from "../render/lesson-card.js";
 import { hint } from "../render/text-styles.js";
 import { cueNow, forgive, trying, warmUp } from "./lesson-cues.js";
 import { cardFor, CUE_WORDS, deviceNow, inputOf, PRAISE, whyNot } from "./lesson-words.js";
+import { dragAim } from "./bowling-controls.js";
 import { MatchScene } from "./match.js";
 import { aimTarget, runupRhythm } from "./match-input.js";
 import { assistOf } from "./assists.js";
@@ -36,7 +37,7 @@ const LINGER = 1.7;
 const BEFORE_BALL = new Set(["hands", "aim", "delivery"]);
 /** Stuck on one of those this long (s), you can move on. */
 const STUCK = 20;
-/** AIM: where the cross starts, where it's wanted, and how near is there (m). */
+/** AIM: where the ring starts, where it's wanted, and how near is there (m). */
 const AIM = { from: { line: -0.25, length: 9.5 }, to: { line: 0.2, length: 6.5 }, near: { line: 0.08, length: 0.6 } };
 
 export class LessonScene extends MatchScene {
@@ -107,6 +108,10 @@ export class LessonScene extends MatchScene {
     if (this.finished || !this.nets || !this.waiting) return false;
     return this.progress.misses >= rules.OFFER_AFTER || (BEFORE_BALL.has(this.step.id) && this.realT - this.stepAt > STUCK);
   }
+  /** Nothing to learn yet but where it lands: no buttons to press. */
+  get aimOnly() {
+    return this.step?.id === "aim";
+  }
   get waiting() {
     return this.phase === "ready" || this.phase === "setup";
   }
@@ -157,9 +162,11 @@ export class LessonScene extends MatchScene {
     if (!BEFORE_BALL.has(this.step.id)) super.updateReady();
   }
   updateSetup() {
-    // The cross moves, or a delivery's chosen, but the bowler waits.
-    if (this.step.id === "aim") aimTarget(this);
-    else if (this.step.id !== "delivery" || !(keys.pressed("Space") || keys.pressed("Enter"))) super.updateSetup();
+    // The aim moves, or a delivery's chosen, but the bowler waits.
+    if (this.aimOnly) {
+      aimTarget(this);
+      dragAim(this);
+    } else if (this.step.id !== "delivery" || !(keys.pressed("Space") || keys.pressed("Enter"))) super.updateSetup();
   }
 
   updateRunup(dt) {
@@ -370,7 +377,7 @@ export class LessonScene extends MatchScene {
     if (this.finished) {
       const { title, words, rows, sel } = this.finished;
       const shown = rows.map(([, label], i) => [label, i === sel]);
-      return drawLessonEnd({ title, words, rows: shown, foot: hint(["UP/DOWN", "CHOOSE"], ["ENTER", "OK"]) });
+      return drawLessonEnd({ title, words, rows: shown, foot: hint(["UP/DOWN", "CHOOSE", null], ["ENTER", "OK", null]) });
     }
     if (this.step.id === "aim") {
       const p = projectClose(AIM.to.line, 0, AIM.to.length);

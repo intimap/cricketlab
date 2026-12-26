@@ -1,10 +1,10 @@
-import { wordsBigger } from "../engine/lettering.js";
 import { drawAim, drawLandingMarks } from "./ground-marks.js";
 import { drawMatchBroadcast } from "../render/match-broadcast.js";
+import { tapZone } from "../engine/taps.js";
 import { WIDTH, HEIGHT, ctx, fillRect, underlaid } from "../engine/screen.js";
 import { skinned } from "../engine/print.js";
 import { BALL_RADIUS, PITCH_LENGTH, MID_PITCH } from "../sim/geometry.js";
-import { deliveryName, SPIN_EFFORT_NAMES } from "../sim/delivery.js";
+import { deliveryName } from "../sim/delivery.js";
 import { keeperSpot } from "../sim/field.js";
 import { walkInSpot } from "../sim/fielder-motion.js";
 import {
@@ -20,7 +20,7 @@ import {
   borrowWideCamera,
 } from "../render/camera.js";
 import { drawFigure, drawBall, drawShadow, setShadowStretch, setShadowCast } from "../render/sprites.js";
-import { drawBooth, boothShowing } from "../render/booth.js";
+import { drawBooth, boothShowing, onAir } from "../render/booth.js";
 import { drawBallTrail } from "../render/ball-trail.js";
 import { shakeOffset, pulseScale } from "./match-feedback.js";
 import { closeCast, nonStrikerAcross, ballPosition, ballPast, stumpsBroken } from "./close-cast.js";
@@ -31,8 +31,8 @@ import { drawFlashes } from "./y2k-flashes.js";
 import { drawImpacts } from "./y2k-impacts.js";
 import { posterOn } from "./poster-press.js";
 import { POSTER_LENS, closePinhole } from "../render/poster/lens.js";
-import { HUD_Y, drawScoreBar, drawScoreBox, drawMiniMap, drawBanners } from "../render/hud.js";
-import { drawCallLine } from "../render/call-line.js";
+import { HUD_Y, drawChase, drawScoreBar, drawScoreBox, drawMiniMap, drawBanners } from "../render/hud.js";
+import { captionOf, drawCallLine } from "../render/call-line.js";
 import { drawPracticeBar } from "../render/practice-bar.js";
 import { practiceBarOf } from "./practice-session.js";
 import { drawStriker } from "./match-striker.js";
@@ -40,7 +40,7 @@ import { NEAR_PIXELS_PER_METRE, walkInShare, runnerSpot } from "./match-position
 import { drawWide, drawWideLabels, drawPlaceNames } from "./match-wide.js";
 import { gradeFrame } from "../render/lighting.js";
 import { castShadows, closeStreak, lightFigures } from "./match-shadows.js";
-import { showingWide, SPEED_GUN_MAX_H, drawPanels, drawFeedback } from "./match-panels.js";
+import { showingWide, drawPanels, drawFeedback } from "./match-panels.js";
 import { drawWeatherTile, ICON } from "../render/weather-icon.js";
 import { drawWindTile, WIND_TILE } from "../render/wind-tile.js";
 import { windInOver, windKmh, isCalm } from "../sim/wind.js";
@@ -54,6 +54,7 @@ import { drawBowlerRig } from "../render/bowler/bowler-draw.js";
 import { bowlingEnd, closeArt, drawCloseBoard } from "./venue-view.js";
 import { tiltPx, fillTiltSky } from "./close-tilt.js";
 import { runBarOf } from "./run-bar.js";
+import { reach } from "../render/chips.js";
 import { drawRunBar } from "../render/run-bar.js";
 import { drawNearStumps, drawBrokenStumps, nearStumpsCast } from "../render/near-stumps.js";
 import { drawShow, showScene } from "./review-show.js";
@@ -61,19 +62,14 @@ import { replayScene, replayAngle } from "./replay.js";
 import { drawWalkOutPicture, drawWalkOutOverlay } from "./walk-out.js";
 import { SIDE_CAMERA } from "./replay-side.js";
 import { inLane } from "./nets-flow.js";
+import { hudPlan } from "./hud-plan.js";
 import { drawReplayOverlay } from "../render/replay-overlay.js";
 
 /** The score box's left edge (render/hud.js drawScoreBox: 132 wide, 4 from the right). */
 const SCORE_BOX_LEFT = WIDTH - 4 - 132;
-/** The close view's mini-map, on the right just above where the speed gun pops up. */
-const MINI_MAP = { left: 552, top: HUD_Y - 3 - SPEED_GUN_MAX_H - 66 };
-const miniMapShown = (scene) =>
-  !inLane(scene) &&
-  !showingWide(scene) &&
-  scene.phase !== "setup" &&
-  scene.phase !== "chooseBowler" &&
-  scene.phase !== "rain" &&
-  scene.phase !== "walkout";
+/** The close view's map of the field, top left under the pressure: clear of both thumbs. */
+const MINI_MAP = { left: 6, top: 54, w: 80, h: 60 };
+const miniMapShown = (scene) => !inLane(scene) && !showingWide(scene) && !scene.replaying && hudPlan(scene).field;
 
 /** The picture of the field, close or wide, without the scoreboard and panels (a replay draws this too). */
 export function drawPicture(scene) {
@@ -130,45 +126,55 @@ export function drawMatch(scene) {
   // The time of day's grade, over everything on the field (not the scoreboard and panels drawn after).
   if (!underlaid()) gradeFrame(ctx, scene.light);
   if (raining(scene) && !underlaid()) drawRain(scene.now);
-  const effort = scene.cur?.intent.effort ?? scene.effort;
-  // Batting, what's coming isn't given away: the delivery shows once he's played it (with the speed gun).
-  const played = !!scene.cur && (scene.cur.contactDone || scene.cur.t > 1.2);
-  // (On a phone the names need the room, and the panels say it anyway.)
-  const label =
-    scene.inn.bowler && !wordsBigger() && (scene.human === "bowl" || played)
-      ? `${deliveryName(scene.cur?.intent.type ?? scene.deliveryType, scene.inn.bowler.p.bowl)} ${scene.spinner ? SPIN_EFFORT_NAMES[effort] : effort.toUpperCase()}`
-      : "";
-  // The caller's call for the ball on the bottom line (or, between times, the plain text), typing itself out.
-  const booth = boothShowing(scene.booth, scene.now);
-  const typed = scene.callLine ? "" : scene.commentary.slice(0, Math.floor(scene.commT * 70));
-  // Practice has no score: its own strip (render/practice-bar.js).
-  if (scene.nets && scene.lesson) scene.drawStrip();
-  else if (scene.nets) drawPracticeBar(practiceBarOf(scene, label, typed));
-  else drawScoreBar(scene.inn, typed, label, statusLine(scene));
-  if (scene.callLine) drawCallLine(scene.callLine, scene.now, HUD_Y + 31);
-  // The score in the corner (and the weather beside it), except over the full scorecard and the pause menu.
-  if (!scene.nets && scene.phase !== "pause" && scene.phase !== "inningsEnd") {
+  const plan = hudPlan(scene);
+  drawWords(scene, plan);
+  // The score in the corner (and the weather beside it), except over a page of its own.
+  if (plan.score) {
+    ctx.save();
+    ctx.translate(reach(), 0);
     drawScoreBox(scene.inn);
-    if (scene.match.weather) {
+    drawChase(scene.inn, statusLine(scene), WIDTH - 8, 43);
+    if (scene.match.weather && plan.weather) {
       const left = SCORE_BOX_LEFT - ICON.w - 8;
       drawWeatherTile(scene.match.weather.id, left, 4);
       const wind = windInOver(scene.match.weather, scene.inn.overNo);
       if (wind && !isCalm(wind)) drawWindTile(wind, windKmh(wind), scene.view, left - WIND_TILE.w - 2, 4);
     }
+    ctx.restore();
   }
   // At the end of an innings (and over the weather report) the commentators sit on top, so they can be seen.
   const over = scene.phase === "inningsEnd" || scene.phase === "forecast" || scene.phase === "rain";
+  const booth = plan.face && boothShowing(scene.booth, scene.now);
   if (booth && !over) drawBooth(scene.booth, scene.now, scene.commentary);
   drawBanners(scene.banners, scene.now);
   if (scene.phase === "walkout") drawWalkOutOverlay(scene);
   drawPanels(scene);
   // Where the batters are along the pitch while the ball's in play.
   const runBar = runBarOf(scene);
-  if (runBar) drawRunBar(runBar, scene.now);
+  if (runBar && (scene.stripUp ?? 1) < 0.5) drawRunBar(runBar, scene.now);
   if (booth && over) drawBooth(scene.booth, scene.now, scene.commentary);
   drawFeedback(scene);
   // (The nets aren't on television: a wicket there is only called, scenes/nets-flow.js.)
   if (!inLane(scene)) drawMatchBroadcast(scene);
+}
+
+/** The strip along the foot (practice's never leaves), with one voice on its bottom line. */
+function drawWords(scene, plan) {
+  // Once the ball's been called, the box's chat has the line; where there's a face to it, that has its own box.
+  const chat = plan.face || scene.phase === "pause" ? null : onAir(scene.booth, scene.now, scene.commentary);
+  const called = scene.callLine && (!chat || scene.callLine.t0 > chat.call.t0) ? scene.callLine : null;
+  const line = called ?? (chat && captionOf(chat.call, chat.spoken, scene.now)) ?? scene.callLine;
+  const typed = line ? "" : scene.commentary.slice(0, Math.floor(scene.commT * 70));
+  const say = line && ((y) => drawCallLine(line, scene.now, y));
+  if (!scene.nets) return drawScoreBar(scene.inn, typed, scene.stripUp ?? 1, say);
+  if (scene.lesson) scene.drawStrip();
+  else {
+    // Batting, what's coming isn't given away: the delivery shows once he's played it.
+    const played = !!scene.cur && (scene.cur.contactDone || scene.cur.t > 1.2);
+    const label = played && scene.inn.bowler ? deliveryName(scene.cur.intent.type, scene.inn.bowler.p.bowl) : "";
+    drawPracticeBar(practiceBarOf(scene, label, typed));
+  }
+  say?.(HUD_Y + 31);
 }
 
 /** An LBW review (scenes/review-show.js): its own picture and graphics, with the box and the verdict over them. */
@@ -348,8 +354,10 @@ function drawCloseMap(scene) {
         { x: nonStrikerX, z: 19 },
       ];
   const ball = live && cur?.contactDone ? { x: live.ball.pos.x, z: live.ball.pos.z } : null;
-  // (The Y2K look's speed gun stands taller.)
-  drawMiniMap(MINI_MAP.left, MINI_MAP.top - (skinned() ? 14 : 0), fielders, runners, ball, keeper);
+  const left = MINI_MAP.left - reach();
+  drawMiniMap(left, MINI_MAP.top, fielders, runners, ball, keeper);
+  // A tap on it opens the field.
+  tapZone(left, MINI_MAP.top, MINI_MAP.w, MINI_MAP.h, { key: "KeyV" });
 }
 
 /** The bowler from his rig (render/bowler/): projected at his pelvis, held to the striker's size near the camera. */

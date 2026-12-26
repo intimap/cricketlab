@@ -24,11 +24,11 @@ export function facedUp(scene) {
   save("ballsFaced", faced);
 }
 
-/** "TAP THE PICTURE TO FACE THE BALL", or null. */
+/** "TAP THE PICTURE WHEN READY", or null. */
 export function facePrompt(scene) {
   if (scene.phase !== "ready" || scene.human !== "bat" || scene.nets || scene.lesson) return null;
   const after = facedSoFar() < NEW_FOR ? PROMPT_AFTER.new : PROMPT_AFTER.idle;
-  return scene.phaseT >= after ? `${inputOf("go").say} TO FACE THE BALL` : null;
+  return scene.phaseT >= after ? `${inputOf("go").say} WHEN READY` : null;
 }
 
 /** What went wrong with the player's last ball, in a line; null if nothing did. `swung`: have they played a shot yet? */
@@ -36,19 +36,14 @@ export function whyOf(rec, shot, swung) {
   const how = rec.wicket?.how;
   const left = !shot || shot.type === "leave";
   const timing = rec.timing ?? 0;
-  const when = timing < -1 ? "TOO EARLY: WAIT A LITTLE LONGER." : timing > 1 ? "TOO LATE: GO A LITTLE SOONER." : "";
-  if (how === "bowled")
-    return left ? "BOWLED: IT HIT YOUR STUMPS. YOU DIDN'T PLAY A SHOT." : `BOWLED: IT HIT YOUR STUMPS. ${when}`.trim();
-  if (how === "lbw")
-    return left
-      ? "LBW: IT WOULD HAVE HIT THE STUMPS, AND YOU DIDN'T PLAY A SHOT."
-      : `LBW: IT HIT YOUR PADS IN FRONT OF THE STUMPS. ${when}`.trim();
-  if (how === "caught")
-    return rec.wicket.caughtBehind ? "CAUGHT: IT TOOK THE EDGE OF THE BAT." : "CAUGHT: YOU HIT IT IN THE AIR.";
-  if (how === "stumped") return "STUMPED: YOU WENT TOO FAR FORWARD AND MISSED IT.";
-  if (how === "runout") return "RUN OUT: THE THROW BEAT THE BATTER HOME.";
-  if (left) return swung || rec.extra?.type === "wd" ? null : "YOU DIDN'T PLAY A SHOT. HAVE A GO AT THE NEXT ONE.";
-  return rec.contact === "none" && rec.beatBat ? `MISSED IT. ${when || "WATCH IT ONTO THE BAT."}` : null;
+  const when = timing < -1 ? "TOO EARLY" : timing > 1 ? "TOO LATE" : "";
+  if (how === "bowled") return left ? "BOWLED: NO SHOT PLAYED" : when ? `BOWLED: ${when}` : "BOWLED";
+  if (how === "lbw") return left ? "LBW: NO SHOT PLAYED" : `LBW: ${when || "HIT YOUR PADS"}`;
+  if (how === "caught") return rec.wicket.caughtBehind ? "CAUGHT: OFF THE EDGE" : "CAUGHT: HIT IN THE AIR";
+  if (how === "stumped") return "STUMPED: TOO FAR FORWARD";
+  if (how === "runout") return "RUN OUT: THROW GOT THERE FIRST";
+  if (left) return swung || rec.extra?.type === "wd" ? null : "NO SHOT";
+  return rec.contact === "none" && rec.beatBat ? (when ? `MISSED: ${when}` : "MISSED") : null;
 }
 
 /** The ball's done: keep the reason for the screen. */
@@ -63,7 +58,7 @@ export function noteWhy(scene, rec) {
 /** The line to show just now: { text, tone: "do" | "out" | "miss", x? }, or null. A big ball's comes first. */
 export function hintLineOf(scene) {
   const big = bigBallLine(scene);
-  if (big) return { text: big, tone: "do", x: scene.phase === "setup" ? 444 : undefined };
+  if (big) return { text: big, tone: "do" };
   const prompt = facePrompt(scene);
   if (prompt) return { text: prompt, tone: "do" };
   const { why } = scene;

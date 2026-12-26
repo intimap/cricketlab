@@ -30,8 +30,7 @@ import { GROUND_WEAR_STEPS } from "./match-ball.js";
 import * as flight from "./match-flight.js";
 import * as setup from "./match-setup.js";
 import { PauseMenu } from "./pause-menu.js";
-import { stickSetting } from "./bat-stick.js";
-import { stepSwing } from "./step-swing.js";
+import { touchModeOf } from "./touch-modes.js";
 import { ScoreboardScene } from "./scoreboard.js";
 import * as ending from "./match-ending.js";
 import * as test from "./match-test.js";
@@ -194,14 +193,9 @@ export class MatchScene {
     return !["pause", "inningsEnd", "chooseBowler", "simSummary", "forecast", "rain"].includes(this.phase);
   }
 
-  /** Counts up each ball, so on-screen toggles (POWER) switch off for the next one. */
-  touchEpoch = 0;
-
-  /** Which on-screen buttons a touch screen shows (engine/touch.js), and what a gamepad's press: pause, bat or bowl. */
+  /** What a touch screen's glass does now (scenes/touch-modes.js), and what a gamepad's buttons press. */
   get touchMode() {
-    if (this.phase === "pause") return "menu";
-    if (this.human !== "bat") return this.human;
-    return stepSwing() ? "batStep" : stickSetting() ? "batStick" : "bat";
+    return touchModeOf(this);
   }
   get padBinding() {
     return matchPad(this);

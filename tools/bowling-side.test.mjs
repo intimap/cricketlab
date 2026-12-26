@@ -6,7 +6,7 @@ import { bowlDelivery } from "../src/sim/delivery.js";
 import { Ball, Pitch, PITCH_TYPES } from "../src/sim/conditions.js";
 import { Rng } from "../src/sim/rng.js";
 import { selectedWicketSide, activeWicketSide, updateBowlingSide } from "../src/scenes/bowling-side.js";
-import { pressKey, releaseKey, endFrame, mouse } from "../src/engine/input.js";
+import { pressKey, releaseKey, endFrame } from "../src/engine/input.js";
 import { bowlerPose } from "../src/render/bowler-motion.js";
 import { Match } from "../src/sim/match.js";
 import { australia, england } from "../src/sim/teams.js";
@@ -54,7 +54,7 @@ test("around changes the release angle, keeping the aiming point, action and ran
   }
 });
 
-test("side selection toggles by keyboard or pointer, is per bowler, and locks during a run-up", () => {
+test("side selection toggles by its key (the button presses it too), is per bowler, and locks during a run-up", () => {
   const scene = { phase: "setup", inn: { currentBowler: 0 } };
   assert.equal(selectedWicketSide(scene), "over");
   tapKey("KeyT");
@@ -63,11 +63,9 @@ test("side selection toggles by keyboard or pointer, is per bowler, and locks du
   assert.equal(selectedWicketSide(scene), "around");
   scene.inn.currentBowler = 1;
   assert.equal(selectedWicketSide(scene), "over");
-  mouse.x = 20;
-  mouse.y = 99;
-  mouse.pressed = true;
+  tapKey("KeyT");
   updateBowlingSide(scene);
-  endFrame();
+  clear("KeyT");
   assert.equal(selectedWicketSide(scene), "around");
   scene.inn.currentBowler = 0;
   assert.equal(selectedWicketSide(scene), "around");

@@ -64,3 +64,22 @@ export function drawCallLine(call, now, y) {
   drawText(surnameOf(call.who), X + HEAD + 4, y, { ...TEXT.highlight });
   drawText(sentenceCase(call.text).slice(0, shown), textX(call.who), y, { ...TEXT.body, cased: true });
 }
+
+/**
+ * The box's chat on the same line, a stretch at a time as it's said, as subtitles are: the piece of `call` on air after
+ * `spoken` of its characters, as a call for drawCallLine at `now`.
+ */
+export function captionOf(call, spoken, now) {
+  let from = 0;
+  let piece = "";
+  for (const word of call.text.split(" ")) {
+    const longer = piece ? `${piece} ${word}` : word;
+    if (piece && !fitsHud(longer)) {
+      if (spoken < from + piece.length + 1) break;
+      from += piece.length + 1;
+      piece = word;
+    } else piece = longer;
+  }
+  // (As much of it shown as has been said.)
+  return { who: call.who, text: piece, from: Math.max(0, spoken - from), t0: now };
+}

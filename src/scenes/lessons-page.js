@@ -52,7 +52,7 @@ export class LessonsPage {
       sel: this.sel,
       about: LESSONS[this.sel]?.about ?? "BACK TO THE MENU.",
       controls: `SHOWING THE ${CONTROLS[deviceNow()]} CONTROLS`,
-      keys: hint(["UP/DOWN", "CHOOSE"], ["ENTER", "START"], ["ESC", "BACK"]),
+      keys: hint(["UP/DOWN", "CHOOSE", null], ["ENTER", "START", null], ["ESC", "BACK", null]),
     });
   }
 }

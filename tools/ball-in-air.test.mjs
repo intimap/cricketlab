@@ -128,9 +128,9 @@ test("catches and run-outs are credited to people, not positions", () => {
 
 test("why he's out, in plain words: no shot, too late, and nothing said of a good leave", () => {
   const swing = { type: "drive" };
-  assert.match(whyOf({ wicket: { how: "bowled" } }, null, false), /DIDN'T PLAY A SHOT/);
+  assert.match(whyOf({ wicket: { how: "bowled" } }, null, false), /NO SHOT/);
   assert.match(whyOf({ wicket: { how: "bowled" }, timing: 2 }, swing, true), /TOO LATE/);
-  assert.match(whyOf({ wicket: null }, { type: "leave" }, false), /HAVE A GO/);
+  assert.match(whyOf({ wicket: null }, { type: "leave" }, false), /NO SHOT/);
   assert.equal(whyOf({ wicket: null }, { type: "leave" }, true), null);
   assert.match(whyOf({ wicket: null, contact: "none", beatBat: true, timing: -2 }, swing, true), /TOO EARLY/);
   assert.equal(whyOf({ wicket: null, contact: "middle", timing: 0 }, swing, true), null);

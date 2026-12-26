@@ -66,7 +66,7 @@ test("hint() names on-screen buttons on a touch screen", async () => {
   assert.equal(hint(["ENTER", "NEXT"], ["ESC", "BACK"]), "ENTER = NEXT  ESC = BACK");
   globalThis.matchMedia = () => ({ matches: true });
   try {
-    assert.equal(hint(["ENTER", "NEXT"], ["ESC", "BACK"]), "OK = NEXT  BACK");
+    assert.equal(hint(["ENTER", "NEXT"], ["ESC", "BACK"]), "TAP = NEXT  BACK");
     assert.equal(hint(["H", "APPEAL!"]), "APPEAL!");
     assert.equal(hint(["N", "TAKE THE NEW BALL"]), "");
     assert.equal(skipHint(), "TAP = SKIP");

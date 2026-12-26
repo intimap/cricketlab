@@ -3,6 +3,7 @@ import { heroCamera } from "./hero-camera.js";
 import { gatherRound } from "./huddle.js";
 import { updateVoice } from "./commentary-voice.js";
 import { keys } from "../engine/input.js";
+import { hudPlan, slideStrip } from "./hud-plan.js";
 import { updateShow } from "./review-show.js";
 import { updateReviewAudio } from "./match-audio.js";
 import { skipCelebration } from "./celebrations.js";
@@ -155,8 +156,9 @@ export function updateMatch(scene, dt) {
   stepEffects(scene, dt);
 }
 
-/** Banners time out; dust and bails fall, bounce and fade. */
+/** Banners time out, the strip slides; dust and bails fall, bounce and fade. */
 function stepEffects(scene, dt) {
+  scene.stripUp = slideStrip(scene.stripUp, hudPlan(scene), dt);
   scene.banners = scene.banners.filter((b) => scene.now - b.t0 < b.dur);
   for (const p of scene.particles) {
     p.vy -= 9.8 * dt;

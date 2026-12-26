@@ -56,7 +56,7 @@ export function act(scene, action) {
       return scene.changePractice(action.settings ?? null, action.pitch ?? null);
     case "takeAdvice":
       takeAdvice(scene, action.plan);
-      return action.quiet ? undefined : scene.flash("THE KEEPER'S BALL", COLORS.blue);
+      return undefined;
     case "beat":
       scene.cur.beats[action.index].error = action.error;
       return sfx.click();

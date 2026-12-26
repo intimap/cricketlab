@@ -1,3 +1,4 @@
+import { AIM } from "./bowling-controls.js";
 import { shotPlayed } from "./ball-in-air.js";
 import { COLORS } from "../engine/screen.js";
 import { keys } from "../engine/input.js";
@@ -113,8 +114,9 @@ export function aimTarget(scene) {
   const end = scene.view === "close" && scene.closeEnd === "bowl" ? -1 : 1;
   if (keys.pressed("ArrowUp")) scene.target.length += 0.5 * step * end;
   if (keys.pressed("ArrowDown")) scene.target.length -= 0.5 * step * end;
-  scene.target.line = clamp(scene.target.line, -0.9, 1.1);
-  scene.target.length = clamp(scene.target.length, 0.5, 12.5);
+  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].some((key) => keys.pressed(key))) scene.aimedAt = scene.now;
+  scene.target.line = clamp(scene.target.line, ...AIM.line);
+  scene.target.length = clamp(scene.target.length, ...AIM.length);
 }
 
 /** Seconds of holding left/right in the run-up for full aftertouch. */
@@ -183,8 +185,9 @@ export function updateRunup(scene, dt) {
       act(scene, { type: "release", error: clamp(err, -0.35, 0.3), rhythm: runupRhythm(cur, assistOf(scene)) });
     } else if (releaseError(r, pos) > 0.17) {
       cur.releaseMark = pos;
-      // Held on too long: dragged full, by the match's dice.
-      act(scene, { type: "release", error: scene.match.rng.range(0.17, 0.2), rhythm: runupRhythm(cur, assistOf(scene)) });
+      // Held on too long: dragged full, by the match's dice; and over the line, unless the assist lets that go.
+      const late = assistOf(scene).forgotten;
+      act(scene, { type: "release", error: scene.match.rng.range(...late), rhythm: runupRhythm(cur, assistOf(scene)) });
     }
   } else {
     const releaseAt = cur.runupDur + clamp(cur.aiReleaseError, -0.08, 0.08);

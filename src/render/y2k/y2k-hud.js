@@ -131,7 +131,9 @@ export function drawY2kStrip(top) {
   ctx.fillRect(span().x, top, span().w, h);
   // Fine lines across it, and the edge's light with a gleam running along.
   ctx.fillStyle = "rgba(150,185,255,0.05)";
-  for (let y = top + 2; y < top + 28; y += 2) ctx.fillRect(span().x, y, span().w, 0.8);
+  // (A match's strip has one line over the commentary, practice's two.)
+  const rule = top + (h > 30 ? 29 : 14.5);
+  for (let y = top + 2; y < rule - 1; y += 2) ctx.fillRect(span().x, y, span().w, 0.8);
   ctx.fillStyle = "#b9cdf4";
   ctx.fillRect(span().x, top, span().w, 1);
   const gleam = ((performance.now() / 1000) * 160) % (WIDTH + 700);
@@ -142,7 +144,7 @@ export function drawY2kStrip(top) {
   ]);
   ctx.fillRect(gleam - 160, top - 0.4, 160, 1.8);
   ctx.fillStyle = "rgba(120,160,240,0.4)";
-  ctx.fillRect(span().x, top + 29, span().w, 0.7);
+  ctx.fillRect(span().x, rule, span().w, 0.7);
   ctx.restore();
 }
 

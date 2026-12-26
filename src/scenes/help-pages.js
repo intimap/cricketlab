@@ -75,7 +75,7 @@ const KEY_PAGES = [
     title: "BOWLING",
     rows: [
       ["1 - 6", "CHOOSE THE DELIVERY"],
-      ["ARROWS", "SET LINE AND LENGTH"],
+      ["ARROWS / DRAG", "SET LINE AND LENGTH"],
       ["E", "EFFORT (SPINNERS: FLIGHT)"],
       ["T", "OVER / AROUND THE WICKET (BEFORE RUN-UP)"],
       ["F", "FIELD PRESET"],
@@ -107,7 +107,7 @@ const KEY_PAGES = [
   },
 ];
 
-/** For a touch screen: the buttons down its sides. */
+/** For a touch screen: the buttons over the picture. */
 const TOUCH_PAGES = [
   {
     title: "BATTING",
@@ -121,7 +121,7 @@ const TOUCH_PAGES = [
       ["LEFT STICK UP", "AFTER THE SHOT: RUN (AGAIN = KEEP RUNNING)"],
       ["LEFT STICK DOWN", "SEND HIM BACK"],
       ["TAP THE PICTURE", "DIVE FOR THE CREASE WHEN IT FLASHES"],
-      ["REVIEW", "SHOWS WHEN YOU CAN ASK FOR ONE (2 AN INNINGS)"],
+      ["REVIEW", "ASKED WHEN YOU CAN HAVE ONE (2 AN INNINGS)"],
     ],
   },
   {
@@ -156,16 +156,16 @@ const TOUCH_PAGES = [
   {
     title: "BOWLING",
     rows: [
-      ["1 - 5", "CHOOSE THE DELIVERY"],
-      ["ARROWS", "SET LINE AND LENGTH"],
-      ["EFFORT", "HOW HARD (SPINNERS: FLIGHT)"],
-      ["SIDE", "OVER / AROUND THE WICKET"],
-      ["OK", "TAKE THE KEEPER'S SUGGESTED BALL"],
-      ["GO", "RUN IN"],
-      ["GO, GO", "ON THE LAST TWO STRIDES (THE NOTCHES): RHYTHM"],
-      ["GO AGAIN", "RELEASE IN THE GOLD ZONE OF THE METER"],
-      ["LEFT / RIGHT", "HOLD FOR AFTERTOUCH, IF THE RHYTHM EARNED IT"],
-      ["APPEAL  REVIEW", "SHOW WHEN YOU CAN MAKE THEM"],
+      ["DRAG", "ANYWHERE ON THE PICTURE: MOVES THE AIM"],
+      ["THE BALL'S NAME", "OPENS THE OTHERS, AND OVER / AROUND THE WICKET"],
+      ["UNDER IT", "HOW HARD (SPINNERS: FLIGHT)"],
+      ["KEEPER", "TAKES THE BALL HE SUGGESTS"],
+      ["BOWL", "RUN IN"],
+      ["TAP, TAP", "RIGHT HALF, ON HIS LAST TWO STRIDES (THE DOTS)"],
+      ["TAP AGAIN", "LET GO IN THE GOLD"],
+      ["LEAN", "LEFT THUMB, EITHER WAY: AFTERTOUCH, IF THE RHYTHM EARNED IT"],
+      ["TAP", "AS A CATCH ARRIVES"],
+      ["APPEAL", "TAKES BOWL'S PLACE WHEN IT'S WORTH ONE"],
       ["", ""],
       ["TIP", "FIND EACH BATTER'S WEAKNESS. SET HIM UP, THEN CHANGE IT."],
     ],
@@ -174,9 +174,9 @@ const TOUCH_PAGES = [
     title: "MATCH",
     rows: [
       ["MENU", "TOP LEFT: THIS MENU, AND THE MATCH WAITS"],
-      ["SET THE FIELD", "IN THE MENU BETWEEN BALLS. BOWLING: DRAG FIELDERS"],
+      ["THE LITTLE MAP", "TAP IT TO SEE OR SET THE FIELD"],
       ["SIM AN OVER", "IN THE MENU BETWEEN BALLS"],
-      ["VIEW", "FROM BEHIND THE BATTER OR THE BOWLER"],
+      ["SETTINGS: VIEW", "FROM BEHIND THE BATTER OR THE BOWLER"],
       ["SAVE AND QUIT", "CARRY ON LATER FROM THE FIRST PAGE"],
       ["", "IT'S SAVED AFTER EVERY BALL ANYWAY"],
     ],

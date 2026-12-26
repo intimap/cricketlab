@@ -39,7 +39,7 @@ function needle(x, y, h, color = "#ffffff") {
 
 /**
  * The run-up: a trough from x over w, the release `zone` [from, to] and the no-ball stretch `over` [from, to] on it
- * (px), a stud for each `beat` { x, color } and the marker `at`.
+ * (px), a stud for each `beat` { x, color, soon (0..1: about to be due) } and the marker `at`.
  */
 export function drawY2kRelease({ x, y, w, zone, over, beats, at }) {
   ctx.save();
@@ -66,6 +66,13 @@ export function drawY2kRelease({ x, y, w, zone, over, beats, at }) {
   tube(zone[0], y - 1.5, zone[1] - zone[0], 9, "#fff23c");
   ctx.restore();
   for (const beat of beats) {
+    // About to be due, it swells and lights.
+    if (beat.soon) {
+      ctx.fillStyle = `rgba(255,255,255,${0.75 * beat.soon})`;
+      ctx.beginPath();
+      ctx.arc(beat.x, y + 3, 5 + 6 * beat.soon, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.fillStyle = "#030716";
     ctx.beginPath();
     ctx.arc(beat.x, y + 3, 5, 0, Math.PI * 2);

@@ -1,4 +1,5 @@
 import { ballLeft } from "./scenes/ball-in-air.js";
+import { fillOnTouch } from "./engine/full-screen.js";
 import { WIDTH, HEIGHT, COLORS, initScreen, setPrinted, present, framePicture, toGameCoords, fillRect } from "./engine/screen.js";
 import { drawText } from "./engine/text.js";
 import { initInput, keys, endFrame, pressKey, releaseKey } from "./engine/input.js";
@@ -48,6 +49,7 @@ class Game {
   async boot(container) {
     const screen = initScreen(container);
     initInput(screen, toGameCoords, unlockAudio);
+    fillOnTouch();
     const touch = initTouch();
     // (The Y2K look starts from the dark: scenes/y2k-boot.js.)
     fillRect(0, 0, WIDTH, HEIGHT, y2kWanted() ? "#01030c" : COLORS.green);
@@ -93,7 +95,7 @@ class Game {
         releaseKey(tap.key);
       }
       this.scene.update(dt);
-      touch(this.scene.touchMode, this.scene.touchEpoch, this.scene.touchCalls ?? [], this.scene.touchHint);
+      touch(this.scene.touchMode, this.scene.touchCalls ?? [], this.scene.touchHint);
       watchCuts(this.scene, dt);
       tickSounds(this.scene, !(this.scene instanceof MatchScene) && !this.scene.quiet);
       clearTaps();

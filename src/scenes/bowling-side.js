@@ -1,5 +1,4 @@
-import { keys, mouse } from "../engine/input.js";
-import { BOWLING_SIDE_CONTROL } from "../render/bowling-setup.js";
+import { keys } from "../engine/input.js";
 import { act } from "./player-actions.js";
 
 export function selectedWicketSide(scene) {
@@ -12,8 +11,6 @@ export function activeWicketSide(scene) {
 }
 
 export function updateBowlingSide(scene) {
-  const { x, y, w, h } = BOWLING_SIDE_CONTROL;
-  const clicked = mouse.pressed && mouse.x >= x && mouse.x < x + w && mouse.y >= y && mouse.y < y + h;
-  if (scene.phase !== "setup" || (!keys.pressed("KeyT") && !clicked)) return;
+  if (scene.phase !== "setup" || !keys.pressed("KeyT")) return;
   act(scene, { type: "wicketSide", side: selectedWicketSide(scene) === "over" ? "around" : "over" });
 }

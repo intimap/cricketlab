@@ -7,7 +7,7 @@ import { sideFor } from "../sim/formats.js";
 import { TEAMS, TEAM_IDS } from "../sim/team-list.js";
 import { drawTeamSheet, SHEET } from "../render/team-sheet.js";
 import { HOME_GROUNDS } from "../render/home-grounds.js";
-import { TEXT } from "../render/text-styles.js";
+import { TEXT, touchScreen } from "../render/text-styles.js";
 import { drawFootKeys, SIDE_KEYS } from "../render/foot-keys.js";
 
 /**
@@ -85,8 +85,13 @@ export function drawTeams(menu) {
     }),
   );
   drawFootKeys(SIDE_KEYS, WIDTH / 2, TOP + SHEET.h + 10, TEXT.hint);
-  drawText("RATING /100 (BAT OR BOWL)   BAT: WEIGHT (KG)  + BIG EDGES  L / S HANDLE", WIDTH / 2, TOP + SHEET.h + 22, {
-    align: "center",
-    ...TEXT.secondary,
-  });
+  drawText(
+    "RATING /100 (BAT OR BOWL)   BAT: WEIGHT (KG)  + BIG EDGES  L / S HANDLE",
+    touchScreen() ? 8 : WIDTH / 2,
+    TOP + SHEET.h + 22,
+    {
+      align: touchScreen() ? "left" : "center",
+      ...TEXT.secondary,
+    },
+  );
 }

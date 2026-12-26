@@ -9,7 +9,8 @@ import { skinned } from "../engine/print.js";
 import { playerKit } from "./kit.js";
 import { playerBust } from "./y2k/y2k-busts.js";
 import { drawReplayTag } from "./replay-overlay.js";
-import { TEXT, hint } from "./text-styles.js";
+import { TEXT } from "./text-styles.js";
+import { drawChip } from "./chips.js";
 
 /** How long the on-field call's up before it can be reviewed (s). A review's own times are in render/review/review-times.js. */
 export const ON_FIELD_TIME = 0.9;
@@ -25,6 +26,10 @@ const SAVED_BY = {
   "IMPACT: TOO FAR DOWN": "STRUCK TOO FAR DOWN THE PITCH",
 };
 
+/** Four wides or byes to the rope aren't the batter's FOUR. */
+const EXTRAS = { wd: "WIDES", b: "BYES", lb: "LEG BYES" };
+const byExtras = (rec) => !rec.wicket && EXTRAS[rec.extra?.type];
+
 export function drawMatchBroadcast(scene) {
   const cur = scene.cur;
   if (scene.phase === "decision") {
@@ -33,10 +38,11 @@ export function drawMatchBroadcast(scene) {
     const left = scene.inn.reviews[side];
     if (scene.phaseT >= ON_FIELD_TIME && side === (scene.human === "bowl" ? "bowl" : "bat") && left > 0) {
       const secs = scene.reviewTimeLeft;
-      drawPanel(150, 165, 340, 57, "rgba(10,28,18,0.96)", COLORS.gold);
-      drawText(hint(["R", "REVIEW"], ["SPACE", "ACCEPT"]), WIDTH / 2, 175, { align: "center", ...TEXT.cta });
-      drawText(`${left} REVIEWS LEFT   ${Math.ceil(secs)} SECONDS`, WIDTH / 2, 190, { align: "center", ...TEXT.body });
-      drawBar(162, 207, 316, 4, secs / 10, secs < 3 ? COLORS.red : COLORS.gold);
+      drawPanel(150, 165, 340, 74, "rgba(10,28,18,0.96)", COLORS.gold);
+      drawChip({ x: 162, y: 175, w: 154, h: 34, label: "REVIEW", letter: "R", on: true, does: { key: "KeyR" } });
+      drawChip({ x: 324, y: 175, w: 154, h: 34, label: "ACCEPT IT", letter: "SPACE", does: { key: "Space" } });
+      drawText(`${left} LEFT`, WIDTH / 2, 215, { align: "center", ...TEXT.body });
+      drawBar(162, 228, 316, 4, secs / 10, secs < 3 ? COLORS.red : COLORS.gold);
     }
   }
   if (scene.phase === "review") {
@@ -49,7 +55,9 @@ export function drawMatchBroadcast(scene) {
     else if (scene.phaseT >= (cur.show ? SHOW.words : PLAIN.verdict)) drawVerdict(cur, scene.phaseT - times.words);
   }
   const rec = cur?.done?.rec;
-  if (scene.phase === "after" && (rec?.wicket || rec?.boundary)) {
+  if (scene.phase === "after" && rec?.boundary && byExtras(rec))
+    drawBroadcastBanner(`${rec.extra.runs === 5 ? "FIVE" : "FOUR"} ${byExtras(rec)}`, COLORS.gold, "", 1);
+  else if (scene.phase === "after" && (rec?.wicket || rec?.boundary)) {
     const batter = scene.inn.bat[rec.wicket ? rec.wicket.batter : rec.striker];
     // An LBW says so (in white); any other wicket is a WICKET! (red).
     const lbw = rec.wicket?.how === "lbw";

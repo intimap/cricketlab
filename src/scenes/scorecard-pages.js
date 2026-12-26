@@ -1,3 +1,5 @@
+import { tapZone } from "../engine/taps.js";
+import { drawChip } from "../render/chips.js";
 import { keys } from "../engine/input.js";
 import { COLORS } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
@@ -23,15 +25,18 @@ export function updateScorecardPages(pages, inn) {
   if (keys.pressed("ArrowLeft")) pages.filter = (pages.filter + n - 1) % n;
 }
 
-/** The page showing, in the scorecard's box, with the key for the other page in its corner. */
+/** The page showing, in the scorecard's box, with the button for the other under it. */
 export function drawScorecardPages(pages, inn, x, y, w, h, title) {
   if (pages.page === "charts") {
     const filters = chartFilters(inn);
     drawChartsPage(inn, x, y, w, h, title, filters[pages.filter % filters.length]);
-    drawText(hint(["TAB", "CARD", null]), x + w - 8, y + 8, { align: "right", ...TEXT.hint });
-    drawText(hint(["LEFT / RIGHT", "WHOSE"]), x + 8, y + 8, { ...TEXT.hint });
+    drawText(hint(["LEFT / RIGHT", "WHOSE", null]), x + 8, y + 8, { ...TEXT.hint });
+    // Whose balls: a tap either side of the name.
+    tapZone(x + w / 2 - 110, y + 14, 110, 26, { key: "ArrowLeft" });
+    tapZone(x + w / 2, y + 14, 110, 26, { key: "ArrowRight" });
   } else {
     drawScorecard(inn, x, y, w, h, title);
-    drawText(hint(["TAB", "CHARTS", null]), x + w - 8, y + 8, { align: "right", ...TEXT.hint });
   }
+  const other = pages.page === "card" ? "CHARTS" : "CARD";
+  drawChip({ x: 10, y: y + h + 8, w: 90, h: 30, label: other, letter: "TAB", does: { key: "Tab" } });
 }

@@ -66,7 +66,6 @@ const SLEDGE_GAP = 1.5;
 
 export function nextBall(scene) {
   const inn = scene.inn;
-  scene.touchEpoch++;
   // Rain first: it may have ended the innings or the day.
   if (rainDue(scene)) return openRain(scene);
   updateLight(scene);
@@ -93,7 +92,7 @@ export function nextBall(scene) {
   scene.sledges = [];
   scene.timeScale = 1;
   if (scene.cam === "auto") scene.view = "close";
-  if (inn.freeHit) scene.big("FREE HIT", COLORS.gold, "THE BATTER CAN ONLY BE RUN OUT", 1.6);
+  if (inn.freeHit) scene.big("FREE HIT", COLORS.gold, "ONLY A RUN OUT COUNTS", 1.6);
   if (scene.human === "bat") {
     const { intent, releaseError } = scene.match.aiPlan();
     scene.cur = scene.newBall(intent, releaseError);

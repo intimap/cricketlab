@@ -22,8 +22,8 @@ export function noteCaptain(scene) {
     const before = scene.ringSaid?.inn === inn ? scene.ringSaid.limit : null;
     const limit = deepLimit(inn);
     scene.ringSaid = { inn, limit };
-    if (inPowerplay(inn)) scene.flash("POWERPLAY: 2 CAN GO OUT", COLORS.gold);
-    else if (before === 2) scene.flash(`FROM NOW, ${limit} CAN GO OUT`, COLORS.gold);
+    if (inPowerplay(inn)) scene.flash("POWERPLAY: 2 CAN GO DEEP", COLORS.gold);
+    else if (before === 2) scene.flash(`NOW ${limit} CAN GO DEEP`, COLORS.gold);
   }
   const moved = inn.fieldChange;
   inn.fieldChange = null;
@@ -34,12 +34,14 @@ export function noteCaptain(scene) {
 /** The score bar's lower line in the powerplay (a chase shows what's needed instead). */
 export function powerplayLine(inn) {
   if (!inPowerplay(inn) || inn.target !== null) return null;
-  return `POWERPLAY: OVER ${inn.overNo + 1} OF ${powerplayOvers(inn.oversLimit)}`;
+  return `POWERPLAY ${inn.overNo + 1}/${powerplayOvers(inn.oversLimit)}`;
 }
 
-/** Setting the field: how many are out, of how many allowed, or null where there's no limit. */
+const roomDeep = (n) => (n > 0 ? `${n} MORE CAN GO DEEP` : "NO MORE CAN GO DEEP");
+
+/** Setting the field: how many more may go outside the ring, or null where there's no limit. */
 export function ringLine(inn) {
-  return limited(inn) ? `OUTSIDE THE RING: ${countOutside(inn.placements)} OF ${deepLimit(inn)}` : null;
+  return limited(inn) ? roomDeep(deepLimit(inn) - countOutside(inn.placements)) : null;
 }
 
 /** Where the player may put fielder `idx`: brought in to the ring, and told why, if too many are out already. */
@@ -47,7 +49,7 @@ export function placeWithin(scene, idx, pos) {
   const spot = allowedSpot(scene.inn, idx, pos);
   if (spot !== pos && scene.ringTold !== idx) {
     scene.ringTold = idx;
-    scene.flash(`ONLY ${deepLimit(scene.inn)} OUTSIDE THE RING${inPowerplay(scene.inn) ? " IN THE POWERPLAY" : ""}`, COLORS.red);
+    scene.flash(`ONLY ${deepLimit(scene.inn)} CAN GO DEEP`, COLORS.red);
   } else if (spot === pos) scene.ringTold = null;
   return spot;
 }

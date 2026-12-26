@@ -26,8 +26,8 @@ import { buildingsFor } from "../y2k/y2k-buildings.js";
  * afresh in fewer corners, its edges smoothed so they don't crawl (drawMoving).
  */
 
-/** Rows of the 360-high frame above the scoreboard: nothing under it is drawn. */
-const SHOWN = 326;
+/** Rows of the frame drawn, unless a view says otherwise: all of them, as the strip along the foot comes and goes. */
+const SHOWN = 360;
 /** The whole ground's shadow map: how much it covers each way (m). */
 const GROUND_HALF = 128;
 /** Extra rows of sky printed above the frame, for the camera to tilt up into. */
@@ -357,7 +357,7 @@ class Poster {
     this.models.draw(models);
   }
 
-  /** Leave the bottom rows alone: the scoreboard covers them (a replay has none). */
+  /** Leave the bottom rows alone if the view has something over them. */
   mask(view) {
     const { gl, q } = this;
     const below = Math.floor((q.h * (360 - (view.rows ?? SHOWN))) / 360);
@@ -368,7 +368,7 @@ class Poster {
   /**
    * Print the close view: `view` { key (changes when the scenery would), fromBowler, way (1, or -1 with the sun
    * over the striker's end), turned (the ground's far end is end 1), time, inks (render/poster/inks.js),
-   * rough: [{ box: [x0, x1, z0, z1], strength }], cracks, covered (against the rain), wet (the time, if it's raining), rows (shown: all but the scoreboard's if left out) }
+   * rough: [{ box: [x0, x1, z0, z1], strength }], cracks, covered (against the rain), wet (the time, if it's raining), rows (shown: all of them if left out) }
    * with `people` drawn on it and the camera tilted up `tilt` px. `marks` (a canvas
    * the frame's shape) are painted on the ground, under the players. Returns the canvas.
    */

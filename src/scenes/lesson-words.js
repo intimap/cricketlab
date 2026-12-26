@@ -56,8 +56,13 @@ const INPUTS = {
     attack: ["ATTACK", "ATTACK", ["KeyS"], press("KeyS")],
     defend: ["DEFEND", "DEFEND", ["KeyA"], press("KeyA")],
     loft: ["LOFT", "LOFT", ["KeyW"], press("KeyW")],
-    bowl: ["GO", "GO", ["Space"], press("Space")],
-    choose: ["2, 3, 4 OR 5", "2", ["Digit2", "Digit3", "Digit4", "Digit5"], press("Digit2", "Digit3", "Digit4", "Digit5")],
+    bowl: ["A TAP", "TAP", ["Space"], press("Space")],
+    choose: [
+      "THE BUTTON WITH ITS NAME",
+      "BALL",
+      ["Digit2", "Digit3", "Digit4", "Digit5"],
+      press("Digit2", "Digit3", "Digit4", "Digit5"),
+    ],
     dive: ["A TAP ON THE PICTURE", "TAP", ["Space"], {}],
     throw: ["", "", [], {}],
     skip: ["MOVE ON", "MOVE ON", ["KeyN"], press("KeyN")],
@@ -75,11 +80,10 @@ const PUSH = {
   attack: ["THE RIGHT STICK UP", "PUSH UP", [], at("swing", "up")],
   defend: ["THE RIGHT STICK DOWN", "PUSH DOWN", [], at("swing", "down")],
 };
-/** Bowling, the glass has a GO button and arrows where the sticks were. */
-const AIM_KEYS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+/** Bowling, the glass has BOWL on it, and a finger drags the aim. */
 const TOUCH_BOWLING = {
-  go: ["TAP GO", "GO", ["Space"], press("Space")],
-  feet: ["THE ARROWS", "ARROWS", AIM_KEYS, press(...AIM_KEYS)],
+  go: ["TAP BOWL", "BOWL", ["Space"], press("Space")],
+  feet: ["YOUR FINGER", "DRAG", [], {}],
 };
 /** The same press under another name, where it's a different thing to be doing. */
 const ALIAS = { step: "up", run: "up", again: "up", sendBack: "down", catch: "bowl" };
@@ -209,13 +213,14 @@ const STEPS = {
   },
   aim: {
     title: "PICK YOUR SPOT",
-    say: "THE CROSS IS WHERE THE BALL WILL LAND. MOVE IT ON TO THE RING WITH {feet}. THAT'S A GOOD LENGTH.",
-    touch: "THE CROSS IS WHERE THE BALL WILL LAND. MOVE IT ON TO THE RING WITH {feet}. THAT'S A GOOD LENGTH.",
+    say: "THE GOLD RING IS WHERE THE BALL WILL LAND. MOVE IT TO THE MARK WITH {feet}. THAT'S A GOOD LENGTH.",
+    touch: "THE GOLD RING IS WHERE THE BALL WILL LAND. DRAG ANYWHERE TO MOVE IT TO THE MARK. THAT'S A GOOD LENGTH.",
     caps: ["feet"],
   },
   delivery: {
     title: "PICK A BALL",
-    say: "EACH BOWLER HAS SEVERAL DELIVERIES, LISTED IN THE PANEL. CHANGE IT WITH {choose}.",
+    say: "EACH BOWLER HAS SEVERAL DELIVERIES, AND THE BUTTON SAYS WHICH IS NEXT. CHANGE IT WITH {choose}.",
+    touch: "EACH BOWLER HAS SEVERAL DELIVERIES. TAP THE NAME OF THE BALL TO SEE THEM ALL, THEN TAP ANOTHER.",
     caps: ["choose"],
   },
   release: {
@@ -247,7 +252,7 @@ const CHASE_TIPS = [
   "AFTER A SHOT, RUN WITH {run}. SEND THEM BACK WITH {sendBack}.",
   "A FOUR IS WORTH TWO TWOS. A FULL BALL IS THE ONE TO HIT.",
   "IF YOU NEED A BIG ONE, HIT IT IN THE AIR.",
-  "KNOW WHAT YOU NEED BEFORE YOU FACE UP. THE SCORE'S AT THE BOTTOM.",
+  "KNOW WHAT YOU NEED BEFORE YOU FACE UP. IT'S UNDER THE SCORE.",
   "LAST BALL. WATCH IT, WAIT FOR IT, HIT IT.",
 ];
 

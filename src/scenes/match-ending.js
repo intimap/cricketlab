@@ -29,7 +29,7 @@ export function endingOf(scene) {
   if (match.hasNextInnings) {
     if (match.clock) return testBreakEnding(scene);
     const sub = `${inn.bowlTeam.name.toUpperCase()} NEED ${inn.runs + 1} TO WIN`;
-    return { title: "INNINGS BREAK", sub, next: true, prompt: hint(["ENTER", "START THE CHASE"]) };
+    return { title: "INNINGS BREAK", sub, next: true, prompt: "START THE CHASE" };
   }
   const result = match.result;
   if (!result) return { title: inn.wkts >= 10 ? "ALL OUT" : "INNINGS OVER", sub: `${inn.runs}/${inn.wkts}` };

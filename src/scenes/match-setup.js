@@ -5,6 +5,7 @@ import { PRESET_ORDER, clampFieldPosition } from "../sim/field.js";
 import { projectWide, unprojectWide } from "../render/camera.js";
 import * as input from "./match-input.js";
 import { act } from "./player-actions.js";
+import { facedUp } from "./new-player.js";
 import { updateDeclareKey } from "./match-test.js";
 import { inLane, quickNets } from "./nets-flow.js";
 
@@ -43,7 +44,10 @@ export function betweenBalls(scene) {
 export function updateReady(scene) {
   if (scene.betweenBalls()) return;
   // (In the nets a quick press counts: you're there for the next ball.)
-  if ((scene.phaseT > 0.25 || quickNets(scene)) && keys.pressed("Space")) scene.setPhase("runup");
+  if ((scene.phaseT > 0.25 || quickNets(scene)) && keys.pressed("Space")) {
+    facedUp(scene);
+    scene.setPhase("runup");
+  }
 }
 
 export function updateSetup(scene) {

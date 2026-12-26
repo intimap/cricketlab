@@ -1,3 +1,4 @@
+import { ballLeft } from "./scenes/ball-in-air.js";
 import { WIDTH, HEIGHT, COLORS, initScreen, setPrinted, present, framePicture, toGameCoords, fillRect } from "./engine/screen.js";
 import { drawText } from "./engine/text.js";
 import { initInput, keys, endFrame, pressKey, releaseKey } from "./engine/input.js";
@@ -112,7 +113,7 @@ class Game {
   /** Carry on with a kept match (scenes/match-store.js), an ordinary one or a season's. */
   continueMatch(kept) {
     if (kept.cfg.format === "season") this.season = loadSeason();
-    this.scene = new MatchScene(this, kept.cfg, unpack(kept), kept.scene);
+    this.scene = new MatchScene(this, kept.cfg, unpack(kept), kept.scene, ballLeft(kept));
   }
 
   /** HOW TO PLAY (scenes/lessons-page.js), with `id`'s lesson picked, and a lesson itself. */

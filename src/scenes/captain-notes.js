@@ -22,8 +22,8 @@ export function noteCaptain(scene) {
     const before = scene.ringSaid?.inn === inn ? scene.ringSaid.limit : null;
     const limit = deepLimit(inn);
     scene.ringSaid = { inn, limit };
-    if (inPowerplay(inn)) scene.flash("POWERPLAY: ONLY 2 OUTSIDE THE RING", COLORS.gold);
-    else if (before === 2) scene.flash(`POWERPLAY OVER: ${limit} CAN GO OUT`, COLORS.gold);
+    if (inPowerplay(inn)) scene.flash("POWERPLAY: 2 CAN GO OUT", COLORS.gold);
+    else if (before === 2) scene.flash(`FROM NOW, ${limit} CAN GO OUT`, COLORS.gold);
   }
   const moved = inn.fieldChange;
   inn.fieldChange = null;

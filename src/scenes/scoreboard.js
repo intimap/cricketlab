@@ -10,7 +10,7 @@ import { load, save } from "../engine/storage.js";
 import { addScore, readScores } from "../engine/scores.js";
 import { y2kWanted } from "./look-setting.js";
 import { drawY2kScores } from "./y2k-scores.js";
-import { NAME_MAX, NAME_CHARS, cleanName, boardFor, sortEntries, validEntry } from "../sim/leaderboard.js";
+import { NAME_MAX, NAME_CHARS, cleanName, boardFor, entryTags, sortEntries, validEntry } from "../sim/leaderboard.js";
 import { matchTypeOf } from "../sim/formats.js";
 import { drawFootKeys } from "../render/foot-keys.js";
 import { TEXT, hint } from "../render/text-styles.js";
@@ -153,6 +153,7 @@ export class ScoreboardScene {
       text: e.text,
       score: e.score,
       assist: e.assist,
+      simulated: e.simulated,
     });
     this.mineId = id;
     this.savedShared = shared;
@@ -235,7 +236,7 @@ export class ScoreboardScene {
       },
     );
     drawText(e.text, WIDTH / 2, 112, { align: "center", ...TEXT.body });
-    const played = e.assist && e.assist !== "normal" ? `   (${e.assist.toUpperCase()})` : "";
+    const played = entryTags(e) ? `   (${entryTags(e)})` : "";
     drawText(`${e.score}${played}`, WIDTH / 2, 124, { align: "center", ...TEXT.secondary });
     drawText("ENTER YOUR NAME", WIDTH / 2, 146, { align: "center", ...TEXT.highlight });
 
@@ -271,9 +272,8 @@ export class ScoreboardScene {
       const color = me ? COLORS.gold : i < 3 ? COLORS.cream : COLORS.dim;
       drawText(`${i + 1}`, cols.rank, y, { align: "right", color });
       const w = drawText(r.name, cols.name, y, { color });
-      // Played on EASY or HARD: a tag after the name (NORMAL has none).
-      if (r.assist === "easy" || r.assist === "hard")
-        drawText(r.assist.toUpperCase(), cols.name + w + 4, y, { ...TEXT.secondary });
+      // Played on EASY or HARD, or with overs simulated: a tag after the name.
+      drawText(entryTags(r), cols.name + w + 4, y, { ...TEXT.secondary });
       drawText(r.text, cols.result, y, { color });
       drawText(r.score, cols.score, y, { color });
     });

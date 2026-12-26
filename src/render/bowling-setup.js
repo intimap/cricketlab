@@ -16,7 +16,7 @@ export function drawSetupPanel(scene, wicketSide = "over") {
   const skills = bowler.p.bowl;
   const spinner = isSpinner(skills);
   const advice = scene.advice;
-  drawPanel(4, 4, 240, advice ? 166 : 140, "rgba(13,35,24,0.92)");
+  drawPanel(4, 4, 250, advice ? 166 : 140, "rgba(13,35,24,0.92)");
   drawText(`${bowler.p.name.toUpperCase()}`, 10, 10, { ...TEXT.highlight });
   drawText(`${styleName(skills)}  ${inn.bowlerOvers(bowler)} OV  ${inn.bowlerFigures(bowler)}`, 10, 20, {
     ...TEXT.secondary,

@@ -6,7 +6,6 @@ import { playBroadcast } from "./match-audio.js";
 import { COLORS } from "../engine/screen.js";
 import { keys } from "../engine/input.js";
 import { sfx } from "../engine/audio.js";
-import { clamp } from "../math.js";
 import { crossingAtZ } from "../sim/delivery.js";
 import { planRunup, releaseError } from "../sim/runup.js";
 import { battingFeedback, bowlingFeedback } from "../sim/coach.js";
@@ -24,6 +23,8 @@ import { noteCaptain } from "./captain-notes.js";
 import { act } from "./player-actions.js";
 import { readWord } from "../sim/plans.js";
 import { keepMatch } from "./match-store.js";
+import { noteWhy } from "./new-player.js";
+import { ballLetGo } from "./ball-in-air.js";
 import { rainDue, openRain, stopForRain } from "./match-rain.js";
 import { updateLight } from "./match-light.js";
 import { rememberBall } from "./broadcast-commentary.js";
@@ -103,7 +104,7 @@ export function nextBall(scene) {
     scene.setPhase("setup");
     scene.advice = suggestBall(scene);
     // On EASY the keeper's ball is already chosen.
-    if (assistOf(scene).advice === "selected") act(scene, { type: "takeAdvice", plan: scene.advice.intent });
+    if (assistOf(scene).advice === "selected") act(scene, { type: "takeAdvice", plan: scene.advice.intent, quiet: true });
   }
   beats.onNextBall(scene, noteCaptain(scene));
 }
@@ -170,6 +171,7 @@ export function release(scene, releaseError, rhythm) {
     if (rhythm >= 0.85) scene.banner("ON THE BEAT!", COLORS.gold, 1, 2, 60);
     else if (rhythm < 0.35) scene.banner("OFF THE BEAT", COLORS.red, 1, 2, 60);
   }
+  ballLetGo(scene, releaseError);
   // Worked out already for the length cue, or now.
   cur.delivery = cur.preDelivery ?? scene.match.deliver(cur.intent, releaseError);
   cur.t = 0;
@@ -241,6 +243,7 @@ export function completeBall(scene) {
     scene.setPhase("after");
     return;
   }
+  noteWhy(scene, done.rec);
   // The plain call: what the caller and the box are checked against (beats.onResult puts the caller's on the HUD).
   scene.commentary = done.rec.call ?? "";
   scene.commT = 0;
@@ -291,10 +294,7 @@ export function completeBall(scene) {
     beats.onWarning(scene, warning, bowler);
   }
   // Beat the bat and the close fielders let him know about it, which gets under his skin.
-  if (done.rec.beatBat && Math.random() < 0.35) {
-    scene.chirp = { text: pickChirp(scene.inn.bowlTeam.abbr), t0: scene.now + 0.3 };
-    scene.inn.pressure = clamp(scene.inn.pressure + 0.06);
-  }
+  if (done.rec.chirped) scene.chirp = { text: pickChirp(scene.inn.bowlTeam.abbr), t0: scene.now + 0.3 };
   keepMatch(scene);
   scene.setPhase("after");
 }
@@ -369,6 +369,8 @@ export function simulate(scene, overs) {
   const until = toBreak ? Infinity : Math.min(inn.oversLimit, inn.overNo + overs);
   scene.booth = null;
   scene.simLines = [];
+  // A result with overs nobody played says so on the high scores (sim/leaderboard.js).
+  scene.match.simulated = true;
   for (let i = 0; !inn.isOver && inn.overNo < until && i++ < 2000; ) {
     const { rec, applied } = scene.match.simBall();
     // Remembered, not said: a simulated passage still counts for the duels and the chase.

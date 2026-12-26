@@ -16,6 +16,8 @@ import { movementParts, deliveryName } from "../sim/delivery.js";
 import { styleName } from "../sim/teams.js";
 import { PRESET_LABELS } from "../sim/field.js";
 import { ringLine } from "./captain-notes.js";
+import { hintLineOf } from "./new-player.js";
+import { drawHintLine } from "../render/hint-line.js";
 import { closeFromBowlerEnd, projectWide } from "../render/camera.js";
 import { playerKit } from "../render/sprites.js";
 import { drawTimingMeter, drawFloat } from "../render/feedback.js";
@@ -59,6 +61,9 @@ export function showingWide(scene) {
   return (scene.view === "wide" || scene.phase === "fieldEdit") && !tracking;
 }
 
+/** The middle of the scorecard's right-hand side (render/hud.js drawScorecard). */
+const CARD_SIDE = 514;
+
 /** The speed gun's tallest (speed plus two lines of movement), in the bottom right corner above the score bar. */
 export const SPEED_GUN_MAX_H = 42;
 // --- Prompts and panels over either view. ---
@@ -90,13 +95,16 @@ export function drawPanels(scene) {
     drawText(
       hint(["SPACE", "HIS LAST TWO STRIDES, THEN THE DELIVERY STRIDE"], ["HOLD LEFT/RIGHT", "AFTERTOUCH", "HOLD LEFT/RIGHT"]),
       WIDTH / 2,
-      6,
+      // (Under the meter, clear of the pressure and the score either side.)
+      64,
       {
         ...PANEL_TEXT,
         ...TEXT.cta,
       },
     );
   }
+  const newcomer = hintLineOf(scene);
+  if (newcomer) drawHintLine(newcomer);
   // Batting on the stick: the swing gauge beside him (EASY and NORMAL).
   const gauge = swingGauge(scene);
   if (gauge) drawSwingGauge(GAUGE_AT.x, GAUGE_AT.y, gauge);
@@ -149,7 +157,7 @@ export function drawPanels(scene) {
       else if (b.spell >= 5) drawText(`SPELL ${b.spell} OV`, 400, y + 10, { ...TEXT.secondary });
     });
     drawText(
-      `${hint([`ARROWS/1-${inn.bowl.length}`, "CHOOSE", "ARROWS"], ["ENTER", "BOWL"])}  STAMINA RECOVERS WHEN RESTED`,
+      `${hint([`ARROWS/1-${inn.bowl.length}`, "CHOOSE", "ARROWS"], ["ENTER", "BOWL"])}`,
       WIDTH / 2,
       92 + inn.bowl.length * 22,
       {
@@ -174,6 +182,8 @@ export function drawPanels(scene) {
       ...TEXT.value,
     });
     drawText(hint(["SPACE", "CONTINUE"]), WIDTH / 2, 282, { align: "center", ...TEXT.cta });
+    if (scene.hasScoreTable)
+      drawText("SIMULATED MATCHES RANK BELOW PLAYED ONES", WIDTH / 2, 294, { align: "center", ...TEXT.hint });
   }
 
   if (scene.phase === "fieldEdit") {
@@ -202,7 +212,10 @@ export function drawPanels(scene) {
   if (scene.phase === "inningsEnd") {
     const ending = scene.ending;
     drawScorecardPages(scene.cardPages, inn, 20, 18, 600, 290, ending.title);
-    drawText(ending.sub, WIDTH / 2, 284, { align: "center", ...TEXT.body });
+    // On the card, under the bowling: the fall of wickets has the width below the batting.
+    const card = scene.cardPages.page === "card" && !ending.followOn;
+    const [endX, endY] = card ? [CARD_SIDE, 268] : [WIDTH / 2, 284];
+    drawText(ending.sub, endX, endY, { align: "center", ...TEXT.body });
     if (ending.followOn) drawFollowOnChoice(scene.followOn.enforce, 296);
     else {
       const prompt =
@@ -212,7 +225,7 @@ export function drawPanels(scene) {
           : scene.hasScoreboard
             ? hint(["ENTER", "HIGH SCORES"])
             : hint(["ENTER", "MENU"]));
-      drawText(prompt, WIDTH / 2, 296, { align: "center", ...TEXT.highlight });
+      drawText(prompt, endX, endY + 14, { align: "center", ...TEXT.highlight });
     }
   }
 }

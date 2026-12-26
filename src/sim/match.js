@@ -27,6 +27,10 @@ import { outsideRing } from "./powerplay.js";
 import { callBouncer } from "./bouncer-law.js";
 import { practicePlan, keepPractice } from "./practice.js";
 
+/** A ball that beats the bat brings a word from the close fielders this often, and it gets under his skin. */
+const CHIRP = 0.35;
+const CHIRP_PRESSURE = 0.06;
+
 /** How often the on-field umpire gets an LBW wrong, either way. */
 const UMPIRE_ERROR = 0.15;
 
@@ -40,6 +44,8 @@ const UMPIRE_ERROR = 0.15;
  */
 export class Match {
   needOver = true;
+  /** Has the player had the computer play any of it for them? (scenes/match-ball.js simulate) */
+  simulated = false;
   /** How sharply the computer's captain adapts, 0..1 (sim/captain.js); the scene sets it from the player's level. */
   sharp = DEFAULT_SHARPNESS;
   /** Is the computer setting the field for this over? */
@@ -344,8 +350,8 @@ export class Match {
           ? `c ${inn.keeper.short} b ${bowler}`
           : fielder === "the bowler"
             ? `c & b ${bowler}`
-            : `c ${plain(fielder)} b ${bowler}`,
-        runout: `run out (${plain(fielder)})`,
+            : `c ${out.wicket.by ?? plain(fielder)} b ${bowler}`,
+        runout: `run out (${out.wicket.by ?? plain(fielder)})`,
       }[out.wicket.how];
       wicket = { ...out.wicket, text };
     }
@@ -413,6 +419,8 @@ export class Match {
     inn.settleStrike(out.strikerEnd === 1);
     rec.call = plainCall(rec, delivery, this.spinner);
     const applied = inn.apply(rec);
+    rec.chirped = beatBat && !this.nets && this.rng.chance(CHIRP);
+    if (rec.chirped) inn.pressure = clamp(inn.pressure + CHIRP_PRESSURE);
     // Late in a Test day, a nightwatchman comes in instead (sim/nightwatchman.js).
     if (applied.wicket && this.clock) sendNightwatchman(this, inn);
     this.comm.remember(rec, inn);
@@ -433,9 +441,13 @@ export class Match {
   simBall() {
     if (this.needOver) this.startOver(undefined, true);
     const { intent, releaseError } = this.aiPlan();
+    return this.playOut(intent, releaseError);
+  }
+
+  /** Play this ball out on the AI, with `shot` if it's been played already. */
+  playOut(intent, releaseError, shot = null) {
     const delivery = this.deliver(intent, releaseError);
-    const shot = this.aiShot(delivery);
-    const play = this.resolve(intent, delivery, shot, false);
+    const play = this.resolve(intent, delivery, shot ?? this.aiShot(delivery), false);
     play.live.setup.aiRunning = true;
     for (let i = 0; !(play.live.dead && play.live.t >= play.live.deadAt) && i++ < 2000; ) play.live.step(0.02);
     return this.finish(play);

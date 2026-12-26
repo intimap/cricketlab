@@ -15,6 +15,7 @@ import { setCaptain } from "./captain-notes.js";
  *   landing                batting: the landing mark shows from release (otherwise only as it pitches)
  *   cue                    batting: half a second before release, the zone the ball will pitch in flashes on
  *                          the pitch in its ring colour, with a beep (scenes/match-ball.js); not on HARD
+ *   why                    batting: a plain line on why he missed or got out (scenes/new-player.js); EASY only
  *   gauge                  batting with the bat on a stick: the swing gauge (scenes/bat-stick.js); not on HARD
  */
 export const ASSISTS = ["easy", "normal", "hard"];
@@ -34,6 +35,7 @@ export const ASSIST = {
     landing: true,
     cue: true,
     gauge: true,
+    why: true,
   },
   normal: {
     beatWiden: 1,

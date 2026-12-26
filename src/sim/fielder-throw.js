@@ -269,5 +269,6 @@ export function runOut(live, runner, end, fielderIdx, text = "") {
     how: "runout",
     batter: runner.bat,
     fielder: f ? (f.role === "field" ? f.spot : f.role === "keeper" ? "the keeper" : "the bowler") : "",
+    by: f?.player.short,
   });
 }

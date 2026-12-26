@@ -1,3 +1,4 @@
+import { shotPlayed } from "./ball-in-air.js";
 import { COLORS } from "../engine/screen.js";
 import { keys } from "../engine/input.js";
 import { clamp } from "../math.js";
@@ -59,6 +60,13 @@ export function commitSwing(scene, t, type, power, given = null, variant = null,
     variant,
     aim,
   };
+  playShot(scene);
+}
+
+/** The shot (or the leave) is what it is: work out what comes of it, and note it, so leaving can't undo it. */
+function playShot(scene) {
+  const { cur } = scene;
+  shotPlayed(scene);
   cur.play = scene.match.resolve(cur.intent, cur.delivery, cur.shot);
 }
 
@@ -77,7 +85,7 @@ export function commitDefend(scene, t, foot, given = null, aim = null) {
     feet,
     aim,
   };
-  cur.play = scene.match.resolve(cur.intent, cur.delivery, cur.shot);
+  playShot(scene);
 }
 
 export function commitLeave(scene, given = null) {
@@ -92,7 +100,7 @@ export function commitLeave(scene, given = null) {
     footwork: given?.across ?? cur.footwork ?? 0,
     feet: given ?? { ...keyFeet(scene, "leave", null, 0), from: null },
   };
-  cur.play = scene.match.resolve(cur.intent, cur.delivery, cur.shot);
+  playShot(scene);
 }
 
 /** Arrows move the bowling crosshair (Shift for fine steps), the way you press on screen, whichever end the camera is at. */

@@ -12,6 +12,7 @@
  *      and balls to spare first.
  * Tests rank the same way, with wins by an innings above everything (the bigger margin first), draws
  * between ties and losses, and innings defeats at the bottom.
+ * A result with any simulated overs in it is marked, and ranks the same way but below every one that was played.
  * Equal entries keep the order they were set in (the earlier one stays above).
  * Each kind of game has its own table, its "board" (see boardFor).
  */
@@ -54,10 +55,14 @@ function rankOf(won, kind, margin, ballsLeft) {
 
 /**
  * The player's result from a finished match (match.result is set):
- * { won, kind ("wkts" | "runs" | "tie"), margin, ballsLeft, rank, text, score }.
+ * { won, kind ("wkts" | "runs" | "tie"), margin, ballsLeft, rank, text, score, assist, simulated? }.
  */
 export function resultEntry(match) {
-  if (match.clock) return testEntry(match);
+  const entry = match.clock ? testEntry(match) : limitedEntry(match);
+  return match.simulated ? { ...entry, simulated: true } : entry;
+}
+
+function limitedEntry(match) {
   const inn = match.inn;
   const chasing = match.human === "bat";
   const ballsLeft = inn.ballsLeft;
@@ -114,9 +119,15 @@ function testEntry(match) {
 /** The easiest assist level the match was played at (scenes/assists.js), shown with its entry. */
 const assistOf = (match) => match.easiestAssist ?? "normal";
 
-/** Best first; equal ranks keep the order they were set in. */
+/** The tags after a name on the table: the level if it wasn't NORMAL, and SIM if the computer played any of it. */
+export function entryTags({ assist, simulated }) {
+  const level = assist && assist !== "normal" ? assist.toUpperCase() : "";
+  return [level, simulated ? "SIM" : ""].filter(Boolean).join(" ");
+}
+
+/** Best first, played ones above simulated; equal ranks keep the order they were set in. */
 export function sortEntries(entries) {
-  return [...entries].sort((a, b) => b.rank - a.rank || a.at - b.at);
+  return [...entries].sort((a, b) => !!a.simulated - !!b.simulated || b.rank - a.rank || a.at - b.at);
 }
 
 /**
@@ -132,7 +143,17 @@ export function validEntry(raw) {
   const short = (s, n) => cleanText(s).slice(0, n);
   const id = typeof raw.id === "string" && ID_PATTERN.test(raw.id) ? raw.id : null;
   const assist = ["easy", "normal", "hard"].includes(raw.assist) ? raw.assist : null;
-  return { board: raw.board, name, rank, at, text: short(raw.text, 36), score: short(raw.score, 22), id, assist };
+  return {
+    board: raw.board,
+    name,
+    rank,
+    at,
+    text: short(raw.text, 36),
+    score: short(raw.score, 22),
+    id,
+    assist,
+    simulated: raw.simulated === true,
+  };
 }
 
 function cleanText(s) {

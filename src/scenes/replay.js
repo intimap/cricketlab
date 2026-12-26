@@ -87,10 +87,10 @@ export function tapeFrame(scene) {
   while (frames.length > 2 && frames[frames.length - 1].now - frames[0].now > TAPE_MAX) frames.shift();
 }
 
-/** Is this ball worth seeing again? */
+/** Is this ball worth seeing again? (The one that won it always is.) */
 export function replayWorthy(rec) {
   if (!rec) return false;
-  return !!(rec.wicket || rec.boundary === 6 || rec.dropped || rec.nearRunout);
+  return !!(rec.wicket || rec.boundary === 6 || rec.dropped || rec.nearRunout || rec.moment?.kind === "winningRuns");
 }
 
 /** The stretches of tape to show: [[from, to], ...] in tape time. */

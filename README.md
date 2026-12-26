@@ -263,6 +263,8 @@ src/
     field.js          field presets and position names
     powerplay.js      the ring and how many may stand outside it, over by over
     captain.js        the computer's captain: the field for the over, then men moved to where you score and balls you haven't hit
+    bowling-plan.js   who bowls when: long spells in a Test; in limited overs short ones, the two best finishers kept for the end
+    finish.js         how much it's the finish (last quarter: by wickets in hand, or the rate), and how new a batter is
     ai.js             computer bowler, delivery and shot choices
     innings.js        scorebook, cards, strike, bowler fatigue
     innings-charts.js every ball for the charts (where it pitched, where the shot got to), whose balls to show
@@ -281,6 +283,7 @@ src/
     call.js           the plain call (HPD): what was bowled, the shot, the result; what the commentary is checked against
     commentary.js     simulation commentary records, over summaries and sledges
     moments.js        spots situations worth talking about (droughts, pressure, near run-outs...)
+    big-ball.js       the big ball: a hat-trick ball, a last ball that can still win it, the winning hit, and what came of it
     match-memory.js   the match memory: ball by ball, named moments for the commentary (turning points, duels,
                       let-offs, the chase, phases); detectors in families, once per situation, cooldowns, a short wait list
     memory-moments.js the memory's moment types and each one's priority, cooldown and how long it may wait
@@ -496,6 +499,7 @@ src/
                         (front-foot pull, slog-sweep, switch hit, smother, jab, fend, sway, duck)
       batter-catalog.js  input-family and shot-label routes to the 42 clips (charging and inside-out play their stroke's)
     hud.js            HUD entry points, mini-map, banners, scorecard, speech bubbles; the announcements' banner
+    hint-line.js      one plain line on a strip: a new player's prompt, or what a big ball means
     display-font.js   the display font: the title and announcements (FOUR!, SIX!, WICKET!, LBW!, OUT) at any scale,
                       two-tone fill, line, base, outline and shadow, in a palette for each
     display-glyphs.js the display font's letters, digits and punctuation, as rows of cells
@@ -547,6 +551,7 @@ src/
     season-scene.js   the season screen: ladder, next match (play or sim), last results, season stats
     season-match.js   a season match over: its result into the season, the round played out
     match-store.js    the match in progress saved in the browser after every ball, for CONTINUE MATCH
+    ball-in-air.js    a ball counts from the run-up: leave mid-ball and the computer plays it out, your shot and all, when you're back
     ask-box.js        a question over a menu page, with its choices
     season-store.js   the season saved in the browser, for CONTINUE SEASON
     menu-practice.js  the menu's practice page in its place: the squad, who bats and bowls, the ball asked for
@@ -577,6 +582,9 @@ src/
     match-light.js    the light through the day, with the weather over it; the ball's colour
     assists.js        the assist level (EASY, NORMAL, HARD) and what each changes
     captain-notes.js  the captaincy on screen: powerplay notices, a man moved for you, the ring's limit on your own field
+    big-ball.js       a big ball in the ground: the crowd clapping, then the hush, and a line for whatever comes of it
+    new-player.js     a newcomer's plain lines: how to face up, and (EASY) why you missed or got out
+    notices.js        where small notices go, clear of the panels
     match-rain.js     rain stopping play in the scene: the covers, the panel, carrying on
     match-feedback.js what feedback to show and when: shot words, +/-PRESSURE, hit-stop, shakes in three sizes, the punch-in, a catch's slow motion
     match-audio.js    contact timbres and broadcast sound cues
@@ -669,7 +677,7 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
 - **Player ratings and squads:** a squad in `sim/squads/<country>.js` (a player's `class` sets how good he is
   for his role); how they become skills in `sim/teams.js`; the ratings shown in `sim/ratings.js`.
 - **Pitch behaviour:** `PITCH_TYPES` in `sim/conditions.js`.
-- **AI tactics:** `sim/ai.js`.
+- **AI tactics:** `sim/ai.js`; who bowls when, `sim/bowling-plan.js`; the hitting at the end, `sim/finish.js`.
 - **Captaincy:** which field when, and how the computer adapts, `sim/captain.js`; the ring's limits, `sim/powerplay.js`; the fields
   themselves, `sim/field.js`.
 - **Fielding and running:** `sim/ball-in-play.js`; the batters' running in `sim/running.js`; fielders' movement,

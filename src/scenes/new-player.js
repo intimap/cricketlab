@@ -1,4 +1,5 @@
 import { load, save } from "../engine/storage.js";
+import { bigBallLine } from "./big-ball.js";
 import { assistOf } from "./assists.js";
 import { inputOf } from "./lesson-words.js";
 
@@ -59,8 +60,10 @@ export function noteWhy(scene, rec) {
   scene.why = text ? { text, until: scene.now + WHY_FOR, out: !!rec.wicket } : null;
 }
 
-/** The line to show just now: { text, tone: "do" | "out" | "miss" }, or null. */
+/** The line to show just now: { text, tone: "do" | "out" | "miss", x? }, or null. A big ball's comes first. */
 export function hintLineOf(scene) {
+  const big = bigBallLine(scene);
+  if (big) return { text: big, tone: "do", x: scene.phase === "setup" ? 444 : undefined };
   const prompt = facePrompt(scene);
   if (prompt) return { text: prompt, tone: "do" };
   const { why } = scene;

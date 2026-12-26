@@ -148,7 +148,7 @@ export function setAudioLevels(next) {
  */
 export function playSound({ tones = [], bursts = [], clicks = [], bus = "effects" }) {
   if (!ac || muted || ac.state === "suspended") return;
-  const synth = bus === "cues" ? cues : effects;
+  const synth = { cues, crowd: crowdEffects }[bus] ?? effects;
   for (const layer of tones) synth.tone(...layer);
   for (const layer of bursts) synth.burst(...layer);
   for (const layer of clicks) synth.click(...layer);
@@ -267,6 +267,16 @@ export const sfx = {
       crowdEffects.burst(0.065, 1800 + Math.random() * 1600, 2, 0.1 * level, 0.3 + Math.random() * 2);
     }
   },
+  /** The crowd goes quiet for a moment, and comes back by itself. */
+  hush() {
+    if (!ac || muted) return;
+    const t = ac.currentTime;
+    holdGain(crowd.gain, t);
+    crowd.gain.linearRampToValueAtTime(0.012, t + 0.5);
+    crowd.gain.linearRampToValueAtTime(0.012, t + 4);
+    crowd.gain.linearRampToValueAtTime(0.05, t + 6);
+  },
+
   groan() {
     if (!ac || muted || ac.state === "suspended") return;
     const t = ac.currentTime;

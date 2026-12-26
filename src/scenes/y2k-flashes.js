@@ -1,6 +1,7 @@
 import { ctx } from "../engine/screen.js";
 import { pictured } from "../render/poster/lens.js";
 import { MID_PITCH } from "../sim/geometry.js";
+import { bigBallMood } from "./big-ball.js";
 import { pressFor } from "./poster-press.js";
 
 /**
@@ -18,6 +19,7 @@ function rate(scene) {
   const rec = scene.cur?.done?.rec;
   if (scene.phase === "after" && (rec?.wicket || rec?.boundary)) return scene.phaseT < 3 ? 46 : 14;
   if (scene.phase === "walkout") return 12;
+  if (bigBallMood(scene) > 0) return 26;
   if (scene.phase === "runup") return 7;
   return scene.phase === "flight" ? 14 : 1.5;
 }

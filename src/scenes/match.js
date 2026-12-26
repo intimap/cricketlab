@@ -1,5 +1,6 @@
 import { setCaptain } from "./captain-notes.js";
 import { boardFor, resultEntry } from "../sim/leaderboard.js";
+import { hushForIt } from "./big-ball.js";
 import { clearNotices, noticePlace } from "./notices.js";
 import { ballUnderWay, playOutBall } from "./ball-in-air.js";
 import { callFromBooth } from "./broadcast-commentary.js";
@@ -176,6 +177,7 @@ export class MatchScene {
     if (phase === "runup") {
       ballUnderWay(this);
       clearNotices(this);
+      hushForIt(this);
       beats.onRunup(this);
     }
   }

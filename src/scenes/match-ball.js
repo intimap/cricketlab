@@ -23,6 +23,7 @@ import { noteCaptain } from "./captain-notes.js";
 import { act } from "./player-actions.js";
 import { readWord } from "../sim/plans.js";
 import { keepMatch } from "./match-store.js";
+import { DWELL, bigBallDone, setBigBall } from "./big-ball.js";
 import { noteWhy } from "./new-player.js";
 import { ballLetGo } from "./ball-in-air.js";
 import { rainDue, openRain, stopForRain } from "./match-rain.js";
@@ -106,6 +107,7 @@ export function nextBall(scene) {
     // On EASY the keeper's ball is already chosen.
     if (assistOf(scene).advice === "selected") act(scene, { type: "takeAdvice", plan: scene.advice.intent, quiet: true });
   }
+  setBigBall(scene);
   beats.onNextBall(scene, noteCaptain(scene));
 }
 
@@ -244,6 +246,7 @@ export function completeBall(scene) {
     return;
   }
   noteWhy(scene, done.rec);
+  bigBallDone(scene, done.rec);
   // The plain call: what the caller and the box are checked against (beats.onResult puts the caller's on the HUD).
   scene.commentary = done.rec.call ?? "";
   scene.commT = 0;
@@ -308,9 +311,9 @@ export function flashEye(scene, { before, after }) {
 export function afterDuration(scene) {
   const rec = scene.cur?.done?.rec;
   if (!rec) return 1;
-  // (Time for a batter who's reached fifty to raise his bat.)
+  // (Time for a batter who's reached fifty, or won it, to raise his bat.)
   if (raising(scene, scene.cur.play?.striker)) return 3.4;
-  return rec.wicket ? WICKET_PAUSE : rec.boundary ? 2 : 1;
+  return rec.wicket ? WICKET_PAUSE : scene.bigBall ? DWELL : rec.boundary ? 2 : 1;
 }
 
 /** Fielders walk back to their marks, then on to the next ball (or over/innings end). */

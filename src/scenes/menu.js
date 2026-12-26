@@ -278,7 +278,7 @@ export class Menu {
       if (key === "music") return "DRUM AND BASS ON THESE PAGES. ITS VOLUME IS IN A MATCH'S AUDIO MIX.";
       return PITCH_TYPES[cfg.pitch].blurb;
     }
-    if (key?.startsWith("continue ")) return `${wordsFor(keptMatch(key.slice(9)))} IT GOES ON FROM THE NEXT BALL.`;
+    if (key?.startsWith("continue ")) return `${wordsFor(keptMatch(key.slice(9)))} A BALL LEFT UNDER WAY STILL COUNTS.`;
     return (matchTypeOf(cfg) ?? FORMATS[cfg.format]).blurb;
   }
 

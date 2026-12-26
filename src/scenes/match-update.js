@@ -1,3 +1,4 @@
+import { updateBigBall } from "./big-ball.js";
 import { heroCamera } from "./hero-camera.js";
 import { gatherRound } from "./huddle.js";
 import { updateVoice } from "./commentary-voice.js";
@@ -62,6 +63,7 @@ export function updateMatch(scene, dt) {
   }
   if (keys.pressed("KeyB")) scene.toggleCloseEnd();
 
+  updateBigBall(scene);
   switch (scene.phase) {
     case "ready":
       scene.updateFootwork(dt);

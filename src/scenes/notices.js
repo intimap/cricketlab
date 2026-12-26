@@ -6,7 +6,8 @@ const BESIDE_SETUP = { x: 444, y: 44 };
 const UNDER_FIELD_PANEL = { x: 320, y: 56 };
 
 export function noticePlace(scene) {
-  if (scene.phase === "setup") return BESIDE_SETUP;
+  // (Bowling, what's said on the walk back is still up when the panel comes.)
+  if (scene.phase === "setup" || (scene.phase === "return" && scene.human === "bowl")) return BESIDE_SETUP;
   if (scene.phase === "fieldEdit") return UNDER_FIELD_PANEL;
   return null;
 }

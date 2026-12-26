@@ -6,7 +6,7 @@ import { hint } from "../render/text-styles.js";
 
 /**
  * Practice in the nets: ball after ball. The camera stays behind the batter, nobody appeals or fields, a wicket is
- * called and forgotten, and the next ball's on its way about a second after the last was played. The ball in the
+ * called and forgotten, and the bowler's ready for the next ball in about a second: Space, as in a match, brings him in. The ball in the
  * netting is worked out here from sim/net-lane.js: only for show, as the match has its own ball in play.
  */
 
@@ -19,7 +19,7 @@ export const quickNets = (scene) => scene.nets && !scene.cfg.lesson;
 const PLAY = { quick: 0.85, out: 0.25, lesson: 1.6 };
 /** Then this long till the next one. */
 const PAUSE = { played: 0.7, out: 1.1 };
-/** A press can't skip it till then: that's the last shot, pressed late. */
+/** A press can't bring the next one till then: it was for the last. */
 const SKIP_FROM = 0.2;
 /** The computer's bowler comes in off this share of his run-up, and never less than so long (s). His action's the same. */
 const RUN_UP = { share: 0.6, least: 1.2 };
@@ -31,9 +31,6 @@ export function netsPlayTime(scene) {
   const { res } = scene.cur.play;
   return res.lbw || res.bowled ? PLAY.out : PLAY.quick;
 }
-
-/** Batting, the bowler comes in again by himself once you've faced up the first time (or since a pause). */
-export const startsItself = (scene) => quickNets(scene) && !!scene.netsGoing;
 
 // --- The end of a ball. ---
 
@@ -56,25 +53,28 @@ export function endInNets(scene) {
   scene.setPhase("after");
 }
 
-/** After it: on to the next, sooner if you press for it. */
+/** After it: everyone's back for the next, which waits for you. Press before then and he comes straight in. */
 export function nextInNets(scene) {
   const pause = scene.cur.done.rec.wicket ? PAUSE.out : PAUSE.played;
-  const pressed = scene.phaseT > SKIP_FROM && ["Space", "Enter", "KeyS"].some((k) => keys.pressed(k));
-  if (scene.phaseT > pause || pressed) scene.nextBall();
+  const pressed = scene.phaseT > SKIP_FROM && keys.pressed("Space");
+  if (scene.phaseT <= pause && !pressed) return;
+  scene.nextBall();
+  if (pressed && scene.phase === "ready") scene.setPhase("runup");
 }
 
-/** What's said about the last ball, under the batter till the next is bowled: { title, detail, grade }, or null. */
+/** Under the batter till the next is bowled: the key for it, and the word on the last ({ title, detail, grade, prompt }), or null. */
 export function netsLineOf(scene) {
   if (!quickNets(scene)) return null;
   const { phase, feedback, human } = scene;
-  if (phase === "ready" && !scene.netsGoing) return { title: hint(["SPACE", "BOWL"]), detail: "", grade: "ok" };
-  if (!feedback || !["after", "ready", "runup", "setup"].includes(phase)) return null;
+  const prompt = phase === "ready" ? hint(["SPACE", "NEXT BALL"]) : "";
+  if (!feedback) return prompt ? { title: "", detail: "", grade: "ok", prompt } : null;
+  if (!["after", "ready", "runup", "setup"].includes(phase)) return null;
   // Bowling, the ball about to be let go matters more.
   if (human === "bowl" && phase === "runup") return null;
   // Off the middle but well early, say: the shot wasn't good, but "MIDDLED IT" isn't red.
   const hit = human === "bat" && ["MIDDLED IT", "DECENT CONTACT"].includes(feedback.brief.title);
   const grade = hit && feedback.grade === "poor" && !scene.cur.done?.rec.wicket ? "ok" : feedback.grade;
-  return { ...feedback.brief, grade };
+  return { ...feedback.brief, grade, prompt };
 }
 
 // --- The ball and the netting. ---

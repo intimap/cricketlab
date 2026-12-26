@@ -67,12 +67,12 @@ DOWNLOAD and NOT NOW; REMOVE VOICES (Esc menu) forgets it. On a device that fall
 
 ## The nets
 
-Practice is ball after ball. You bat in a net on the practice ground, and once you've faced up (Space) the bowler
-keeps coming: about four seconds from one ball to the next, off a shorter run-up but at his full pace. Press Space,
-Enter or S after a shot to have the next one sooner. The camera stays behind you, the netting stops the ball, and a
-wicket (LBW too) is called and forgotten: no appeal, review or replay. The coach gives one line on each ball while
-the next bowler runs in; Esc then PRACTICE has all of it for the last one. Along the bottom are the balls, the good
-ones, the times out and how many good ones in a row. Bowling, you pick each ball as in a match.
+Practice is ball after ball. You bat in a net on the practice ground, and Space (or a tap) brings the bowler in for
+each one, as in a match. He's back at his mark about a second after you've played, off a shorter run-up but at his full
+pace; press before then and he comes straight in. The camera stays behind you, the netting stops the ball, and a
+wicket (LBW too) is called and forgotten: no appeal, review or replay. The coach gives one line on each ball, up till
+the next is bowled; Esc then PRACTICE has all of it for the last one. Along the bottom are the balls, the good ones,
+the times out and how many good ones in a row. Bowling, you pick each ball as in a match.
 
 ## High scores
 

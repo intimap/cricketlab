@@ -56,8 +56,6 @@ export function updateMatch(scene, dt) {
   }
   if (keys.pressed("Escape") && scene.phase !== "inningsEnd" && scene.phase !== "fieldEdit") {
     scene.pausedFrom = scene.phase;
-    // In the nets the bowler waits to be told again.
-    scene.netsGoing = false;
     scene.pauseMenu.open(scene.nets, scene.phase === "ready" || scene.phase === "setup", !!scene.lesson);
     scene.setPhase("pause");
     return;

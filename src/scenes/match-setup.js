@@ -6,7 +6,7 @@ import { projectWide, unprojectWide } from "../render/camera.js";
 import * as input from "./match-input.js";
 import { act } from "./player-actions.js";
 import { updateDeclareKey } from "./match-test.js";
-import { inLane, startsItself } from "./nets-flow.js";
+import { inLane, quickNets } from "./nets-flow.js";
 
 /**
  * Between balls in the match scene: the keys there (sim an over, view the field), the bowling setup
@@ -42,10 +42,8 @@ export function betweenBalls(scene) {
 
 export function updateReady(scene) {
   if (scene.betweenBalls()) return;
-  if (startsItself(scene) || (scene.phaseT > 0.25 && keys.pressed("Space"))) {
-    scene.netsGoing = true;
-    scene.setPhase("runup");
-  }
+  // (In the nets a quick press counts: you're there for the next ball.)
+  if ((scene.phaseT > 0.25 || quickNets(scene)) && keys.pressed("Space")) scene.setPhase("runup");
 }
 
 export function updateSetup(scene) {

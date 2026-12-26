@@ -6,7 +6,7 @@ import { Rng } from "../src/sim/rng.js";
 import { GROUND_CHOICES, GROUNDS, NETS_GROUND, groundFor } from "../src/render/grounds.js";
 import { canBuild, buildScenery } from "../src/render/poster/poster-ground.js";
 import { battingFeedback } from "../src/sim/coach.js";
-import { endInNets, inLane, netsPlayTime, nextInNets, quickNets, shortRunup, startsItself } from "../src/scenes/nets-flow.js";
+import { endInNets, inLane, netsPlayTime, nextInNets, quickNets, shortRunup } from "../src/scenes/nets-flow.js";
 
 const bat = { x: -0.3, y: 0.6, z: 1.4 };
 
@@ -81,7 +81,7 @@ function ballWhere(wanted) {
   throw new Error("never happened");
 }
 
-test("nets: an LBW is just given, and the next ball comes by itself", () => {
+test("nets: an LBW is just given, and the next ball waits to be asked for", () => {
   const scene = ballWhere((play, d) => play.res.lbw && !d.noBall && !play.live.wicket);
   assert.ok(inLane(scene) && quickNets(scene));
   assert.ok(netsPlayTime(scene) < 0.5, "called at once");
@@ -96,9 +96,7 @@ test("nets: an LBW is just given, and the next ball comes by itself", () => {
   scene.phaseT = 1.2;
   nextInNets(scene);
   assert.equal(scene.balls, 1);
-  assert.equal(startsItself(scene), false, "but the first of a session waits for him");
-  scene.netsGoing = true;
-  assert.equal(startsItself(scene), true);
+  assert.notEqual(scene.phase, "runup", "he waits at his mark");
 });
 
 test("nets: good balls one after another are counted, and the best run of them kept", () => {

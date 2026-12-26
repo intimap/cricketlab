@@ -176,9 +176,9 @@ void main() {
 export const SKY_FRAGMENT = `
 in vec2 uv; layout(location = 0) out vec4 plain; layout(location = 1) out vec4 inShadow;
 ${COMMON}
-uniform vec3 lens, right, up, forward; uniform vec2 span; uniform float cloudy, stars, way;
+uniform vec3 lens, right, up, forward; uniform vec2 span; uniform float cloudy, stars, way, wide;
 void main() {
-  vec2 px = vec2(uv.x * 640.0, span.x + (1.0 - uv.y) * span.y);
+  vec2 px = vec2(320.0 + (uv.x - 0.5) * wide, span.x + (1.0 - uv.y) * span.y);
   vec3 d = right * (px.x - lens.y) / lens.x + up * (lens.z - px.y) / lens.x + forward;
   d.xz *= way;
   vec2 s = vec2(atan(d.x, d.z), d.y / length(d.xz));
@@ -222,7 +222,7 @@ void main() {
   c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 1.06);
   c = 1.0 - (1.0 - c) * (1.0 - min(vec3(0.96), inTheLens(uv)));
   if (wet > 0.0) {
-    vec2 at = uv * vec2(640.0, 360.0);
+    vec2 at = uv * vec2(360.0 * size.x / size.y, 360.0);
     float across = at.x - at.y * 0.16, col = floor(across / 5.0);
     float h = fract(sin(col * 91.7) * 4375.85);
     float fall = fract((at.y + wet * (520.0 + h * 200.0)) / 150.0 * 1.0 + h * 17.0);

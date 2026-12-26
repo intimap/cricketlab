@@ -1,3 +1,4 @@
+import { bleed, span } from "../../engine/bleed.js";
 import { context, program, texture, FULLSCREEN } from "../../engine/gl.js";
 import { CAPSULE_FLOATS, CAPSULE_TEXELS, Capsules, SHAPES_ACROSS, capsuleMesh } from "./solids.js";
 import { capsuleArray, depthTarget, depthTexture, faceArray, fromCapsule } from "./poster-buffers.js";
@@ -45,7 +46,8 @@ const QUALITY = {
   light: { w: 800, h: 450, shadows: 1024, round: 10, rings: 2, waists: 2 },
 };
 
-const sized = (w) => ({ w, h: Math.round((w * 9) / 16) });
+/** `base` px across the 640-wide frame, and as much more as the screen shows either side of it (engine/bleed.js). */
+const sized = (base) => ({ base, bleed, w: Math.round((base * span().w) / 640), h: Math.round((base * 9) / 16) });
 
 /** The printer for a map, or null if this browser can't. `width`: how wide a picture, if not as the quality says. */
 export function createPoster(map, quality = "full", width = 0) {
@@ -55,7 +57,7 @@ export function createPoster(map, quality = "full", width = 0) {
   if (!gl) return null;
   try {
     const q = { ...(QUALITY[quality] ?? QUALITY.full) };
-    if (width) Object.assign(q, sized(width));
+    Object.assign(q, sized(width || q.w));
     return new Poster(gl, canvas, map, q);
   } catch (err) {
     console.warn("Poster look unavailable:", err);
@@ -124,9 +126,9 @@ class Poster {
     this.fit();
   }
 
-  /** Print `w` wide from now on. */
-  resize(w) {
-    if (w === this.q.w) return;
+  /** Print `w` across the frame from now on (or as it was, for a window that's changed shape). */
+  resize(w = this.q.base) {
+    if (w === this.q.base && bleed === this.q.bleed) return;
     Object.assign(this.q, sized(w));
     this.fit();
   }
@@ -237,6 +239,7 @@ class Poster {
     axis("forward", forward);
     sky.f("way", view.way);
     sky.f("span", top, rows);
+    sky.f("wide", span().w);
     sky.f("cloudy", view.inks.cloud);
     sky.f("stars", view.time === "night" && view.inks.soft < 0.5 ? 1 : 0);
     this.fullscreen();
@@ -342,7 +345,7 @@ class Poster {
     printing(this, people, view);
     people.m("view", matrix);
     people.f("turned", 1);
-    people.f("hatch", this.q.w / 213);
+    people.f("hatch", this.q.base / 213);
     people.f("push", this.push);
     this.drawCapsules(people, view.near ? this.closeUp : view.above ? this.farOff : this.moving, this.people.count);
     if (!this.models?.runs?.length) return;
@@ -370,6 +373,7 @@ class Poster {
    * the frame's shape) are painted on the ground, under the players. Returns the canvas.
    */
   draw(view, tilt = 0, marks = null) {
+    this.resize();
     const { gl } = this;
     view = { ...view, camera: closePinhole(view.fromBowler) };
     this.shadePlayers(view, { x: 0, z: 13 }, 21);
@@ -388,6 +392,7 @@ class Poster {
     lay.tex("shadows", 3, this.shadowMap);
     lay.f("slide", 360 / (360 + ABOVE), tilt / (360 + ABOVE));
     lay.f("top", -tilt);
+    lay.f("wide", span().w);
     lay.f("lens", POSTER_LENS.horizonY, POSTER_LENS.lateralGain, 0, 0);
     lay.f("eye", eye.x, eye.y, eye.z, forward.z);
     lay.m("lightView", this.lightView);
@@ -409,6 +414,7 @@ class Poster {
    * where the players' shadows are wanted, `shade` { centre, half }. `marks` as for draw. Returns the canvas.
    */
   drawMoving(view) {
+    this.resize();
     const { gl } = this;
     view = { ...view, moving: true };
     this.shadePlayers(view, view.shade.centre, view.shade.half);

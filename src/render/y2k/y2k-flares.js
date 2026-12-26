@@ -1,3 +1,4 @@
+import { bleed, span } from "../../engine/bleed.js";
 import { MID_PITCH } from "../../sim/geometry.js";
 import { polar } from "../venue/venue-map.js";
 import { pictured } from "../poster/lens.js";
@@ -19,8 +20,8 @@ export function flaresFor(view, map, tilt = 0) {
   let n = 0;
   const add = (p, strength, kind) => {
     const at = pictured(camera, p);
-    if (!at || n >= MOST_FLARES || at.x < -60 || at.x > 700 || at.y + tilt < -60 || at.y > 420) return;
-    out.set([at.x / 640, 1 - (at.y + tilt) / 360, strength, kind], n++ * 4);
+    if (!at || n >= MOST_FLARES || at.x < -60 - bleed || at.x > 700 + bleed || at.y + tilt < -60 || at.y > 420) return;
+    out.set([(at.x + bleed) / span().w, 1 - (at.y + tilt) / 360, strength, kind], n++ * 4);
   };
   if (view.above) return out;
   if (time === "night") {
@@ -59,7 +60,7 @@ export const FLARES = `
 flat in float open[${MOST_FLARES}]; uniform vec4 flares[${MOST_FLARES}];
 float disc(vec2 d, float r, float soft_) { return 1.0 - smoothstep(r - soft_, r, length(d)); }
 vec3 inTheLens(vec2 uv) {
-  vec3 sum = vec3(0.0); vec2 wide = vec2(16.0 / 9.0, 1.0);
+  vec3 sum = vec3(0.0); vec2 wide = vec2(size.x / size.y, 1.0);
   for (int i = 0; i < ${MOST_FLARES}; i++) {
     if (open[i] <= 0.0) continue;
     vec2 at = flares[i].xy, d = (uv - at) * wide; float r = length(d), a = atan(d.y, d.x);

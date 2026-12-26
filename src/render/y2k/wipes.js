@@ -1,3 +1,4 @@
+import { bleed, span } from "../../engine/bleed.js";
 import { HEAVY, lineWidth, sizeForCaps } from "../../engine/lettering.js";
 import { drawChrome } from "./chrome-text.js";
 
@@ -7,6 +8,8 @@ import { drawChrome } from "./chrome-text.js";
  */
 
 const [W, H] = [640, 360];
+/** The whole of the picture before, sides and all. */
+const drawOld = (g, old) => g.drawImage(old, span().x, 0, span().w, H);
 /** How far the blades lean across the height of the frame (px). */
 const LEAN = 120;
 /** The blades, leading one first: [width (px), top colour, foot colour]. */
@@ -24,7 +27,7 @@ const ease = (k) => k * k * (3 - 2 * k);
 
 /** The frame's part to the right of a leaning edge whose foot is at `x`, or to the left of it. */
 function side(g, x, right) {
-  const far = right ? W + LEAN + 10 : -LEAN - 10;
+  const far = right ? W + bleed + LEAN + 10 : -bleed - LEAN - 10;
   g.beginPath();
   g.moveTo(x + LEAN, 0);
   g.lineTo(far, 0);
@@ -34,7 +37,7 @@ function side(g, x, right) {
 }
 
 /** Where the blades' leading foot is, `k` (0..1) of the way across: off one side to off the other. */
-const edgeAt = (k) => -LEAN + ease(clamp(k)) * (W + LEAN + THICK);
+const edgeAt = (k) => -bleed - LEAN + ease(clamp(k)) * (span().w + LEAN + THICK);
 
 function drawBlades(g, k) {
   let x = edgeAt(k);
@@ -59,7 +62,7 @@ export function drawSweep(g, old, k) {
   g.save();
   side(g, edgeAt(k) - THICK / 2, true);
   g.clip();
-  g.drawImage(old, 0, 0, W, H);
+  drawOld(g, old);
   g.restore();
   drawBlades(g, k);
 }
@@ -71,7 +74,7 @@ export const LOGO = { on: 0.32, off: 0.95, over: 1.27 };
 export function drawReplayLogo(g, old, t) {
   const coming = t < LOGO.off;
   const k = coming ? t / LOGO.on : (t - LOGO.off) / (LOGO.over - LOGO.off);
-  if (t < LOGO.on) g.drawImage(old, 0, 0, W, H);
+  if (t < LOGO.on) drawOld(g, old);
   g.save();
   side(g, edgeAt(k) - THICK / 2, !coming);
   g.clip();
@@ -103,11 +106,11 @@ function drawBackdrop(g, t) {
   glow.addColorStop(0.35, "#12286a");
   glow.addColorStop(1, "#02040e");
   g.fillStyle = glow;
-  g.fillRect(0, 0, W, H);
+  g.fillRect(span().x, 0, span().w, H);
   for (let i = 0; i < 14; i++) {
     const y = 14 + i * 25.5;
     const long = 60 + ((i * 53) % 110);
-    const x = ((i * 137 + t * (260 + ((i * 71) % 240))) % (W + 200)) - 180;
+    const x = ((i * 137 + t * (260 + ((i * 71) % 240))) % (span().w + 200)) - 180 - bleed;
     g.fillStyle = i % 4 === 1 ? "rgba(255,122,16,0.5)" : "rgba(160,200,255,0.22)";
     g.fillRect(x, y, long, 1.5);
   }

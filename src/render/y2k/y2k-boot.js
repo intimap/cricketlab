@@ -1,3 +1,4 @@
+import { bleed, span } from "../../engine/bleed.js";
 import { HEAVY, lineWidth, sizeForCaps } from "../../engine/lettering.js";
 import { drawChrome } from "./chrome-text.js";
 import { drawBall } from "./wipes.js";
@@ -38,14 +39,14 @@ export function drawBoot(g, t) {
 
 function drawVoid(g, t, lit) {
   g.fillStyle = "#01030c";
-  g.fillRect(0, 0, W, H);
+  g.fillRect(span().x, 0, span().w, H);
   const glow = g.createRadialGradient(W / 2, EYE.horizon, 5, W / 2, EYE.horizon, 330);
   const breath = 0.5 + 0.08 * Math.sin(t * 1.4);
   glow.addColorStop(0, `rgba(48,110,255,${breath * clamp(t / 0.8) + 0.3 * lit})`);
   glow.addColorStop(0.35, `rgba(20,44,150,${0.35 * clamp(t / 0.8) + 0.2 * lit})`);
   glow.addColorStop(1, "rgba(1,3,12,0)");
   g.fillStyle = glow;
-  g.fillRect(0, 0, W, H);
+  g.fillRect(span().x, 0, span().w, H);
 }
 
 /** The ground: lines of light running away, coming slowly nearer. */
@@ -59,8 +60,8 @@ function drawFloor(g, t, lit) {
     const p = at(0, 0, z);
     g.strokeStyle = `rgba(95,170,255,${(0.42 + 0.3 * lit) * seen * clamp(1.15 - z / 16)})`;
     g.beginPath();
-    g.moveTo(0, p.y);
-    g.lineTo(W, p.y);
+    g.moveTo(-bleed, p.y);
+    g.lineTo(W + bleed, p.y);
     g.stroke();
   }
   for (let i = -14; i <= 14; i++) {
@@ -207,9 +208,9 @@ function drawHit(g, t) {
   burst.addColorStop(0.2, `rgba(150,200,255,${0.75 * fade})`);
   burst.addColorStop(1, "rgba(40,90,255,0)");
   g.fillStyle = burst;
-  g.fillRect(0, 0, W, H);
+  g.fillRect(span().x, 0, span().w, H);
   g.fillStyle = `rgba(255,255,255,${0.9 * fade})`;
-  g.fillRect(0, p.y - 2 * fade, W, 4 * fade);
+  g.fillRect(-bleed, p.y - 2 * fade, span().w, 4 * fade);
   const floor = at(0, 0, STUMPS.z);
   for (const [late, color] of [
     [0, "255,150,50"],

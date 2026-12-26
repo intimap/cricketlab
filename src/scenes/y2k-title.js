@@ -1,3 +1,4 @@
+import { bleed, span } from "../engine/bleed.js";
 import { WIDTH, HEIGHT, ctx, fillRect, layUnder } from "../engine/screen.js";
 import { BATTER_CLIPS, sampleGameBatterMotion } from "../render/batter/batter-motion-all.js";
 import { UNITS_PER_METRE } from "../render/batter/batter-skeleton.js";
@@ -196,7 +197,8 @@ function drawTicks(now) {
     fillRect(0, y, WIDTH, up > 0 ? 8 : 20, "rgba(4,10,36,0.8)");
     const edge = up > 0 ? 8 : HEIGHT - 21;
     fillRect(0, edge, WIDTH, 1, "#9fb4d8");
-    for (let x = 4; x < WIDTH; x += 8) fillRect(x, edge - up * (x % 40 === 4 ? 4 : 2), 1, x % 40 === 4 ? 4 : 2, "#56669a");
-    fillRect(((now * 90 * up + 9000) % (WIDTH + 60)) - 60, edge, 60, 1, "#ff7a10");
+    for (let x = 4 - Math.ceil(bleed / 40) * 40; x < WIDTH + bleed; x += 8)
+      fillRect(x, edge - up * (Math.abs(x - 4) % 40 === 0 ? 4 : 2), 1, Math.abs(x - 4) % 40 === 0 ? 4 : 2, "#56669a");
+    fillRect(((now * 90 * up + 9000) % (span().w + 60)) - 60 - bleed, edge, 60, 1, "#ff7a10");
   }
 }

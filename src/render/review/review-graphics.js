@@ -1,3 +1,4 @@
+import { bleed, span } from "../../engine/bleed.js";
 import { HEIGHT, WIDTH, COLORS, ctx } from "../../engine/screen.js";
 import { drawText } from "../../engine/text.js";
 import { PITCH_LENGTH, STUMPS_HALF_WIDTH, STUMPS_HEIGHT, BALL_RADIUS } from "../../sim/geometry.js";
@@ -119,16 +120,16 @@ export function drawPing(camera, at, since, color) {
 export function drawScan(held, k) {
   if (k >= 1 || !held) return;
   const lean = 70;
-  const x = -lean + (WIDTH + lean * 2) * k;
+  const x = -bleed - lean + (span().w + lean * 2) * k;
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(x + lean, 0);
-  ctx.lineTo(WIDTH + lean, 0);
-  ctx.lineTo(WIDTH + lean, HEIGHT);
+  ctx.lineTo(WIDTH + bleed + lean, 0);
+  ctx.lineTo(WIDTH + bleed + lean, HEIGHT);
   ctx.lineTo(x, HEIGHT);
   ctx.closePath();
   ctx.clip();
-  ctx.drawImage(held, 0, 0, WIDTH, HEIGHT);
+  ctx.drawImage(held, span().x, 0, span().w, HEIGHT);
   ctx.restore();
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
@@ -157,7 +158,7 @@ export function drawStudio(k) {
   dark.addColorStop(0, "rgba(4,10,40,0)");
   dark.addColorStop(1, `rgba(4,10,40,${0.72 * k})`);
   ctx.fillStyle = dark;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.fillRect(span().x, 0, span().w, HEIGHT);
 }
 
 /** How it met the stumps, `since` s ago: a burst of light, a ring round the edge it clipped, or the gap it left. */
@@ -249,12 +250,12 @@ export function drawReviewsLeft(sides, asking, t, top) {
   const k = between(0, 0.35, t - 0.15);
   ctx.save();
   ctx.beginPath();
-  ctx.rect(0, top, WIDTH, HEIGHT - top);
+  ctx.rect(span().x, top, span().w, HEIGHT - top);
   ctx.clip();
   ctx.translate(0, (1 - k) * 40);
-  glass(-10, top, WIDTH + 20, HEIGHT - top + 4, 0, 0);
+  glass(span().x - 10, top, span().w + 20, HEIGHT - top + 4, 0, 0);
   ctx.fillStyle = ORANGE;
-  ctx.fillRect(0, top, WIDTH, 1.6);
+  ctx.fillRect(span().x, top, span().w, 1.6);
   drawText(asking, 16, top + 9, { ...TEXT.highlight });
   let x = WIDTH - 16;
   for (const { name, left, lost } of [...sides].reverse()) {

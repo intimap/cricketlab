@@ -1,3 +1,4 @@
+import { span } from "../../engine/bleed.js";
 import { WIDTH, ctx } from "../../engine/screen.js";
 import { drawText, textWidth } from "../../engine/text.js";
 import { HEAVY, lineWidth, sizeForCaps } from "../../engine/lettering.js";
@@ -28,10 +29,10 @@ const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`;
 
 /** The band behind: y to y + h, opening from the left as `k` goes 0..1, with streaks racing along it. */
 function drawBand(y, h, k, light, t) {
-  const wide = (WIDTH + 80) * k;
+  const wide = (span().w + 80) * k;
   ctx.save();
-  leaning(-40, y, wide, h, 26);
-  ctx.fillStyle = across(0, WIDTH, [
+  leaning(span().x - 40, y, wide, h, 26);
+  ctx.fillStyle = across(span().x, span().w, [
     [0, "rgba(3,8,30,0.25)"],
     [0.25, "rgba(3,8,30,0.86)"],
     [0.75, "rgba(3,8,30,0.86)"],
@@ -43,10 +44,10 @@ function drawBand(y, h, k, light, t) {
   glow.addColorStop(0, rgba(light, 0.55));
   glow.addColorStop(1, rgba(light, 0));
   ctx.fillStyle = glow;
-  ctx.fillRect(0, y, WIDTH, h);
+  ctx.fillRect(span().x, y, span().w, h);
   for (let i = 0; i < 12; i++) {
     const long = 50 + ((i * 61) % 130);
-    const x = ((i * 173 + t * (420 + ((i * 97) % 520))) % (WIDTH + 260)) - 200;
+    const x = ((i * 173 + t * (420 + ((i * 97) % 520))) % (span().w + 260)) - 200 + span().x;
     ctx.fillStyle = across(x, long, [
       [0, rgba(light, 0)],
       [1, i % 3 ? rgba(light, 0.75) : "rgba(255,255,255,0.6)"],
@@ -58,13 +59,14 @@ function drawBand(y, h, k, light, t) {
     [y - 1.4, 1],
     [y + h, -1],
   ]) {
-    const x = from > 0 ? 0 : WIDTH - WIDTH * k;
-    ctx.fillStyle = across(x, WIDTH * k, [
+    const long = span().w * k;
+    const x = from > 0 ? span().x : span().x + span().w - long;
+    ctx.fillStyle = across(x, long, [
       [0, rgba(light, 0)],
       [0.5, "#ffffff"],
       [1, rgba(light, 0)],
     ]);
-    ctx.fillRect(x, at, WIDTH * k, 1.6);
+    ctx.fillRect(x, at, long, 1.6);
   }
 }
 

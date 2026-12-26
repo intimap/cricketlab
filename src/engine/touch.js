@@ -77,7 +77,7 @@ const ACTIONS = {
 // The game shrinks to leave a column either side for thumbs: menu keys and the d-pad on the left, actions on the right.
 const SIDE = 116;
 const CSS = `
-.touch-device #game { margin: 0 calc(${SIDE}px + env(safe-area-inset-right)) 0 calc(${SIDE}px + env(safe-area-inset-left)); }
+
 .tc { position: fixed; inset: 0; pointer-events: none; z-index: 10; font: 600 10px/1.1 ui-monospace, "SF Mono", Menlo, monospace;
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .tc button { pointer-events: auto; touch-action: none; font: inherit; color: #f4ecd0; background: #12321f;

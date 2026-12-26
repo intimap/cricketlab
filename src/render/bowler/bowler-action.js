@@ -58,16 +58,15 @@ function keysOf(id) {
     reach: table(s.reach),
     // Front (left) foot: take-off, swung up and forward, the leg raised at back-foot contact, planted, pivoting.
     lfx: [-0.06, -0.08, -0.1, -0.1, -0.1, -0.1, -v * 0.4, -v * 0.78, -v * 0.78],
-    lfy: [0, 0.25 + leap, 0.22, 0, 0, 0, 0.22, 0, 0],
+    lfy: [0, 0.25 + leap, s.kick, 0, 0, 0, 0.22, 0, 0],
     lfz: [zT, zT - s.bound * 0.5, zF + 0.55, zF, zF, zF, zF - f * 0.5, zF - f * 0.75, zF - f * 0.75],
     // Back (right) foot: driven up at take-off, tucked, landing side-on, dragging, swinging through.
     rfx: [0.05, 0.05, 0.05, 0.05, 0.02, -0.12, -v * 0.35, -v * 0.75, -v],
-    rfy: [0.25, 0.38 + leap, 0, 0.02, 0.1, 0.35, 0, 0.2, 0],
+    rfy: [0.25, 0.38 + leap, 0, 0.02, 0.1, s.heel, 0, 0.2, 0],
     rfz: [zT - 0.4, zT - s.bound * 0.55, zB, zB, zB - 0.25, zF - 0.15, zF - f * 0.55, zF - f * 0.85, zF - f * 1.02],
-    // Front hand from its shoulder: coming up, at the chin, reaching high at the batter, pulled down past the hip.
-    lhr: [0.05, 0.22, -0.02, -0.05, -0.12, -0.08, 0.02, 0, 0],
-    lhu: [-0.3, 0.02, 0.48, 0.38, -0.42, -0.5, -0.55, -0.58, -0.58],
-    lhf: [0.15, 0.28, 0.42, 0.5, 0.02, -0.12, 0.05, 0.05, 0.05],
+    lhr: table(s.handRight),
+    lhu: table(s.handUp),
+    lhf: table(s.handFwd),
     // The back's own bend (degrees, minus arches): arched back as he loads at back-foot contact, rounding
     // over his front leg as he releases and follows through.
     curl: [2, 0, -10, -8, 6, 16, 12, 6, 3],

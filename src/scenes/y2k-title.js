@@ -1,7 +1,7 @@
 import { WIDTH, HEIGHT, ctx, fillRect, layUnder } from "../engine/screen.js";
 import { BATTER_CLIPS, sampleGameBatterMotion } from "../render/batter/batter-motion-all.js";
 import { UNITS_PER_METRE } from "../render/batter/batter-skeleton.js";
-import { GROUNDS } from "../render/grounds.js";
+import { groundFor } from "../render/grounds.js";
 import { figureJoints } from "../render/figures.js";
 import { playerKit } from "../render/kit.js";
 import { kitsFor } from "../render/match-kits.js";
@@ -46,7 +46,7 @@ const TO_THE_RIGHT = 160;
 
 export function drawY2kBackdrop(game, wash) {
   const { cfg } = game.menu;
-  const map = (GROUNDS[cfg.ground] ?? GROUNDS.parklands).venue;
+  const map = groundFor(cfg).venue;
   const poster = map && pressFor(map);
   if (!poster) return false;
   const now = performance.now() / 1000;
@@ -55,7 +55,7 @@ export function drawY2kBackdrop(game, wash) {
   poster.casting = null;
   addStumps(people, 0, false);
   addStumps(people, PITCH_LENGTH, false);
-  const team = squad(cfg.team);
+  const team = squad(cfg.team, cfg);
   const kit = playerKit(teamKit(team, true), team.players[0]);
   const stroke = STROKES[Math.floor(now / EACH) % STROKES.length];
   const t = (now % EACH) - MET;
@@ -131,7 +131,7 @@ function posing(i, name, kit, now) {
 /** Behind the teams page: the two sides' best players side by side on the pitch, in the kits they'd wear. */
 export function drawY2kFaceOff(game, sides) {
   const { cfg } = game.menu;
-  const map = (GROUNDS[cfg.ground] ?? GROUNDS.parklands).venue;
+  const map = groundFor(cfg).venue;
   const poster = map && pressFor(map);
   if (!poster) return;
   const now = performance.now() / 1000;

@@ -36,16 +36,24 @@ export function drawSetupPanel(scene, wicketSide = "over") {
   drawText(`${lengthName(scene.target.length, spinner).toUpperCase()}, ${lineName(scene.target.line).toUpperCase()}`, 10, 76, {
     ...TEXT.body,
   });
-  drawText(`FIELD: ${inn.customField ? "CUSTOM" : PRESET_LABELS[inn.preset]}  ${hint(["F", "CHANGE"], ["V", "EDIT"])}`, 10, 87, {
+  if (!scene.nets)
+    drawText(
+      `FIELD: ${inn.customField ? "CUSTOM" : PRESET_LABELS[inn.preset]}  ${hint(["F", "CHANGE"], ["V", "EDIT"])}`,
+      10,
+      87,
+      {
+        ...TEXT.body,
+      },
+    );
+  drawText(`${wicketSide === "around" ? "AROUND" : "OVER"} THE WICKET  ${hint(["T", "SWITCH"])}`, 10, scene.nets ? 87 : 98, {
     ...TEXT.body,
   });
-  drawText(`${wicketSide === "around" ? "AROUND" : "OVER"} THE WICKET  ${hint(["T", "SWITCH"])}`, 10, 98, { ...TEXT.body });
   let notes = [];
   if (!spinner) notes.push(`BOUNCERS ${inn.overBouncers}/2${bowler.bouncerWarnings ? " (WARNED)" : ""}`);
   if (inn.freeHit) notes.push("FREE HIT");
   drawText(notes.join("   "), 10, 109, { color: inn.freeHit ? COLORS.gold : COLORS.dim });
   drawText(hint(["ARROWS", "AIM"], ["SHIFT", "FINE", null]), 10, 120, { ...TEXT.hint });
-  drawText(hint(["SPACE", "RUN IN"], ["H", "APPEAL"]), 10, 131, { ...TEXT.cta });
+  drawText(scene.nets ? hint(["SPACE", "RUN IN"]) : hint(["SPACE", "RUN IN"], ["H", "APPEAL"]), 10, 131, { ...TEXT.cta });
   if (advice) {
     // The keeper's ball (scenes/bowling-advice.js), and Enter to take it.
     drawText(advice.lines[0], 10, 145, { ...TEXT.read });

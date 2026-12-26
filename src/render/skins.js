@@ -61,6 +61,30 @@ export const TEAM_SKINS = {
     odi: { shirt: "#8a1f3a", shade: "#661629", pants: "#6e1a2e", pantsShade: "#4c1020", numberColour: "#f2b51c" },
     change: { shirt: "#f2b51c", shade: "#c08a12", pants: "#6e1a2e", pantsShade: "#4c1020", numberColour: "#7b1b30" },
   },
+  BAN: {
+    grip: "#0b5a3c",
+    gloveTrim: "#d8343c",
+    odi: { shirt: "#0c6a4a", shade: "#074a34", pants: "#0b5a3c", pantsShade: "#063a26", numberColour: "#d8343c" },
+    change: { shirt: "#d8343c", shade: "#a0242c", pants: "#0b5a3c", pantsShade: "#063a26", numberColour: "#f4f4f0" },
+  },
+  AFG: {
+    grip: "#1c4fa0",
+    gloveTrim: "#d23a3a",
+    odi: { shirt: "#1f5fc0", shade: "#16458c", pants: "#1c3f86", pantsShade: "#122a5c", numberColour: "#d23a3a" },
+    change: { shirt: "#d23a3a", shade: "#9c2828", pants: "#1c3f86", pantsShade: "#122a5c", numberColour: "#f4f4f0" },
+  },
+  IRE: {
+    grip: "#1f8a4c",
+    gloveTrim: "#1c2f5c",
+    odi: { shirt: "#3cb45c", shade: "#2a8844", pants: "#1c2f5c", pantsShade: "#121f40", numberColour: "#1c2f5c" },
+    change: { shirt: "#1c2f5c", shade: "#121f40", pants: "#1c2f5c", pantsShade: "#121f40", numberColour: "#3cb45c" },
+  },
+  ZIM: {
+    grip: "#c8232c",
+    gloveTrim: "#f4c81e",
+    odi: { shirt: "#d0282e", shade: "#9a1c22", pants: "#a81e26", pantsShade: "#74141a", numberColour: "#f4c81e" },
+    change: { shirt: "#f4c81e", shade: "#c09a12", pants: "#a81e26", pantsShade: "#74141a", numberColour: "#c8232c" },
+  },
 };
 
 /** A coloured kit from two colours alone, for a team with none written out (the season's clubs). */

@@ -1,0 +1,81 @@
+// The scoop over fine leg, posed from footage of it: down on his back knee in the ball's way, the bat laid out low with
+// its face up, his head ducked aside as he flicks it straight up over his shoulder.
+export function extendScoop({ clip, stance }) {
+  const knelt = {
+    frontFootX: 12,
+    frontFootY: -15,
+    frontLift: 0,
+    backFootX: -12,
+    backFootY: -2,
+    pelvisX: -3,
+    pelvisY: -20,
+    crouch: 22,
+    chestX: 9,
+    chestY: -46,
+    headX: 16,
+    headY: -57,
+  };
+  return {
+    scoopFineLeg: clip(
+      "Scoop over fine leg",
+      0.07,
+      { front: [-0.12, 0.42], back: [-0.12, 0.42] },
+      [
+        [-0.34, "Stance", stance()],
+        [
+          -0.24,
+          "Get low",
+          {
+            frontFootX: 10,
+            frontFootY: -12,
+            frontLift: 3,
+            backFootX: -10,
+            pelvisY: -33,
+            crouch: 11,
+            chestX: 8,
+            chestY: -61,
+            headX: 13,
+            headY: -73,
+            px: 15,
+            py: -44,
+            angle: 36,
+            plane: 0.7,
+            hipTurn: 66,
+            shoulderTurn: 60,
+            bowlerGripLift: 4,
+          },
+        ],
+        [-0.12, "Kneel", { ...knelt, px: 16, py: -34, angle: 24, plane: 0.85, hipTurn: 48, shoulderTurn: 40, batFace: 0.8 }],
+        [-0.07, "Lay the bat out", { px: 15, py: -33, angle: 8 }, "in"],
+        [0, "Contact", { px: 12, py: -34, angle: -72, plane: 0.88, batFace: 1, shoulderTurn: 34 }],
+        // Under it: his head goes down and to the off side, out of the way.
+        [0.07, "Flick up", { px: 6, py: -44, angle: -132, headX: 19, headY: -52, chestX: 11, chestY: -44, batFace: 0.8 }],
+        [0.16, "Finish", { px: 1, py: -54, angle: -174, plane: 0.7, headX: 20, headY: -50, shoulderTurn: 30, batFace: 0.6 }],
+        [0.42, "Hold", {}],
+        [
+          0.66,
+          "Rise",
+          {
+            frontFootX: 9,
+            frontFootY: -11,
+            frontLift: 1.5,
+            backFootX: -10,
+            pelvisY: -34,
+            crouch: 10,
+            chestX: 7,
+            chestY: -62,
+            headX: 11,
+            headY: -75,
+            px: 10,
+            py: -46,
+            angle: -62,
+            hipTurn: 72,
+            shoulderTurn: 64,
+          },
+        ],
+        [0.98, "Ready", stance()],
+      ],
+      { group: "Ramps and scoops" },
+    ),
+  };
+}

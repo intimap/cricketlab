@@ -7,7 +7,7 @@ import { withBatterDepth } from "./batter-skeleton.js";
 // Expanded visual sampler. Original three clips remain in batter-motion.js.
 import { BATTER_CLIPS as currentClips } from "./batter-motion.js";
 import { extendBatterShots } from "./batter-shot-extensions.js";
-const BASE = { ...currentClips.straightDrive.frames[0].pose, crouch: 0 };
+const BASE = { ...currentClips.straightDrive.frames[0].pose, crouch: 0, toOff: 0 };
 const stance = () => ({ ...BASE });
 function clip(name, downswing, plant, frames, options = {}) {
   let pose = stance();

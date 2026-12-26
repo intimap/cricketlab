@@ -153,6 +153,62 @@
       }
     },
     {
+      "situation": "venue",
+      "case": "shapla",
+      "kind": "match",
+      "lines": {
+        "any": [
+          "SHAPLA STADIUM, AND THE DRUMS HAVE STARTED ALREADY.",
+          "A SEA OF GREEN AND RED AT SHAPLA.",
+          "CLOSE AND STICKY AT SHAPLA STADIUM. BRING A SPARE SHIRT.",
+          "SHAPLA STADIUM. THE SPINNERS HAVE BEEN EYEING THIS ONE ALL WEEK.",
+          "NOBODY LEAVES EARLY AT SHAPLA. THEY WOULDN'T DARE."
+        ]
+      }
+    },
+    {
+      "situation": "venue",
+      "case": "saffron",
+      "kind": "match",
+      "lines": {
+        "any": [
+          "SAFFRON PARK, WITH SNOW ON THE MOUNTAINS AND DUST ON THE PITCH.",
+          "THIN AIR AND A BIG CROWD AT SAFFRON PARK.",
+          "KITES UP OVER SAFFRON PARK. A LOVELY SIGHT.",
+          "SAFFRON PARK. IF IT TURNS, AND IT WILL, HOLD ON TIGHT.",
+          "MOUNTAINS ALL THE WAY ROUND AT SAFFRON PARK. THE BALL TRAVELS HERE."
+        ]
+      }
+    },
+    {
+      "situation": "venue",
+      "case": "loughside",
+      "kind": "match",
+      "lines": {
+        "any": [
+          "LOUGHSIDE. WATER AT ONE END, THE CHURCH AT THE OTHER, CLOUD IN BETWEEN.",
+          "FOUR SEASONS IN ONE SESSION AT LOUGHSIDE, I SHOULDN'T WONDER.",
+          "THE BOATS ARE OUT ON THE LOUGH. SO ARE THE UMBRELLAS.",
+          "LOUGHSIDE. AS GREEN AS IT GETS, THE PITCH INCLUDED.",
+          "A FULL HOUSE AT LOUGHSIDE, AND THE TEA TENT DOING A ROARING TRADE."
+        ]
+      }
+    },
+    {
+      "situation": "venue",
+      "case": "msasa",
+      "kind": "match",
+      "lines": {
+        "any": [
+          "MSASA PARK. RUGS OUT UNDER THE TREES, THE BRAAI ALREADY LIT.",
+          "THE SINGING'S STARTED ON THE BANK AT MSASA PARK.",
+          "A BIG BLUE SKY OVER MSASA PARK.",
+          "MSASA PARK, AND THE CRACKS ARE OPENING UP NICELY.",
+          "THERE'S NO BETTER PLACE FOR A DAY'S CRICKET THAN MSASA PARK."
+        ]
+      }
+    },
+    {
       "situation": "pitch",
       "case": "green",
       "kind": "match",

@@ -1,4 +1,5 @@
 import { texture } from "../../engine/gl.js";
+import { LANE } from "../../sim/net-lane.js";
 import { unit } from "./lens.js";
 
 /** What the poster's printer (poster.js, `poster`) tells its programs before they draw: the light, the inks, the ground. */
@@ -30,7 +31,8 @@ export function telling(poster, p, view, matrix) {
   poster.extras?.forScenery(p);
   p.f("cracks", view.cracks ? 1 : 0);
   p.f("covered", view.covered ? 1 : 0);
-  const { shore, paved } = poster.ground;
+  const { shore, paved, lanes } = poster.ground;
+  p.f("lanes", ...(lanes ? [LANE.half * 2, lanes.left, lanes.right] : [0, 0, 0]));
   const a = ((shore?.bearing ?? 0) * Math.PI) / 180;
   const way = view.turned ? -1 : 1;
   p.f("shore", Math.sin(a) * way, Math.cos(a) * way, shore?.sand ?? 0, shore?.sea ?? 0);

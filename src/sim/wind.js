@@ -7,7 +7,7 @@
 /** How hard it blows (m/s, lightest to strongest) in each weather. */
 const STRENGTH = { sunny: [0.5, 5], overcast: [1.5, 6], humid: [0, 3], hot: [0.5, 4.5], rain: [2.5, 7] };
 /** Grounds that catch more of it, or less behind their stands. */
-const EXPOSURE = { tussock: 1.4, bayside: 1.25, tradewinds: 1.25, kloof: 1.15 };
+const EXPOSURE = { tussock: 1.4, bayside: 1.25, tradewinds: 1.25, kloof: 1.15, loughside: 1.25, saffron: 1.15 };
 
 /** The day's wind at `ground`: { x, z }, the way it blows (m/s) as seen from the first over's end. */
 export function rollWind(rng, weatherId, ground) {

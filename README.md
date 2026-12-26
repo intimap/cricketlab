@@ -1,7 +1,7 @@
 # BitWicket
 
 (The repository is still `cricketlab`.) A 16-bit style cricket game (Australia, England, New Zealand, South Africa, India, Pakistan, Sri Lanka and the West Indies) for the browser. Play a five-day
-Test, a limited-overs match or a Classic Match, or practise in the nets, on a green top, a dust bowl or a cracked
+Test, an ODI or a T20, or practise in the nets, on a green top, a dust bowl or a cracked
 pitch, with a physics-based ball, wearing pitch and ageing ball, the weather, AI field placings and ball-by-ball
 commentary.
 
@@ -24,9 +24,10 @@ npx serve .
 Then open http://localhost:8000. It plays with a keyboard, or with on-screen buttons on a phone or tablet. On a touch screen POWER (CONTROLS: BUTTONS) is a
 tap rather than a hold: it lights up and stays on for that ball, then switches off.
 
-It opens on the menu with a 10-over match chosen, so Enter goes on to choosing the teams, pitch, ground and time,
-and Enter again starts it. The menu also has Test matches, longer or shorter matches, Classic Matches and
-practice in the nets.
+It opens on the menu with a T20 chosen, so Enter goes on to choosing the teams, pitch, ground and time,
+and Enter again starts it. The menu also has ODIs (50 overs), Tests (5 days), a
+season and practice in the nets. All twelve ICC full members are there, each with a different side, batting order and
+captain (C on the team sheet) for each format, from their 2026 squads with the names slightly changed.
 
 New players are offered **HOW TO PLAY** the first time (it's always on the menu): five short lessons on the real
 pitch, in the words of whatever they're playing with, a keyboard, a gamepad or a touch screen. Play stops at the
@@ -64,12 +65,22 @@ change its level, and settings are kept on this device. M still mutes everything
 spoken. The first time, a box explains the one-off download (about 20 MB, kept by the browser, then offline) with
 DOWNLOAD and NOT NOW; REMOVE VOICES (Esc menu) forgets it. On a device that falls a ball behind, it goes back to text.
 
+## The nets
+
+Practice is ball after ball. You bat in a net on the practice ground, and Space (or a tap) brings the bowler in for
+each one, as in a match. He's back at his mark about a second after you've played, off a shorter run-up but at his full
+pace; press before then and he comes straight in. The camera stays behind you, the netting stops the ball, and a
+wicket (LBW too) is called and forgotten: no appeal, review or replay. The coach gives one line on each ball, up till
+the next is bowled; Esc then PRACTICE has all of it for the last one. Along the bottom are the balls, the good ones,
+the times out and how many good ones in a row. Bowling, you pick each ball as in a match.
+
 ## High scores
 
-Every finished match, Test and Classic Match ends on an arcade high-score screen: the result (won or lost by so many
+Every finished match ends on an arcade high-score screen: the result (won or lost by so many
 runs or wickets), a name of up to 15 letters (type it, or Up/Down to change a letter, Right for the next, Left to
 take one back; on a phone, KEYBOARD opens the phone's own keyboard), then the table. Nets and single spells have no
-table. Each kind of game has its own table (`match-10`, `match-20`, `test`, `classic-lastOver`...); the menu's HIGH SCORES
+table. Each kind of game has its own table (`match-20`, `match-50`, `test`; the old 10-over and Classic Match
+scores are kept, off the menu); the menu's HIGH SCORES
 row shows the one for the game chosen.
 
 Ranking: wins above ties above losses. Wins by wickets (you chased it down) come first, more wickets in hand then
@@ -92,7 +103,7 @@ between friends rather than a record.
 
 ## The weather
 
-Every match (not the nets or Classic Matches) starts with a weather report, and a Test has one each morning:
+Every match (not the nets) starts with a weather report, and a Test has one each morning:
 sunny, overcast, humid, hot and dry, or showers, with the commentators' take and an icon by the score. Cloud and
 humidity help the ball swing; heat dries the pitch so it cracks and turns sooner, and quickens the outfield; rain
 leaves a damp, seaming pitch and a slow outfield, and costs overs (a limited-overs game is cut short before the
@@ -101,7 +112,7 @@ into the next. Cloud greys the light and fills the sky, humidity hazes it, heat 
 
 There's a wind too, blowing one way all day: the arrow and number (km/h) by the weather icon. It carries lofted
 shots or holds them up, and as the bowling changes ends each over, so does which side it helps. Below 5 km/h
-there's no arrow. The nets and Classic Matches are still.
+there's no arrow. The nets are still.
 
 Rain can also stop play. The covers come on, a panel says what it cost, and Space carries on. In a Test the overs
 come off the day, and a long enough stoppage ends it. In a limited-overs game both sides' overs are cut and the
@@ -111,7 +122,7 @@ in `sim/rain.js`, not the official DLS tables).
 The light changes through the day. TIME on the menu is when play starts: a Test moves on a time each session
 (MIDDAY, then AFTERNOON after lunch and EVENING after tea; starting in the AFTERNOON it ends under floodlights),
 back to the start each morning. A game of 20 overs a side or more plays its first innings in the starting light
-and its chase in the next two. The nets, short games and Classic Matches keep the time chosen. Tests are played
+and its chase in the next two. The nets and rain-shortened games keep the time chosen. Tests are played
 with a red ball (pink if the day goes on under lights), limited-overs games with a white one and coloured kit
 (the visitors change if the shirts clash).
 
@@ -199,12 +210,13 @@ src/
                       CMUdict, rules, a names table), paths.js (where the worker and voice/ are)
   sim/                the cricket model, no drawing in here
     geometry.js       pitch dimensions and the world coordinate system
+    net-lane.js       a practice net: where a ball meets the netting, how it bulges, and the ball dropping off it
     handedness.js     left-handers: the sim in the striker's frame, deliveries mirrored into it
     rng.js            seedable random numbers
     teams.js          how a squad becomes players: skills by role and class, bowling styles, looks
     ratings.js        the ratings out of 100 on the team sheets: each player's, and a side's BAT and BOWL
-    team-list.js      every team the menu offers (Australia, England, New Zealand, South Africa, India, Pakistan, Sri Lanka, West Indies)
-    squads/           every country's squad as last named (December 2026), one file each
+    team-list.js      every team the menu offers (the ICC's twelve full members)
+    squads/           every country's squad, one file each: its players, and its XI, captain and keeper for each format (SIDES)
     conditions.js     pitch types, pitch wear, ball wear (swing, reverse, grip)
     wind.js           the day's wind: how hard at each ground, turning round with the ends
     weather.js        the five weathers, what each does to the pitch and outfield, each ground's climate
@@ -250,7 +262,7 @@ src/
     innings.js        scorebook, cards, strike, bowler fatigue
     innings-charts.js every ball for the charts (where it pitched, where the shot got to), whose balls to show
     match.js          plays innings ball by ball, swaps sides, works out the result
-    formats.js        game formats and Classic Match challenges (data)
+    formats.js        game formats, the menu's three kinds of match and which side plays in each
     season.js         a season: home-and-away fixtures, the ladder (points, NRR), simulated matches, finals, stats
     season-clubs.js   the season's eight made-up Melbourne clubs and their generated squads
     lessons.js        the tutorial's lessons as data: steps, the ball each is asked of, what counts, how the help fades
@@ -327,6 +339,7 @@ src/
       poster-figure.js  a player in solid shapes on the shared skeleton: build, headgear, hair, beard, pads
       poster-props.js   bats, stumps, the ball with its edge, its streak and where it pitched
       poster-ground.js  a ground's scenery from its map: the turf, fence, pavilion, stands, banks and lights
+      net-lane.js       practice nets: the steel frames, and the netting drawn over the picture with the ball in it
       poster-stadium.js the big bowls, the arcaded stands and the big screens
       poster-landmarks.js hills, the spire, the fort's wall, the lighthouse, the pier, yachts and bathing boxes
       poster-trees.js   each kind of tree
@@ -374,6 +387,7 @@ src/
                       Bayside Oval and the teams' home grounds)
       venue-map.js      the map's format: its frame, bearings, the ends turning with the bowling, fingerprints, the players' gate
       parklands-map.js  Parklands as a map: pavilion, terrace, stands, banks, scoreboard, trees, lights
+      nets-map.js       the practice ground, as a map: the lanes, a pavilion, sheds, trees, two floodlights
       venue-cameras.js  the close camera, the wide TV camera, the replays' side-on camera and the walk-outs' low gate
                         camera as pinholes in the map's frame
       venue-raster.js   the small renderer: faces with a depth test, sprites, the ground; per-pixel normals and layers
@@ -395,6 +409,10 @@ src/
       five-rivers-map.js Pakistan's home: Five Rivers Stadium, open stands and old arches, palms
       fort-green-map.js Sri Lanka's home: Fort Green, a fort's rampart and the ocean, a lighthouse on the point
       tradewinds-map.js the West Indies' home: Tradewinds Oval, a party stand, green hills and the bay
+      shapla-map.js     Bangladesh's home: Shapla Stadium, a green bowl and a white arcade, palms
+      saffron-map.js    Afghanistan's home: Saffron Park, a high plain ringed with bare mountains
+      loughside-map.js  Ireland's home: Loughside, a spire at one end and the lough at the other
+      msasa-map.js      Zimbabwe's home: Msasa Park, rugs on the bank, msasa trees and granite hills
       venue-pavilion.js the pavilion: two storeys, verandah and balcony, clock gable, flag
       venue-materials.js the surfaces: weatherboard, brick, iron, windows, seating and crowd, pickets, boards
       venue-sprites.js  trees and spectators as pixel sprites
@@ -443,7 +461,8 @@ src/
       limb-chain.js     a limb drawn through its joints in one piece, so knees and elbows bend round (the batter's too);
                         in sprite style in bands, and several chains as one shape (drawMergedBands)
     bowler/           the bowler
-      bowler-styles.js  the five actions as data: timing, distances, angles from take-off to follow-through
+      bowler-styles.js  the actions as data: timing, distances, angles from take-off to follow-through; the fast
+                        bowlers' express and slinging ones, and which of them a bowler has for good (actionOf)
       bowler-action.js  his pose through a ball: the run-up's gait, the keyed delivery, standing
       bowler-skeleton.js  his joints on the shared skeleton (render/rig/): his own height and build, the bowling arm straight
       bowler-draw.js    drawing him (render/rig/figure-draw.js) from either end
@@ -463,11 +482,13 @@ src/
       batter-footwork.js  shot-specific steps, planted-toe pivots, hip-led follow-through and recovery
       batter-backswing.js  higher hand lift and shoulder coil before attack contact
       batter-motion.js  the original straight drive, forward defence and pull
-      batter-motion-all.js  all 28 stroke clips and the motion player
+      batter-motion-all.js  all the stroke clips and the motion player
       batter-shot-extensions.js  composes authored data from batter-shots/
-      batter-shots/     drive, back-foot, sweep/ramp and touch-shot pose families; variants.js builds strokes on them
-                        (upper cut, front-foot pull, slog-sweep, switch hit, smother, jab, fend, sway, duck)
-      batter-catalog.js  input-family and shot-label routes to the 37 clips (charging and inside-out play their stroke's)
+      batter-shots/     drive, back-foot, sweep/ramp and touch-shot pose families; cover-drive.js the straight
+                        and off-side drives, cuts.js, scoop.js and big-hits.js (slog, helicopter, whipped clip), all
+                        posed from footage; variants.js builds strokes on them
+                        (front-foot pull, slog-sweep, switch hit, smother, jab, fend, sway, duck)
+      batter-catalog.js  input-family and shot-label routes to the 42 clips (charging and inside-out play their stroke's)
     hud.js            HUD entry points, mini-map, banners, scorecard, speech bubbles; the announcements' banner
     display-font.js   the display font: the title and announcements (FOUR!, SIX!, WICKET!, LBW!, OUT) at any scale,
                       two-tone fill, line, base, outline and shadow, in a palette for each
@@ -477,6 +498,8 @@ src/
     score-bar.js      two-line batting/bowling strip with partnership; the bottom line's plain text
     practice-bar.js   practice's strip in place of the score bar: batter, bowler, the ball asked for, the count
     practice-panel.js practice's settings panel (the menu's practice page, the Esc menu's PRACTICE)
+    nets-line.js      practice's one line from the coach, at the batter's feet
+    coach-card.js     all he said about the last ball, on the Esc menu's PRACTICE screen
     call-line.js      the HUD's bottom line: the over's caller (little head and surname) calling the ball
     team-flag.js      pixel team flags framing the bottom score strip
     over-balls.js     shaded delivery spheres with runs, wickets and extras
@@ -519,7 +542,8 @@ src/
     season-store.js   the season saved in the browser, for CONTINUE SEASON
     menu-practice.js  the menu's practice page in its place: the squad, who bats and bowls, the ball asked for
     practice-rows.js  practice's choices as panel rows, and moving them (menu page and session)
-    practice-session.js  practice in the match scene: the Esc menu's PRACTICE panel, the change action, the strip
+    practice-session.js  practice in the match scene: the Esc menu's PRACTICE screen, the change action, the strip
+    nets-flow.js      ball after ball in the nets: the short run-up, the call, the next ball, the ball in the netting
     match.js          the match scene: state, phases, camera, banners
     match-update.js   one frame of the match scene: pause and camera keys, then the phase's update
     match-shadows.js  the close view's cast shadows, laid before anyone is drawn; the players shaded from the sun's side
@@ -540,7 +564,7 @@ src/
     match-test.js     Tests and the weather in the scene: the report, breaks, declaring, the follow-on choice
     bowling-advice.js the keeper's suggested ball while the player bowls
     ball-ring.js      what the ring round the ball shows: the batter's read, or the truth
-    match-ending.js   the end of an innings: the end screen's words, the wrap-up, a Classic won
+    match-ending.js   the end of an innings: the end screen's words, the wrap-up
     match-light.js    the light through the day, with the weather over it; the ball's colour
     assists.js        the assist level (EASY, NORMAL, HARD) and what each changes
     match-rain.js     rain stopping play in the scene: the covers, the panel, carrying on
@@ -564,7 +588,7 @@ src/
     bowling-side.js   per-bowler side selection and setup controls
     batter-pose.js    the striker's pose through a ball: stance, trigger, backlift, strokes, follow-throughs
     batter-blend.js   how a stroke joins the stance either side of it, eased in and out
-    batter-stroke.js  presentation-only selection (named as sim/strokes.js names it) and the attack/block/leave clocks
+    batter-stroke.js  presentation-only selection (named as sim/strokes.js names it) and the attack/block/leave clocks; what's hit hard gets its stroke's full flourish
     batter-line.js    the striker opening up, hips and shoulders round and front foot across, to a ball on his legs (the picture only)
     match-view.js     drawing for the match scene: the close and wide views (drawPicture, the field alone, for replays too)
     close-cast.js     who and what is in the close view just now, as data both looks draw from
@@ -606,7 +630,7 @@ src/
     run-bar.js        when the run bar shows and what's on it (render/run-bar.js draws it)
     match-positions.js where the non-striker and bowler are, shared by both views
     match-striker.js  where the striker is drawn, and the blade onto the ball at contact
-    match-panels.js   the panels over the picture: setup, speed gun, meters, coach card, release meter, feedback
+    match-panels.js   the panels over the picture: setup, speed gun, meters, the coach's line, release meter, feedback
     audio-mix.js      pause-menu controls for effects, crowd and broadcast volumes
     pause-menu.js     the Esc menu: scorecard, instructions, view, assists, commentary, screen, sound
     scorecard-pages.js the scorecard's two pages, the card and the CHARTS: flipping them and picking whose balls
@@ -614,7 +638,7 @@ src/
 netlify/
   functions/scores.mjs  the shared high-score service on Netlify (/api/scores)
   score-table.mjs       its tables: checks scores, keeps each table's best 200, safe against saves at once
-tools/                frame sheets (bowler-sheet.mjs, tools/sheets/figure-sheet.html for every figure pose, tools/sheets/batter-sheet.html for the striker's strokes, tools/sheets/head-sheet.html for the Y2K heads and hair (?far: from the pitch), tools/sheets/motion-sheet.html for any move as a strip of frames (rows in motion-rows.js), tools/sheets/body-sheet.html for anyone in the poster's shapes from any side, tools/sheets/text-sheet.html for every text style in groups, tools/sheets/kit-ramps.html for every kit's and skin's tones, ground-sheet.mjs for every view of a map-built ground, with tools/sheets/; ground-templates.mjs and fit-painted.mjs for painting over one), balance reports (sim-report.mjs; bowling-report.mjs for the player's bowling, batting-report.mjs for his batting, test-report.mjs for Tests, weather-report.mjs per weather), one-file build, the Y2K look's models (tools/blender/: make-models.py for the players from body.py and kit.py, make-buildings.py for the grounds from buildings.py), art generators (tools/art/), the commentary voice listening test (tools/voice-test/, models fetched by fetch-voices.sh, the game's voice/ packed by pack-voice.py), tests (*.test.mjs), batter-snaps.mjs (animation jolts)
+tools/                frame sheets (bowler-sheet.mjs, tools/sheets/figure-sheet.html for every figure pose, tools/sheets/batter-sheet.html for the striker's strokes, tools/sheets/head-sheet.html for the Y2K heads and hair (?far: from the pitch), tools/sheets/motion-sheet.html for any move as a strip of frames (rows in motion-rows.js), tools/sheets/body-sheet.html for anyone in the poster's shapes from any side, tools/sheets/text-sheet.html for every text style in groups, tools/sheets/kit-ramps.html for every kit's and skin's tones, ground-sheet.mjs for every view of a map-built ground, with tools/sheets/; ground-templates.mjs and fit-painted.mjs for painting over one), balance reports (sim-report.mjs; bowling-report.mjs for the player's bowling, batting-report.mjs for his batting, test-report.mjs for Tests, team-report.mjs for all twelve teams against each other, weather-report.mjs per weather), one-file build, the Y2K look's models (tools/blender/: make-models.py for the players from body.py and kit.py, make-buildings.py for the grounds from buildings.py), art generators (tools/art/), the commentary voice listening test (tools/voice-test/, models fetched by fetch-voices.sh, the game's voice/ packed by pack-voice.py), tests (*.test.mjs), batter-snaps.mjs (animation jolts)
 ```
 
 The rule of thumb: `sim/` knows nothing about the screen, `engine/` knows nothing about cricket, and
@@ -687,7 +711,7 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   These joints are visual and do not replace simulation contact physics;
   the expanded sampler in `render/batter/batter-motion-all.js` and poses in `render/batter/batter-shots/`;
   stroke selection and timing in `scenes/batter-stroke.js`, with routes in `render/batter/batter-catalog.js`.
-- **Game modes and Classic Matches:** `sim/formats.js` (challenges are plain data). AI chase and
+- **Game modes:** `sim/formats.js` (`MATCH_TYPES`: T20, ODI and Test). AI chase and
   limited-overs tempo constants are at the top of `sim/ai.js`, with the Test-batting ones.
 - **Tests and the weather:** the clock, declarations, follow-on and result in `sim/test-match.js` (check balance with
   `node tools/test-report.mjs`); each weather's effects and each ground's climate in `sim/weather.js`
@@ -711,7 +735,8 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
 - **Tests:** `npm test` runs every `tools/*.test.mjs` (node's built-in runner; no packages needed).
 - **Balance checks:** `node tools/sim-report.mjs [innings] [pitch]` simulates AI-vs-AI innings and prints
   run rates, dismissals, plan figures and commentary moments. `OVERS=20` (or 50) plays the first innings of a
-  match of that length at its tempo, `TESTMATCH=1` a Test's first innings; `node tools/test-report.mjs` whole
+  match of that length at its tempo, `TESTMATCH=1` a Test's first innings; `node tools/team-report.mjs t20 6`
+  (or `odi`, `test`) plays all twelve teams against each other; `node tools/test-report.mjs` whole
   Tests. `node tools/batting-report.mjs [innings]` bats
   scripted players (perfect, good or average timing; on the crease, always forward, always back, power on every attack)
   against the computer's bowling with the player's timing window; `FORMAT=t20`, `odi` (default) or `test`.

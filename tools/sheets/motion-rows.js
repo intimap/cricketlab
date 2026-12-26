@@ -31,6 +31,7 @@ export const MOTION_ROWS = [
   seconds("rueful", 0, 3, { turn: 30 }),
   seconds("huddle", 0, 0.53, { turn: 40 }),
   seconds("dismissed", 0, 1.6, { turn: 30, bat: true }),
+  seconds("crumpled", 0, 2.4, { turn: 30, bat: true }),
   seconds("raiseBat", 0, 2.4, { turn: 20, bat: true }),
   seconds("leanOnBat", 0, 7, { turn: 30, bat: true }),
   seconds("run", 0, 1, { bat: true, name: "runner" }),

@@ -57,7 +57,9 @@ export class LessonScene extends MatchScene {
     const lesson = rules.lessonOf(id);
     const cfg = { ...game.menu.cfg, format: "lesson", mode: lesson.mode, team: "AUS", opponent: "ENG", pitch: "green" };
     const seed = (Math.random() * 2 ** 31) | 0;
-    super(game, { ...cfg, light: "afternoon", lesson: lesson.id, seed }, lessonMatch(lesson, cfg, new Rng(seed)));
+    // In a net, unless there's running or fielding to learn.
+    const inNets = lesson.id !== "chase" && !lesson.steps.some((step) => step.stage);
+    super(game, { ...cfg, inNets, light: "afternoon", lesson: lesson.id, seed }, lessonMatch(lesson, cfg, new Rng(seed)));
     this.lesson = lesson;
     this.steps = rules.stepsFor(lesson, onPhone(), stepSwing());
     // Straight into it: no walk-out for the last lesson's over.

@@ -1,7 +1,7 @@
 /**
  * High-score entries for finished matches, and how they rank.
  *
- * Every match or Classic Match ends with the player winning or losing by a
+ * Every match ends with the player winning or losing by a
  * margin. The ranking:
  *   1. wins by wickets (the player chased it down): more wickets in hand
  *      first, then more balls to spare;
@@ -20,7 +20,10 @@ export const NAME_MAX = 15;
 /** Characters a name may use: what the pixel font draws. */
 export const NAME_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .-'!&";
 
-/** Table names (boardFor) and entry ids, as anything that stores scores accepts them. */
+/**
+ * Table names (boardFor) and entry ids, as anything that stores scores accepts them. The shorter matches' and
+ * Classic Matches' tables are off the menu, but their scores are kept.
+ */
 export const BOARD_PATTERN = /^(match-\d{1,2}|classic-[A-Za-z0-9]{1,24}|test)$/;
 export const ID_PATTERN = /^[a-z0-9-]{1,40}$/;
 
@@ -35,7 +38,6 @@ export function cleanName(text) {
 /** Which table a game's results go in, or null if it has none (nets, a single spell). */
 export function boardFor(cfg) {
   if (cfg.format === "match") return `match-${cfg.overs}`;
-  if (cfg.format === "classic") return `classic-${cfg.classic}`;
   if (cfg.format === "test") return "test";
   return null;
 }
@@ -77,7 +79,7 @@ export function resultEntry(match) {
       ? "MATCH TIED"
       : `${won ? "WON" : "LOST"} BY ${plural(margin, kind === "wkts" ? "WICKET" : "RUN")}` +
         (kind === "wkts" && ballsLeft > 0 ? ` (${plural(ballsLeft, "BALL")} LEFT)` : "");
-  // Both sides, batting first first. A classic chase has no first innings: its target stands in.
+  // Both sides, batting first first. A chase begun part-way has no first innings: its target stands in.
   const total = (i) => `${i.batTeam.abbr} ${i.runs}${i.wkts === 10 ? "" : `/${i.wkts}`}`;
   const first = match.innings.length > 1 ? total(match.innings[0]) : `${inn.bowlTeam.abbr} ${inn.target - 1}`;
   const score = inn.target === null ? total(inn) : `${first}  ${total(inn)}`;

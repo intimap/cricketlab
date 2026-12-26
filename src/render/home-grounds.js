@@ -6,6 +6,10 @@ import { FIVE_RIVERS_MAP } from "./venue/five-rivers-map.js";
 import { KLOOF_MAP } from "./venue/kloof-map.js";
 import { FORT_GREEN_MAP } from "./venue/fort-green-map.js";
 import { TRADEWINDS_MAP } from "./venue/tradewinds-map.js";
+import { SHAPLA_MAP } from "./venue/shapla-map.js";
+import { SAFFRON_MAP } from "./venue/saffron-map.js";
+import { LOUGHSIDE_MAP } from "./venue/loughside-map.js";
+import { MSASA_MAP } from "./venue/msasa-map.js";
 
 /**
  * Each team's home ground, built from its map (render/venue/<name>-map.js) like Parklands. The menu offers
@@ -21,6 +25,10 @@ export const HOME_GROUNDS = {
   PAK: { id: "fiveRivers", map: FIVE_RIVERS_MAP },
   SL: { id: "fortGreen", map: FORT_GREEN_MAP, pitch: "dust" },
   WI: { id: "tradewinds", map: TRADEWINDS_MAP },
+  BAN: { id: "shapla", map: SHAPLA_MAP, pitch: "dust" },
+  AFG: { id: "saffron", map: SAFFRON_MAP, pitch: "dust" },
+  IRE: { id: "loughside", map: LOUGHSIDE_MAP },
+  ZIM: { id: "msasa", map: MSASA_MAP, pitch: "cracked" },
 };
 
 /** The ground ids in team order, for the menu. */

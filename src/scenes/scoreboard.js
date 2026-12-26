@@ -11,7 +11,7 @@ import { addScore, readScores } from "../engine/scores.js";
 import { y2kWanted } from "./look-setting.js";
 import { drawY2kScores } from "./y2k-scores.js";
 import { NAME_MAX, NAME_CHARS, cleanName, boardFor, sortEntries, validEntry } from "../sim/leaderboard.js";
-import { CLASSICS } from "../sim/formats.js";
+import { matchTypeOf } from "../sim/formats.js";
 import { TEXT, hint } from "../render/text-styles.js";
 
 /** A gamepad while typing a name: A to finish, B to take a letter back. */
@@ -23,10 +23,9 @@ const ROW_H = 15;
 /** Letters the arcade-style up/down cycles through. */
 const CYCLE = NAME_CHARS;
 
-/** The table's heading: "10-OVER MATCH", or the Classic Match's title. */
+/** The table's heading: T20, ODI or TEST MATCH. */
 export function boardTitle(cfg) {
-  if (cfg.format === "classic") return CLASSICS.find((c) => c.id === cfg.classic)?.title ?? "CLASSIC MATCH";
-  return `${cfg.overs}-OVER MATCH`;
+  return matchTypeOf(cfg)?.title ?? `${cfg.overs}-OVER MATCH`;
 }
 
 /**

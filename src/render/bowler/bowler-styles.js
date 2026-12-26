@@ -12,7 +12,22 @@
  *   pitch: the trunk leaning forward (+); roll: bending away from the bowling arm (+), to get it up high
  *   arm: the bowling arm's angle round the shoulder (0 down by his side, 90 out behind when side-on,
  *        180 straight up, 270 at the batter), and `reach` how straight it is (1 straight)
+ *   handRight/handUp/handFwd: the front hand from its shoulder (m)
+ * `kick` is how high (m) the front foot swings at back-foot contact, `heel` the back foot's as it comes through.
  */
+
+/** A seamer's front hand: up by his chin, reaching high at the batter, pulled down hard, and flung up behind his back. */
+const SEAM_HAND = {
+  handRight: { takeoff: 0.05, peak: 0.22, bfc: -0.02, ffc: -0.05, release: -0.14, f1: -0.3, f2: -0.22, f3: -0.12, f4: 0 },
+  handUp: { takeoff: -0.3, peak: 0.02, bfc: 0.5, ffc: 0.38, release: -0.42, f1: -0.1, f2: 0.42, f3: -0.3, f4: -0.58 },
+  handFwd: { takeoff: 0.15, peak: 0.28, bfc: 0.4, ffc: 0.5, release: 0.02, f1: -0.44, f2: -0.26, f3: -0.24, f4: 0.05 },
+};
+/** A spinner's, in no hurry: down past his hip and left there. */
+const SPIN_HAND = {
+  handRight: { takeoff: 0.05, peak: 0.22, bfc: -0.02, ffc: -0.05, release: -0.12, f1: -0.08, f2: 0.02, f3: 0, f4: 0 },
+  handUp: { takeoff: -0.3, peak: 0.02, bfc: 0.48, ffc: 0.38, release: -0.42, f1: -0.5, f2: -0.55, f3: -0.58, f4: -0.58 },
+  handFwd: { takeoff: 0.15, peak: 0.28, bfc: 0.42, ffc: 0.5, release: 0.02, f1: -0.12, f2: 0.05, f3: 0.05, f4: 0.05 },
+};
 
 const FAST = {
   run: { speed: 6.6, stride: 1.75, bounce: 0.045, lean: 10 },
@@ -25,8 +40,11 @@ const FAST = {
   height: { takeoff: 0.97, peak: 1.2, bfc: 0.9, ffc: 0.84, release: 0.98, f1: 0.84, f2: 0.88, f3: 0.95, f4: 0.97 },
   hips: { takeoff: 20, peak: 60, bfc: 72, ffc: 45, release: 0, f1: -38, f2: -52, f3: -30, f4: -10 },
   shoulders: { takeoff: 25, peak: 78, bfc: 98, ffc: 72, release: 15, f1: -48, f2: -72, f3: -36, f4: -10 },
-  pitch: { takeoff: 6, peak: 0, bfc: -12, ffc: -4, release: 14, f1: 42, f2: 30, f3: 14, f4: 8 },
+  pitch: { takeoff: 6, peak: 0, bfc: -12, ffc: -4, release: 16, f1: 68, f2: 68, f3: 28, f4: 8 },
   roll: { takeoff: 0, peak: 0, bfc: 6, ffc: 10, release: 12, f1: 8, f2: 0, f3: 0, f4: 0 },
+  ...SEAM_HAND,
+  kick: 0.22,
+  heel: 0.5,
   arm: { takeoff: 300, peak: 330, bfc: 385, ffc: 455, release: 538, f1: 630, f2: 690, f3: 720, f4: 720 },
   reach: { takeoff: 0.62, peak: 0.55, bfc: 0.96, ffc: 1, release: 1, f1: 1, f2: 0.95, f3: 0.85, f4: 0.8 },
   /** How far the follow-through carries him down the pitch, and off it to his left. */
@@ -39,7 +57,7 @@ const FAST = {
 /** A style made from another by changing a few of its numbers (scaled times, distances, angle tables). */
 function variant(base, changes) {
   const out = { ...base, ...changes };
-  for (const k of ["run", "times", "height", "hips", "shoulders", "pitch", "roll", "arm", "reach"]) {
+  for (const k of ["run", "times", "height", "hips", "shoulders", "pitch", "roll", "arm", "reach", ...Object.keys(SEAM_HAND)]) {
     out[k] = { ...base[k], ...(changes[k] ?? {}) };
   }
   return out;
@@ -65,7 +83,7 @@ const MEDIUM = variant(FAST, {
   height: { peak: 1.08, ffc: 0.86, f1: 0.86 },
   hips: { bfc: 62, ffc: 38 },
   shoulders: { bfc: 84, ffc: 60 },
-  pitch: { release: 13, f1: 34 },
+  pitch: { release: 14, f1: 50, f2: 46 },
   arm: { release: 538 },
   follow: 1.9,
   veer: 0.9,
@@ -84,6 +102,8 @@ const OFFSPIN = variant(FAST, {
   roll: { bfc: 5, ffc: 8, release: 8, f1: 6 },
   arm: { takeoff: 300, peak: 320, bfc: 380, ffc: 452, release: 532, f1: 620, f2: 680, f3: 720, f4: 720 },
   reach: { takeoff: 0.6, peak: 0.55, bfc: 0.9 },
+  ...SPIN_HAND,
+  heel: 0.35,
   follow: 1.6,
   veer: 0.7,
   releaseX: 0.03,
@@ -98,7 +118,62 @@ const LEGSPIN = variant(OFFSPIN, {
   pitch: { release: 22, f1: 38 },
 });
 
-export const BOWLER_STYLES = { fast: FAST, swing: SWING, medium: MEDIUM, offspin: OFFSPIN, legspin: LEGSPIN };
+/**
+ * Two more ways to bowl fast. Their run-ups and timing are the fast bowler's exactly, so the beats the player taps
+ * (sim/rhythm.js) and the ball are the same whoever's bowling: only the action between them is their own.
+ */
+
+/** Express: a long, high leap, his front arm punched up at the sky and his whole body thrown over after it. */
+const EXPRESS = variant(FAST, {
+  bound: 2.45,
+  stride: 1.35,
+  height: { peak: 1.34, ffc: 0.82, f1: 0.8, f2: 0.84 },
+  pitch: { peak: -4, bfc: -14, ffc: -5, release: 18, f1: 74, f2: 76, f3: 32 },
+  handRight: { peak: 0.14 },
+  handUp: { peak: 0.3, bfc: 0.56, ffc: 0.42, f2: 0.5 },
+  handFwd: { peak: 0.26, bfc: 0.28 },
+  heel: 0.62,
+  follow: 2.9,
+});
+
+/** A slinger: leaning right back with his front leg kicked out, the ball low behind him till it whips over. */
+const SLING = variant(FAST, {
+  bound: 1.9,
+  stride: 1.35,
+  height: { bfc: 0.88, ffc: 0.82 },
+  hips: { bfc: 80, ffc: 50 },
+  shoulders: { bfc: 106, ffc: 84, release: 20 },
+  pitch: { peak: -6, bfc: -10, ffc: -10, release: 14, f1: 66, f2: 64 },
+  // Side-on, leaning towards his bowling arm is leaning back from the batter.
+  roll: { peak: -6, bfc: -22, ffc: -8 },
+  arm: { peak: 322, bfc: 366, ffc: 428, release: 536 },
+  reach: { bfc: 1 },
+  kick: 0.55,
+});
+
+export const BOWLER_STYLES = {
+  fast: FAST,
+  express: EXPRESS,
+  sling: SLING,
+  swing: SWING,
+  medium: MEDIUM,
+  offspin: OFFSPIN,
+  legspin: LEGSPIN,
+};
 
 /** The style's action, for a bowling style id (sim/teams.js); anything unknown bowls medium. */
 export const styleOf = (id) => BOWLER_STYLES[id] ?? MEDIUM;
+
+/** This quick (sim/teams.js pace, 0..1: about 143 km/h) and he bowls with the express action. */
+const EXPRESS_PACE = 0.89;
+/** One in this many of the rest of the fast bowlers slings it. */
+const SLINGERS = 4;
+
+/** The action a bowler has for good, from his skills and name (a player from sim/teams.js). */
+export function actionOf(player) {
+  const { style, pace = 0 } = player?.bowl ?? {};
+  if (style !== "fast") return style;
+  if (pace >= EXPRESS_PACE) return "express";
+  const sum = [...(player.name ?? "")].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7);
+  return sum % SLINGERS === 0 ? "sling" : "fast";
+}

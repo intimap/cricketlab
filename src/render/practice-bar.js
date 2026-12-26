@@ -9,7 +9,8 @@ import { TEXT } from "./text-styles.js";
  * flag at each end; the batter and the bowler (and what he bowled, once it's been played); what the ball is
  * set to and the session's count; the coach's or the caller's line below.
  *
- * bar: { team, batter, bowler, delivery (label or ""), ball (the settings in words, or ""), tally (text), line }.
+ * bar: { team, batter, bowler, delivery (label or ""), ball (the settings in words, or ""), tally (text),
+ *        streak (good ones in a row, or ""), line }.
  */
 
 const LEFT = 4 + FLAG_SIZE.w + 6;
@@ -30,7 +31,10 @@ export function drawPracticeBar(bar) {
   drawTeamFlag(bar.team, WIDTH - 4 - FLAG_SIZE.w, y1);
   const half = (RIGHT - LEFT) / 2 - 8;
   drawText("•", LEFT, y1, { ...TEXT.highlight });
-  drawText(fit(bar.batter, half - 7), LEFT + 7, y1, { ...TEXT.body });
+  const batter = fit(bar.batter, half - 7);
+  drawText(batter, LEFT + 7, y1, { ...TEXT.body });
+  const after = LEFT + 7 + textWidth(batter) + 14;
+  drawText(fit(bar.streak, LEFT + half - after), after, y1, { ...TEXT.highlight });
   const bowlerWidth = Math.min(textWidth(bar.bowler), half);
   drawText(fit(bar.bowler, half), RIGHT, y1, { align: "right", ...TEXT.body });
   if (bar.delivery)

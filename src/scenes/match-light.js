@@ -9,7 +9,7 @@ import { bowlingEnd } from "./venue-view.js";
  * The light through the day in the match scene. The menu's TIME is when play starts; a Test moves on a
  * time each session (lunch, tea), back to the start each morning, and a limited-overs game of 20 overs or
  * more plays its first innings in the starting light, the chase in the next and its second half in the one
- * after. The nets and Classic Matches keep the time chosen. The day's weather is laid over it
+ * after. The nets keep the time chosen. The day's weather is laid over it
  * (render/weather-look.js), darker while rain has stopped play.
  */
 

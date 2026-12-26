@@ -19,6 +19,7 @@ import { markSheet } from "./ground-marks.js";
 import { walkInShare } from "./match-positions.js";
 import { addStriker, bowling, outOfStroke, standing, STREAK } from "./poster-people.js";
 import { pressFor, viewOf, watchPace } from "./poster-press.js";
+import { inLane, netShown } from "./nets-flow.js";
 
 /** The match's close view in the poster look (render/poster/): where everyone is, handed to the printer. */
 
@@ -41,13 +42,13 @@ export function drawPoster(scene, tilt) {
     for (const one of closeCast(scene))
       if (one.role === "striker") addStriker(people, scene);
       else if (closeDepth(one.z) > NEAREST) addPerson(people, one, w, fromBowler, scene.now);
-    addFielders(people, scene, w);
+    if (!inLane(scene)) addFielders(people, scene, w);
     for (const bit of scene.particles) if (!bit.wide) addBit(people, { x: bit.x * w, y: Math.max(0.02, bit.y), z: bit.z });
     addStumps(people, 0, stumpsFall(scene, 0));
     addStumps(people, PITCH_LENGTH, stumpsFall(scene, 1));
     addTheBall(poster, scene, eye, w);
   }
-  layUnder(poster.draw(viewOf(scene, fromBowler), tilt, markSheet(scene, tilt)));
+  layUnder(poster.draw({ ...viewOf(scene, fromBowler), net: netShown(scene, w) }, tilt, markSheet(scene, tilt)));
   watchPace("still");
 }
 
@@ -125,8 +126,8 @@ function addTheBall(poster, scene, eye, w) {
     if (!bowler?.rig || closeDepth(bowler.z) <= NEAREST) return;
     return addBall(people, bowling(bowler.rig, bowler.kit).fingersR, eye, scene.ballKind, true);
   }
-  // Past the near stumps it's out of this shot.
-  const seen = p.z >= 0 && closeDepth(p.z) >= -4;
+  // Past the near stumps it's out of this shot (but for the net behind them).
+  const seen = (p.z >= 0 || inLane(scene)) && closeDepth(p.z) >= -4;
   if (seen) addBall(people, world(p), eye, scene.ballKind);
   // The rest is only ink: no shadows.
   poster.casting = people.count;

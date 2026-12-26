@@ -107,7 +107,7 @@ export function extendSpecialShots({ clip, stance, clips }) {
   sweep("paddleSweep", "Paddle sweep", { paddle: true });
   sweep("reverseSweep", "Reverse sweep", { reverse: true });
 
-  function ramp(id, name, contact, finish, load = { px: 14, py: -50, angle: 105 }, open = { angle: 120 }) {
+  function ramp(id, name, contact, finish) {
     return (out[id] = clip(
       name,
       0.07,
@@ -139,8 +139,8 @@ export function extendSpecialShots({ clip, stance, clips }) {
             bowlerGripLift: 4,
           },
         ],
-        [-0.105, "Plant", { frontLift: 0, pelvisY: -36, crouch: 7, chestY: -64, headY: -77, ...load }],
-        [-0.07, "Open the face", { ...open, batFace: 0.65 }, "in"],
+        [-0.105, "Plant", { frontLift: 0, pelvisY: -36, crouch: 7, chestY: -64, headY: -77, px: 14, py: -50, angle: 105 }],
+        [-0.07, "Open the face", { angle: 120, batFace: 0.65 }, "in"],
         [0, "Contact", contact],
         [0.08, "Guide up", { ...finish, batFace: 0.7 }, "out"],
         [0.23, "Hold", { ...finish, batFace: 0.45 }],
@@ -179,15 +179,5 @@ export function extendSpecialShots({ clip, stance, clips }) {
     { px: 20, py: -52, angle: 125, plane: 0.6, batFace: 1, shoulderTurn: 84 },
     { px: 20, py: -65, angle: 142, plane: 0.55, shoulderTurn: 87 },
   );
-  ramp(
-    "scoopFineLeg",
-    "Scoop over fine leg",
-    // The bat held out low towards the bowler, face up, then flicked up over the front shoulder.
-    { px: 12, py: -42, angle: -70, plane: 0.75, batFace: 1, shoulderTurn: 36 },
-    { px: -7, py: -62, angle: -154, plane: 0.45, shoulderTurn: 2 },
-    { px: 15, py: -45, angle: 34 },
-    { px: 15, py: -43, angle: 18 },
-  );
-
   return out;
 }

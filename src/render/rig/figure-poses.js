@@ -103,6 +103,7 @@ const POSES = {
   rueful: signals.rueful,
   huddle: signals.huddle,
   dismissed: signals.dismissed,
+  crumpled: signals.crumpled,
   raiseBat: signals.raiseBat,
   leanOnBat: signals.leaning,
 };

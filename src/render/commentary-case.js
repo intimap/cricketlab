@@ -35,6 +35,7 @@ const ORDINARY = new Set([
   "LA",
   "DE",
   "BIG",
+  "BOWL",
 ]);
 
 /** A name in capitals as it's written: Woakesley, O'Brien, La Bonshane, St Kilda. */
@@ -42,6 +43,7 @@ function titled(name) {
   return name
     .toLowerCase()
     .replace(/(^|[\s\-(])([a-z])/g, (_, a, b) => a + b.toUpperCase())
+    .replace(/\bMc([a-z])/g, (_, a) => `Mc${a.toUpperCase()}`)
     .replace(/\b([A-Z])'([a-z])(?=[a-z]{2})/g, (_, a, b) => `${a}'${b.toUpperCase()}`);
 }
 
@@ -55,12 +57,14 @@ function names() {
     const upper = name.toUpperCase().replace(/[()]/g, "").trim();
     if (!upper) return;
     if (upper.includes(" ")) phrases.add(upper);
-    for (const w of upper.split(" ")) if (!ORDINARY.has(w) && !/^\d/.test(w)) words.add(w);
+    // The words are looked up without their hyphens (Patterson-Wight).
+    for (const w of upper.split(/[ -]/)) if (!ORDINARY.has(w) && !/^\d/.test(w)) words.add(w);
   };
   for (const make of [...Object.values(TEAMS), ...Object.values(CLUBS)]) {
-    const team = make();
-    add(team.name);
-    for (const p of team.players) {
+    // Each format's side: a club plays the same one in all of them.
+    const sides = ["test", "odi", "t20"].map(make);
+    add(sides[0].name);
+    for (const p of new Set(sides.flatMap((s) => s.players))) {
       // The commentary uses surnames and nicknames; first names are too often ordinary words (Will, Mark).
       add(p.short);
       if (p.nick) add(p.nick);

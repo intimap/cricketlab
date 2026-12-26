@@ -2,6 +2,7 @@ import { clamp } from "../math.js";
 import { bowlingGeometry, armOf } from "../sim/bowling-side.js";
 import { RUN_ON } from "./rig/figure-life.js";
 import { bowlerAction, actionTimes, markZ } from "./bowler/bowler-action.js";
+import { actionOf } from "./bowler/bowler-styles.js";
 
 /**
  * Where the bowler is and what he's doing through a ball: his action (render/bowler/) at the time from
@@ -11,7 +12,7 @@ import { bowlerAction, actionTimes, markZ } from "./bowler/bowler-action.js";
  */
 export function bowlerPose(scene, side) {
   const cur = scene.cur;
-  const style = scene.inn?.bowler?.p.bowl?.style ?? (scene.spinner ? "offspin" : "medium");
+  const style = actionOf(scene.inn?.bowler?.p) ?? (scene.spinner ? "offspin" : "medium");
   // A left-armer's lane is the mirror image of a right-armer's, and so is his action (render/bowler/).
   const arm = armOf(scene.inn?.bowler?.p.bowl);
   const lane = bowlingGeometry(scene.spinner, side, arm);
@@ -32,7 +33,8 @@ export function bowlerPose(scene, side) {
     const action = bowlerAction(style, at, runTime, scene.now ?? 0);
     return { x: line - action.pelvis.x * arm, z: action.pelvis.z, rig: { action, line, style, arm } };
   };
-  const breaking = breakingOut(scene, cur, acting, arm);
+  // (In the nets he just gets on with the next one.)
+  const breaking = scene.ground?.venue?.lanes ? null : breakingOut(scene, cur, acting, arm);
   if (breaking) return breaking;
   const now = acting(tr);
   return {

@@ -126,6 +126,8 @@ uniform vec4 rough[6]; uniform float roughness[6]; uniform float cracks, covered
 // A painted line at distance d from its middle, w either side: never thinner than the picture can show.
 float line(float d, float w, float px) { float e = max(w, px * 0.6); return 1.0 - smoothstep(e - px * 0.5, e + px * 0.5, abs(d)); }
 uniform vec4 shore; uniform float paved;
+// A row of nets: how far apart, and how many each side of the middle one (none: all 0).
+uniform vec3 lanes;
 // A slope of seats: rows by height, people in most of them, stairways up through. Too small to see, they blend.
 vec3 crowd(vec3 seat, vec3 at, float climb) {
   vec2 q = at.xz - vec2(0.0, 10.06);
@@ -179,7 +181,10 @@ bool surface(int paint, vec3 own, vec3 at, float climb, out vec3 lit, out vec3 s
   shaded = inks[INK_turfShade];
   lit = mod(floor((p.x + 1.8) / 3.6), 2.0) < 0.5 ? inks[INK_grass] : inks[INK_stripe];
   float paper = 0.0;
-  if (r > 66.0) lit = mix(inks[INK_stripe], inks[INK_turfShade], 0.35);
+  // In the nets every lane has a pitch, and there's no rope or circle.
+  bool nets = lanes.x > 0.0;
+  if (nets) q.x = abs(p.x - lanes.x * clamp(floor(p.x / lanes.x + 0.5), -lanes.y, lanes.z));
+  if (!nets && r > 66.0) lit = mix(inks[INK_stripe], inks[INK_turfShade], 0.35);
   if (r > 72.0) {
     if (paved > 0.5) { lit = inks[INK_pave]; shaded = mix(inks[INK_pave], inks[INK_shade], 0.45); }
     if (seaside(p - vec2(0.0, 10.06), pr, lit, shaded)) return true;
@@ -188,7 +193,9 @@ bool surface(int paint, vec3 own, vec3 at, float climb, out vec3 lit, out vec3 s
     lit = inks[INK_pitch]; shaded = inks[INK_pitchShade];
     // Worn ends, footmarks and cracks, in one more ink; from far off, too fine to print.
     float near = 1.0 - smoothstep(0.03, 0.12, pr);
-    float worn = 0.16 * smoothstep(1.4, 0.4, abs(q.y - 8.2)) * step(q.x, 0.8);
+    float worn = (nets ? 0.4 : 0.16) * smoothstep(1.4, 0.4, abs(q.y - 8.2)) * step(q.x, 0.8);
+    // A net's pitch is used day after day: bare on a length too.
+    if (nets) worn += 0.3 * smoothstep(2.6, 0.6, abs(p.y - 5.6)) * smoothstep(1.0, 0.4, q.x);
     for (int i = 0; i < 6; i++) if (p.x > rough[i].x && p.x < rough[i].y && p.y > rough[i].z && p.y < rough[i].w) worn += roughness[i] * 0.5;
     float fleck = noise(p * vec2(26.0, 9.0)) * 0.6 + noise(p * vec2(9.0, 4.0) + 7.0) * 0.4;
     if (fleck < 0.2 + worn * 0.75) lit = mix(lit, inks[INK_worn], near);
@@ -200,8 +207,7 @@ bool surface(int paint, vec3 own, vec3 at, float climb, out vec3 lit, out vec3 s
   if (q.x < 1.83) paper = max(paper, line(q.y - 8.84, w, px.y));
   if (q.x < 1.32) paper = max(paper, line(q.y - 10.06, w, px.y));
   if (q.y > 8.84 && q.y < 11.28) paper = max(paper, line(q.x - 1.32, w, px.x));
-  paper = max(paper, 0.55 * line(r - CIRCLE, 0.05, pr));
-  paper = max(paper, line(r - 66.17, 0.17, pr));
+  if (!nets) paper = max(paper, max(0.55 * line(r - CIRCLE, 0.05, pr), line(r - 66.17, 0.17, pr)));
   lit = mix(lit, inks[INK_paper], paper); shaded = mix(shaded, inks[INK_cool], paper);
   if (covered > 0.0 && q.x < 1.9 && q.y < 11.7) {
     // The covers: pale sheets side by side, their seams and hems in shadow.

@@ -110,6 +110,32 @@ const FLAGS = {
     for (const x of [14, 16, 18]) s.rect(x - 0.45, 8.6, 0.9, 7.4, PAPER);
     s.rect(13.4, 8, 5.2, 0.7, PAPER);
   },
+  BAN(s) {
+    s.rect(0, 0, 36, 20, "#1c6a4c");
+    s.oval(16.2, 10, 6.6, 6.6, "#d8412f");
+  },
+  // The cricket side's tricolour, its emblem simplified to a mosque in a wreath.
+  AFG(s) {
+    s.rect(0, 0, 12, 20, INK);
+    s.rect(12, 0, 12, 20, "#c03a30");
+    s.rect(24, 0, 12, 20, GREEN);
+    s.oval(18, 10, 4.4, 4.4, PAPER);
+    s.oval(18, 10, 3.6, 3.6, "#c03a30");
+    s.rect(16, 9.6, 4, 2.6, PAPER);
+    s.oval(18, 9.4, 1.3, 1.3, PAPER);
+  },
+  IRE(s) {
+    s.rect(0, 0, 12, 20, GREEN);
+    s.rect(12, 0, 12, 20, PAPER);
+    s.rect(24, 0, 12, 20, "#ee8a3c");
+  },
+  ZIM(s) {
+    [GREEN, GOLD, "#d2392f", INK, "#d2392f", GOLD, GREEN].forEach((ink, i) => s.rect(0, (i * 20) / 7, 36, 20 / 7 + 0.1, ink));
+    s.poly([0, -1, 16, 10, 0, 21], INK);
+    s.poly([0, 0.4, 14.2, 10, 0, 19.6], PAPER);
+    s.star(5, 10, 3.8, 5, "#d2392f");
+    s.oval(5, 10, 1.4, 1.8, GOLD);
+  },
 };
 
 /** The Union Jack in the top corner. */

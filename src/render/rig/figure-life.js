@@ -189,14 +189,20 @@ export function celebrate(t, way = 0) {
 export const RUN_ON = 1.05;
 const WHEEL = { swing: 0.3, spring: 1.1, speed: 3.5 };
 
-/** The bowler's own: he runs on with his arms going out, leaps and punches the air, then roars and pumps his fist. */
+/** The bowler's own: he runs on with one arm straight up, then both going out, leaps and punches the air, then roars and pumps his fist. */
 export function wicket(t, own) {
   const stride = { ...PLAIN_STRIDE, ...own, ...WHEEL };
   const running = run(t * cadenceAt(WHEEL.speed, stride), stride);
   const s = wave(t, 1.3);
-  const wide = smooth(0.06, 0.62, t);
-  const flying = mixSpecs(
+  const wide = smooth(0.4, 0.85, t);
+  // One arm up as he sees it hit, still running through.
+  const raised = mixSpecs(
     running,
+    { hands: [running.hands[0], [0.3, 2.04, 0.22]], elbows: [running.elbows[0], ELBOWS_OUT[1]], look: [0, -8] },
+    smooth(0, 0.2, t),
+  );
+  const flying = mixSpecs(
+    raised,
     {
       hands: [
         [-0.8, 1.46 + 0.12 * s, 0.06],

@@ -58,6 +58,7 @@ import { drawNearStumps, drawBrokenStumps, nearStumpsCast } from "../render/near
 import { replayScene, replayAngle } from "./replay.js";
 import { drawWalkOutPicture, drawWalkOutOverlay } from "./walk-out.js";
 import { SIDE_CAMERA } from "./replay-side.js";
+import { inLane } from "./nets-flow.js";
 import { drawReplayOverlay } from "../render/replay-overlay.js";
 
 /** The score box's left edge (render/hud.js drawScoreBox: 132 wide, 4 from the right). */
@@ -65,6 +66,7 @@ const SCORE_BOX_LEFT = WIDTH - 4 - 132;
 /** The close view's mini-map, on the right just above where the speed gun pops up. */
 const MINI_MAP = { left: 552, top: HUD_Y - 3 - SPEED_GUN_MAX_H - 66 };
 const miniMapShown = (scene) =>
+  !inLane(scene) &&
   !showingWide(scene) &&
   scene.phase !== "setup" &&
   scene.phase !== "chooseBowler" &&
@@ -161,7 +163,8 @@ export function drawMatch(scene) {
   if (runBar) drawRunBar(runBar, scene.now);
   if (booth && over) drawBooth(scene.booth, scene.now, scene.commentary);
   drawFeedback(scene);
-  drawMatchBroadcast(scene);
+  // (The nets aren't on television: a wicket there is only called, scenes/nets-flow.js.)
+  if (!inLane(scene)) drawMatchBroadcast(scene);
 }
 
 /** A replay (scenes/replay.js): the taped ball from another angle, with the box still talking over it. */
@@ -287,7 +290,7 @@ function drawPosterClose(scene, tilt) {
     ctx.translate(0, tilt);
   }
   drawPosterBoards(scene);
-  if (skinned()) drawFlashes(scene, closePinhole(closeFromBowlerEnd()), bowlingEnd(scene) === 1);
+  if (skinned() && !inLane(scene)) drawFlashes(scene, closePinhole(closeFromBowlerEnd()), bowlingEnd(scene) === 1);
   if (scene.phase !== "rain") {
     if (skinned()) drawImpacts(scene, ballOnScreen);
     const ball = ballPosition(scene);

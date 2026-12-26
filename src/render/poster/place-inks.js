@@ -57,6 +57,29 @@ export const PLACES = {
     sand: "#fae4b0", brick: "#e84c3c", wood: "#fcc82c", leaf: "#3c9c50", pine: "#10504c", far: "#48a878", farShade: "#267868",
     hill: "#3c9c60", hillShade: "#1f6c5c", grass: "#84c44c", stripe: "#76b844",
   },
+  // Lily pink and river green under a damp sky.
+  "SHAPLA STADIUM": {
+    sky: "#a4d0c4", rays: "#b6dacc", halo: "#fbdca8", brick: "#d8505c", wood: "#ecb45c", stone: "#ece4d0", leaf: "#2f8c50",
+    pine: "#14503c", far: "#6aa878", farShade: "#3c7a60", grass: "#7cb850", stripe: "#6eaa48", pave: "#d0c4a4",
+  },
+  // Saffron, bare rock and a deep high-altitude blue.
+  "SAFFRON PARK": {
+    sky: "#5ca8d4", rays: "#78b8dc", halo: "#f8cc78", cloud: "#fdf6e8", hill: "#b4906c", hillShade: "#7c6054", brick: "#c05c38",
+    wood: "#eeb03c", grass: "#9cb44c", stripe: "#8ea644", turfShade: "#5c7440", leaf: "#6a9450", pine: "#365840", far: "#b09c70",
+    farShade: "#806c58", pitch: "#dcae70", pave: "#d8bc8c",
+  },
+  // Wet greens, slate water, a silver sky.
+  LOUGHSIDE: {
+    sky: "#a4c4cc", rays: "#b6d0d4", halo: "#f4e4b8", sea: "#4a8494", glint: "#d4e8e4", brick: "#a4584c", wood: "#d8bc78",
+    stone: "#d4d0c0", leaf: "#3f8c54", pine: "#1a4e44", far: "#64a07c", farShade: "#3c7468", hill: "#5c9474", hillShade: "#38685c",
+    grass: "#6cb450", stripe: "#5ea648",
+  },
+  // Copper leaves, granite and red earth.
+  "MSASA PARK": {
+    sky: "#74bcd8", rays: "#8cc8de", halo: "#fad48c", hill: "#a89888", hillShade: "#74645c", brick: "#c4482c", wood: "#ecb044",
+    grass: "#a0b44c", stripe: "#92a644", turfShade: "#5e7240", leaf: "#94844a", pine: "#4c5c38", far: "#a0a068", farShade: "#6c7850",
+    pitch: "#d8a464", pave: "#d8a87c",
+  },
 }; // prettier-ignore
 
 /** How much of a ground's own colour shows at each time of day. Its sky's is for the daytime only. */
@@ -75,4 +98,8 @@ export const DUSKS = {
   "FIVE RIVERS STADIUM": ["#d87068", "#e28470", "#f8c4a0"],
   "FORT GREEN": ["#e46a5c", "#ec7e66", "#fcc49c"],
   "TRADEWINDS OVAL": ["#e85080", "#f06884", "#fcb898"],
+  "SHAPLA STADIUM": ["#dc6078", "#e6747c", "#f8b8a0"],
+  "SAFFRON PARK": ["#d86838", "#e47c44", "#fcbc78"],
+  LOUGHSIDE: ["#b87084", "#c6808a", "#f0bcac"],
+  "MSASA PARK": ["#e0602c", "#ea7638", "#fcb468"],
 }; // prettier-ignore

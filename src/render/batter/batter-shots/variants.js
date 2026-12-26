@@ -15,16 +15,6 @@ const FRONT_STRIDE = { frontFootX: 12, frontFootY: -13, backFootX: -8, backFootY
 export function extendVariantShots({ clip, clips }) {
   const out = {};
 
-  // The upper cut: up above the shoulder, the hands go high and the open face steers it over the slips.
-  const high = (py, angle) => ({ py, angle, chestX: 2, headX: 5, headY: -86 });
-  out.upperCut = derive(clip, clips.cut, "Upper cut", {
-    Load: { py: -68, angle: 70 },
-    Contact: high(-72, 100),
-    "Cut through": high(-78, 116),
-    Finish: high(-82, 126),
-    Hold: high(-82, 126),
-  });
-
   // The front-foot pull: the pull's swing, from a stride forward (the weight going through it).
   const forward = { ...FRONT_STRIDE, backLift: 0 };
   out.frontFootPull = derive(clip, clips.pull, "Front-foot pull", {

@@ -1,5 +1,6 @@
 import { playerKit } from "../render/sprites.js";
 import { canDive } from "../sim/running.js";
+import { inLane } from "./nets-flow.js";
 
 /**
  * When the run bar (render/run-bar.js) shows, and what's on it: from the moment the ball's played while
@@ -13,7 +14,7 @@ const HOLD = 1.2;
 export function runBarOf(scene) {
   const cur = scene.cur;
   const live = cur?.play?.live;
-  if (!live || !cur.contactDone) return null;
+  if (!live || !cur.contactDone || inLane(scene)) return null;
   if (scene.phase !== "flight" && !(scene.phase === "after" && scene.phaseT < HOLD)) return null;
   return {
     runners: live.runners.map((r) => ({

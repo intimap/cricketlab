@@ -4,6 +4,7 @@ import { capsuleArray, depthTarget, depthTexture, faceArray, fromCapsule } from 
 import { runsSeen, slicedCapsules, slicedFaces } from "./slices.js";
 import { Targets } from "./poster-targets.js";
 import { buildScenery, groundOf } from "./poster-ground.js";
+import { Netting } from "./net-lane.js";
 import { CORNER_FLOATS } from "./scenery.js";
 import { POSTER_LENS, cameraMatrix, closePinhole, lightMatrix } from "./lens.js";
 import { MID_PITCH } from "../../sim/geometry.js";
@@ -101,6 +102,7 @@ class Poster {
     this.empty = gl.createVertexArray();
     this.raise(map);
     this.ground = groundOf(map);
+    this.netting = map.lanes ? new Netting(gl, map.lanes) : null;
     /** How far out the cutaway starts (m) for a camera above a stadium: just past the fence. */
     this.cutaway = map.parts.some((p) => p.kind === "bowl") ? map.fence.radius + 0.5 : 0;
     this.moving = capsuleArray(gl, capsuleMesh(q.round, q.rings, q.waists), this.people.data, gl.DYNAMIC_DRAW);
@@ -396,6 +398,7 @@ class Poster {
     if (marks) layMarks(this, marks);
     this.people.contacts?.draw(gl, this.programs.contacts, matrix);
     this.printPeople(view, matrix);
+    this.netting?.draw(view, matrix);
     this.targets.settle();
     return this.pull({ ...view, tilt });
   }
@@ -419,6 +422,7 @@ class Poster {
     this.printScenery(this.programs.moving, view, matrix, view.near ? this.still : this.stillPlain);
     this.printSky(view, 0, 360);
     this.people.contacts?.draw(gl, this.programs.contacts, matrix);
+    this.netting?.draw(view, matrix);
     this.targets.settle();
     return this.pull(view);
   }

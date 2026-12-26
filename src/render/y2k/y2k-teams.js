@@ -19,14 +19,15 @@ const TOP = 74;
 
 const ratingColour = (r) => (r >= 85 ? COLORS.gold : r >= 70 ? COLORS.cream : COLORS.dim);
 /** "S. SMOTH", or only the surname if that's all there's room for. */
-const initialled = (name) => {
+const initialled = (name, room = 94) => {
   const [first, ...rest] = name.toUpperCase().split(" ");
   const last = rest.join(" ");
   if (!last) return first;
   const short = `${first[0]}. ${last}`;
-  return textWidth(short) > 94 ? last : short;
+  return textWidth(short) > room ? last : short;
 };
-const jobOf = (p) => (p.keeper ? "KEEPER" : p.bowl ? styleName(p.bowl).replace("LEFT-ARM", "LA") : "BATTER");
+const jobOf = (p) =>
+  p.keeper ? "KEEPER" : p.bowl ? styleName(p.bowl).replace("LEFT-ARM", "LA").replace("LA MEDIUM", "LA MED") : "BATTER";
 
 /** `active`: the side the arrows change. `marks` ({ index: colour }) lights players' rows, as practice does. */
 export function drawY2kSheet(team, x, y, { label, active = false, now = 0, marks = {} }) {
@@ -67,7 +68,8 @@ export function drawY2kSheet(team, x, y, { label, active = false, now = 0, marks
     }
     const left = p.hand === "left";
     drawText(String(i + 1), x + 17, row, { align: "right", ...TEXT.secondary });
-    drawText(initialled(p.name), x + 21, row, { ...TEXT.body });
+    drawText(initialled(p.name, p.captain ? 84 : 94), x + 21, row, { ...TEXT.body });
+    if (p.captain) drawText("C", x + 116, row, { align: "right", color: COLORS.gold });
     const rating = playerRating(p);
     drawText(left ? "L" : "R", x + 121, row, { color: left ? COLORS.gold : COLORS.dim });
     drawText(String(rating), x + 129, row, { color: ratingColour(rating) });

@@ -118,7 +118,8 @@ function goalsFor(pose) {
   const head = lifted(p.headX, p.headY, p.headZ ?? chest.z + 1.5 + 4 * press);
   const angle = p.angle * RAD;
   const plane = Math.max(0, Math.min(1, p.plane ?? 0.85));
-  const azimuth = Math.atan2(plane, 1 - plane);
+  // The plane only swings the bat from the off side behind him through to leg; `toOff` turns it on round to the off side.
+  const azimuth = Math.atan2(plane, 1 - plane) + (p.toOff ?? 0) * RAD;
   const batDir = { x: Math.sin(angle) * Math.cos(azimuth), y: -Math.cos(angle), z: -Math.sin(angle) * Math.sin(azimuth) };
   const handZ = p.handZ ?? handDepth(p, chest, angle);
   return {

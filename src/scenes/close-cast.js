@@ -3,6 +3,7 @@ import { bowlingGeometry, armOf } from "../sim/bowling-side.js";
 import { clamp } from "../math.js";
 import { CREASE } from "../sim/geometry.js";
 import { sampleAtTime } from "../sim/delivery.js";
+import { LANE } from "../sim/net-lane.js";
 import { viewFacing, closeFromBowlerEnd } from "../render/camera.js";
 import { playerKit } from "../render/sprites.js";
 import { STRIKER_X } from "./batter-pose.js";
@@ -12,6 +13,7 @@ import { dejected, strikerOut, umpireNow, waiting } from "./reactions.js";
 import { moving } from "./figure-life.js";
 import { runnerCast } from "./runner-cast.js";
 import { closeWalker, closeWalking } from "./walk-out.js";
+import { inLane, netsBall } from "./nets-flow.js";
 
 /**
  * Who and what is in the close view just now, as plain facts: the pixel look (scenes/match-view.js) and the
@@ -29,6 +31,8 @@ export function nonStrikerAcross(scene) {
  * (scenes/match-striker.js). `heading`: +1 running up the pitch, -1 down it.
  */
 export function closeCast(scene) {
+  // In the nets there's only the two of them.
+  if (inLane(scene)) return [bowlerOf(scene), { role: "striker", x: STRIKER_X, z: 1.25 }];
   const { cur, inn } = scene;
   const cast = [];
   // The non-striker, umpire and bowler are where they are in the world, whoever is batting.
@@ -86,20 +90,7 @@ export function closeCast(scene) {
       ...(coming ? { ...walkingIn(scene, walking, kit, { x: at.x, z: at.z }), facing: closeFromBowlerEnd() ? 180 : 0 } : {}),
     });
   }
-  const bowler = bowlerState(scene);
-  const bowlerKit = playerKit(scene.kitBowl, inn.bowler?.p);
-  cast.push({
-    role: "bowler",
-    x: bowler.x * w,
-    z: bowler.z,
-    height: bowlerKit.height,
-    kit: bowlerKit,
-    pose: bowler.pose,
-    phase: bowler.phase,
-    rig: bowler.rig,
-    from: bowler.from,
-    motion: bowler,
-  });
+  cast.push(bowlerOf(scene));
   // A new striker walks in to his guard (scenes/walk-out.js), then takes it.
   const walkIn = walking?.striker ? closeWalker(true, walking.t, { x: STRIKER_X * w, z: 1.25 }, walking.time) : null;
   if (walkIn && !walkIn.done) {
@@ -123,6 +114,23 @@ export function closeCast(scene) {
   return cast;
 }
 
+function bowlerOf(scene) {
+  const bowler = bowlerState(scene);
+  const kit = playerKit(scene.kitBowl, scene.inn.bowler?.p);
+  return {
+    role: "bowler",
+    x: bowler.x * viewFacing(),
+    z: bowler.z,
+    height: kit.height,
+    kit,
+    pose: bowler.pose,
+    phase: bowler.phase,
+    rig: bowler.rig,
+    from: bowler.from,
+    motion: bowler,
+  };
+}
+
 /** A new batter walking in, at the pace he's seen to go, putting his gloves and helmet on (scenes/walk-out.js). */
 function walkingIn(scene, walking, kit, at) {
   const { tweak, headwear } = walking.look(kit);
@@ -139,10 +147,14 @@ function offStumps({ t, play }) {
   return { x: x + 0.9 * far, y: Math.max(0.036, y * hop), z: z - 4.2 * far };
 }
 
+/** The net behind him stops it. */
+const heldBack = (p) => ({ ...p, z: Math.max(LANE.back, p.z) });
+
 /** Where the ball is (striker's frame), or null before it's bowled. */
 export function ballPosition(scene) {
   const cur = scene.cur;
   if (!cur || !cur.delivery) return null;
+  if (cur.play && cur.contactDone && inLane(scene)) return cur.play.res.bowled ? heldBack(offStumps(cur)) : netsBall(cur);
   if (cur.play && cur.contactDone) return cur.play.res.bowled ? offStumps(cur) : { ...cur.play.live.ball.pos };
   const samples = cur.delivery.samples;
   const p = sampleAtTime(samples, Math.min(cur.t, samples[samples.length - 1].t));

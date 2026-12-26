@@ -3,7 +3,7 @@ import { heroCamera } from "./hero-camera.js";
 import { gatherRound } from "./huddle.js";
 import { updateVoice } from "./commentary-voice.js";
 import { keys } from "../engine/input.js";
-import { REVIEW_END } from "../render/match-broadcast.js";
+import { updateShow } from "./review-show.js";
 import { updateReviewAudio } from "./match-audio.js";
 import { skipCelebration } from "./celebrations.js";
 import { stepFeedback } from "./match-feedback.js";
@@ -92,7 +92,7 @@ export function updateMatch(scene, dt) {
       break;
     case "review":
       updateReviewAudio(scene);
-      if (scene.phaseT > REVIEW_END) scene.endReview();
+      if (updateShow(scene)) scene.endReview();
       break;
     case "after": {
       scene.updateFlight(dt);

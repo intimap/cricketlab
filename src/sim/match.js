@@ -292,6 +292,7 @@ export class Match {
       {
         "pitched outside leg": "PITCHING: OUTSIDE LEG",
         "outside the line": "IMPACT: OUTSIDE OFF",
+        "too far down the pitch": "IMPACT: TOO FAR DOWN",
         "going over the top": "WICKETS: GOING OVER",
       }[res.lbwNote] ?? "WICKETS: MISSING";
     return { verdict: "notOut", reason };

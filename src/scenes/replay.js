@@ -112,7 +112,8 @@ function stretches(frames) {
 export function replayOrReturn(scene) {
   const frames = scene.tape?.cur === scene.cur ? scene.tape.frames : null;
   const rec = scene.cur?.done?.rec;
-  const parts = frames && replayWorthy(rec) ? stretches(frames) : null;
+  // (An LBW that's just been reviewed has been seen again already: scenes/review-show.js.)
+  const parts = frames && !scene.cur.show && replayWorthy(rec) ? stretches(frames) : null;
   if (!parts) {
     toReturn(scene);
     return;
@@ -201,6 +202,25 @@ function frameAt(r) {
 export function replayScene(scene) {
   const r = scene.replay;
   const f = frameAt(r);
+  const shown = tapedScene(scene, f, r.facing, r.inn);
+  const side = r.parts[r.part]?.[2];
+  if (r.orbit && posterOn(scene)) {
+    shown.camera = orbitCamera(r.orbit, r.turn);
+    // The light stays where it was over the live view, except square on.
+    shown.lightWay = 1;
+    if (side) shown.side = { broken: sideBroken(side, f.now) };
+    return shown;
+  }
+  if (side) {
+    // Side on: drawn through the borrowed camera (scenes/match-view.js), with the stumps as they are then.
+    shown.view = "wide";
+    shown.side = { window: sideWindow(side, f, viewFacing()), broken: sideBroken(side, f.now) };
+  } else if (f.view === "wide") setWideView(onTheBall(scene, f));
+  return shown;
+}
+
+/** The taped frame `f` over the real scene, with the batter the way round he was (`facing`) and `inn` as it was. */
+export function tapedScene(scene, f, facing, inn) {
   const shown = Object.create(scene);
   Object.assign(shown, {
     now: f.now,
@@ -218,21 +238,8 @@ export function replayScene(scene) {
   });
   Object.defineProperty(shown, "closeEnd", { value: scene.closeEnd === "bat" ? "bowl" : "bat" });
   // The batter's hand is known before the ball's bowled: the next one in may be the other way round.
-  Object.defineProperty(shown, "facing", { value: r.facing });
-  Object.defineProperty(shown, "inn", { value: r.inn });
-  const side = r.parts[r.part]?.[2];
-  if (r.orbit && posterOn(scene)) {
-    shown.camera = orbitCamera(r.orbit, r.turn);
-    // The light stays where it was over the live view, except square on.
-    shown.lightWay = 1;
-    if (side) shown.side = { broken: sideBroken(side, f.now) };
-    return shown;
-  }
-  if (side) {
-    // Side on: drawn through the borrowed camera (scenes/match-view.js), with the stumps as they are then.
-    shown.view = "wide";
-    shown.side = { window: sideWindow(side, f, viewFacing()), broken: sideBroken(side, f.now) };
-  } else if (f.view === "wide") setWideView(onTheBall(scene, f));
+  Object.defineProperty(shown, "facing", { value: facing });
+  Object.defineProperty(shown, "inn", { value: inn });
   return shown;
 }
 

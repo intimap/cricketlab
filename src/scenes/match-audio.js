@@ -1,6 +1,6 @@
 import { playSound, sfx } from "../engine/audio.js";
 import { batSound, powerOf } from "./bat-sound.js";
-import { TRACKING_TIME, REPLAY_TIME } from "../render/match-broadcast.js";
+import { PLAIN, SHOW } from "../render/review/review-times.js";
 
 /**
  * Match contact data selects timbre here; the audio engine only synthesises voices. Bat on ball is its own
@@ -36,15 +36,46 @@ export function playBroadcast(event) {
   playSound({ bus: "cues", tones: notes.map((f, i) => [f, 0.14, 0.13, "triangle", i * 0.09]) });
 }
 
+/** The three checks' answers, each a step up. */
+const ANSWERS = [523.25, 659.25, 783.99];
+
+/** An answer turning over: a tick, then its note. */
+const answer = (i) => ({
+  bus: "cues",
+  tones: [
+    [1760, 0.03, 0.08, "square"],
+    [ANSWERS[i], 0.32, 0.14, "triangle", 0.03],
+    [ANSWERS[i] * 2, 0.2, 0.05, "sine", 0.05],
+  ],
+});
+
+/** The full show's own: the path drawn in, the scan, the hush, the ball away down the last of it, and what it did. */
+function showSounds({ path }) {
+  const rush = [500, 900, 1700, 2900].map((freq, i) => [0.5, freq, 1.4, 0.05 + i * 0.02, i * 0.42, 0.2]);
+  const met = { hit: () => sfx.stumps(), clip: () => sfx.edge(), miss: () => sfx.throw() }[path.end];
+  return [
+    [SHOW.path, () => playSound({ bus: "cues", tones: [[180, 0.75, 0.1, "sawtooth", 0, 420]] })],
+    [SHOW.scan, () => playSound({ bus: "cues", tones: [[2400, 0.5, 0.05, "sine", 0, -1900]], bursts: [[0.5, 5200, 1.2, 0.05]] })],
+    [SHOW.scanned, () => sfx.hush()],
+    [SHOW.off, () => playSound({ bursts: rush, tones: [[70, 2, 0.22, "sine", 0, 40]] })],
+    [SHOW.arrives, met],
+  ];
+}
+
+/** A cue this late (s) has been skipped past. */
+const STALE = 0.4;
+
 /** Cue each reveal once, from update rather than the rendering path. */
 export function updateReviewAudio(scene) {
-  // The tracking boxes' reveals (after the REPLAY card), then the verdict.
-  const thresholds = [1, 1.6, 2.2].map((t) => t + REPLAY_TIME).concat(TRACKING_TIME);
-  const cur = scene.cur;
-  cur.reviewAudioStage ??= 0;
-  while (cur.reviewAudioStage < thresholds.length && scene.phaseT >= thresholds[cur.reviewAudioStage]) {
-    if (cur.reviewAudioStage === 3) playBroadcast("verdict");
-    else playSound({ bus: "cues", tones: [[880, 0.045, 0.08, "sine"]] });
-    cur.reviewAudioStage++;
+  const { cur } = scene;
+  const times = cur.show ? SHOW : PLAIN;
+  const cues = (cur.reviewCues ??= [
+    ...times.checks.map((t, i) => [t, () => playSound(answer(i))]),
+    ...(cur.show ? showSounds(cur.show) : []),
+    [cur.show ? SHOW.words : PLAIN.verdict, () => playBroadcast("verdict")],
+  ].sort((a, b) => a[0] - b[0]));
+  while (cues.length && scene.phaseT >= cues[0][0]) {
+    const [at, play] = cues.shift();
+    if (scene.phaseT - at < STALE) play();
   }
 }

@@ -56,6 +56,7 @@ import { tiltPx, fillTiltSky } from "./close-tilt.js";
 import { runBarOf } from "./run-bar.js";
 import { drawRunBar } from "../render/run-bar.js";
 import { drawNearStumps, drawBrokenStumps, nearStumpsCast } from "../render/near-stumps.js";
+import { drawShow, showScene } from "./review-show.js";
 import { replayScene, replayAngle } from "./replay.js";
 import { drawWalkOutPicture, drawWalkOutOverlay } from "./walk-out.js";
 import { SIDE_CAMERA } from "./replay-side.js";
@@ -103,6 +104,7 @@ export function drawPicture(scene) {
 }
 
 export function drawMatch(scene) {
+  if (scene.phase === "review" && scene.cur.show) return drawReviewShow(scene);
   if (scene.phase === "replay") {
     drawReplay(scene);
     return;
@@ -167,6 +169,18 @@ export function drawMatch(scene) {
   drawFeedback(scene);
   // (The nets aren't on television: a wicket there is only called, scenes/nets-flow.js.)
   if (!inLane(scene)) drawMatchBroadcast(scene);
+}
+
+/** An LBW review (scenes/review-show.js): its own picture and graphics, with the box and the verdict over them. */
+function drawReviewShow(scene) {
+  const shown = showScene(scene);
+  const restore = borrowWideCamera(...labelCamera(shown.camera));
+  drawPicture(shown);
+  restore();
+  drawShow(scene, shown.camera);
+  const booth = boothShowing(scene.booth, scene.now);
+  if (booth) drawBooth(scene.booth, scene.now, scene.commentary);
+  drawMatchBroadcast(scene);
 }
 
 /** A replay (scenes/replay.js): the taped ball from another angle, with the box still talking over it. */

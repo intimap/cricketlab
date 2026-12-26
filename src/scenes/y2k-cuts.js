@@ -1,6 +1,7 @@
 import { ctx, lastPicture } from "../engine/screen.js";
 import { drawReplayLogo, drawSweep, LOGO } from "../render/y2k/wipes.js";
 import { playWipe } from "./y2k-sounds.js";
+import { showPart } from "./review-show.js";
 import { y2kWanted } from "./look-setting.js";
 
 /**
@@ -18,6 +19,7 @@ const APART = new Set(["replay", "walkout"]);
 /** What's on now: { scene, part }. A pause isn't a cut, so it keeps the last match picture's name. */
 const showing = (scene, last) => {
   if (scene.phase === "pause" && last?.scene === scene) return last;
+  if (scene.phase === "review" && scene.cur?.show) return { scene, part: `review ${showPart(scene)}` };
   return { scene, part: scene.page ?? (APART.has(scene.phase) ? scene.phase : "") };
 };
 

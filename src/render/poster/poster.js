@@ -406,7 +406,7 @@ class Poster {
   /**
    * Print a view whose camera moves: `view` as for draw, with its `camera` (render/poster/lens.js pinhole), `above` if it's the high wide one, `near` if it's
    * close enough to buildings to want their round parts finer, and
-   * where the players' shadows are wanted, `shade` { centre, half }. Returns the canvas.
+   * where the players' shadows are wanted, `shade` { centre, half }. `marks` as for draw. Returns the canvas.
    */
   drawMoving(view) {
     const { gl } = this;
@@ -416,11 +416,15 @@ class Poster {
     this.targets.smooth.bind();
     this.mask(view);
     gl.clear(gl.DEPTH_BUFFER_BIT);
-    // Nearest first, so nothing's coloured in only to be covered.
-    this.printPeople(view, matrix);
+    // Nearest first, so nothing's coloured in only to be covered; but marks on the ground go down before them.
+    if (!view.marks) this.printPeople(view, matrix);
     this.printCrowd(view, matrix);
     this.printScenery(this.programs.moving, view, matrix, view.near ? this.still : this.stillPlain);
     this.printSky(view, 0, 360);
+    if (view.marks) {
+      layMarks(this, view.marks);
+      this.printPeople(view, matrix);
+    }
     this.people.contacts?.draw(gl, this.programs.contacts, matrix);
     this.netting?.draw(view, matrix);
     this.targets.settle();

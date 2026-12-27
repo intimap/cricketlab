@@ -161,7 +161,11 @@ export function extendBigHits({ clip, stance, clips }) {
     { front: [-0.12, 0.42], back: [-0.12, 0] },
     [
       ...before,
-      [0.06, "Whip through", { px: 4, py: -52, angle: -82, plane: 0.05, batFace: 0.75, hipTurn: 46, shoulderTurn: 18, backLift: 3, pelvisZ: 24 }],
+      [
+        0.06,
+        "Whip through",
+        { px: 4, py: -52, angle: -82, plane: 0.05, batFace: 0.75, hipTurn: 46, shoulderTurn: 18, backLift: 3, pelvisZ: 24 },
+      ],
       [
         0.13,
         "Up over leg",
@@ -183,7 +187,22 @@ export function extendBigHits({ clip, stance, clips }) {
           headY: -87,
         },
       ],
-      [0.23, "Finish", { px: -5, py: -82, angle: -176, plane: 0.3, batFace: 0.4, hipTurn: 14, shoulderTurn: -4, backLift: 10, backFootX: -9, backFootY: -8 }],
+      [
+        0.23,
+        "Finish",
+        {
+          px: -5,
+          py: -82,
+          angle: -176,
+          plane: 0.3,
+          batFace: 0.4,
+          hipTurn: 14,
+          shoulderTurn: -4,
+          backLift: 10,
+          backFootX: -9,
+          backFootY: -8,
+        },
+      ],
       [0.42, "Land", { backLift: 0, pelvisZ: 27, pelvisY: -47 }],
       [0.62, "Recover", { ...settled, angle: -40, pelvisZ: undefined, backLift: 1 }],
       [0.9, "Ready", stance()],

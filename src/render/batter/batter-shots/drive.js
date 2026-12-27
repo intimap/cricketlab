@@ -81,7 +81,15 @@ export function extendDriveShots({ clip, stance, clips }) {
     { frontFootX: 17, frontFootY: -18 },
   );
   loft("loftedOnDrive", "onDrive", "Lofted on drive", { px: -8, py: -80, angle: -156, plane: 0.48, batFace: 0.38 });
-  loft("loftedSquareDrive", "squareDrive", "Lofted square drive", { px: 16, py: -88, handZ: 50, angle: 142, plane: 0.2, toOff: -118, batFace: 0.6 });
+  loft("loftedSquareDrive", "squareDrive", "Lofted square drive", {
+    px: 16,
+    py: -88,
+    handZ: 50,
+    angle: 142,
+    plane: 0.2,
+    toOff: -118,
+    batFace: 0.6,
+  });
 
   return out;
 }

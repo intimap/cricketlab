@@ -11,7 +11,12 @@ import { BATTER_POSES, lerpPose } from "../render/batter/batter-rig.js";
 const TRIGGERS = {
   still: { pose: BATTER_POSES.trigger, from: -0.35, over: 0.2 },
   press: { pose: { px: 12, py: -49, angle: 46, step: 0.7, lean: 4, back: 0.2, drop: 2 }, from: -0.42, over: 0.3 },
-  high: { pose: { px: 13, py: -64, angle: 138, step: 0.1, lean: 3, back: 1, drop: 8, plane: 0.6 }, from: -0.62, over: 0.42, blendIn: 0.2 },
+  high: {
+    pose: { px: 13, py: -64, angle: 138, step: 0.1, lean: 3, back: 1, drop: 8, plane: 0.6 },
+    from: -0.62,
+    over: 0.42,
+    blendIn: 0.2,
+  },
 };
 /** With the player batting, the bat waits for his step (the step is the backswing), so it's only half picked up. */
 const HALF_UP = { px: 13, py: -51, angle: 62, plane: 0.75 };

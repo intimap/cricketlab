@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { endFrame, mouse } from "../src/engine/input.js";
+import { away, watchAway } from "../src/engine/away.js";
 import { persist } from "../src/engine/fetching.js";
 import { FrameLog } from "../src/engine/frame-log.js";
 import { COUNT, Hold } from "../src/scenes/hold.js";
@@ -50,4 +51,20 @@ test("the readout's numbers: frames a second, the late ones, by view and minute"
   assert.equal(by["moving camera"].work, 9);
   assert.equal(log.fps, 30);
   assert.ok(minutes.length >= 2 && minutes[0] === 60 && minutes[1] === 30, minutes.join());
+});
+
+test("put away by a phone that never says it's back: the first touch is enough", () => {
+  const page = Object.assign(new EventTarget(), { hidden: false });
+  Object.assign(globalThis, { document: page, window: new EventTarget(), matchMedia: () => ({ matches: false }) });
+  const said = [];
+  watchAway(
+    () => said.push("left"),
+    () => said.push("back"),
+  );
+  window.dispatchEvent(new Event("pagehide"));
+  assert.ok(away());
+  window.dispatchEvent(new Event("pointerdown"));
+  assert.ok(!away());
+  assert.deepEqual(said, ["left", "back"]);
+  for (const name of ["document", "window", "matchMedia"]) delete globalThis[name];
 });

@@ -688,7 +688,8 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   context with the menu choice, seed and actions) and `bugShots/<id>` (the frame as a JPEG). Box in `engine/bug-report.js`,
   context in `scenes/bug-context.js`; a match started with `cfg.seed` uses the same dice.
 - **Frame rates (test builds):** tap the number at the top of the picture, then SEND: `frameReports/<id>` in the test
-  artifact's database has the frames a second, the game's own work, late frames and picture size, by view and by minute.
+  artifact's database has the frames a second, the game's own work, late frames and picture size, by view and by minute. An
+  error in the game is sent there by itself (`error`, `phase`), and the number turns red.
 - **A new player control:** turn the key into an action in `scenes/player-actions.js` (see the rule in CLAUDE.md). If it's timed, give it
   the finger's time, not the frame's (`scenes/press-time.js`).
 - **Text styles:** draw text with a role from `render/text-styles.js` (`drawText(s, x, y, { ...TEXT.body })`) and

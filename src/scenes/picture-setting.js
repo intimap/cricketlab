@@ -11,7 +11,7 @@ export const PICTURE_NAMES = { auto: "AUTO", full: "SHARP", simple: "SMOOTH" };
  * What AUTO last settled on (px wide), kept by the browser. (Not "pictureWidth": an older AUTO got stuck on the smallest and
  * left that there.)
  */
-export const KEPT_AS = "pictureFit";
+export const KEPT_AS = "pictureFits";
 
 /** (Kept under its old name; anyone who had it OFF wanted the lightest.) */
 export function pictureSetting() {

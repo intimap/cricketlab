@@ -9,7 +9,7 @@ import { unlockAudio, toggleMute, hushAudio } from "./engine/audio.js";
 import { watchAway } from "./engine/away.js";
 import { endStickFrame } from "./engine/analog.js";
 import { canDraw, cannotOpen, opened } from "./engine/opening.js";
-import { initReadout, noteFrame, readoutOpen } from "./engine/frame-readout.js";
+import { initReadout, noteError, noteFrame, readoutOpen } from "./engine/frame-readout.js";
 import { Hold } from "./scenes/hold.js";
 import { pictureSetting } from "./scenes/picture-setting.js";
 import { FONTS } from "./assets.js";
@@ -42,6 +42,16 @@ const aboutScreen = () => ({
   picture: pictureSetting(),
   width: pictureNow().width,
 });
+
+let lastWrong = "";
+/** Something went wrong in a frame: said once, however many frames it goes wrong in, and test builds send it. */
+function wentWrong(err, scene) {
+  const what = String(err?.stack ?? err);
+  if (what === lastWrong) return;
+  lastWrong = what;
+  console.error(err);
+  noteError(what, scene.phase ?? scene.constructor.name);
+}
 
 class Game {
   scene = null;
@@ -92,9 +102,15 @@ class Game {
       const gap = now - last;
       const dt = Math.min(0.05, gap / 1000);
       last = now;
+      // (Asked for first: whatever goes wrong in this frame, there's a next one.)
+      requestAnimationFrame(frame);
       const began = performance.now();
       startFrame(now, gap);
-      this.frame(dt, gap, hold, touch);
+      try {
+        this.frame(dt, gap, hold, touch);
+      } catch (err) {
+        wentWrong(err, this.scene);
+      }
       endFrame();
       endStickFrame();
       if (BUILD_STAMP) {
@@ -102,7 +118,6 @@ class Game {
         const where = this.scene instanceof MatchScene ? (kind === "still" ? "close view" : "moving camera") : "menus";
         noteFrame(gap, performance.now() - began, where, width);
       }
-      requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
     requestAnimationFrame(opened);

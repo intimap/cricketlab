@@ -3,23 +3,31 @@
  * phone's held upright, when engine/touch.js covers the picture to say so.
  */
 
-let hidden = false;
-let upright = false;
-export const away = () => hidden || upright;
+/** Put away, by a phone that only says so as the app goes. Not all of them say when it's back: a touch will do. */
+let gone = false;
+let portrait = null;
+export const away = () => gone || !!globalThis.document?.hidden || !!portrait?.matches;
 
 /** `onLeave` as the player goes, inside the event (a hidden page draws no more frames), and `onBack` when they're back. */
 export function watchAway(onLeave, onBack) {
-  const change = (set) => {
-    const was = away();
-    set();
-    if (away() !== was) (was ? onBack : onLeave)();
+  let was = false;
+  const look = () => {
+    if (away() === was) return;
+    was = !was;
+    (was ? onLeave : onBack)();
   };
-  document.addEventListener("visibilitychange", () => change(() => (hidden = document.hidden)));
-  // (Some phones only say this as an app's put away.)
-  window.addEventListener("pagehide", () => change(() => (hidden = true)));
-  window.addEventListener("pageshow", () => change(() => (hidden = document.hidden)));
-  if (!matchMedia("(pointer: coarse)").matches) return;
-  const portrait = matchMedia("(orientation: portrait)");
-  portrait.addEventListener("change", () => change(() => (upright = portrait.matches)));
-  change(() => (upright = portrait.matches));
+  const here = () => {
+    gone = false;
+    look();
+  };
+  document.addEventListener("visibilitychange", here);
+  for (const sign of ["pageshow", "focus", "pointerdown", "touchstart", "keydown"])
+    window.addEventListener(sign, here, { capture: true, passive: true });
+  window.addEventListener("pagehide", () => {
+    gone = true;
+    look();
+  });
+  if (matchMedia("(pointer: coarse)").matches) portrait = matchMedia("(orientation: portrait)");
+  portrait?.addEventListener("change", look);
+  look();
 }

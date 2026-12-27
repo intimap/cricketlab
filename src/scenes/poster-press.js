@@ -26,10 +26,14 @@ function quality() {
 /** How wide a picture AUTO may print, biggest first, and the one it starts with. */
 const WIDTHS = [1920, 1600, 1280, 1066, 854, 640];
 const START = 1280;
+/** On a phone: an iPhone 14 Pro Max manages about 50 frames a second at this, 40 at the next and 20 at 1280. */
+const PHONE_START = 854;
+const onPhone = () => matchMedia("(pointer: coarse)").matches;
+const start = () => (onPhone() ? PHONE_START : START);
 /** AUTO's sizes here: none wider than the window can show, nor than a phone's battery would like. */
 function widths() {
   const shown = shownWidth();
-  const most = !matchMedia("(pointer: coarse)").matches ? shown : START;
+  const most = onPhone() ? START : shown;
   return WIDTHS.filter((w) => w <= Math.max(START, most * 1.05));
 }
 /** How many times finer than the 640 x 360 frame the words and panels are printed, at most (engine/screen.js setFineness). */
@@ -58,9 +62,9 @@ export function pressFor(map) {
     press = { map, quality: q };
     if (pictureSetting() === "auto") {
       const sizes = widths();
-      const kept = sizes.indexOf(load(KEPT_AS, START));
+      const kept = sizes.indexOf(load(KEPT_AS, start()));
       press.sizes = sizes;
-      press.pace = new Pace(kept < 0 ? sizes.indexOf(START) : kept, sizes.length);
+      press.pace = new Pace(kept < 0 ? sizes.indexOf(start()) : kept, sizes.length);
     }
     press.poster = createPoster(map, q, press.sizes?.[press.pace.size]);
     if (!press.poster) press.tryAt = performance.now() + TRY_AGAIN;

@@ -41,6 +41,19 @@ export function initReadout({ about, stamp }) {
   const log = new FrameLog();
   state = { open: false, log, tag: find(".fps"), shown: 0 };
   const db = useClaude("db");
+  /** Into the database; false if there isn't one in this view. */
+  const send = async (what) => {
+    const store = await db;
+    if (!store) return false;
+    const at = Date.now();
+    const id = `f${at.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    await store
+      .collection(REPORTS)
+      .doc(id)
+      .set({ id, at, status: "new", stamp, about: about(), ...what });
+    return true;
+  };
+  state.send = send;
   const show = (open) => {
     state.open = open;
     find(".fpscard").hidden = !open;
@@ -71,13 +84,11 @@ export function initReadout({ about, stamp }) {
   press(find(".go"), async () => {
     const say = (words) => (find(".status").textContent = words);
     say("Sending...");
-    const at = Date.now();
-    const id = `f${at.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     try {
-      const store = await db;
-      if (!store) return say("No database in this view: open the test build on claude.ai, or send a screenshot of this.");
-      await store.collection(REPORTS).doc(id).set({ id, at, status: "new", stamp, about: about(), report: log.report() });
-      say("Sent.");
+      if (!(await send({ report: log.report() })))
+        return say("No database in this view: open the test build on claude.ai, or send a screenshot of this.");
+      say("Sent. Carrying on...");
+      setTimeout(() => show(false), 900);
     } catch (err) {
       say(`Not sent (${err?.message ?? err}). A screenshot of this will do.`);
     }
@@ -89,4 +100,13 @@ export function noteFrame(gap, work, kind, size) {
   if (!state) return;
   state.log.add(gap, work, kind, size);
   if (++state.shown % 30 === 0) state.tag.textContent = `${state.log.fps} FPS ${size || ""}`;
+}
+
+/** At most this many errors are sent, so a game going wrong every frame doesn't fill the database. */
+let errorsLeft = 5;
+/** Something went wrong, in this `phase` of a match (or scene): sent by itself, as a game that's stopped can't be asked. */
+export function noteError(what, phase) {
+  if (!state || errorsLeft-- <= 0) return;
+  state.tag.style.background = "#a01818";
+  state.send({ error: what.slice(0, 2000), phase, report: state.log.report() }).catch(() => {});
 }

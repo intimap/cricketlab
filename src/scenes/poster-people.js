@@ -7,13 +7,21 @@ import { mixJoints } from "../render/rig/figure-blend.js";
 import { unit3 } from "../render/rig/vec3.js";
 import { closeLens } from "../render/poster/lens.js";
 import { addFigure } from "../render/poster/poster-figure.js";
-import { addBat } from "../render/poster/poster-props.js";
+import { addBat, addSpareHelmet } from "../render/poster/poster-props.js";
 import { colour } from "../render/poster/solids.js";
 import { CREASE } from "../sim/geometry.js";
 import { STRIKER_X, chargeOf } from "./batter-pose.js";
 import { strikerNow } from "./match-striker.js";
 
 /** The poster look's people, put into the world from the game's skeletons: used by all its views. */
+
+/** Where the keeper leaves his spare helmet when he's up to the stumps (m, the striker's frame). */
+const SPARE = { x: -1.6, z: -4.4 };
+
+/** The keeper's helmet on the grass behind him while a spinner's on. */
+export function addSpare(people, scene, w) {
+  if (scene.spinner && !scene.nets) addSpareHelmet(people, SPARE.x * w, SPARE.z, colour(scene.kitBowl.cap));
+}
 
 /** How long the streak behind the ball is: points, and the time between them (s). */
 export const STREAK = { points: 7, step: 1 / 75 };

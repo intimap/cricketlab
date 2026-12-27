@@ -16,28 +16,21 @@ export function extendVariantShots({ clip, clips }) {
   const out = {};
 
   // The front-foot pull: the pull's swing, from a stride forward (the weight going through it).
-  const forward = { ...FRONT_STRIDE, backLift: 0 };
+  const forward = { ...FRONT_STRIDE, backLift: 0, pelvisZ: undefined, pelvisY: -42, chestY: -71, headY: -84 };
   out.frontFootPull = derive(clip, clips.pull, "Front-foot pull", {
     "Load back": { ...forward, frontLift: 3 },
     Plant: forward,
     Coil: forward,
     Contact: { ...forward, chestX: 7, headX: 11 },
     "Rotate through": forward,
-    Finish: forward,
-    Hold: forward,
+    Round: forward,
+    Finish: { ...forward, backHeel: 4 },
+    Hold: { ...forward, backHeel: 4 },
     Unwind: forward,
   });
 
-  // The slog-sweep: the sweep's knee, then the bat swung up and over midwicket.
-  out.slogSweep = derive(clip, clips.sweep, "Slog-sweep", {
-    "Sweep through": { px: -4, py: -50, angle: 222 },
-    Finish: { px: -10, py: -70, angle: 196 },
-    Hold: { px: -10, py: -70, angle: 196 },
-    Rise: { px: 14, py: -60, angle: 175, shoulderTurn: 50 },
-  });
-
   // The switch hit: the reverse sweep's swap of the hands, standing taller and swung up over point.
-  const taller = { pelvisY: -31, chestY: -58, headY: -71, crouch: 12, frontFootX: 15 };
+  const taller = { pelvisY: -42, chestY: -70, headY: -83, crouch: 6, frontFootX: 15 };
   out.switchHit = derive(clip, clips.reverseSweep, "Switch hit", {
     Plant: taller,
     "Set the bat": taller,
@@ -45,6 +38,7 @@ export function extendVariantShots({ clip, clips }) {
     "Sweep through": { ...taller, py: -52, angle: 128 },
     Finish: { ...taller, py: -72, angle: 160 },
     Hold: { ...taller, py: -72, angle: 160 },
+    Unwind: { ...taller, py: -64, angle: 150 },
     Rise: { px: 20, py: -52 },
   });
 

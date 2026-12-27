@@ -11,7 +11,7 @@ import { CREASE, PITCH_LENGTH } from "../sim/geometry.js";
 import { STRIKER_X } from "./batter-pose.js";
 import { ballPast, ballPosition } from "./close-cast.js";
 import { stumpsFall } from "./stumps-fall.js";
-import { addStriker, bowling, outOfStroke, standing, STREAK } from "./poster-people.js";
+import { addSpare, addStriker, bowling, outOfStroke, standing, STREAK } from "./poster-people.js";
 import { pressFor, viewOf, watchPace } from "./poster-press.js";
 import { wearing } from "../render/rig/cloth.js";
 import { wideCast } from "./wide-cast.js";
@@ -114,6 +114,7 @@ function addField(poster, scene, camera) {
     });
     people.swell(from, at, bigger);
   }
+  addSpare(people, scene, w);
   addStumps(people, 0, stumpsFall(scene, 0));
   addStumps(people, PITCH_LENGTH, stumpsFall(scene, 1));
   if (tracked) return addTracked(people, tracked, camera, scene.ballKind);

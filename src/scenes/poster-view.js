@@ -19,7 +19,7 @@ import { bowlingEnd } from "./venue-view.js";
 import { stumpsFall } from "./stumps-fall.js";
 import { markSheet } from "./ground-marks.js";
 import { walkInShare } from "./match-positions.js";
-import { addStriker, bowling, outOfStroke, standing, STREAK } from "./poster-people.js";
+import { addSpare, addStriker, bowling, outOfStroke, standing, STREAK } from "./poster-people.js";
 import { pressFor, viewOf, watchPace } from "./poster-press.js";
 import { inLane, netShown } from "./nets-flow.js";
 
@@ -46,6 +46,7 @@ export function drawPoster(scene, tilt) {
       else if (closeDepth(one.z) > NEAREST) addPerson(people, one, w, fromBowler, scene.now);
     if (!inLane(scene)) addFielders(people, scene, w);
     for (const bit of scene.particles) if (!bit.wide) addBit(people, { x: bit.x * w, y: Math.max(0.02, bit.y), z: bit.z });
+    addSpare(people, scene, w);
     addStumps(people, 0, stumpsFall(scene, 0));
     addStumps(people, PITCH_LENGTH, stumpsFall(scene, 1));
     addTheBall(poster, scene, eye, w);

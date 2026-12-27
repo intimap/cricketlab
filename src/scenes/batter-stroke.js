@@ -12,12 +12,13 @@ import { clipForShot } from "../render/batter/batter-catalog.js";
  */
 
 /** Hit harder than this (sim/batting.js charge), a stroke is played with a full flourish rather than held up short. */
-const HARD_HIT = 0.7;
+export const HARD_HIT = 0.7;
 /** Those strokes, and the clip each has for it. */
 const FLOURISHED = {
   coverDrive: "coverDriveFull",
   straightDrive: "straightDriveFull",
   cut: "cutFull",
+  pull: "pullFull",
   clipOffPads: "clipOffPadsFull",
 };
 /** Pitched nearer him than this (m), it's right up at his toes. */

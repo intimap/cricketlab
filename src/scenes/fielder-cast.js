@@ -5,6 +5,7 @@ import { playerKit } from "../render/sprites.js";
 import { fielderPose } from "../render/tiny-figures.js";
 import { fieldingMove } from "./fielding-moves.js";
 import { raising } from "./reactions.js";
+import { easingUp } from "./close-catchers.js";
 import { celebrating, facing, flowing, idling, keeping, moving } from "./figure-life.js";
 
 /**
@@ -48,17 +49,22 @@ function now(scene, f, live, kit, at, w) {
     return { ...celebrating(scene, f, since), way: hailed };
   }
   if (doing === "run" || run.own.speed > 1.2)
-    return f.curSpeed > STILL || run.own.speed > STILL ? { ...run, way: heading } : idle(scene, f);
+    return f.curSpeed > STILL || run.own.speed > STILL ? { ...run, way: heading } : idle(scene, f, live);
   if (doing === "dive" || doing === "down") return { pose: "down", phase: 1 };
   const rueing = missed(live, f);
   if (rueing !== null) return { pose: "rueful", phase: rueing };
   if (scene.phase === "after" && (scene.cur.done?.rec.wicket || raising(scene, scene.cur.play.striker)))
     return { pose: "applaud", phase: scene.phaseT + f.idx * 0.13 };
   if (f.role === "keeper" && doing !== "idle") return keeping(scene);
-  return doing === "idle" ? idle(scene, f) : { ...idling(scene, f.idx), pose: "ready" };
+  return doing === "idle" ? idle(scene, f, live) : { ...idling(scene, f.idx), pose: "ready" };
 }
 
-const idle = (scene, f) => ({ ...idling(scene, f.idx), pose: "stand" });
+/** Nothing to do: the catchers come up out of their crouch, and a bowler who's been hit away has his hands on his hips. */
+function idle(scene, f, live) {
+  const one = { ...idling(scene, f.idx), pose: "stand" };
+  const hit = f.role === "bowler" && live.events.some((e) => (e.type === "four" || e.type === "six") && e.t <= live.t);
+  return hit ? { ...one, rest: "hips" } : easingUp(scene, f.pos, live.t - (scene.cur.play?.res.start.t ?? 0), one);
+}
 
 /** Running, with his top half going down (or up) for the ball, and his feet slowing for it last of all. */
 function reaching(run, { reach, rest }) {

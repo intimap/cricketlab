@@ -4,7 +4,7 @@ import { BACKLIFT_TIME } from "../../sim/shot-timing.js";
 import { accentBackswing } from "./batter-backswing.js";
 import { withBatterDepth } from "./batter-skeleton.js";
 
-// Expanded visual sampler. Original three clips remain in batter-motion.js.
+// Expanded visual sampler. The first clips remain in batter-motion.js.
 import { BATTER_CLIPS as currentClips } from "./batter-motion.js";
 import { extendBatterShots } from "./batter-shot-extensions.js";
 const BASE = { ...currentClips.straightDrive.frames[0].pose, crouch: 0, toOff: 0 };
@@ -34,7 +34,7 @@ export const BATTER_CLIPS = Object.fromEntries(
     {
       ...c,
       kind: name === "forwardDefence" ? "defence" : "attack",
-      group: name === "forwardDefence" ? "Defence and leave" : name === "pull" ? "Back-foot shots" : "Front-foot drives",
+      group: name === "forwardDefence" ? "Defence and leave" : "Front-foot drives",
       frames: c.frames.map((f) => ({ ...f, pose: { ...BASE, ...f.pose } })),
     },
   ]),

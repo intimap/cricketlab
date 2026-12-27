@@ -503,7 +503,7 @@ src/
       batter-motion.js  the original straight drive, forward defence and pull
       batter-motion-all.js  all the stroke clips and the motion player
       batter-shot-extensions.js  composes authored data from batter-shots/
-      batter-shots/     drive, back-foot, sweep/ramp and touch-shot pose families; cover-drive.js the straight
+      batter-shots/     drive, back-foot, touch-shot pose families; pulls.js, sweeps.js, ramps.js; cover-drive.js the square, straight
                         and off-side drives, cuts.js, scoop.js and big-hits.js (slog, helicopter, whipped clip), all
                         posed from footage; variants.js builds strokes on them
                         (front-foot pull, slog-sweep, switch hit, smother, jab, fend, sway, duck)
@@ -622,10 +622,11 @@ src/
     batter-pose.js    the striker's pose through a ball: stance, trigger, backlift, strokes, follow-throughs
     batter-blend.js   how a stroke joins the stance either side of it, eased in and out
     batter-stroke.js  presentation-only selection (named as sim/strokes.js names it) and the attack/block/leave clocks; what's hit hard gets its stroke's full flourish
+    batter-trigger.js each batter's own movement as the bowler lets go: still, a press, or down deep with the bat high
     batter-line.js    the striker opening up, hips and shoulders round and front foot across, to a ball on his legs (the picture only)
     match-view.js     drawing for the match scene: the close and wide views (drawPicture, the field alone, for replays too)
     close-cast.js     who and what is in the close view just now, as data both looks draw from
-    hero-camera.js    the close-ups after a ball: the bowler celebrating, the batter going, a raised bat, the umpire's six
+    hero-camera.js    the close-ups after a ball: the bowler celebrating, the batter going, a raised bat, the umpire's six or the batter watching it land
     crowd-life.js     how excited the crowd is, moment by moment
     poster-press.js   the printer for this match in the POSTER and Y2K looks: which, and how big a picture (AUTO: engine/pace.js)
     poster-people.js  its people, put in the world from the game's skeletons
@@ -647,6 +648,7 @@ src/
     poster-board.js   the live score on its grounds' scoreboards
     wide-cast.js      everyone on the ground, as data, for poster-field.js
     fielder-cast.js   what each fielder's doing: running, going for the ball, applauding, joining the huddle
+    close-catchers.js the slips and close fielders: down into a crouch as it's bowled, up again after
     fielding-moves.js his hands and dives timed to the ball in play
     runner-cast.js    the batters running: sliding the bat in, turning, diving, trudging off
     reactions.js      who applauds, raises a bat or walks off, and when

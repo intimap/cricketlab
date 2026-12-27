@@ -9,6 +9,8 @@ import { BATTER_CLIPS } from "../render/batter/batter-motion-all.js";
 /** How long a stroke eases in from the ready pose, and back out to the stance after (s). */
 export const RIG_BLEND_IN = 0.12;
 export const RIG_BLEND_OUT = 0.24;
+/** A bat already held up goes into the stroke's backlift slower (the ready pose's `blendIn`), but no more than this much of it. */
+const MOST_OF_IT = 0.55;
 /** Crossfades start and finish at rest, so neither end of a blend jolts. */
 export const smooth = (k) => k * k * (3 - 2 * k);
 
@@ -23,5 +25,6 @@ export function strokeTimeline(name, rel, window, ready, sample) {
     return { ...BATTER_POSES.stance, from: sample(end), fromK: smooth(Math.max(0, 1 - (rel - end) / RIG_BLEND_OUT)) };
   const pose = sample(rel);
   const since = rel + window;
-  return since < RIG_BLEND_IN ? { ...pose, from: ready, fromK: smooth(1 - since / RIG_BLEND_IN) } : pose;
+  const over = Math.max(RIG_BLEND_IN, Math.min(ready.blendIn ?? 0, window * MOST_OF_IT));
+  return since < over ? { ...pose, from: ready, fromK: smooth(1 - since / over) } : pose;
 }

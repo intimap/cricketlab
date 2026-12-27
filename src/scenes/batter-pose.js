@@ -6,8 +6,9 @@ import { feetOf, strideTime, STRIDES, PLAYER_ACROSS } from "../sim/feet.js";
 import { projectFromStriker } from "../render/camera.js";
 import { BATTER_POSES, lerpPose, reachPose } from "../render/batter/batter-rig.js";
 import { BATTER_CLIPS, sampleGameBatterMotion } from "../render/batter/batter-motion-all.js";
-import { rigStroke } from "./batter-stroke.js";
+import { HARD_HIT, rigStroke } from "./batter-stroke.js";
 import { linedUp } from "./batter-line.js";
+import { triggered } from "./batter-trigger.js";
 import { strokeTimeline, smooth } from "./batter-blend.js";
 import { swingFrom } from "../sim/step-swing.js";
 export { rigStroke } from "./batter-stroke.js";
@@ -48,15 +49,15 @@ export function waitingPose(now, much = 1) {
   };
 }
 
-/** Stance before the ball: his habits, a trigger movement as the bowler delivers, then his stride. */
+/** Stance before the ball: his habits, his own trigger movement as the bowler delivers, then his stride. */
 export function readyPose(scene, cur, t) {
-  if (cur && t > -0.35) {
-    const pose = lerpPose(waitingPose(scene.now, 1 - (t + 0.35) / 0.2), BATTER_POSES.trigger, easeOut((t + 0.35) / 0.2));
-    const { feet, made } = strideMade(scene, cur, t);
-    const stood = made > 0 ? lerpPose(pose, { ...pose, ...PRESS[feet.stride] }, easeOut(made)) : pose;
-    return { ...stood, ...footLifts(feet?.stride, made, acrossStep(scene, cur, t)) };
-  }
-  return waitingPose(scene.now);
+  const moved = cur ? triggered(scene, t, waitingPose) : null;
+  if (!moved) return waitingPose(scene.now);
+  const { pose, blendIn } = moved;
+  const { feet, made } = strideMade(scene, cur, t);
+  const stood = made > 0 ? lerpPose(pose, { ...pose, ...PRESS[feet.stride] }, easeOut(made)) : pose;
+  const { frontLift, backLift } = footLifts(feet?.stride, made, acrossStep(scene, cur, t));
+  return { ...stood, blendIn, frontLift: Math.max(frontLift, moved.frontLift), backLift: Math.max(backLift, moved.backLift) };
 }
 
 /** How high (rig units, about 2 cm each) a foot comes off the ground in a stride, and in a step across. */
@@ -192,7 +193,7 @@ function lateLift(scene, cur, t, fromBowler) {
 function rigPose(scene, cur, stroke, t, reach, fromBowler) {
   const start = stroke.contactAt - stroke.window;
   const from = startPose(scene, cur, stroke, start, t, fromBowler);
-  const pose = clipPose({ ...stroke, checked: checkedSwing(cur) }, t, reach, from, fromBowler);
+  const pose = clipPose({ ...stroke, checked: checkedSwing(cur), admire: admires(cur) }, t, reach, from, fromBowler);
   // Swung from the stick, the bat was already up as it started down: the stroke fades in from there.
   const since = t - cur.swingAt;
   if (!(cur.stickLift > 0) || stroke.type === "leave" || stroke.type === "defend" || !(since < STICK_FADE)) return pose;
@@ -204,6 +205,16 @@ function rigPose(scene, cur, stroke, t, reach, fromBowler) {
 const checkedSwing = (cur) => (cur.stepped ? 0.05 + 1.3 * swingFrom(cur.stepped.gap).size ** 2 : Infinity);
 /** Time after contact, slowing to a stop at `most`. */
 const heldShort = (rel, most) => (rel > 0 && most < 1.2 ? most * (1 - Math.exp(-rel / most)) : rel);
+
+/** Middled over the top, he stays as he finished and watches it go this much longer (s). */
+const ADMIRE = 1.8;
+export const admires = (cur) =>
+  cur.shot?.type === "loft" && cur.shot.charge > HARD_HIT && cur.play?.res.contact?.kind === "middle" ? ADMIRE : 0;
+/** Time after contact with that wait in it, where the clip holds still. */
+export function lingering({ name, admire = 0 }, rel) {
+  const hold = admire && BATTER_CLIPS[name].frames.find((f) => f.phase === "Hold")?.time;
+  return !hold || rel <= hold ? rel : Math.max(hold, rel - admire);
+}
 
 /** A stroke's clip at scene time t, eased in from `from` and out to the stance, reaching for the ball. */
 function clipPose(stroke, t, reach, from, fromBowler) {
@@ -218,7 +229,7 @@ function clipPose(stroke, t, reach, from, fromBowler) {
       (stroke.type === "leave" ? 0 : reach) * (rel < 0 ? clamp((rel + stroke.window) / stroke.window) : clamp(1 - rel / 0.2));
     return reachPose(motion, reachNow, stroke.frontFoot);
   };
-  return strokeTimeline(stroke.name, t - stroke.contactAt, stroke.window, from, sample);
+  return strokeTimeline(stroke.name, lingering(stroke, t - stroke.contactAt), stroke.window, from, sample);
 }
 
 /** How long a stroke swung from the stick takes to fade in from the bat held up (s). */

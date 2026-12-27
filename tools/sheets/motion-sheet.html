@@ -18,7 +18,9 @@
     <script type="module">
       // Everyone's moves as strips of frames, left to right, on the Y2K look's models: what tools/sheets/figure-sheet.html
       // shows in pixels, but near enough to judge weight, feet and hands. ?rows=run,throw picks rows, ?turn=0 faces
-      // them to the camera (90 side on), ?look=poster for the poster's own bodies.
+      // them to the camera (90 side on), ?look=poster for the poster's own bodies. ?strokes=pull,sweep, ?triggers=high,high-pull
+      // and ?bowling=fast show a batter's strokes, his trigger (and into a stroke) and a bowler's actions instead, ?turn= degrees round from the far end of the pitch
+      // (90 from the off side, -90 from leg), ?left=1 the other hand.
       import { createPoster } from "../../src/render/poster/poster.js";
       import { GROUNDS } from "../../src/render/grounds.js";
       import { lookFrom } from "../../src/render/poster/lens.js";
@@ -30,13 +32,17 @@
       import { TEAMS } from "../../src/sim/team-list.js";
       import { viewFor } from "../../src/scenes/poster-press.js";
       import { loadModels } from "../../src/render/y2k/y2k-files.js";
-      import { MOTION_ROWS } from "./motion-rows.js";
+      import { MOTION_ROWS, strokeRow, triggerRow, bowlingRow } from "./motion-rows.js";
+      import { addBatting, bowling } from "../../src/scenes/poster-people.js";
+      import { UNITS_PER_METRE } from "../../src/render/batter/batter-skeleton.js";
 
       const params = new URLSearchParams(location.search);
       const look = params.get("look") ?? "y2k";
       if (look === "y2k") await loadModels();
       const only = params.get("rows")?.split(",");
-      const rows = MOTION_ROWS.filter((r) => !only || only.includes(r.name));
+      const named = (key, make) => params.get(key)?.split(",").map(make) ?? [];
+      const played = [...named("strokes", strokeRow), ...named("triggers", triggerRow), ...named("bowling", bowlingRow)];
+      const rows = played.length ? played : MOTION_ROWS.filter((r) => !only || only.includes(r.name));
       const turn = params.has("turn") ? Number(params.get("turn")) : null;
       // Ten frames a strip, printed five at a time so each is a couple of hundred pixels tall.
       const HALF = 854;
@@ -52,7 +58,13 @@
       const team = TEAMS.AUS();
       const kit = playerKit(teamKit(team, true), team.players[2]);
       const middle = 30;
-      const camera = { ...lookFrom({ x: 0, y: 1.9, z: middle + 40 }, { x: 0, y: 0.95, z: middle }), cx: 320, cy: 108, f: 3400 };
+      const hand = params.get("left") ? -1 : 1;
+      // Strokes and actions are looked at from all round them, spread out across the picture whichever way that is.
+      const round = played.length ? ((turn ?? 45) * Math.PI) / 180 : 0;
+      const [out, across] = [Math.cos(round), -Math.sin(round)];
+      const eye = { x: 40 * across * hand, y: 1.9, z: middle + 40 * out };
+      const camera = { ...lookFrom(eye, { x: 0, y: 0.95, z: middle }), cx: 320, cy: 108, f: 3400 };
+      const spot = (i) => ({ x: (2 - i) * APART * out, z: middle - (2 - i) * APART * across * hand });
       const shade = { centre: { x: 0, z: middle }, half: 6 };
       rows.forEach((row, r) => {
         for (const half of [0, 1]) {
@@ -60,7 +72,22 @@
           people.clear();
           poster.casting = null;
           for (let i = 0; i < FRAMES / 2; i++) {
-            const one = { kit, ...row.at((i + (half * FRAMES) / 2) / (FRAMES - 1)) };
+            const frame = i + (half * FRAMES) / 2;
+            if (row.stroke) {
+              const at = spot(i);
+              const place = { x: at.x * hand, z: at.z, size: kit.height / 1.82 / UNITS_PER_METRE };
+              addBatting(people, { pose: row.stroke(frame), kit, place }, hand);
+              continue;
+            }
+            if (row.bowls) {
+              const at = spot(i);
+              const joints = bowling({ action: row.bowls(frame), line: 0, arm: hand }, kit);
+              const from = { x: at.x - joints.pelvis.x, z: at.z - joints.pelvis.z };
+              for (const p of Object.values(joints)) if (Math.hypot(p.x, p.y, p.z) > 1.5) Object.assign(p, { x: p.x + from.x, z: p.z + from.z });
+              addFigure(people, { joints, kit, headwear: "bare" });
+              continue;
+            }
+            const one = { kit, ...row.at(frame / (FRAMES - 1)) };
             const joints = standing(figureJoints(one, 180 - (turn ?? row.turn ?? 90)), (2 - i) * APART, middle);
             addFigure(people, {
               joints,

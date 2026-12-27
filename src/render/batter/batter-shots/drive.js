@@ -19,13 +19,6 @@ export function extendDriveShots({ clip, stance, clips }) {
     return (out[id] = clip(name, source.downswing, source.plant, frames, { group: "Front-foot drives" }));
   }
   drive(
-    "squareDrive",
-    "Square drive",
-    { frontFootX: 5, chestX: 4, headX: 4, px: 6, py: -3, shoulderTurn: 16 },
-    { px: 26, py: -49, angle: 32, plane: 0.08, batFace: 1, chestX: 17 },
-    { px: 18, py: -66, angle: 108, plane: 0.08, batFace: 0.5 },
-  );
-  drive(
     "onDrive",
     "On drive",
     { frontFootX: -5, chestX: -4, headX: -4, px: -4, shoulderTurn: -8 },
@@ -88,7 +81,7 @@ export function extendDriveShots({ clip, stance, clips }) {
     { frontFootX: 17, frontFootY: -18 },
   );
   loft("loftedOnDrive", "onDrive", "Lofted on drive", { px: -8, py: -80, angle: -156, plane: 0.48, batFace: 0.38 });
-  loft("loftedSquareDrive", "squareDrive", "Lofted square drive", { px: 20, py: -76, angle: 128, plane: 0.08, batFace: 0.48 });
+  loft("loftedSquareDrive", "squareDrive", "Lofted square drive", { px: 16, py: -88, handZ: 50, angle: 142, plane: 0.2, toOff: -118, batFace: 0.6 });
 
   return out;
 }

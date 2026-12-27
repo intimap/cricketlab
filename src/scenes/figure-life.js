@@ -4,6 +4,8 @@ import { cadenceAt, leaning, RUNNING, strideOf } from "../render/rig/figure-gait
 import { risen, RUN_ON } from "../render/rig/figure-life.js";
 import { wearing } from "../render/rig/cloth.js";
 import { sampleAtTime } from "../sim/delivery.js";
+import { keeperSpot } from "../sim/field.js";
+import { viewFacing } from "../render/camera.js";
 
 /**
  * What time it is for each figure on the ground: his own place in his breathing, how many strides he's run, how far
@@ -107,23 +109,35 @@ export function celebrating(scene, f, since) {
   return { pose: "celebrate", phase: scene.now + f.idx * 0.21, rest: f.idx % 3 };
 }
 
-/** The ball this far (m) from the stumps, the keeper starts to rise; this near, he's up. Less for a spinner's. */
+/** The ball this far (m) from the stumps, the keeper starts to rise; this near, he's up. */
 const RISE_FROM = 11;
 const RISE_BY = 1.5;
-const TO_SPIN = 0.55;
+/** Up to the stumps for a spinner, he stays down till it pitches and rises with the bounce, though not so far. */
+const TO_SPIN = 0.8;
+/** The furthest (m) his gloves go across to the ball's line from where he is. */
+const GLOVES_ACROSS = 0.45;
 
-/** The keeper: down behind the stumps, coming up with the ball as it arrives, and up while it's in play. */
+/** How far to his right (as he's drawn) the ball will pass the keeper, for his gloves. */
+function ballAcross(scene, last) {
+  const across = (last.x - keeperSpot(scene.spinner).x) * viewFacing();
+  return Math.max(-GLOVES_ACROSS, Math.min(GLOVES_ACROSS, across));
+}
+
+/** The keeper: down behind the stumps, coming up with the ball as it arrives and taking his gloves to its line, and up while it's in play. */
 export function keeping(scene, i = 0) {
   const { cur } = scene;
   let up = 0;
+  let across = 0;
   if (cur?.delivery && scene.phase !== "runup") {
     if (cur.contactDone) up = 1;
     else {
       const { samples } = cur.delivery;
       const { z } = sampleAtTime(samples, Math.min(cur.t, samples.at(-1).t));
-      up = clamp((RISE_FROM - z) / (RISE_FROM - RISE_BY));
+      const from = scene.spinner ? Math.max(RISE_BY + 1.5, cur.delivery.pitchedAt?.z ?? RISE_FROM) : RISE_FROM;
+      up = clamp((from - z) / (from - RISE_BY));
       up *= up * (3 - 2 * up);
+      across = ballAcross(scene, samples.at(-1));
     }
   }
-  return { pose: "keeper", phase: scene.now + i, tweak: risen(up * (scene.spinner ? TO_SPIN : 1)) };
+  return { pose: "keeper", phase: scene.now + i, tweak: risen(up * (scene.spinner ? TO_SPIN : 1), across) };
 }

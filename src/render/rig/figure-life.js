@@ -112,6 +112,26 @@ export function keeper(t) {
   });
 }
 
+/** In the slips as it's bowled: down lower than a fielder's ready, his hands off his knees and cupped together in front. */
+export const SLIP = pose({
+  pelvis: [0, 0.68, -0.04],
+  pitch: 40,
+  look: [0, -20],
+  feet: [
+    [-0.33, 0, 0.02],
+    [0.33, 0, 0.02],
+  ],
+  hands: [
+    [-0.09, 0.5, 0.5],
+    [0.09, 0.5, 0.5],
+  ],
+  elbows: ELBOWS_OUT,
+  fingers: [
+    [0, -0.5, 1, 0.6],
+    [0, -0.5, 1, 0.6],
+  ],
+});
+
 /** The keeper come up with the ball: legs still bent, gloves at his waist where the ball's coming to. */
 export const KEEPER_UP = pose({
   pelvis: [0, 0.82, 0.03],
@@ -132,8 +152,23 @@ export const KEEPER_UP = pose({
   elbows: ELBOWS_OUT,
 });
 
-/** A change to the keeper's crouch: `k` (0..1) of the way up with the ball, or null when he's right down. */
-export const risen = (k) => (k > 0 ? (spec) => mixSpecs(spec, KEEPER_UP, k) : null);
+/**
+ * A change to the keeper's crouch: `k` (0..1) of the way up with the ball, his gloves `across` (m, to his right) on its
+ * line with his weight going after them, or null when he's right down.
+ */
+export function risen(k, across = 0) {
+  if (!(k > 0)) return null;
+  const lean = across * 0.4;
+  return (spec) => {
+    const up = mixSpecs(spec, KEEPER_UP, k);
+    return {
+      ...up,
+      pelvis: [up.pelvis[0] + lean * k, up.pelvis[1], up.pelvis[2]],
+      roll: up.roll + 14 * lean * k,
+      hands: up.hands.map(([r, y, f]) => [r + across * k, y, f]),
+    };
+  };
+}
 
 const ARMS_UP = [
   [-0.42, 2.13, 0.12],

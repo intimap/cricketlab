@@ -48,7 +48,7 @@ function keysOf(id) {
       zF - 0.3,
       zF - f * 0.45,
       zF - f * 0.8,
-      zF - f * 0.9,
+      zF - f * 0.87,
     ],
     hips: table(s.hips),
     shoulders: table(s.shoulders),
@@ -63,7 +63,7 @@ function keysOf(id) {
     // Back (right) foot: driven up at take-off, tucked, landing side-on, dragging, swinging through.
     rfx: [0.05, 0.05, 0.05, 0.05, 0.02, -0.12, -v * 0.35, -v * 0.75, -v],
     rfy: [0.25, 0.38 + leap, 0, 0.02, 0.1, s.heel, 0, 0.2, 0],
-    rfz: [zT - 0.4, zT - s.bound * 0.55, zB, zB, zB - 0.25, zF - 0.15, zF - f * 0.55, zF - f * 0.85, zF - f * 1.02],
+    rfz: [zT - 0.4, zT - s.bound * 0.55, zB, zB, zB - 0.25, zF + s.trail, zF - f * 0.55, zF - f * 0.85, zF - f * 0.98],
     lhr: table(s.handRight),
     lhu: table(s.handUp),
     lhf: table(s.handFwd),
@@ -175,6 +175,18 @@ function standing(x, z, angle) {
   };
 }
 
+/** Set to field his own bowling: down at the knees, his hands out in front of him. */
+const set = (still) => ({
+  ...still,
+  pelvis: { ...still.pelvis, y: 0.8 },
+  pitch: 27,
+  curl: 5,
+  left: { ...still.left, x: still.left.x - 0.13 },
+  right: { ...still.right, x: still.right.x + 0.13 },
+  frontHand: { r: 0.1, up: -0.42, fwd: 0.3 },
+  arm: { ...still.arm, hand: { r: -0.1, up: -0.42, fwd: 0.3 } },
+});
+
 /** How long (s) he goes round his little habits at his mark. */
 const HABITS = 7;
 /** 0 before `a` and after `b`, 1 between, eased over half a second. */
@@ -235,7 +247,8 @@ export function bowlerAction(id, tr, runTime, now = null) {
     const pose = keyed(keys, tr);
     if (tr <= last) return pose;
     // Pulling up after the follow-through, then standing.
-    return blend(pose, standing(pose.pelvis.x, pose.pelvis.z, pose.arm.angle), smooth(clamp((tr - last) / 0.5)));
+    const still = standing(pose.pelvis.x, pose.pelvis.z, pose.arm.angle);
+    return blend(pose, styleOf(id).sets ? set(still) : still, smooth(clamp((tr - last) / 0.5)));
   }
   const tau = takeoff - tr;
   let pose = gait(id, keys, tau, runTime);

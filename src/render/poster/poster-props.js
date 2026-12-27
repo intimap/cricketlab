@@ -82,6 +82,17 @@ export function addStumps(out, z, fall) {
   );
 }
 
+const SHELL_SHADE = colour("#20242c");
+
+/** The keeper's spare helmet left on the grass at (x, z), its grille towards the bat. */
+export function addSpareHelmet(out, x, z, rgb) {
+  const at = (r, y, f) => ({ x: x + r, y, z: z + f });
+  const across = { x: 1, y: 0, z: 0 };
+  out.add(at(0, 0.125, -0.02), 0.125, at(0, 0.11, 0.03), 0.12, PAINT.kit, rgb);
+  out.add(at(0, 0.135, 0.13), 0.016, at(0, 0.115, 0.19), 0.012, PAINT.kit, rgb, across, 5);
+  for (const y of [0.035, 0.07]) out.add(at(-0.09, y, 0.15), 0.008, at(0.09, y, 0.15), 0.008, PAINT.kit, SHELL_SHADE);
+}
+
 /** A bail or a splinter in the air. */
 export function addBit(out, p) {
   out.add({ ...p, x: p.x - 0.045 }, 0.016, { ...p, x: p.x + 0.045 }, 0.016, PAINT.wood);

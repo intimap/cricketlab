@@ -151,16 +151,17 @@ export function extendBigHits({ clip, stance, clips }) {
     { group: "Lofted shots" },
   );
 
-  // The clip off his pads, hit hard: the same wrists, but the bat whips on up over his front shoulder.
+  // The clip off his pads, hit hard: the same wrists, but the bat whips on up over his front shoulder and his back foot
+  // hops through after it, all his weight up on the front leg.
   const { frames, downswing } = clips.clipOffPads;
   const before = frames.filter((f) => f.time <= 0).map((f) => [f.time, f.phase, f.pose, f.ease]);
   out.clipOffPadsFull = clip(
     "Clip off the pads, whipped",
     downswing,
-    { front: [-0.12, 0.42], back: [-0.12, 0.42] },
+    { front: [-0.12, 0.42], back: [-0.12, 0] },
     [
       ...before,
-      [0.06, "Whip through", { px: 4, py: -52, angle: -82, plane: 0.05, batFace: 0.75, hipTurn: 50, shoulderTurn: 18 }],
+      [0.06, "Whip through", { px: 4, py: -52, angle: -82, plane: 0.05, batFace: 0.75, hipTurn: 46, shoulderTurn: 18, backLift: 3, pelvisZ: 24 }],
       [
         0.13,
         "Up over leg",
@@ -170,16 +171,21 @@ export function extendBigHits({ clip, stance, clips }) {
           angle: -138,
           batFace: 0.6,
           shoulderTurn: 4,
-          pelvisY: -45,
+          hipTurn: 24,
+          backLift: 11,
+          backFootX: -6,
+          backFootY: -5,
+          pelvisZ: 33,
+          pelvisY: -50,
           chestX: 5,
           chestY: -74,
           headX: 9,
           headY: -87,
         },
       ],
-      [0.23, "Finish", { px: -5, py: -82, angle: -176, plane: 0.3, batFace: 0.4, hipTurn: 36, shoulderTurn: 2, backHeel: 3 }],
-      [0.42, "Hold", {}],
-      [0.62, "Recover", { ...settled, angle: -40 }],
+      [0.23, "Finish", { px: -5, py: -82, angle: -176, plane: 0.3, batFace: 0.4, hipTurn: 14, shoulderTurn: -4, backLift: 10, backFootX: -9, backFootY: -8 }],
+      [0.42, "Land", { backLift: 0, pelvisZ: 27, pelvisY: -47 }],
+      [0.62, "Recover", { ...settled, angle: -40, pelvisZ: undefined, backLift: 1 }],
       [0.9, "Ready", stance()],
     ],
     { group: "Front-foot drives" },

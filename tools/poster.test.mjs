@@ -1,7 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { projectClose, setCloseEnd, setCloseLens, setFacing, viewFacing } from "../src/render/camera.js";
-import { POSTER_LENS, cameraMatrix, closePinhole, pictured, pinhole, through } from "../src/render/poster/lens.js";
+import {
+  CLOSE_HEIGHTS,
+  POSTER_LENS,
+  closeLens,
+  setCloseHeight,
+  cameraMatrix,
+  closePinhole,
+  pictured,
+  pinhole,
+  through,
+} from "../src/render/poster/lens.js";
 import { INKS, inksFor } from "../src/render/poster/inks.js";
 import { buildScenery, canBuild, CORNER_FLOATS } from "../src/render/poster/poster-ground.js";
 import { Capsules, CAPSULE_FLOATS } from "../src/render/poster/solids.js";
@@ -39,29 +49,43 @@ test("the Y2K look has a colour for every ink at every time of day, and for each
   assert.equal(y2kColour("#123456"), "#123456");
 });
 
-test("the poster draws the pitch exactly where the game's markers go", () => {
+test("from every camera height, the poster draws the pitch exactly where the game's markers go", () => {
   try {
-    setCloseLens(POSTER_LENS);
-    for (const hand of [1, -1])
-      for (const fromBowler of [false, true]) {
-        setFacing(hand);
-        setCloseEnd(fromBowler);
-        for (const [x, y, z] of [
-          [0, 0, 0],
-          [0.4, 1.1, 6],
-          [-1.3, 0, 20.12],
-          [0.2, 2.4, 14],
-        ]) {
-          const marker = projectClose(x, y, z);
-          const print = printed(fromBowler, { x: x * viewFacing(), y, z });
-          assert.ok(Math.hypot(marker.x - print.x, marker.y - print.y) < 0.01, `${hand} ${fromBowler} ${x},${y},${z}`);
+    for (const height of CLOSE_HEIGHTS.keys())
+      for (const hand of [1, -1])
+        for (const fromBowler of [false, true]) {
+          setCloseHeight(height);
+          setCloseLens(closeLens());
+          setFacing(hand);
+          setCloseEnd(fromBowler);
+          for (const [x, y, z] of [
+            [0, 0, 0],
+            [0.4, 1.1, 6],
+            [-1.3, 0, 20.12],
+            [0.2, 2.4, 14],
+          ]) {
+            const marker = projectClose(x, y, z);
+            const print = printed(fromBowler, { x: x * viewFacing(), y, z });
+            assert.ok(Math.hypot(marker.x - print.x, marker.y - print.y) < 0.01, `${hand} ${fromBowler} ${x},${y},${z}`);
+          }
         }
-      }
   } finally {
+    setCloseHeight(0);
     setCloseLens(null);
     setCloseEnd(false);
     setFacing(1);
   }
+});
+
+test("each camera height makes the pitch longer on screen, with both ends still in the picture", () => {
+  const spans = CLOSE_HEIGHTS.map((lens) => {
+    const row = (z) => lens.horizonY + lens.depthGain / (z + lens.cameraZ);
+    assert.ok(row(0) > 300 && row(0) < 335, `near stumps at ${row(0)}`);
+    // The bowler's head as he lets go, clear of the top.
+    assert.ok(row(20.12) - (2.3 * lens.heightGain) / (20.12 + lens.cameraZ) > 15);
+    return row(1.2) - row(20.12);
+  });
+  for (let i = 1; i < spans.length; i++) assert.ok(spans[i] > spans[i - 1] * 1.07, spans.join());
 });
 
 test("putting the pixel look's lens back leaves its camera as it was", () => {

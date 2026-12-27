@@ -1,3 +1,4 @@
+import { closeLens } from "../render/poster/lens.js";
 import { pitchPrint, usualPitchPrint } from "../render/poster/pitch-print.js";
 import { crowdLife } from "./crowd-life.js";
 import { shownWidth } from "../engine/screen.js";
@@ -88,7 +89,17 @@ export function viewOf(scene, fromBowler) {
   const print = pitchPrint(pitch, turned ? 1 : 0);
   // Rain has stopped play: the covers are on.
   const covered = scene.phase === "rain";
-  const key = [y2kWanted(), time, weather, fromBowler, turned, print.key, covered, ...rough.map((r) => r.strength)].join();
+  const key = [
+    closeLens().depthGain,
+    y2kWanted(),
+    time,
+    weather,
+    fromBowler,
+    turned,
+    print.key,
+    covered,
+    ...rough.map((r) => r.strength),
+  ].join();
   if (lastView?.key !== key)
     lastView = {
       key,

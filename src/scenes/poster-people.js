@@ -5,7 +5,7 @@ import { solveBatterSkeleton, UNITS_PER_METRE } from "../render/batter/batter-sk
 import { batMesh } from "../render/batter/bat-mesh.js";
 import { mixJoints } from "../render/rig/figure-blend.js";
 import { unit3 } from "../render/rig/vec3.js";
-import { POSTER_LENS } from "../render/poster/lens.js";
+import { closeLens } from "../render/poster/lens.js";
 import { addFigure } from "../render/poster/poster-figure.js";
 import { addBat } from "../render/poster/poster-props.js";
 import { colour } from "../render/poster/solids.js";
@@ -56,7 +56,7 @@ function strikerSpot(scene, kit, fromBowler, moved) {
     z,
     size,
     front: fromBowler,
-    scale: (POSTER_LENS.heightGain * size) / (closeDepth(z) + POSTER_LENS.cameraZ),
+    scale: (closeLens().heightGain * size) / (closeDepth(z) + closeLens().cameraZ),
     blade(pose) {
       const { topHand, batDir } = solveBatterSkeleton(pose);
       return [9, 36].map((d) =>

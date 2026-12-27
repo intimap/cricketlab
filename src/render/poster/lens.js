@@ -2,20 +2,35 @@ import { bleed } from "../../engine/bleed.js";
 import { PITCH_LENGTH } from "../../sim/geometry.js";
 
 /**
- * The poster's close camera: a plain pinhole behind the stumps with the horizon lower than the paintings', so
- * there's sky for the sun. In render/camera.js's terms, so every marker and the ball's ring land where the
- * poster draws the pitch.
+ * The poster's close camera: a plain pinhole behind the stumps, looking level, with its picture slid up or down so
+ * the pitch fills the frame. In render/camera.js's terms, so every marker and the ball's ring land where the poster
+ * draws the pitch. It can look from several heights (scenes/camera-height.js): the lowest has the horizon in shot,
+ * with sky for the sun; from higher up the pitch is longer on screen, so the ball's length and distance read better.
  */
-const FOCAL = 600;
-const EYE_HEIGHT = 2.9;
-export const POSTER_LENS = Object.freeze({
-  horizonY: 92,
-  cameraZ: 7.6,
-  lateralGain: FOCAL,
-  heightGain: FOCAL,
-  depthGain: FOCAL * EYE_HEIGHT,
-  widen: false,
-});
+const lensAt = (height, focal, horizonY) =>
+  Object.freeze({
+    horizonY,
+    cameraZ: 7.6,
+    lateralGain: focal,
+    heightGain: focal,
+    depthGain: focal * height,
+    widen: false,
+  });
+/** Metres up, focal length (px), and the horizon's row: each keeps the near stumps at the foot of the picture. */
+export const CLOSE_HEIGHTS = [
+  lensAt(2.9, 600, 92),
+  lensAt(3.4, 600, 54),
+  lensAt(3.9, 600, 16),
+  lensAt(4.7, 560, -22),
+  lensAt(5.7, 500, -44),
+];
+/** The lowest, which the others are measured from. */
+export const [POSTER_LENS] = CLOSE_HEIGHTS;
+
+let lens = POSTER_LENS;
+export const setCloseHeight = (i) => (lens = CLOSE_HEIGHTS[i] ?? POSTER_LENS);
+/** The close camera's lens as it's set now. */
+export const closeLens = () => lens;
 
 const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
 const cross = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
@@ -33,19 +48,19 @@ export function pinhole({ eye, forward, right, f, cx = 320, cy = 180, near = 0.3
 
 /** That close camera: up the pitch from the striker's end, or down it from the bowler's. */
 export function closePinhole(fromBowler) {
-  const back = POSTER_LENS.cameraZ;
+  const back = lens.cameraZ;
   const way = fromBowler ? -1 : 1;
   return pinhole({
-    eye: { x: 0, y: EYE_HEIGHT, z: fromBowler ? PITCH_LENGTH + back : -back },
+    eye: { x: 0, y: lens.depthGain / lens.heightGain, z: fromBowler ? PITCH_LENGTH + back : -back },
     forward: { x: 0, y: 0, z: way },
     right: { x: way, y: 0, z: 0 },
-    f: FOCAL,
-    cy: POSTER_LENS.horizonY,
+    f: lens.heightGain,
+    cy: lens.horizonY,
   });
 }
 
 /** A camera at `eye` looking at `target`, level. */
-export function lookFrom(eye, target, f = FOCAL, cy = 180) {
+export function lookFrom(eye, target, f = POSTER_LENS.heightGain, cy = 180) {
   const to = less(target, eye);
   const forward = scaled(to, 1 / length(to));
   const flat = Math.hypot(forward.x, forward.z) || 1;

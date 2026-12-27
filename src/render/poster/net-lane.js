@@ -34,7 +34,19 @@ export function addFrames(s, lanes) {
     steel({ x, y: height, z: back }, { x, y: height, z: front }, RAIL);
   }
   const [first, last] = [sides[0], sides[sides.length - 1]];
-  for (const z of standsAt()) steel({ x: first, y: height, z }, { x: last, y: height, z }, RAIL);
+  // None across the top of the net in use but at the far end: from high up they'd cut across bat and ball (scenes/camera-height.js).
+  const right = Math.min(...sides.filter((x) => x > 0));
+  const left = Math.max(...sides.filter((x) => x < 0));
+  for (const z of standsAt()) {
+    const across =
+      z < front
+        ? [
+            [first, left],
+            [right, last],
+          ]
+        : [[first, last]];
+    for (const [from, to] of across) if (from < to) steel({ x: from, y: height, z }, { x: to, y: height, z }, RAIL);
+  }
 }
 
 /** A corner of the netting: where it is, which way it's pushed, and where on the mesh it is (m). */

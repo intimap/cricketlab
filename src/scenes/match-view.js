@@ -30,7 +30,7 @@ import { drawPosterBoards } from "./poster-board.js";
 import { drawFlashes } from "./y2k-flashes.js";
 import { drawImpacts } from "./y2k-impacts.js";
 import { posterOn } from "./poster-press.js";
-import { POSTER_LENS, closePinhole } from "../render/poster/lens.js";
+import { closeLens, closePinhole } from "../render/poster/lens.js";
 import { HUD_Y, drawChase, drawScoreBar, drawScoreBox, drawMiniMap, drawBanners } from "../render/hud.js";
 import { captionOf, drawCallLine } from "../render/call-line.js";
 import { drawPracticeBar } from "../render/practice-bar.js";
@@ -76,7 +76,7 @@ export function drawPicture(scene) {
   setShadowStretch(scene.light.shadow.stretch);
   // The sim's positions are in the striker's frame; the camera mirrors them back for a left-hander.
   setFacing(scene.facing);
-  setCloseLens(posterOn(scene) ? POSTER_LENS : null);
+  setCloseLens(posterOn(scene) ? closeLens() : null);
   lightFigures(scene, showingWide(scene));
   // A walk-out through the gate camera draws its own picture (scenes/walk-out.js).
   if (scene.phase === "walkout" && drawWalkOutPicture(scene)) return;

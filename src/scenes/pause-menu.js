@@ -13,6 +13,7 @@ import { speechProgress } from "../engine/speech.js";
 import { drawVoiceBox } from "../render/voice-box.js";
 import { CONTROL_NAMES, controlsSetting, cycleControls } from "./bat-stick.js";
 import { updatePracticeScreen, drawPracticeScreen } from "./practice-session.js";
+import { cameraHeightLabel, cycleCameraHeight } from "./camera-height.js";
 import { helpPages } from "./help-pages.js";
 import { canFill, filling, toggleFill } from "../engine/full-screen.js";
 import { TEXT, hint } from "../render/text-styles.js";
@@ -21,7 +22,19 @@ import { TEXT, hint } from "../render/text-styles.js";
 const ITEMS = ["RESUME", "SCORECARD", "SETTINGS", "SAVE AND QUIT"];
 /** Between balls in a match, after RESUME: with no key for them, a touch screen needs them here. */
 const BETWEEN_BALLS = ["SET THE FIELD", "SIM AN OVER"];
-const SETTINGS = ["ASSIST", "CONTROLS", "VIEW", "LOOK", "SOUND", "AUDIO MIX", "COMMENTARY", "VOICE", "WALK-OUTS", "INSTRUCTIONS"];
+const SETTINGS = [
+  "ASSIST",
+  "CONTROLS",
+  "VIEW",
+  "CAMERA",
+  "LOOK",
+  "SOUND",
+  "AUDIO MIX",
+  "COMMENTARY",
+  "VOICE",
+  "WALK-OUTS",
+  "INSTRUCTIONS",
+];
 /** In practice, there's no score and nothing to save. */
 const IN_PRACTICE = { SCORECARD: "PRACTICE", "SAVE AND QUIT": "QUIT TO MENU" };
 /** In a lesson (scenes/lesson-scene.js). */
@@ -183,6 +196,9 @@ export class PauseMenu {
       case "LOOK":
         cycleLook();
         return null;
+      case "CAMERA":
+        cycleCameraHeight();
+        return null;
       case "CONTROLS":
         cycleControls();
         return null;
@@ -228,6 +244,7 @@ export class PauseMenu {
       COMMENTARY: commentaryLevel(),
       VOICE: voiceLabel(),
       "WALK-OUTS": walkoutLevel(),
+      CAMERA: cameraHeightLabel(),
       LOOK: lookLabel(),
       CONTROLS: CONTROL_NAMES[controlsSetting()],
       "FULL SCREEN": filling() ? "ON" : "OFF",

@@ -7,7 +7,7 @@ import { Targets } from "./poster-targets.js";
 import { buildScenery, groundOf } from "./poster-ground.js";
 import { Netting } from "./net-lane.js";
 import { CORNER_FLOATS } from "./scenery.js";
-import { POSTER_LENS, cameraMatrix, closePinhole, lightMatrix } from "./lens.js";
+import { closeLens, cameraMatrix, closePinhole, lightMatrix } from "./lens.js";
 import { MID_PITCH } from "../../sim/geometry.js";
 import { layMarks, lightFor, printing, solid, telling } from "./poster-tell.js";
 import * as inked from "./shaders.js";
@@ -393,7 +393,7 @@ class Poster {
     lay.f("slide", 360 / (360 + ABOVE), tilt / (360 + ABOVE));
     lay.f("top", -tilt);
     lay.f("wide", span().w);
-    lay.f("lens", POSTER_LENS.horizonY, POSTER_LENS.lateralGain, 0, 0);
+    lay.f("lens", closeLens().horizonY, closeLens().lateralGain, 0, 0);
     lay.f("eye", eye.x, eye.y, eye.z, forward.z);
     lay.m("lightView", this.lightView);
     this.fullscreen();

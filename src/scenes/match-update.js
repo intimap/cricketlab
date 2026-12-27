@@ -1,3 +1,4 @@
+import { raiseCamera } from "./camera-height.js";
 import { updateBigBall } from "./big-ball.js";
 import { heroCamera } from "./hero-camera.js";
 import { gatherRound } from "./huddle.js";
@@ -63,6 +64,8 @@ export function updateMatch(scene, dt) {
     return;
   }
   if (keys.pressed("KeyB")) scene.toggleCloseEnd();
+  const raise = (keys.pressed("Equal") || keys.pressed("NumpadAdd")) - (keys.pressed("Minus") || keys.pressed("NumpadSubtract"));
+  if (raise) scene.flash(`CAMERA HEIGHT ${raiseCamera(raise)}`);
 
   updateBigBall(scene);
   switch (scene.phase) {

@@ -3,7 +3,7 @@ import { closeFromBowlerEnd, closeDepth, viewFacing } from "../render/camera.js"
 import { figureJoints } from "../render/figures.js";
 import { closePinhole } from "../render/poster/lens.js";
 import { addFigure } from "../render/poster/poster-figure.js";
-import { addBall, addBit, addPitched, addStreak, addStumps } from "../render/poster/poster-props.js";
+import { addBall, addBit, addPitched, addStreak, addStumps, addUnder } from "../render/poster/poster-props.js";
 import { addMarks, puffOf } from "../render/poster/pitch-print.js";
 import { PAINT } from "../render/poster/solids.js";
 import { CREASE, PITCH_LENGTH } from "../sim/geometry.js";
@@ -135,6 +135,8 @@ function addTheBall(poster, scene, eye, w) {
   if (seen) addBall(people, world(p), eye, scene.ballKind);
   // The rest is only ink: no shadows.
   poster.casting = people.count;
+  // On its way to him, the spot it's over: how far off it is, whatever height it's at.
+  if (seen && scene.phase === "flight" && !cur.contactDone && p.y > 0.12) addUnder(people, world(p), eye);
   const past = ballPast(scene, STREAK.points, STREAK.step).map(world);
   if (seen && past.length) addStreak(people, world(p), past, eye, scene.spinner);
   const d = cur.delivery;

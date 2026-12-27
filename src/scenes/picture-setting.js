@@ -7,6 +7,12 @@ import { load, save } from "../engine/storage.js";
 export const PICTURES = ["auto", "full", "simple"];
 export const PICTURE_NAMES = { auto: "AUTO", full: "SHARP", simple: "SMOOTH" };
 
+/**
+ * What AUTO last settled on (px wide), kept by the browser. (Not "pictureWidth": an older AUTO got stuck on the smallest and
+ * left that there.)
+ */
+export const KEPT_AS = "pictureFit";
+
 /** (Kept under its old name; anyone who had it OFF wanted the lightest.) */
 export function pictureSetting() {
   const kept = load("effects", "auto");
@@ -16,5 +22,5 @@ export function pictureSetting() {
 /** Choosing AUTO again has it find its size afresh. */
 export function choosePicture(picture) {
   save("effects", picture);
-  save("pictureWidth", null);
+  save(KEPT_AS, null);
 }

@@ -50,6 +50,12 @@ test("with time to spare the picture grows again, and seldom tries what was too 
   for (let i = 0; i < 5000; i++) assert.equal(quiet.tick(19.5), null);
 });
 
+test("a quick machine left on the smallest picture is back at the biggest within half a minute", () => {
+  const pace = new Pace(3, 4);
+  play(pace, () => 8, 30);
+  assert.equal(pace.size, 0);
+});
+
 test("slow at every size: all of them tried, never back to the biggest, and tried again now and then", () => {
   const pace = new Pace(0, 4);
   const sizes = play(pace, () => 33, 60).map((c) => c.size);

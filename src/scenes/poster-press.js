@@ -6,7 +6,7 @@ import { load, save } from "../engine/storage.js";
 import { Pace } from "../engine/pace.js";
 import { createPoster } from "../render/poster/poster.js";
 import { y2kInksFor } from "../render/y2k/y2k-inks.js";
-import { pictureSetting } from "./picture-setting.js";
+import { KEPT_AS, pictureSetting } from "./picture-setting.js";
 import { raining } from "./match-light.js";
 import { bowlingEnd } from "./venue-view.js";
 
@@ -32,9 +32,6 @@ function widths() {
   const most = !matchMedia("(pointer: coarse)").matches ? shown : START;
   return WIDTHS.filter((w) => w <= Math.max(START, most * 1.05));
 }
-/** What AUTO last settled on, kept by the browser. */
-const KEPT_AS = "pictureWidth";
-
 /** How many times finer than the 640 x 360 frame the words and panels are printed, at most (engine/screen.js setFineness). */
 export const lettersFineness = () =>
   press?.pace ? (press.sizes[press.pace.size] > 854 ? 3 : 2) : pictureSetting() === "simple" ? 2 : 3;

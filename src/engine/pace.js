@@ -15,7 +15,7 @@ const EASY_MS = 18.5;
 /** A gap this long is a pause (another tab, a load), not a slow frame. */
 const PAUSE_MS = 300;
 /** How long it's been easy (ms) before trying bigger, and how much longer after each try that fails. */
-const PATIENCE = 12000;
+const PATIENCE = 6000;
 const LONGER = 3;
 const MOST_PATIENCE = 300000;
 /** A bigger picture costs nothing worth having back if it's no slower than this many times the quickest. */

@@ -3,14 +3,15 @@ import { strike, faceTilt, FACE_TURN } from "./bat-ball.js";
 import { clamp, toRad } from "../math.js";
 import { CREASE, STUMPS_HALF_WIDTH, BALL_RADIUS } from "./geometry.js";
 import { simulateFlight, crossingAtZ, sampleAtTime, hitsStumps, isWide, readOf } from "./delivery.js";
-import { isSweep, playsBack, shotSuitability, backFootShot } from "./shot-choice.js";
+import { isSweep, playsBack, shotSuitability, backFootShot, draggedDown } from "./shot-choice.js";
 import { STRIDES, REACH, STANCE_X, feetOf, contactFor, batRange, padDepth, weightInto, batDescent } from "./feet.js";
 import { driveBearing, shotBearing, intoGap, aimOffset, aimWindow, aimCross, AIM_STRAY } from "./shot-direction.js";
 import { strokeName, turnedBy } from "./strokes.js";
+import { misjudged } from "./spin-read.js";
 import { batBody, swingSpeedOf, windowOf, reachOf } from "./bats.js";
 
 // Shot choice and direction live in their own modules; older callers import them from here.
-export { playsBack, shotSuitability, backFootShot, driveBearing };
+export { playsBack, shotSuitability, backFootShot, draggedDown, driveBearing };
 // The feet and reach moved to sim/feet.js.
 export { STANCE_X, FOOTWORK_MIN, FOOTWORK_MAX } from "./feet.js";
 
@@ -61,6 +62,9 @@ const placement = (shot) =>
 /** Hit softer than this (0..1), it only has to beat the ring. */
 const GENTLE = 0.4;
 
+/** Shots that can pull him out of his ground to a spinner pitching it nearer than this (m). */
+const DRAGS_FORWARD = new Set(["drive", "loft"]);
+const DRAG_LENGTH = 6.4;
 /** Extra bat error (times) from a stride he hadn't finished: off balance. */
 const OFF_BALANCE = 0.8;
 /**
@@ -208,8 +212,10 @@ export function resolveDelivery(d, shot, bat, state, ball, spinner, rng, field =
   // Beaten playing forward to a spinner, he may overbalance.
   if (feet.stride === "down" && meet.made > 0.3 && contact.missReason !== "leave") {
     res.stumpingChance = rng.chance(spinner ? 0.85 : 0.25);
-  } else if (spinner && (shot.type === "drive" || shot.type === "loft") && contact.missReason !== "leave") {
-    res.stumpingChance = rng.chance(0.18 + 0.4 * (1 - bat.footwork));
+  } else if (spinner && !footBack && DRAGS_FORWARD.has(shot.type) && contact.missReason !== "leave") {
+    // Only a ball up to him drags him out, and one he's gone at too soon more so.
+    const up = clamp((DRAG_LENGTH - pitchZ) / 1.6);
+    res.stumpingChance = rng.chance((0.16 + 0.34 * (1 - bat.footwork)) * up * (contact.missReason === "early" ? 1.6 : 1));
   }
   const p = crossingAtZ(d.samples, CREASE) ?? d.samples[d.samples.length - 1];
   res.start = { t: p.t, pos: { x: p.x, y: p.y, z: p.z }, vel: { x: p.vx, y: p.vy, z: p.vz } };
@@ -233,8 +239,11 @@ function batContact(d, shot, bat, state, ball, spinner, meet, feet, pitchZ, rng,
   const adjust = spinner
     ? clamp(0.42 + 0.25 * bat.technique + 0.1 * state.settled + 0.15 * bat.vsSpin + 0.05 * bat.footwork, 0, 0.95)
     : clamp(0.55 + 0.3 * bat.technique + 0.1 * state.settled + 0.05 * bat.vsPace, 0, 0.95);
-  const aimX = late.x + (early.x - late.x) * (1 - adjust);
-  const aimY = late.y + (early.y - late.y) * (1 - adjust);
+  const judged = late.x + (early.x - late.x) * (1 - adjust);
+  // Against spin the feet decide how much a misjudged line matters (sim/spin-read.js).
+  const counts = spinner ? misjudged(d, at, feet, shot.lineUp, bat.vsSpin) : { line: 1, height: 1 };
+  const aimX = at.x + (judged - at.x) * counts.line;
+  const aimY = at.y + (late.y + (early.y - late.y) * (1 - adjust) - at.y) * counts.height;
   // The batter's eye: a bigger timing window and sweet spot, and more bat speed.
   const eye = shot.eyeMult ?? 1;
   const eyeEase = 1 + (eye - 1) / 2;
@@ -252,7 +261,7 @@ function batContact(d, shot, bat, state, ball, spinner, meet, feet, pitchZ, rng,
   const line = at.x;
   // The line he plays it to: right across the crease turns his angles (sim/strokes.js).
   const shotLine = line - turnedBy(feet.across);
-  const back = shot.type === "cutpull" ? backFootShot(shotLine, height) : null;
+  const back = shot.type === "cutpull" ? backFootShot(shotLine, height, draggedDown(spinner, pitchZ)) : null;
   const batX = aimX + rng.normal(0, jitter);
   // Cuts, pulls and sweeps swing the bat across the body; drives and blocks come down straight.
   const crossBat = Math.abs(Math.sin(bladeAngle(shot.type, back))) > 0.9;

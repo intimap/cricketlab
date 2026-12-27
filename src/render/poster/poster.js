@@ -368,7 +368,7 @@ class Poster {
   /**
    * Print the close view: `view` { key (changes when the scenery would), fromBowler, way (1, or -1 with the sun
    * over the striker's end), turned (the ground's far end is end 1), time, inks (render/poster/inks.js),
-   * rough: [{ box: [x0, x1, z0, z1], strength }], cracks, covered (against the rain), wet (the time, if it's raining), rows (shown: all of them if left out) }
+   * rough: [{ box: [x0, x1, z0, z1], strength }], pitch (render/poster/pitch-print.js), covered (against the rain), wet (the time, if it's raining), rows (shown: all of them if left out) }
    * with `people` drawn on it and the camera tilted up `tilt` px. `marks` (a canvas
    * the frame's shape) are painted on the ground, under the players. Returns the canvas.
    */

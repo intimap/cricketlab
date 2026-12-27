@@ -3,8 +3,22 @@ import { clamp } from "../math.js";
 import { CREASE, STUMPS_HALF_WIDTH, STUMPS_HEIGHT, BALL_RADIUS } from "./geometry.js";
 import { isSpinner, bowlingSpeed } from "./teams.js";
 import { rhythmEffect } from "./rhythm.js";
+import {
+  SPIN_SPRAY,
+  SPIN_STAMINA,
+  dipOf,
+  driftOf,
+  offPitch,
+  spinDirection,
+  spinSpeed,
+  spinSpeedSpread,
+  turnOf,
+  usualTurn,
+} from "./spin.js";
+import { CRACK_ACTS } from "./pitch-traits.js";
 import { simulateFlight, releaseFor, crossingAtZ, airTime, timeOffPitch, RELEASE_Z } from "./bowled-flight.js";
 
+export { SPIN_EFFORT_NAMES } from "./spin.js";
 export { simulateFlight, crossingAtZ, sampleAtTime, airTime, timeOffPitch } from "./bowled-flight.js";
 
 export const EFFORTS = ["low", "med", "high"];
@@ -12,6 +26,9 @@ export const EFFORTS = ["low", "med", "high"];
 const EFFORT_SPEED = { low: 0.94, med: 1, high: 1.03 };
 const EFFORT_SPRAY = { low: 0.8, med: 1, high: 1.4 };
 export const EFFORT_STAMINA = { low: 0.65, med: 1, high: 2.6 };
+/** What a ball at this effort takes out of him (a spinner's is only flight, so less). */
+export const staminaFor = (effort, skills) => (isSpinner(skills) ? SPIN_STAMINA : EFFORT_STAMINA)[effort];
+const effortSpeed = (effort, spinner) => (spinner ? spinSpeed(effort) : EFFORT_SPEED[effort]);
 
 export const DELIVERY_NAMES = {
   seam: "SEAM",
@@ -33,19 +50,14 @@ export function deliveryName(type, skills) {
   return DELIVERY_NAMES[type] ?? "";
 }
 
-/** Spinners use effort as flight: tossed up, stock, or fired in flat. */
-export const SPIN_EFFORT_NAMES = { low: "FLIGHTED", med: "STOCK", high: "FLAT" };
-const SPIN_EFFORT_TURN = { low: 1.15, med: 1, high: 0.85 };
-
 /** Seam-up variations that otherwise behave like a seam ball. */
 const SEAM_LIKE = new Set(["seam", "bouncer", "yorker", "slower", "cutter"]);
 /**
  * Aftertouch (the player holding left/right through the run-up), at full
- * strength: extra sideways swing (m/s^2) for seamers, extra turn (m/s) for
- * spinners, and how much it costs in accuracy (spray multiplier).
+ * strength: extra sideways swing (m/s^2) for seamers (a spinner's extra turn: sim/spin.js), and how much it
+ * costs in accuracy (spray multiplier).
  */
 const AFTERTOUCH_SWING = 0.6;
-const AFTERTOUCH_SPIN = 0.8;
 const AFTERTOUCH_SPRAY = 0.6;
 
 const SPEED_FACTOR = { slower: 0.78, cutter: 0.9, armBall: 1.06 };
@@ -100,11 +112,8 @@ export const reverseAt = (kmh) => clamp((kmh - REVERSE_FROM) / (REVERSE_FULL - R
 /** How late it goes (sim/bowled-flight.js): 0 bends evenly all the way, 1 not at all until it's well on its way. */
 const LATE_SWING = 0.3;
 const LATE_REVERSE = 0.6;
-/**
- * The dip overspin gives (m/s^2 downwards, for a spinner of skill 1): a googly comes out over the top, an arm
- * ball is undercut and floats on; a quick's slower ball rolls out of the fingers and drops.
- */
-const DIP = { offspin: 1.6, legspin: 1.8, googly: 2.6, armBall: -0.8, slower: 1.6 };
+/** A quick's slower ball rolls out of the fingers and drops (m/s^2; a spinner's dip: sim/spin.js). */
+const SLOWER_DIP = 1.6;
 /** The share of the dip a batter allows for, seeing the ball come out. */
 const DIP_READ = 0.6;
 /** The share of its pace the ball keeps when it pitches. */
@@ -112,6 +121,9 @@ const paceOffPitch = (pitch, spinner) => clamp((spinner ? 0.9 : 0.915) * pitch.p
 
 /** The sideways acceleration (m/s^2) that moves the ball `reach` metres over SWING_OVER metres at `speed`. */
 const swingAccFor = (reach, speed) => (2 * reach) / airTime(speed, SWING_OVER) ** 2;
+
+/** How hard a crack throws the ball sideways (m/s). */
+const CRACK_JAG = 1;
 
 /** A mistimed release moves the line this far (m) per second of error, mostly wide of off. */
 const LOOSE_LINE = 1.2;
@@ -135,10 +147,10 @@ export const releaseSweetSpot = (stamina) => 0.03 * (0.5 + stamina);
  * it reaches the bat: the turn or the seam a bowler allows for in his line. No dice: what he expects.
  */
 export function expectedTurnAtBat(intent, skills, ball, pitch) {
-  const spinDir = { offspin: -1, legspin: 1, googly: -1 }[intent.type] ?? 0;
+  const spinDir = spinDirection(intent.type);
   if (!spinDir || !isSpinner(skills)) return 0;
-  const turn = spinDir * Math.min(2.6, 0.85 * skills.spin * ball.grip * pitch.turn * SPIN_EFFORT_TURN[intent.effort]);
-  const speed = bowlingSpeed(skills) * EFFORT_SPEED[intent.effort] * (SPEED_FACTOR[intent.type] ?? 1);
+  const turn = spinDir * usualTurn(skills, ball, pitch, intent.effort);
+  const speed = bowlingSpeed(skills) * effortSpeed(intent.effort, true) * (SPEED_FACTOR[intent.type] ?? 1);
   return turn * timeOffPitch(speed, intent.length, paceOffPitch(pitch, true), CREASE);
 }
 
@@ -163,20 +175,21 @@ export function aimAllowance(intent, skills, ball, pitch, flip, side = "over", a
   return turn + ((actual - usual) * r) / (1 + r);
 }
 
-export function bowlDelivery(intent, skills, stamina, ball, pitch, releaseError, rng) {
+/** `at`: which end he's bowling to, and `mirror` -1 if it's all being worked out in a mirror (a left-armer). */
+export function bowlDelivery(intent, skills, stamina, ball, pitch, releaseError, rng, { end = 0, mirror = 1 } = {}) {
   const spinner = isSpinner(skills);
   const tiredness = 1 - stamina;
   const type = intent.type;
   // The player's run-up rhythm (sim/rhythm.js): his pace, his line and the aftertouch he's earned.
   const rhythm = typeof intent.rhythm === "number" ? rhythmEffect(intent.rhythm, intent.effort) : null;
-  let speed = bowlingSpeed(skills) * EFFORT_SPEED[intent.effort] * (0.88 + 0.12 * stamina) * (SPEED_FACTOR[type] ?? 1);
-  speed *= (1 + rng.normal(0, 0.012)) * (rhythm?.speed ?? 1);
+  let speed = bowlingSpeed(skills) * effortSpeed(intent.effort, spinner) * (0.88 + 0.12 * stamina) * (SPEED_FACTOR[type] ?? 1);
+  speed *= (1 + rng.normal(0, spinner ? spinSpeedSpread(intent.effort) : 0.012)) * (rhythm?.speed ?? 1);
 
   const touch = (intent.aftertouch ?? 0) * (rhythm?.touch ?? 1);
   const spray =
     (1.35 - skills.accuracy) *
     (1 + tiredness * 1.3) *
-    EFFORT_SPRAY[intent.effort] *
+    (spinner ? SPIN_SPRAY : EFFORT_SPRAY)[intent.effort] *
     (1 + AFTERTOUCH_SPRAY * Math.abs(touch)) *
     (rhythm?.spray ?? 1);
   // A mistimed release is a loose ball rather than a wild one: it drifts wide of off (there to be hit), and
@@ -208,9 +221,7 @@ export function bowlDelivery(intent, skills, stamina, ball, pitch, releaseError,
   let swingAcc = 0;
   let reversing = false;
   if (spinner) {
-    // Drift: the googly drifts like a leg-break, the arm ball comes in with the arm.
-    const drift = { offspin: 0.9, legspin: -0.9, googly: -0.9, armBall: -0.6 }[type] ?? 0;
-    swingAcc = drift * skills.spin * ball.grip * 0.6 * (intent.effort === "low" ? 1.3 : 1);
+    swingAcc = driftOf(type, skills, ball, intent.effort);
   } else {
     const kmh = speed * 3.6;
     const conventional = ball.swing * airHelp(pitch.swingAir) * conventionalAt(kmh);
@@ -237,24 +248,17 @@ export function bowlDelivery(intent, skills, stamina, ball, pitch, releaseError,
   // Sideways kick off the pitch (m/s).
   const seamFactor = type === "cutter" ? 3 : SEAM_LIKE.has(type) ? 1.25 : spinner ? 0.25 : 0.75;
   let seamKick = rng.normal(0, 1) * 0.3 * skills.seam * ball.seam * pitch.seam * seamFactor * (speed / 36);
-  let spinKick = 0;
-  const turnBy = spinner ? SPIN_EFFORT_TURN[intent.effort] : 1;
-  const spinDir = { offspin: -1, legspin: 1, googly: -1 }[type] ?? 0;
-  if (spinDir) {
-    const rip = clamp(rng.normal(1, 0.3 + 0.2 * (1 - skills.consistency)) * (0.85 + 0.15 * stamina), 0.3, 1.45);
-    spinKick = spinDir * Math.min(2.6, 0.85 * skills.spin * ball.grip * pitch.turn * rip * turnBy);
-  }
-  const usualTurn = Math.min(2.6, 0.85 * skills.spin * ball.grip * pitch.turn * turnBy);
-  const expectedSpinKick = spinDir * usualTurn;
-  // What a batter who doesn't pick the variation expects instead.
-  const decoySpinKick = type === "googly" ? usualTurn : type === "armBall" ? -usualTurn : expectedSpinKick;
-  // Overspin makes a spinner's ball dip; he reads some of it (none of a googly's he's taken for a leg-break).
-  const dip = (DIP[type] ?? 0) * (spinner ? skills.spin * (0.7 + 0.3 * SPIN_EFFORT_TURN[intent.effort]) : 1);
+  // The turn he puts on it, and what the batter looks for (none of a googly's he's taken for a leg-break).
+  const turn = spinner ? turnOf(type, skills, stamina, ball, pitch, intent.effort, touch, rng) : null;
+  let spinKick = turn?.kick ?? 0;
+  // Overspin makes a spinner's ball dip; he reads some of it.
+  const dip = spinner ? dipOf(type, skills, intent.effort) : type === "slower" ? SLOWER_DIP : 0;
   const expectedDip = dip * DIP_READ;
   const disguised = type === "googly" || type === "armBall" || type === "slower";
 
   // Coefficient of restitution at the bounce, with occasional shooters and lifters.
-  const expectedBounce = 0.5 * pitch.bounce * ball.bounceFactor * (spinner ? 0.92 : 1);
+  const own = spinner ? offPitch(type, intent.effort) : { bounce: 1, pace: 1 };
+  const expectedBounce = 0.5 * pitch.bounce * ball.bounceFactor * (spinner ? 0.92 : 1) * own.bounce;
   let bounce = expectedBounce * (1 + rng.normal(0, pitch.variability));
   let bounceNote = "";
   const roll = rng.next();
@@ -265,7 +269,8 @@ export function bowlDelivery(intent, skills, stamina, ball, pitch, releaseError,
     bounce *= 1.38;
     bounceNote = "high";
   }
-  const paceKept = paceOffPitch(pitch, spinner);
+  // Damp, it sticks in the surface a moment.
+  const paceKept = clamp(paceOffPitch(pitch, spinner) * own.pace * (1 - 0.08 * pitch.damp), 0.55, 0.98);
 
   // Solve the release velocity that lands the ball at (line, length).
   const hand = { x: bowlingGeometry(spinner, intent.wicketSide).releaseX, y: spinner ? 1.95 : 2.18, z: RELEASE_Z };
@@ -277,21 +282,30 @@ export function bowlDelivery(intent, skills, stamina, ball, pitch, releaseError,
   const move = { swing: swingAcc, late: spinner ? 0 : reversing ? LATE_REVERSE : LATE_SWING, dip, bounce, paceKept };
   // He allows for most of his swing, not all: a big one takes it a little past his line.
   const release = releaseFor(hand, speed, line + 0.075 * swingAcc * flightTime * flightTime, length, move);
-  // Aftertouch: extra movement put on after the aim was set (and unread by the batter).
-  if (touch && spinner) spinKick += AFTERTOUCH_SPIN * touch;
-  else if (touch) swingAcc = clamp(swingAcc + AFTERTOUCH_SWING * touch, -mostAcc, mostAcc);
+  // Aftertouch: extra swing put on after the aim was set (and unread by the batter).
+  if (touch && !spinner) swingAcc = clamp(swingAcc + AFTERTOUCH_SWING * touch, -mostAcc, mostAcc);
   move.swing = swingAcc;
   move.kick = seamKick + spinKick;
 
   let flight = simulateFlight(release, move);
   // Landing in the footmarks: spin grips and rips, anything else does something odd.
-  const rough = flight.pitchedAt ? pitch.roughAt(flight.pitchedAt.x, flight.pitchedAt.z) : 0;
+  const rough = flight.pitchedAt ? pitch.roughAt(flight.pitchedAt.x * mirror, flight.pitchedAt.z) : 0;
   let inRough = false;
   if (rough > 0.05) {
     inRough = true;
     if (spinKick) spinKick *= 1 + 0.45 * rough;
     else seamKick += rng.normal(0, 0.4 * rough);
     bounce *= 1 + rng.normal(0, 0.15 * rough);
+    flight = simulateFlight(release, { ...move, bounce, kick: seamKick + spinKick });
+  }
+  // On a crack (drawn where it is), now and then: each has its own trick (sim/pitch-traits.js).
+  const crack = flight.pitchedAt ? pitch.crackAt(flight.pitchedAt.x * mirror, flight.pitchedAt.z, end) : null;
+  const cracked = crack && rng.chance(CRACK_ACTS) ? crack.habit : null;
+  if (cracked) {
+    if (cracked === "low") bounce *= 0.55;
+    else if (cracked === "high") bounce *= 1.38;
+    else seamKick += (cracked === "right" ? 1 : -1) * mirror * CRACK_JAG;
+    if (cracked === "low" || cracked === "high") bounceNote = cracked;
     flight = simulateFlight(release, { ...move, bounce, kick: seamKick + spinKick });
   }
   return {
@@ -305,10 +319,13 @@ export function bowlDelivery(intent, skills, stamina, ball, pitch, releaseError,
     expectedDip,
     seamKick,
     spinKick,
-    expectedSpinKick,
-    decoySpinKick,
+    expectedSpinKick: turn?.expected ?? 0,
+    decoySpinKick: turn?.decoy ?? 0,
     disguised,
     inRough,
+    /** It landed on a crack, and what that did (null: nothing). */
+    onCrack: !!crack,
+    cracked,
     bounce,
     expectedBounce,
     bounceNote,

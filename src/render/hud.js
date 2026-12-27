@@ -1,3 +1,4 @@
+import { pitchLook } from "../sim/pitch-traits.js";
 import { WIDTH, HEIGHT, COLORS, fillRect, fillCircle, fillEllipse, strokeEllipse, drawPanel, drawBar } from "../engine/screen.js";
 import { drawText, textWidth, wrapText } from "../engine/text.js";
 import { clamp } from "../math.js";
@@ -187,6 +188,8 @@ export function drawScorecard(inn, x, y, w, h, title) {
   drawText("CONDITIONS", bx, by, { ...TEXT.section });
   by += 10;
   drawText(`PITCH: ${inn.pitch.type.name}`, bx, by, dim);
+  by += 9;
+  drawText(pitchLook(inn.pitch), bx, by, dim);
   by += 9;
   drawText(`WEAR ${(inn.pitch.wear * 100).toFixed(0)}%`, bx, by, dim);
   by += 9;

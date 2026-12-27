@@ -11,7 +11,8 @@ const back = { stride: "back", across: 0 };
 test("the button, the feet and the ball make the stroke", () => {
   assert.deepEqual(strokeFor("attack", fwd, { y: 0.5 }), { type: "drive" });
   assert.deepEqual(strokeFor("attack", fwd, { y: PULL_HEIGHT + 0.1 }), { type: "cutpull" });
-  assert.deepEqual(strokeFor("attack", back, { y: 0.4 }), { type: "cutpull" });
+  assert.deepEqual(strokeFor("attack", back, { y: 0.7 }), { type: "cutpull" });
+  assert.deepEqual(strokeFor("attack", back, { y: 0.4 }), { type: "drive" }, "too low to cut or pull: punched");
   assert.deepEqual(strokeFor("loft", fwd), { type: "loft" });
   assert.deepEqual(strokeFor("loft", back), { type: "cutpull", variant: "aerial" });
   assert.deepEqual(strokeFor("improvise", fwd), { type: "sweep" });

@@ -174,7 +174,7 @@ test("unrenderable lines, invalid speakers and duplicate replies are filtered", 
 test("booth editing leaves HPD, match state and all simulation records unchanged", () => {
   let checked = 0;
   let spoken = 0;
-  for (const pitch of ["green", "dust", "cracked"])
+  for (const pitch of ["green", "road", "dust", "cracked"])
     for (const target of [null, 80]) {
       const create = () => new Match(australia(), england(), pitch, 15, new Rng(43), "bat", { target });
       const match = create();

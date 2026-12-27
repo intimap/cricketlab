@@ -1,3 +1,4 @@
+import { spinnerPace } from "./spin.js";
 import { clamp } from "../math.js";
 import { Rng } from "./rng.js";
 import { pickWeakness } from "./plans.js";
@@ -229,6 +230,6 @@ export const isSpinner = (skills) => !!skills && (skills.style === "offspin" || 
 
 /** Release speed in m/s, for his stock ball at medium effort. */
 export function bowlingSpeed(skills) {
-  if (isSpinner(skills)) return 21 + 4.5 * skills.pace;
+  if (isSpinner(skills)) return spinnerPace(skills);
   return (PACE_KMH.from + (PACE_KMH.to - PACE_KMH.from) * skills.pace) / 3.6;
 }

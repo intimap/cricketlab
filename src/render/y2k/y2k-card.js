@@ -1,3 +1,4 @@
+import { pitchLook } from "../../sim/pitch-traits.js";
 import { COLORS, ctx } from "../../engine/screen.js";
 import { drawText, wrapText } from "../../engine/text.js";
 import { drawTeamFlag } from "../team-flag.js";
@@ -74,7 +75,7 @@ function drawBowling(inn, x, y, w, t) {
   const row = y + 11 + bowled.length * step;
   const { ball, pitch } = inn;
   drawText("CONDITIONS", x + 4, row + 10, { ...TEXT.section });
-  drawText(`PITCH: ${pitch.type.name}`, x + 4, row + 22, { ...TEXT.body });
+  drawText(`${pitch.type.name}: ${pitchLook(pitch)}`, x + 4, row + 22, { ...TEXT.body });
   drawText(`BALL ${ball.number}: ${ball.overs.toFixed(1)} OV, ${ball.label}`, x + 4, row + 33, { ...TEXT.body });
   const parts = { WEAR: pitch.wear, HARD: ball.hardness, SHINE: ball.shine, ROUGH: ball.rough, REVERSE: ball.reverse };
   Object.entries(parts).forEach(([name, value], n) => {

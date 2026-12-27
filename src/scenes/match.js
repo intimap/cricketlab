@@ -1,3 +1,4 @@
+import { pitchLook } from "../sim/pitch-traits.js";
 import { setCaptain } from "./captain-notes.js";
 import { boardFor, resultEntry } from "../sim/leaderboard.js";
 import { hushForIt } from "./big-ball.js";
@@ -138,7 +139,7 @@ export class MatchScene {
         ? `${inn.batTeam.name} need ${inn.runsNeeded} to win off ${inn.ballsLeft} balls.`
         : inn.legal
           ? `${inn.batTeam.name} ${inn.runs}/${inn.wkts} after ${Math.floor(inn.legal / 6)}.${inn.legal % 6} overs.`
-          : `${inn.batTeam.name} to bat on a ${pitch.name.toLowerCase()}. ${pitch.blurb}`;
+          : `${inn.batTeam.name} to bat on a ${pitch.name.toLowerCase()}: ${pitchLook(inn.pitch).toLowerCase()}.`;
     if (kept) restoreScene(this, kept);
     else keepMatch(this);
     playOutBall(this, ball);

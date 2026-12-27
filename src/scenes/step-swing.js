@@ -1,6 +1,7 @@
 import { COLORS } from "../engine/screen.js";
 import { hasSecondStick, secondStick } from "../engine/analog.js";
-import { GAP, swingFrom } from "../sim/step-swing.js";
+import { GAP, SPIN_PATIENCE, swingFrom } from "../sim/step-swing.js";
+import { isSpinner } from "../sim/teams.js";
 import { assistOf } from "./assists.js";
 import { controlsSetting } from "./bat-stick.js";
 
@@ -12,10 +13,20 @@ import { controlsSetting } from "./bat-stick.js";
 
 export const stepSwing = () => controlsSetting() === "step";
 
-/** Note the first step any way this ball, at ball time t: the bat starts back from then (drawn by batter-pose.js heldPose). */
-export function loadUp(cur, t) {
+/**
+ * Note the first step this ball, at ball time t: the bat starts back from then (drawn by batter-pose.js heldPose).
+ * A stride counts whenever it comes: a shuffle to the line before it doesn't start the clock on his swing.
+ */
+export function loadUp(cur, t, stride = true) {
+  if (stride && !cur.strode) {
+    cur.strode = true;
+    cur.loadedAt = t;
+  }
   cur.loadedAt ??= t;
 }
+
+/** Whether it's a spinner's ball he's facing. */
+export const facingSpin = (scene) => isSpinner(scene.inn?.bowler?.p?.bowl ?? {});
 
 /** How long since he stepped (s of ball time); 0 if he hasn't. */
 export const gapNow = (scene) => (Number.isFinite(scene.cur?.loadedAt) ? Math.max(0, scene.clock() - scene.cur.loadedAt) : 0);
@@ -51,11 +62,19 @@ export function stepGauge(scene) {
   if (scene.human !== "bat" || !cur?.delivery || !stepSwing() || !assistOf(scene).gauge) return null;
   if (cur.shot && (!cur.stepped || scene.now - cur.stepped.at > GAUGE_AFTER)) return null;
   const gap = cur.stepped?.gap ?? gapNow(scene);
-  const { size, name } = swingFrom(gap);
+  const spin = facingSpin(scene);
+  const { size, name } = swingFrom(gap, spin);
   return {
     size,
     name: cur.stepped ? name : "",
-    colour: gap > GAP.stale ? COLORS.red : size >= 1 ? COLORS.gold : gap <= GAP.poke ? COLORS.blue : COLORS.mint,
+    colour:
+      gap > GAP.stale * (spin ? SPIN_PATIENCE : 1)
+        ? COLORS.red
+        : size >= 1
+          ? COLORS.gold
+          : gap <= GAP.poke
+            ? COLORS.blue
+            : COLORS.mint,
     marks: [GAP.poke / GAP.full, GAP.normal / GAP.full],
   };
 }

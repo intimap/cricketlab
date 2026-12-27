@@ -1,6 +1,6 @@
 import { PITCH_TYPES } from "../sim/conditions.js";
 import { deliveryName } from "../sim/delivery.js";
-import { styleName } from "../sim/teams.js";
+import { isSpinner, styleName } from "../sim/teams.js";
 import { PRACTICE_WORDS, PRACTICE_PITCHES, stepPractice } from "../sim/practice.js";
 
 /**
@@ -30,6 +30,7 @@ export function practiceRows({ settings: s, team, mode, pitch }, where) {
   if (mode === "bat") {
     rows.push(["side", "SIDE", SIDE_WORDS[s.side]]);
     rows.push(["delivery", "DELIVERY", s.delivery === "random" ? "RANDOM" : deliveryName(s.delivery, bowler.bowl)]);
+    if (isSpinner(bowler.bowl)) rows.push(["flight", "FLIGHT", PRACTICE_WORDS[s.flight]]);
     rows.push(["length", "LENGTH", PRACTICE_WORDS[s.length]]);
     rows.push(["line", "LINE", PRACTICE_WORDS[s.line]]);
   }

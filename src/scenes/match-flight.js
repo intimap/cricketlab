@@ -30,7 +30,8 @@ export function updateFlight(scene, dt) {
   const d = cur.delivery;
   if (!cur.bounceDone && d.bounceIndex >= 0 && cur.t >= d.samples[d.bounceIndex].t) {
     cur.bounceDone = true;
-    sfx.bounce();
+    const { traits, damp } = scene.inn.pitch;
+    sfx.bounce(Math.min(1, 0.7 * traits.grass + 0.7 * traits.crumble + 0.4 * damp), !!d.cracked);
   }
   const play = cur.play;
   if (!play) return;

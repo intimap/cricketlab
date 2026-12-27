@@ -28,8 +28,8 @@ export const STRIDES = Object.freeze({
  * An upright bat (drives, blocks, lofts) and one swung across the body (cuts, pulls) differ; a sweep is
  * played down on one knee.
  */
-const UPRIGHT = { crease: [0.16, 0.95], forward: [0.1, 0.68], back: [0.24, 1.4], down: [0.08, 0.8] };
-const ACROSS = { crease: [0.4, 1.45], forward: [0.35, 1.0], back: [0.45, 1.65], down: [0.3, 1.1] };
+const UPRIGHT = { crease: [0.16, 0.95], forward: [0.1, 0.68], back: [0.18, 1.4], down: [0.08, 0.8] };
+const ACROSS = { crease: [0.4, 1.45], forward: [0.35, 1.0], back: [0.4, 1.65], down: [0.3, 1.1] };
 const KNEELING = [0.04, 0.8];
 const RAMP = [0.35, 1.5];
 
@@ -143,6 +143,8 @@ export const padDepth = (z) => Math.max(0.7, z - 0.4);
 
 /** Odds a computer batter with heavy feet (footwork 0) stays on the crease instead of committing. */
 const CREASE_ODDS = 0.08;
+/** The computer's batters go back to a spinner's ball pitched shorter than this (m). */
+const BACK_TO_SPIN = 6;
 /** Odds an aggressive, nimble computer batter (both 1) charges a pitched-up spinner. */
 const CHARGE_ODDS = 0.35;
 
@@ -156,6 +158,8 @@ export function computerFeet({ type, pitchZ, line, spinner, footwork, settled, a
   let stride;
   if (type === "cutpull" || type === "ramp") stride = "back";
   else if (type === "sweep" || type === "reverseSweep") stride = "forward";
+  // To a spinner he goes right back sooner, to watch it turn (sim/spin-read.js).
+  else if (spinner && type !== "leave" && pitchZ > BACK_TO_SPIN) stride = "back";
   else if (type === "defend") stride = pitchZ > 6.8 ? "back" : "forward";
   else if (type === "leave") stride = pitchZ > 7 ? "back" : "forward";
   else stride = pitchZ > 7.5 ? "back" : "forward";

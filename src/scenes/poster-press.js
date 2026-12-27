@@ -1,3 +1,4 @@
+import { pitchPrint, usualPitchPrint } from "../render/poster/pitch-print.js";
 import { crowdLife } from "./crowd-life.js";
 import { shownWidth } from "../engine/screen.js";
 import { load, save } from "../engine/storage.js";
@@ -71,7 +72,7 @@ export const viewFor = (map, { time, pitch }) => ({
   key: `cover ${time} ${pitch}`,
   time,
   rough: [],
-  cracks: pitch === "cracked",
+  pitch: usualPitchPrint(pitch),
   inks: inksNow(time, "sunny", pitch, map.name),
 });
 
@@ -84,10 +85,10 @@ export function viewOf(scene, fromBowler) {
   // The world's far end is the one the bowling's from, wherever it's watched from.
   const turned = bowlingEnd(scene) === 1;
   const rough = pitch.roughPatches.map((r) => ({ box: [r.x0, r.x1, r.z0, r.z1], strength: Math.round(r.strength * 10) / 10 }));
-  const type = pitch.type.id ?? scene.cfg.pitch;
+  const print = pitchPrint(pitch, turned ? 1 : 0);
   // Rain has stopped play: the covers are on.
   const covered = scene.phase === "rain";
-  const key = [y2kWanted(), time, weather, fromBowler, turned, type, covered, ...rough.map((r) => r.strength)].join();
+  const key = [y2kWanted(), time, weather, fromBowler, turned, print.key, covered, ...rough.map((r) => r.strength)].join();
   if (lastView?.key !== key)
     lastView = {
       key,
@@ -96,9 +97,9 @@ export function viewOf(scene, fromBowler) {
       turned,
       time,
       rough,
-      cracks: type === "cracked",
+      pitch: print,
       covered,
-      inks: inksNow(time, weather, type, scene.ground.venue.name),
+      inks: inksNow(time, weather, print, scene.ground.venue.name),
     };
   const wet = raining(scene) ? scene.now : 0;
   const crowd = y2kWanted() ? crowdLife(scene) : undefined;

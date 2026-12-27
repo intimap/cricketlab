@@ -49,6 +49,7 @@ export const groundFor = (cfg) =>
  */
 export const PITCH_LOOKS = {
   green: { base: "#6f974a", speck: "#5d8a3c", worn: "#9a9a5c", cracks: 0 },
-  dust: { base: "#b59d64", speck: "#9c8350", worn: "#c7ae76", cracks: 0 },
-  cracked: { base: "#a8955e", speck: "#8f7c4b", worn: "#b8a46c", cracks: 26 },
+  road: { base: "#cbbb88", speck: "#bcab78", worn: "#d2c494", cracks: 0 },
+  dust: { base: "#b98250", speck: "#a06c40", worn: "#c7905e", cracks: 0 },
+  cracked: { base: "#a19a86", speck: "#8a8472", worn: "#b0a994", cracks: 26 },
 };

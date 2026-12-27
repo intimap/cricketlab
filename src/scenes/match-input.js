@@ -14,6 +14,7 @@ import { assistOf } from "./assists.js";
 import { LEAVE_LIFT } from "./batter-pose.js";
 import { act } from "./player-actions.js";
 import { lengthCue, LENGTH_CUE } from "./match-ball.js";
+import { facingSpin } from "./step-swing.js";
 
 /**
  * The player's controls in the match scene: committing the batter's shot, defence or leave (the controls
@@ -41,7 +42,7 @@ function keyFeet(scene, type, foot, t) {
 export function commitSwing(scene, t, type, power, given = null, variant = null, lifted = false, aim = null, gap = null) {
   const cur = scene.cur;
   cur.swingType = type;
-  const step = gap === null ? null : swingFrom(gap);
+  const step = gap === null ? null : swingFrom(gap, facingSpin(scene));
   const backlift = power ? POWER_BACKLIFT_TIME : BACKLIFT_TIME;
   // Lifted, it's as if the backlift had started its usual time before (the stroke clips time from it).
   cur.backliftAt = lifted ? t - backlift : t;
@@ -60,9 +61,13 @@ export function commitSwing(scene, t, type, power, given = null, variant = null,
     feet,
     variant,
     aim,
+    lineUp: lineUpOf(scene),
   };
   playShot(scene);
 }
+
+/** Who lines the bat up with a turning ball (sim/spin-read.js): on EASY the batter, otherwise it's the player's step across. */
+const lineUpOf = (scene) => (assistOf(scene).feet === "auto" ? "auto" : "own");
 
 /** The shot (or the leave) is what it is: work out what comes of it, and note it, so leaving can't undo it. */
 function playShot(scene) {
@@ -85,6 +90,7 @@ export function commitDefend(scene, t, foot, given = null, aim = null) {
     footwork: feet.across,
     feet,
     aim,
+    lineUp: lineUpOf(scene),
   };
   playShot(scene);
 }

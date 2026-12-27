@@ -75,7 +75,7 @@ test("putting the pixel look's lens back leaves its camera as it was", () => {
 test("every time and weather has a full set of inks", () => {
   for (const time of ["midday", "afternoon", "evening", "night"])
     for (const weather of ["sunny", "hot", "humid", "overcast", "rain"])
-      for (const pitch of ["green", "dust", "cracked"]) {
+      for (const pitch of ["green", "road", "dust", "cracked"]) {
         const { floats } = inksFor(time, weather, pitch);
         assert.equal(floats.length, INKS.length * 3);
         assert.ok(floats.every((v) => v >= 0 && v <= 1));

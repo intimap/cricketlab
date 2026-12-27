@@ -5,7 +5,7 @@ import { keys } from "../engine/input.js";
 import { tapped, tapRow } from "../engine/taps.js";
 import { sfx } from "../engine/audio.js";
 import { load, save } from "../engine/storage.js";
-import { PITCH_TYPES } from "../sim/conditions.js";
+import { PITCH_IDS, PITCH_TYPES } from "../sim/conditions.js";
 import { FORMATS, MATCH_TYPES, matchTypeOf } from "../sim/formats.js";
 import { boardFor } from "../sim/leaderboard.js";
 import { GROUNDS, GROUND_CHOICES, DEFAULT_GROUND, groundFor } from "../render/grounds.js";
@@ -37,7 +37,6 @@ import { drawWelcome, updateWelcome, welcoming } from "./welcome.js";
 import { drawVoiceBox } from "../render/voice-box.js";
 
 const MODES = ["bat", "bowl"];
-const PITCHES = ["green", "dust", "cracked"];
 const GROUND_IDS = GROUND_CHOICES;
 const LIGHT_IDS = Object.keys(LIGHTS);
 /** A new player's matches start in the afternoon. */
@@ -197,7 +196,7 @@ export class Menu {
         if (type.overs) cfg.overs = type.overs;
       }
       if (key === "mode") cfg.mode = cycle(MODES, cfg.mode, dir);
-      if (key === "pitch") cfg.pitch = cycle(PITCHES, cfg.pitch, dir);
+      if (key === "pitch") cfg.pitch = cycle(PITCH_IDS, cfg.pitch, dir);
       if (key === "ground") {
         cfg.ground = cycle(GROUND_IDS, cfg.ground, dir);
         // Venue defaults apply on selection; players can still choose another pitch.

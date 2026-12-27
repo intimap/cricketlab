@@ -31,19 +31,33 @@ export function facePrompt(scene) {
   return scene.phaseT >= after ? `${inputOf("go").say} WHEN READY` : null;
 }
 
+/** Turned this much (m/s sideways off the pitch) it's the turn that beat him; under STRAIGHT, that there wasn't any. */
+const TURNED = 0.8;
+const STRAIGHT = 0.3;
+
+/** What the ball did off the pitch that he'd not have looked for, or "". Said only when his timing was right. */
+function didWhat(d) {
+  if (!d) return "";
+  if (d.bounceNote) return d.bounceNote === "low" ? "IT KEPT LOW" : "IT JUMPED";
+  if (d.cracked) return "IT HIT A CRACK";
+  if (Math.abs(d.spinKick ?? 0) > TURNED) return "IT TURNED";
+  return Math.abs(d.expectedSpinKick ?? 0) > TURNED && Math.abs(d.spinKick) < STRAIGHT ? "IT WENT STRAIGHT ON" : "";
+}
+
 /** What went wrong with the player's last ball, in a line; null if nothing did. `swung`: have they played a shot yet? */
-export function whyOf(rec, shot, swung) {
+export function whyOf(rec, shot, swung, d = null) {
   const how = rec.wicket?.how;
   const left = !shot || shot.type === "leave";
   const timing = rec.timing ?? 0;
   const when = timing < -1 ? "TOO EARLY" : timing > 1 ? "TOO LATE" : "";
-  if (how === "bowled") return left ? "BOWLED: NO SHOT PLAYED" : when ? `BOWLED: ${when}` : "BOWLED";
-  if (how === "lbw") return left ? "LBW: NO SHOT PLAYED" : `LBW: ${when || "HIT YOUR PADS"}`;
+  const did = didWhat(d);
+  if (how === "bowled") return left ? "BOWLED: NO SHOT PLAYED" : `BOWLED${when || did ? `: ${when || did}` : ""}`;
+  if (how === "lbw") return left ? "LBW: NO SHOT PLAYED" : `LBW: ${when || did || "HIT YOUR PADS"}`;
   if (how === "caught") return rec.wicket.caughtBehind ? "CAUGHT: OFF THE EDGE" : "CAUGHT: HIT IN THE AIR";
-  if (how === "stumped") return "STUMPED: TOO FAR FORWARD";
+  if (how === "stumped") return shot?.feet?.stride === "down" ? "STUMPED: TOO FAR FORWARD" : "STUMPED: PULLED OUT OF YOUR GROUND";
   if (how === "runout") return "RUN OUT: THROW GOT THERE FIRST";
   if (left) return swung || rec.extra?.type === "wd" ? null : "NO SHOT";
-  return rec.contact === "none" && rec.beatBat ? (when ? `MISSED: ${when}` : "MISSED") : null;
+  return rec.contact === "none" && rec.beatBat ? (when || did ? `MISSED: ${when || did}` : "MISSED") : null;
 }
 
 /** The ball's done: keep the reason for the screen. */
@@ -51,7 +65,7 @@ export function noteWhy(scene, rec) {
   if (scene.human !== "bat" || scene.nets || scene.lesson || !assistOf(scene).why) return;
   const shot = scene.cur.shot;
   if (shot && shot.type !== "leave") scene.swung = true;
-  const text = whyOf(rec, shot, scene.swung);
+  const text = whyOf(rec, shot, scene.swung, scene.cur.delivery);
   scene.why = text ? { text, until: scene.now + WHY_FOR, out: !!rec.wicket } : null;
 }
 

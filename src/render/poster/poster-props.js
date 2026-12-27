@@ -125,9 +125,12 @@ export function addStreak(out, p, past, cam, spin = false) {
   });
 }
 
-/** Dust where it pitched, `since` seconds ago, and the mark it leaves. */
+/** How long it hangs (s), at its usual size. */
 const DUST = 0.32;
-export function addPitched(out, at, since) {
+/** The same 0..1 each time for a grain, so it flies on from frame to frame. */
+const scatter = (i, n) => Math.abs(Math.sin(i * 12.99 + n * 78.23) * 43758.5) % 1;
+/** Dust where it pitched, `since` seconds ago, and the mark it leaves. `puff`: { size, bits, tint } (pitch-print.js puffOf). */
+export function addPitched(out, at, since, puff) {
   out.add(
     { x: at.x, y: 0.004, z: at.z - 0.05 },
     0.012,
@@ -138,18 +141,22 @@ export function addPitched(out, at, since) {
     { x: 1, y: 0, z: 0 },
     4,
   );
-  if (since > DUST) return;
-  const k = since / DUST;
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * Math.PI * 2 + 0.4;
-    const far = 0.08 + 0.34 * Math.sqrt(k);
-    const puff = {
+  const { size, bits, tint } = puff;
+  const lasts = DUST * Math.sqrt(size);
+  if (since > lasts) return;
+  const k = since / lasts;
+  // Fine grit thrown up unevenly: nothing in it big or round enough to be taken for the ball.
+  for (let i = 0; i < bits; i++) {
+    const a = 6.283 * scatter(i, 3);
+    const throwOut = 0.25 + 0.75 * scatter(i, 1);
+    const far = (0.04 + 0.4 * size * Math.sqrt(k)) * throwOut;
+    const bit = {
       x: at.x + Math.cos(a) * far,
-      y: 0.05 + 0.16 * k * (1.3 - k) * (1 + (i % 3) * 0.6),
+      y: 0.03 + 1.1 * size * k * (1.1 - k) * scatter(i, 2),
       z: at.z + Math.sin(a) * far,
     };
-    const r = 0.05 * (1 - k) + 0.006;
-    out.add(puff, r, puff, r, PAINT.paper);
+    const r = 0.034 * Math.sqrt(size) * (1 - 0.7 * k) * (0.5 + 0.5 * throwOut);
+    out.add(bit, r, bit, r, tint ? PAINT.kit : PAINT.paper, tint ? colour(tint) : undefined);
   }
 }
 

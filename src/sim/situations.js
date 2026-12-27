@@ -229,7 +229,7 @@ export const SITUATIONS = {
       "msasa",
     ],
   },
-  pitch: { cases: ["green", "dust", "cracked"] },
+  pitch: { cases: ["green", "greenDamp", "road", "dust", "dustCrumbling", "dustBaked", "cracked"] },
   light: { cases: ["afternoon", "evening", "night"] },
   weather: { facts: ["temp"], cases: ["sunny", "overcast", "humid", "hot", "rain"] },
   day: { facts: ["day"] },

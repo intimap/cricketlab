@@ -11,7 +11,7 @@ import { TEAMS, TEAM_IDS } from "../src/sim/team-list.js";
 
 const type = MATCH_TYPES.find((t) => t.side === (process.argv[2] ?? "t20"));
 const rounds = Number(process.argv[3] ?? 2);
-const PITCHES = ["green", "dust", "cracked"];
+const PITCHES = ["green", "road", "dust", "cracked"];
 
 const wins = Object.fromEntries(TEAM_IDS.map((id) => [id, 0]));
 const played = { ...wins };

@@ -164,7 +164,7 @@ Each computer batter has a hidden weakness (loose outside off, a compulsive hook
   a right-hander, so aim a little straighter. Swing keeps its names by the batter: a left-armer's outswinger
   still goes away from a right-hander.
 - **Release timing:** the meter starts slowly and accelerates smoothly towards the gold zone. Release there for a perfect delivery. The zone shrinks as the bowler tires. A mistimed release is a loose ball (early drops it short, late drags it full, either drifts wide of off); only very late, in the red, is a no-ball, followed by a free hit (not in a Test).
-- **Variations:** quicks have bouncers (two an over that pass the batter above the shoulder; a third is a no-ball and a first and final warning, and the next time in the innings the bowler is taken off and someone else finishes the over), yorkers (overpitch it and it's a full toss), slower balls and cutters; spinners have an arm ball, a googly (leg-spinners), and flight (**E** cycles flighted, stock and flat). On a worn pitch, especially the dust bowl, footmarks appear outside leg (and off) and turn sharply.
+- **Variations:** quicks have bouncers (two an over that pass the batter above the shoulder; a third is a no-ball and a first and final warning, and the next time in the innings the bowler is taken off and someone else finishes the over), yorkers (overpitch it and it's a full toss), slower balls and cutters; spinners have an arm ball, a googly (leg-spinners), and flight (**E** cycles flighted, stock and flat): a big loop grips and turns but gives him time, a dart hurries him and hardly turns, and each spinner has a pace of his own. There are four kinds of pitch (green top, road, dust bowl, cracked) and no two of a kind are the same: what you see (grass, dust, cracks, a dark damp patch) is how it plays, and a crack only matters to a ball that lands on it. Against spin, get right to the pitch of the ball or right back; caught in between, step the way it turns (EASY does that for you). On a worn pitch, especially the dust bowl, footmarks appear outside leg (and off) and turn sharply.
 - **Fields:** a new bowler starts with the field his captain would set. **F** cycles the presets (attacking, balanced, powerplay, spread, defensive, spin) and the traps (bouncer trap, leg slip, ring field); **V** lets you drag fielders.
 - **Powerplay:** in a T20 only two may stand outside the ring (the line painted on the grass) for six overs, then five. In an ODI it's two for ten overs, four to the 40th, then five. It binds both sides: a fielder of yours dragged too far stops at the ring. Tests have no limit.
 - **The captain adapts:** score in one place and the computer's captain puts a man there; hit one sort of ball and he bowls you another. The screen and the commentators say when someone moves for you. He's slow to notice on EASY, steadier on NORMAL, and on HARD he watches every ball. Hit somewhere else and the gap comes back.
@@ -223,7 +223,11 @@ src/
     ratings.js        the ratings out of 100 on the team sheets: each player's, and a side's BAT and BOWL
     team-list.js      every team the menu offers (the ICC's twelve full members)
     squads/           every country's squad, one file each: its players, and its XI, captain and keeper for each format (SIDES)
-    conditions.js     pitch types, pitch wear, ball wear (swing, reverse, grip)
+    conditions.js     the four kinds of pitch, this match's own (laid on dice of its own), wear and ball marks; ball wear (swing, reverse, grip)
+    pitch-traits.js   what makes one pitch differ from the next of its kind: grass, crumble, cracks and damp, how ground and weather lean them
+    spin.js           what a spinner puts on it: his own pace, loop and dart, drift, dip, and how far it turns or goes straight on
+    spin-plan.js      how the computer's spinner mixes his flight, and aims at a crack
+    spin-read.js      playing the turn: to the pitch of it, right back, or caught in between, and stepping the way it turns
     wind.js           the day's wind: how hard at each ground, turning round with the ends
     weather.js        the five weathers, what each does to the pitch and outfield, each ground's climate
     rain.js           rain stopping play: when, the overs lost, the revised target
@@ -340,6 +344,7 @@ src/
     walk-out-poses.js the walk-outs' batters: gloves and helmet on as he walks, jogging in, the out batter's raised bat or bowed head
     poster/           the POSTER look: every view from solid shapes in flat inks (WebGL2)
       poster.js         the printer: the close view's scenery printed once and kept (`draw`), a moving camera's afresh (`drawMoving`)
+      pitch-print.js    this match's pitch for the printer: its grass, dust, cracks and damp, the balls' marks, the puff off it
       poster-tell.js    what the printer tells its programs first: the light, the inks, the state of the ground
       poster-buffers.js its textures and lists of shapes on the graphics card
       poster-targets.js the pictures the printer draws to, all made afresh when their size changes
@@ -690,7 +695,9 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   how it comes off the bat in `sim/bat-ball.js`, where and when the feet meet it in `sim/feet.js`.
 - **Player ratings and squads:** a squad in `sim/squads/<country>.js` (a player's `class` sets how good he is
   for his role); how they become skills in `sim/teams.js`; the ratings shown in `sim/ratings.js`.
-- **Pitch behaviour:** `PITCH_TYPES` in `sim/conditions.js`.
+- **Pitch behaviour:** `PITCH_TYPES` in `sim/conditions.js`; how much one varies from the next, `TRAITS` in `sim/pitch-traits.js`; its look,
+  `render/poster/pitch-print.js` and `inks.js`.
+- **Spin:** what the ball does, `sim/spin.js`; how hard it is to play, `sim/spin-read.js`.
 - **AI tactics:** `sim/ai.js`; who bowls when, `sim/bowling-plan.js`; the hitting at the end, `sim/finish.js`.
 - **Captaincy:** which field when, and how the computer adapts, `sim/captain.js`; the ring's limits, `sim/powerplay.js`; the fields
   themselves, `sim/field.js`.

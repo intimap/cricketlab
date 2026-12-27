@@ -226,8 +226,11 @@ export const sfx = {
     tone(160, 0.08, 0.4, "sine", 0, -60);
     noiseBurst(0.05, 400, 1, 0.3);
   },
-  bounce() {
-    tone(120, 0.05, 0.25, "sine", 0, -40);
+  /** `soft` 0 (hard and baked) to 1 (grassy, damp or crumbling); `crack`: it hit one that threw it. */
+  bounce(soft = 0.5, crack = false) {
+    tone(165 - 85 * soft, 0.05 + 0.03 * soft, 0.25, "sine", 0, -40);
+    noiseBurst(0.03 + 0.05 * soft, 2400 - 1900 * soft, 0.8, 0.05 + 0.07 * soft);
+    if (crack) tone(900, 0.03, 0.12, "square", 0.01, -500);
   },
   /** Into the netting, at `speed` m/s: a soft slap and the frame's rattle. */
   net(speed) {

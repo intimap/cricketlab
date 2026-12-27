@@ -8,7 +8,7 @@ import { pickBowler, pickDeliveryPlan, pickFieldPreset } from "../src/sim/ai.js"
 import { rhythmOf } from "../src/sim/rhythm.js";
 
 const n = Number(process.argv[2] ?? 20);
-const pitches = ["green", "dust", "cracked"];
+const pitches = ["green", "road", "dust", "cracked"];
 
 /** What the player bowls: the computer's own choices (a sensible player), the same ball, or bouncers. */
 const PLANS = {

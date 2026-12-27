@@ -4,6 +4,7 @@ import { figureJoints } from "../render/figures.js";
 import { closePinhole } from "../render/poster/lens.js";
 import { addFigure } from "../render/poster/poster-figure.js";
 import { addBall, addBit, addPitched, addStreak, addStumps } from "../render/poster/poster-props.js";
+import { addMarks, puffOf } from "../render/poster/pitch-print.js";
 import { PAINT } from "../render/poster/solids.js";
 import { CREASE, PITCH_LENGTH } from "../sim/geometry.js";
 import { keeperSpot } from "../sim/field.js";
@@ -14,6 +15,7 @@ import { ringman } from "./wide-cast.js";
 import { wearing } from "../render/rig/cloth.js";
 import { STRIKER_X } from "./batter-pose.js";
 import { ballPast, ballPosition, closeCast } from "./close-cast.js";
+import { bowlingEnd } from "./venue-view.js";
 import { stumpsFall } from "./stumps-fall.js";
 import { markSheet } from "./ground-marks.js";
 import { walkInShare } from "./match-positions.js";
@@ -47,6 +49,8 @@ export function drawPoster(scene, tilt) {
     addStumps(people, 0, stumpsFall(scene, 0));
     addStumps(people, PITCH_LENGTH, stumpsFall(scene, 1));
     addTheBall(poster, scene, eye, w);
+    poster.casting ??= people.count;
+    addMarks(people, scene.inn.pitch, bowlingEnd(scene));
   }
   layUnder(poster.draw({ ...viewOf(scene, fromBowler), net: netShown(scene, w) }, tilt, markSheet(scene, tilt)));
   watchPace("still");
@@ -135,5 +139,5 @@ function addTheBall(poster, scene, eye, w) {
   if (seen && past.length) addStreak(people, world(p), past, eye, scene.spinner);
   const d = cur.delivery;
   const since = d.pitchedAt && d.bounceIndex >= 0 ? cur.t - d.samples[d.bounceIndex].t : -1;
-  if (since >= 0) addPitched(people, world(d.pitchedAt), since);
+  if (since >= 0) addPitched(people, world(d.pitchedAt), since, puffOf(scene.inn.pitch));
 }

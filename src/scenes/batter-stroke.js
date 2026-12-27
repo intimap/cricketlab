@@ -1,5 +1,5 @@
 import { crossingAtZ } from "../sim/delivery.js";
-import { SWING_TIME, CONTACT_Z_FRONT, CONTACT_Z_BACK, backFootShot } from "../sim/batting.js";
+import { SWING_TIME, CONTACT_Z_FRONT, CONTACT_Z_BACK, backFootShot, draggedDown } from "../sim/batting.js";
 import { shotBearing } from "../sim/shot-direction.js";
 import { strokeName, turnedBy, leaveStyle } from "../sim/strokes.js";
 import { feetOf } from "../sim/feet.js";
@@ -56,10 +56,10 @@ export function attemptedStroke(cur) {
   const height = at?.y ?? 0;
   if (type === "leave") return leaveStyle(feet, height);
   const shotLine = line - turnedBy(feet.across);
-  const back = type === "cutpull" ? backFootShot(shotLine, height) : null;
+  const spinner = cur.delivery.speed < SPIN_PACE;
+  const back = type === "cutpull" ? backFootShot(shotLine, height, draggedDown(spinner, pitchZ)) : null;
   const variant = cur.shot?.variant ?? null;
   const bearing = shotBearing(type, shotLine, height, back, variant);
-  const spinner = cur.delivery.speed < SPIN_PACE;
   return standingUp(
     clipForShot(type, strokeName({ type, bearing, height, back, feet, variant, pitchZ, spinner, line: shotLine })),
     height,

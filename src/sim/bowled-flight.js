@@ -10,6 +10,8 @@ import { AIR_DRAG } from "./ball-flight.js";
 
 /** Flight simulation time step (seconds). */
 const DT = 1 / 240;
+/** Coming down slower than this (m/s) after it has pitched, it rolls. */
+const ROLLS_BELOW = 0.5;
 /** Where the ball leaves the hand (z), and how far on (m) a late swinger is moving its most. */
 export const RELEASE_Z = 18.7;
 const SWING_BUILDS = 12;
@@ -54,8 +56,10 @@ export function simulateFlight(start, move, { bounced = false, stopZ = -16 } = {
     if (s.y <= 0 && s.vy < 0) {
       s.y = 0;
       if (bounced) {
-        s.vy = -s.vy * 0.28;
-        s.vz *= 0.8;
+        // A second bounce; once it's hardly leaving the ground it rolls on rather than stopping dead.
+        const rolling = s.vy > -ROLLS_BELOW;
+        s.vy = rolling ? 0 : -s.vy * 0.28;
+        s.vz *= rolling ? 1 - 0.4 * DT : 0.8;
       } else {
         bounced = true;
         pitchedAt = { x: s.x, z: s.z };

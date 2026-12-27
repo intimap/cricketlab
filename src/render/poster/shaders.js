@@ -1,3 +1,4 @@
+import { MOST_CRACKS } from "../../sim/pitch-traits.js";
 import { CIRCLE } from "../venue/venue-field.js";
 import { INKS } from "./inks.js";
 import { CAPSULE_TEXELS, PAINT, SHAPES_ACROSS } from "./solids.js";
@@ -122,7 +123,9 @@ vec3 facing(vec3 n) { n = normalize(n); return dot(n, eye - world) < 0.0 ? -n : 
 /** What a point is in the light and out of it, turf and all: `turf` is true on the ground. */
 export const SURFACE = `
 #define CIRCLE ${CIRCLE.toFixed(2)}
-uniform vec4 rough[6]; uniform float roughness[6]; uniform float cracks, covered;
+uniform vec4 rough[6]; uniform float roughness[6]; uniform float covered;
+// The strip: its grass, crumbling, damp and wear; its real cracks (x, lean, from, to); and how fine-crazed it is.
+uniform vec4 strip; uniform vec4 crackLines[${MOST_CRACKS * 2}]; uniform float craze;
 // A painted line at distance d from its middle, w either side: never thinner than the picture can show.
 float line(float d, float w, float px) { float e = max(w, px * 0.6); return 1.0 - smoothstep(e - px * 0.5, e + px * 0.5, abs(d)); }
 uniform vec4 shore; uniform float paved;
@@ -191,16 +194,33 @@ bool surface(int paint, vec3 own, vec3 at, float climb, out vec3 lit, out vec3 s
   }
   if (q.x < 1.53 && q.y < 11.3) {
     lit = inks[INK_pitch]; shaded = inks[INK_pitchShade];
+    // Grass left on it, in tufts and patches; and damp, a darker stain that dries from the edges in.
+    float tuft = noise(p * vec2(5.0, 1.6) + 11.0) * 0.65 + noise(p * vec2(31.0, 11.0)) * 0.35;
+    lit = mix(lit, inks[INK_grass], 0.55 * strip.x * smoothstep(0.62 - 0.3 * strip.x, 0.78 - 0.3 * strip.x, tuft));
+    lit *= 1.0 - 0.2 * strip.z * smoothstep(0.25, 0.55, noise(p * vec2(1.1, 0.5) + 5.0) + 0.35 * strip.z);
     // Worn ends, footmarks and cracks, in one more ink; from far off, too fine to print.
     float near = 1.0 - smoothstep(0.03, 0.12, pr);
     float worn = (nets ? 0.4 : 0.16) * smoothstep(1.4, 0.4, abs(q.y - 8.2)) * step(q.x, 0.8);
     // A net's pitch is used day after day: bare on a length too.
     if (nets) worn += 0.3 * smoothstep(2.6, 0.6, abs(p.y - 5.6)) * smoothstep(1.0, 0.4, q.x);
     for (int i = 0; i < 6; i++) if (p.x > rough[i].x && p.x < rough[i].y && p.y > rough[i].z && p.y < rough[i].w) worn += roughness[i] * 0.5;
+    // A crumbling top flakes where the balls land, more as it wears.
+    worn += strip.y * (0.12 + 0.6 * strip.w) + 0.4 * strip.y * smoothstep(3.4, 0.8, abs(q.y - 5.2)) * smoothstep(1.4, 0.5, q.x);
     float fleck = noise(p * vec2(26.0, 9.0)) * 0.6 + noise(p * vec2(9.0, 4.0) + 7.0) * 0.4;
     if (fleck < 0.2 + worn * 0.75) lit = mix(lit, inks[INK_worn], near);
     float crack = abs(noise(p * vec2(2.4, 0.9) + 3.0) - 0.5);
-    if (cracks > 0.0 && crack < 0.008 + 0.006 * noise(p * 6.0)) lit = mix(lit, shaded, near);
+    if (crack < craze * (0.008 + 0.006 * noise(p * 6.0))) lit = mix(lit, shaded, 0.4 * near);
+    // The cracks that matter: dark, ragged, tapering to nothing, wider as it wears.
+    for (int i = 0; i < ${MOST_CRACKS * 2}; i++) {
+      vec4 c = crackLines[i];
+      if (p.y <= c.z || p.y >= c.w) continue;
+      float k = (p.y - c.z) / (c.w - c.z);
+      float x = c.x + c.y * (p.y - 0.5 * (c.z + c.w)) + (noise(vec2(p.y * 4.5, float(i) * 9.0)) - 0.5) * 0.08 + (noise(vec2(p.y * 19.0, float(i) * 5.0)) - 0.5) * 0.02;
+      float wide = (0.009 + 0.012 * strip.w) * min(1.0, 5.0 * min(k, 1.0 - k));
+      float d = abs(p.x - x);
+      lit = mix(lit, inks[INK_worn], 0.7 * (1.0 - smoothstep(wide, wide * 3.0 + px.x, d)));
+      lit = mix(lit, mix(inks[INK_pitchShade], inks[INK_dark], 0.2), line(d, wide, px.x));
+    }
   }
   // The creases, the fielding circle and the rope.
   float w = 0.03;

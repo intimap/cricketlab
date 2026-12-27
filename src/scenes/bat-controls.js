@@ -6,7 +6,7 @@ import { BIG } from "../sim/step-swing.js";
 import { PLAYER_ACROSS, contactFor } from "../sim/feet.js";
 import { assistOf } from "./assists.js";
 import { act } from "./player-actions.js";
-import { gapNow, loadUp, pushedShot, stepSwing } from "./step-swing.js";
+import { facingSpin, gapNow, loadUp, pushedShot, stepSwing } from "./step-swing.js";
 import { batWithStick, stickShot } from "./bat-stick.js";
 
 /**
@@ -35,7 +35,7 @@ const DOUBLE_PUSH = 0.3;
 /** How fast he moves across his crease (m/s of ball time). */
 const ACROSS_SPEED = 1.6;
 /** EASY goes back to a ball pitched shorter than this (m from his stumps), as the computer's batters do. */
-const EASY_BACK_FROM = 6.8;
+const EASY_BACK_FROM = { pace: 6.8, spin: 5.8 };
 /** Shift let go within this long (s) is a tap: it arms (or disarms) power for the ball. */
 const POWER_TAP = 0.25;
 
@@ -61,9 +61,9 @@ export const feetToSend = (feet) => ({ stride: feet.stride, across: feet.across,
  * EASY's feet: to the length, in good time (forward to a pitched-up or good-length ball, back to a short
  * one), across the crease as the player took him.
  */
-export function easyFeet(d, across) {
+export function easyFeet(d, across, spinner = false) {
   const pitchZ = d.pitchedAt?.z ?? 0;
-  return { stride: pitchZ > EASY_BACK_FROM ? "back" : "forward", across, from: null };
+  return { stride: pitchZ > EASY_BACK_FROM[spinner ? "spin" : "pace"] ? "back" : "forward", across, from: null };
 }
 
 /** Shift: held, it's power for the shot; a quick tap arms or disarms it for the ball. */
@@ -113,10 +113,10 @@ export function updateFeet(scene) {
   if (s.off !== 0) feet.across = clamp(feet.across + s.off * ACROSS_SPEED * dt, PLAYER_ACROSS.leg, PLAYER_ACROSS.off);
   cur.footwork = feet.across;
   cur.stepping = stepSwing();
-  if (cur.stepping && (s.forward || s.off)) loadUp(cur, t);
+  if (cur.stepping && (s.forward || s.off)) loadUp(cur, t, !!s.forward);
   // On EASY his feet go to the length whichever way he was sent.
   if (Number.isFinite(cur.loadedAt) && assistOf(scene).feet === "auto")
-    cur.feetShown = { ...easyFeet(cur.delivery, feet.across), from: cur.loadedAt };
+    cur.feetShown = { ...easyFeet(cur.delivery, feet.across, facingSpin(scene)), from: cur.loadedAt };
 }
 
 /**
@@ -128,7 +128,7 @@ export function updateButtons(scene) {
   const cur = scene.cur;
   const t = scene.clock();
   const own = feetSoFar(cur);
-  const feet = assistOf(scene).feet === "auto" ? easyFeet(cur.delivery, own.across) : feetToSend(own);
+  const feet = assistOf(scene).feet === "auto" ? easyFeet(cur.delivery, own.across, facingSpin(scene)) : feetToSend(own);
   const play = (button, power, at, side = null, lifted = false, aim = null) => {
     if (cur.stepping && feet.from === null && feet.stride !== "crease") cur.feetShown ??= { ...feet, from: t };
     // The ball where his feet will meet it picks the stroke too (a pull at one up around the waist).

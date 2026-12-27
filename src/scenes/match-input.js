@@ -126,7 +126,7 @@ const AFTERTOUCH_BUILD = 0.5;
 const BEAT_LATE = 0.16;
 
 /** The next beat still to tap (index), or -1 once both are tapped or gone by. Beats gone by are marked missed. */
-function nextBeat(cur) {
+export function nextBeat(cur) {
   const beats = cur.beats ?? [];
   for (const [i, b] of beats.entries()) {
     if (b.error !== null || b.missed) continue;
@@ -149,6 +149,9 @@ export function runupRhythm(cur, assist) {
   );
 }
 
+/** The earliest (s) the ball can be let go, before the gold. */
+const EARLIEST = 0.35;
+
 /**
  * The bowler running in: Space on his last two footfalls (the beats), then Space at the delivery stride to
  * release (or a late one if the player waits too long); arrows for aftertouch, earned by the rhythm.
@@ -170,7 +173,8 @@ export function updateRunup(scene, dt) {
     // Release on Space: early drops it short, late drags it full, very late is a no-ball.
     const r = cur.runup;
     const pos = meterPos(r, cur.tRun);
-    if (keys.pressed("Space") && pos > METER_FROM) {
+    // (Sooner than the worst of early is only a beat tapped too late: nothing's let go.)
+    if (keys.pressed("Space") && pos > METER_FROM && releaseError(r, pos) > -EARLIEST) {
       const stamina = scene.inn.bowler.stamina;
       let err = releaseError(r, pos);
       cur.releaseMark = pos;
@@ -182,7 +186,7 @@ export function updateRunup(scene, dt) {
         err *= 1.3 - 0.3 * stamina;
       }
       for (const b of cur.beats ?? []) if (b.error === null) b.missed = true;
-      act(scene, { type: "release", error: clamp(err, -0.35, 0.3), rhythm: runupRhythm(cur, assistOf(scene)) });
+      act(scene, { type: "release", error: clamp(err, -EARLIEST, 0.3), rhythm: runupRhythm(cur, assistOf(scene)) });
     } else if (releaseError(r, pos) > 0.17) {
       cur.releaseMark = pos;
       // Held on too long: dragged full, by the match's dice; and over the line, unless the assist lets that go.

@@ -1,3 +1,4 @@
+import { nextBeat } from "./match-input.js";
 import { keys, mouse } from "../engine/input.js";
 import { tapAt, tapped } from "../engine/taps.js";
 import { WIDTH } from "../engine/screen.js";
@@ -5,7 +6,6 @@ import { reach } from "../render/chips.js";
 import { touchScreen } from "../render/text-styles.js";
 import { projectClose } from "../render/camera.js";
 import { deliveryName, SPIN_EFFORT_NAMES } from "../sim/delivery.js";
-import { clamp } from "../math.js";
 import { selectedWicketSide } from "./bowling-side.js";
 
 /**
@@ -29,7 +29,7 @@ export function bowlingChips(scene) {
   if (scene.phase === "setup") return scene.aimOnly ? [] : settingUp(scene);
   const big = corner();
   if (scene.phase === "runup" && !scene.fed && touchScreen()) {
-    const tapped = (scene.cur.beats ?? []).every((b) => b.error !== null || b.missed);
+    const tapped = nextBeat(scene.cur) < 0;
     return [{ ...big, label: tapped ? TO_LET_GO : "TAP", pressed: keys.down("Space"), point: pointed(scene, "Space") }];
   }
   if (scene.touchCalls.includes("appeal"))
@@ -147,15 +147,17 @@ export const AIM = { line: [-0.9, 1.1], length: [0.5, 12.5] };
 
 /** Where on the pitch the close camera shows at (x, y), within the aim's reach: { line, length }. */
 export function groundAt(x, y) {
-  let [lo, hi] = AIM.length;
-  // Which way up the screen is further: it depends on the end the camera's at.
-  const down = projectClose(0, 0, lo).y > projectClose(0, 0, hi).y;
+  const length = where((z) => projectClose(0, 0, z).y, y, ...AIM.length);
+  return { length, line: where((across) => projectClose(across, 0, length).x, x, ...AIM.line) };
+}
+
+/** Where between lo and hi `of` comes to `want`, whichever way it runs (it depends on the end the camera's at): the nearer end if it never does. */
+function where(of, want, lo, hi) {
+  const falling = of(lo) > of(hi);
   for (let i = 0; i < 24; i++) {
     const mid = (lo + hi) / 2;
-    if (projectClose(0, 0, mid).y > y === down) lo = mid;
+    if (of(mid) > want === falling) lo = mid;
     else hi = mid;
   }
-  const length = clamp((lo + hi) / 2, ...AIM.length);
-  const [a, b] = [projectClose(0, 0, length).x, projectClose(1, 0, length).x];
-  return { line: clamp((x - a) / (b - a), ...AIM.line), length };
+  return (lo + hi) / 2;
 }

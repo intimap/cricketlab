@@ -5,14 +5,13 @@ import { bowlingGeometry, armOf } from "../sim/bowling-side.js";
 import { PITCH_LENGTH } from "../sim/geometry.js";
 import { activeWicketSide } from "./bowling-side.js";
 import { heroOf, turnedTo } from "./huddle.js";
-import { posterOn } from "./poster-press.js";
 import { raising, strolling, walkingOff } from "./reactions.js";
 
 /**
  * The camera down on the grass once a big ball is over, as television has it: in on whoever got the wicket as the side
  * runs to him, then the batter trudging off; the umpire's arms going up for a six, or the batter wandering out to
- * watch it land; a batter raising his bat. The
- * POSTER and Y2K looks only (their ground can be seen from anywhere), with the camera on AUTO.
+ * watch it land; a batter raising his bat. Only with
+ * the camera on AUTO.
  */
 
 /** When each cut comes (s after the ball's dead). */
@@ -63,7 +62,7 @@ let on = null;
 /** The camera for this frame (render/poster/lens.js) with the name of its `shot`, or null to leave it to the usual ones. */
 export function heroCamera(scene) {
   const shot = scene.cam === "auto" ? shotNow(scene) : null;
-  if (!shot || !posterOn(scene)) return (on = null);
+  if (!shot) return (on = null);
   // A new shot is a cut: the camera's set where that begins, and only drifts from there.
   if (on?.name !== shot.name || on.cur !== scene.cur)
     on = { ...shot, ...FRAMED[shot.name], cur: scene.cur, from: scene.now, last: scene.now };

@@ -3,7 +3,7 @@ import { CIRCLE } from "../venue/venue-field.js";
 import { INKS } from "./inks.js";
 import { CAPSULE_TEXELS, PAINT, SHAPES_ACROSS } from "./solids.js";
 
-/** The poster's shaders. Every surface is printed flat: one ink in the light, another in the shade. */
+/** The shaders. Every surface is printed flat: one ink in the light, another in the shade. */
 
 const define = (prefix, names) => names.map(([name, i]) => `#define ${prefix}_${name} ${i}`).join("\n");
 export const COMMON_NOISE = `
@@ -237,64 +237,6 @@ bool surface(int paint, vec3 own, vec3 at, float climb, out vec3 lit, out vec3 s
   return true;
 }`;
 
-/** The scenery, printed once into two sheets: as it is, and as the turf looks where someone's shadow falls. */
-export const SCENERY_FRAGMENT = `
-in vec3 world; in vec3 normal; flat in vec4 ink;
-layout(location = 0) out vec4 plain; layout(location = 1) out vec4 inShadow;
-${COMMON}${PRINT}${SHADE}${SURFACE}
-void main() {
-  vec3 lit, shaded, n = facing(normal);
-  bool turf = surface(int(ink.w + 0.5), ink.rgb, world, sqrt(max(0.0, 1.0 - n.y * n.y)), lit, shaded);
-  bool on = dot(n, light) > 0.08 && inLight(ground, groundView, world + n * 0.3);
-  plain = vec4(on ? lit : shaded, 1.0); inShadow = vec4(turf ? shaded : plain.rgb, turf ? 1.0 : 0.0);
-}`;
-
-/** The scenery for a moving camera, printed afresh each frame with everyone's shadows. */
-export const MOVING_FRAGMENT = `
-in vec3 world; in vec3 normal; flat in vec4 ink; out vec4 colour; uniform float cutaway;
-${COMMON}${PRINT}${SHADE}${SURFACE}
-void main() {
-  // From high up the near side of a stadium would hide the field: it's cut away where the ground behind it is grass.
-  if (cutaway > 0.0 && world.y > 0.05 && length(world.xz - vec2(0.0, 10.06)) > cutaway) {
-    vec3 d = world - eye; vec2 lands = (eye + d * (eye.y / -d.y)).xz;
-    if (d.y < 0.0 && length(lands - vec2(0.0, 10.06)) < cutaway) discard;
-  }
-  vec3 lit, shaded, n = facing(normal);
-  bool turf = surface(int(ink.w + 0.5), ink.rgb, world, sqrt(max(0.0, 1.0 - n.y * n.y)), lit, shaded);
-  bool on = dot(n, light) > 0.08 && inLight(ground, groundView, world + n * 0.3);
-  if (on && turf) on = inLight(shadows, lightView, world);
-  colour = vec4(on ? lit : shaded, 1.0);
-}`;
-
-/**
- * The sky, printed under the scenery: a great flat sun with rays, and long bars of cloud, fixed in the world.
- * `span`: the frame's rows shown; `lens`: focal length and centre (px); `way`: which end the sun's over.
- */
-export const SKY_FRAGMENT = `
-in vec2 uv; layout(location = 0) out vec4 plain; layout(location = 1) out vec4 inShadow;
-${COMMON}
-uniform vec3 lens, right, up, forward; uniform vec2 span; uniform float cloudy, stars, way, wide;
-void main() {
-  vec2 px = vec2(320.0 + (uv.x - 0.5) * wide, span.x + (1.0 - uv.y) * span.y);
-  vec3 d = right * (px.x - lens.y) / lens.x + up * (lens.z - px.y) / lens.x + forward;
-  d.xz *= way;
-  float round = atan(d.x, d.z);
-  vec2 s = vec2(round, d.y / length(d.xz));
-  vec3 c = inks[INK_sky];
-  vec2 off = s - vec2(-0.225, 0.1);
-  float far = length(off);
-  if (fract(atan(off.y, off.x) * 22.0 / 6.2831853 + 0.25) > 0.5) c = inks[INK_rays];
-  if (stars > 0.0 && far > 0.2) { vec2 grid = s * 66.0; vec2 cell = floor(grid); vec2 at = cell + 0.2 + 0.6 * vec2(hash(cell), hash(cell + 5.0));
-    if (hash(cell + 11.0) > 0.86 && length(grid - at) < 0.1) c = mix(c, inks[INK_paper], stars); }
-  if (far < 0.135) c = inks[INK_halo];
-  if (far < 0.098) c = inks[INK_sun];
-  float row = s.y * 34.0;
-  // Noise round a circle, so the bars join up behind you.
-  float bar = noise(vec2(cos(round), sin(round)) * 5.0 + floor(row) * vec2(9.0, 5.0) + 40.0);
-  if (s.y > 0.03 && bar + cloudy > 0.66 + 0.25 * abs(fract(row) - 0.5) * 2.0) c = inks[INK_cloud];
-  plain = vec4(c, 1.0); inShadow = vec4(c, 0.0);
-}`;
-
 /** Each frame: the printed scenery laid down, with the players' shadows on the turf. `slide`: the tilt. */
 export const LAY_FRAGMENT = `
 in vec2 uv; out vec4 colour;
@@ -314,59 +256,6 @@ void main() {
     vec3 s = q.xyz * 0.5 + 0.5;
     if (all(greaterThan(s, vec3(0.0))) && all(lessThan(s, vec3(1.0)))) c = mix(shaded.rgb, c, step(0.5, texture(shadows, vec3(s.xy, s.z - 0.0008))));
   }
-  colour = vec4(c, 1.0);
-}`;
-
-/** The players, bats, stumps and ball. */
-export const PEOPLE_FRAGMENT = `
-in vec3 world; in vec3 normal; flat in vec4 ink; out vec4 colour;
-${COMMON}${PRINT}${SHADE}
-uniform float hatch, push;
-void main() {
-  int paint = int(ink.w + 0.5);
-  if (paint == PAINT_hatched && mod(gl_FragCoord.x + gl_FragCoord.y, hatch) < hatch * 0.45) discard;
-  vec3 lit, shaded;
-  tones(paint, ink.rgb, world, lit, shaded);
-  vec3 n = normalize(normal);
-  bool on = dot(n, light) > 0.05 && inLight(shadows, lightView, world + n * push) && inLight(ground, groundView, world + n * 0.3);
-  colour = vec4(on ? lit : shaded, 1.0);
-}`;
-
-/** The paper, made once: how far the ink's edge wanders (rg), where it misses (b) and the drag of the press (a). */
-export const PAPER_FRAGMENT = `
-in vec2 uv; out vec4 colour;
-${COMMON}
-uniform vec2 size;
-void main() {
-  vec2 px = uv * size * (1280.0 / size.x);
-  float grain = noise(px * 0.9) * 0.6 + noise(px * 0.35 + 9.0) * 0.4;
-  colour = vec4(noise(px * 0.11), noise(px * 0.11 + 40.0), smoothstep(0.70, 0.95, grain), noise(px * vec2(0.02, 0.6)));
-}`;
-
-/** The print pulled: edges that wander a hair, four samples to smooth them, and the paper showing through. */
-export const PULL_FRAGMENT = `
-in vec2 uv; out vec4 colour; uniform sampler2D src, sheet; uniform vec2 size; uniform vec3 paper; uniform float wet;
-// Rain at time t: slanting cuts through the ink, down to the paper.
-float rain(vec2 px, float t) {
-  float cut = 0.0;
-  for (int i = 0; i < 2; i++) {
-    float wide = i == 0 ? 17.0 : 11.0;
-    float across = px.x + px.y * 0.24 + float(i) * 5.0;
-    float col = floor(across / wide);
-    float h = fract(sin(col * 127.1 + float(i) * 31.7) * 43758.5453);
-    float fall = fract((px.y + t * (420.0 + h * 160.0)) / 190.0 + h * 7.0);
-    float len = i == 0 ? 0.15 : 0.09;
-    if (abs(fract(across / wide) - 0.2 - h * 0.6) * wide < (i == 0 ? 0.62 : 0.42) && fall < len) cut = i == 0 ? 0.75 : 0.5;
-  }
-  return cut;
-}
-void main() {
-  vec4 g = texture(sheet, uv);
-  vec2 wander = (g.rg - 0.5) * 1.1;
-  vec3 c = vec3(0.0);
-  for (int i = 0; i < 4; i++) c += texture(src, uv + (wander + vec2(i & 1, i >> 1) * 0.7 - 0.35) / size).rgb;
-  c = mix(c * 0.25, paper, g.b * 0.3) * (0.965 + 0.07 * g.a);
-  if (wet > 0.0) c = mix(c, paper, rain(uv * vec2(360.0 * size.x / size.y, 360.0), wet));
   colour = vec4(c, 1.0);
 }`;
 

@@ -7,7 +7,6 @@ import { toggleMute, isMuted } from "../engine/audio.js";
 import { drawScorecardPages, scorecardPages, updateScorecardPages } from "./scorecard-pages.js";
 import { commentaryLevel, cycleCommentary } from "./commentary-level.js";
 import { walkoutLevel, cycleWalkouts } from "./walkout-level.js";
-import { lookLabel, cycleLook } from "./look-setting.js";
 import { voiceLabel, toggleVoice, voiceBox, updateVoiceBox, voicesKept, forgetVoices, onPhone } from "./voice-setting.js";
 import { speechProgress } from "../engine/speech.js";
 import { drawVoiceBox } from "../render/voice-box.js";
@@ -27,7 +26,6 @@ const SETTINGS = [
   "CONTROLS",
   "VIEW",
   "CAMERA",
-  "LOOK",
   "SOUND",
   "AUDIO MIX",
   "COMMENTARY",
@@ -193,9 +191,6 @@ export class PauseMenu {
       case "WALK-OUTS":
         cycleWalkouts();
         return null;
-      case "LOOK":
-        cycleLook();
-        return null;
       case "CAMERA":
         cycleCameraHeight();
         return null;
@@ -245,7 +240,6 @@ export class PauseMenu {
       VOICE: voiceLabel(),
       "WALK-OUTS": walkoutLevel(),
       CAMERA: cameraHeightLabel(),
-      LOOK: lookLabel(),
       CONTROLS: CONTROL_NAMES[controlsSetting()],
       "FULL SCREEN": filling() ? "ON" : "OFF",
     };

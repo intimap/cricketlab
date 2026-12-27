@@ -1,10 +1,8 @@
-import { WIDTH, COLORS, fillRect, printed } from "../engine/screen.js";
+import { WIDTH } from "../engine/screen.js";
 import { drawText, textWidth } from "../engine/text.js";
 import { COMMENTATORS } from "../sim/commentators.js";
-import { LOOKS } from "./commentator-looks.js";
 import { sentenceCase } from "./commentary-case.js";
 import { TEXT } from "./text-styles.js";
-import { skinned } from "../engine/print.js";
 import { callerBust, drawBustHead } from "./y2k/y2k-busts.js";
 import { drawPosterHead } from "./poster/poster-badges.js";
 
@@ -34,27 +32,8 @@ export const shownOf = (call, now) =>
 /** A 10x10 head from the commentator's portrait colours; the mouth moves while he talks. */
 function drawHead(id, x, y, talking, now) {
   const open = talking && Math.sin(now * 31) + Math.sin(now * 19.7) > 0;
-  if (skinned() && drawBustHead(callerBust(id), x, y, HEAD, open ? 2 : 0)) return;
-  if (printed()) return drawPosterHead(id, x, y, open);
-  const L = LOOKS[id];
-  const r = (rx, ry, w, h, c) => fillRect(x + rx, y + ry, w, h, c);
-  r(0, 0, HEAD, HEAD, L.bg);
-  r(1, 8, 8, 2, L.jacket);
-  r(4, 8, 2, 2, L.shirt);
-  r(5, 9, 1, 1, L.tie);
-  r(2, 2, 6, 6, L.skin);
-  r(1, 3, 1, 3, L.skin);
-  r(8, 3, 1, 3, L.skin);
-  if (id === "hale") {
-    r(1, 0, 8, 2, L.hat);
-    r(2, 2, 6, 1, L.band);
-  } else {
-    r(2, 1, 6, 2, L.hair);
-    if (id === "ashby") r(1, 2, 1, 2, L.hair), r(8, 2, 1, 2, L.hair);
-  }
-  r(3, 4, 1, 1, "#1d1d22");
-  r(6, 4, 1, 1, "#1d1d22");
-  r(4, 6, 2, open ? 2 : 1, open ? "#4a1a18" : "#7a3b30");
+  if (drawBustHead(callerBust(id), x, y, HEAD, open ? 2 : 0)) return;
+  return drawPosterHead(id, x, y, open);
 }
 
 /** Draw the call on the line at height y. */

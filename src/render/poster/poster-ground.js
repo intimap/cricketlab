@@ -14,7 +14,7 @@ import { addFrames } from "./net-lane.js";
  */
 export { CORNER_FLOATS };
 
-/** Can the poster build all of a map's parts? A ground with any others keeps the pixel look. */
+/** Can all of a map's parts be built? (For the tests: every ground's can.) */
 export const canBuild = (map) => !!map && map.parts.every((p) => !!PARTS[p.kind]);
 
 /** Room on a grass bank for more than a stand's share of the extra. */

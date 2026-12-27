@@ -8,7 +8,7 @@ import { flaresFor } from "./y2k-flares.js";
 /** Nobody stirring: for their shadows. */
 const STILL = { clock: 0, excited: 0, wave: [0, 0] };
 
-/** What the Y2K look's printer (render/poster/poster.js) keeps that the poster's doesn't: the signs, the lights in the lens and the last picture, for a moving one to smear into. */
+/** What the printer (render/poster/poster.js) also keeps: the signs, the lights in the lens and the last picture, for a moving one to smear into. */
 export class Extras {
   constructor(gl, q, map) {
     Object.assign(this, { gl, q, map });

@@ -1,5 +1,5 @@
 /**
- * What's painted on the Y2K look's players, as an early-2000s model's textures had it: folds where cloth bunches,
+ * What's painted on the players, as an early-2000s model's textures had it: folds where cloth bunches,
  * seams, ribs on the pads, shading in the hollows and a face. Worked out from where on the part each pixel is:
  * `on` is metres across it, out of its front, and along it from its first end; `long_` how long it is.
  */

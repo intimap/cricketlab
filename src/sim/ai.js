@@ -4,7 +4,7 @@ import { armOf } from "./bowling-side.js";
 import { pickBowler } from "./bowling-plan.js";
 import { finishing, playingIn } from "./finish.js";
 import { clamp } from "../math.js";
-import { isSpinner, bowlingSpeed } from "./teams.js";
+import { isSpinner } from "./teams.js";
 import { simulateFlight, crossingAtZ, readOf } from "./delivery.js";
 import { reactionTime } from "./batting.js";
 import { computerFeet } from "./feet.js";

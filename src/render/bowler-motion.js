@@ -24,7 +24,6 @@ export function bowlerPose(scene, side) {
   else if (scene.phase === "runup") tr = Math.min(0, cur.tRun - runupDur);
   else tr = cur.t;
 
-  const t = cur?.t ?? 0;
   /** Where his action has him at `at` s from release, and the rig to draw it. */
   const acting = (at) => {
     // His run line eases in from the side of his mark to the crease.

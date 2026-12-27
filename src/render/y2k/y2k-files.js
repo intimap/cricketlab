@@ -1,7 +1,7 @@
 import { MODEL_URLS } from "../../assets.js";
 import { readGlb } from "../../engine/glb.js";
 
-/** The Y2K look's model files (assets/models/), each fetched once however many ask, and there when they've come. */
+/** The model files (assets/models/), each fetched once however many ask, and there when they've come. */
 
 const files = new Map();
 

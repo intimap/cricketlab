@@ -1,7 +1,7 @@
 import { INKS, inksFor } from "../poster/inks.js";
 
 /**
- * The Y2K look's colours, by the names the poster's inks go by (render/poster/inks.js), so the same scenery takes
+ * The colours, by the names the poster's inks go by (render/poster/inks.js), so the same scenery takes
  * them: photographed-looking greens and concrete, a blue sky going pale at the horizon ("rays"), and for each
  * surface what it is in the sun and out of it.
  */
@@ -33,7 +33,7 @@ const POTS = {
   },
 }; // prettier-ignore
 
-/** As inksFor. Each ground has the colours of its own that it has in the poster look. */
+/** As inksFor, from the pots above and some of each ground's own colours. */
 export function y2kInksFor(time, weather, pitch, place) {
   const inks = inksFor(time, weather, pitch, place, POTS, 0.4);
   const { named } = inks;

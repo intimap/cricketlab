@@ -6,8 +6,6 @@ import { australia, england } from "../src/sim/teams.js";
 import { WEATHER } from "../src/sim/weather.js";
 import { TestClock } from "../src/sim/test-match.js";
 import { resources, showerComes, limitedRain, revisedTarget, MIN_OVERS } from "../src/sim/rain.js";
-import { LIGHTS } from "../src/render/light.js";
-import { weatherLight } from "../src/render/weather-look.js";
 import { timeNow, endTime, ballKindFor } from "../src/scenes/match-light.js";
 
 const day = (id) => ({ id, ...WEATHER[id], temp: 15, lost: 0 });
@@ -82,22 +80,6 @@ test("lunch and tea still come when rain shortens the day", () => {
   clock.loseOvers(30);
   while (clock.day === 1) breaks.push(clock.overBowled());
   assert.deepEqual(breaks.filter(Boolean), ["lunch", "tea", "stumps"]);
-});
-
-test("each weather lays its own light over the time of day", () => {
-  assert.equal(weatherLight(LIGHTS.midday, "sunny"), LIGHTS.midday);
-  const grey = weatherLight(LIGHTS.midday, "overcast");
-  assert.equal(weatherLight(LIGHTS.midday, "overcast"), grey, "made once");
-  assert.ok(grey.hd.sky, "a cloudy sky");
-  assert.ok(
-    grey.hd.casts.every((c) => c.alpha < LIGHTS.midday.hd.casts[0].alpha),
-    "faint shadows",
-  );
-  assert.ok(grey.clouds.count > 1);
-  const wet = weatherLight(LIGHTS.night, "rain", true);
-  assert.equal(wet.hd.sky.stars, 0);
-  assert.ok(wet.hd.lamps, "the floodlights stay on");
-  assert.ok(weatherLight(LIGHTS.midday, "humid").hd.grade.haze);
 });
 
 test("the light moves on through a Test day and a long game, and the ball suits it", () => {

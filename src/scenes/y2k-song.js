@@ -1,5 +1,5 @@
 /**
- * The Y2K look's menu music: sixteen bars of drum and bass at 172 beats a minute, round four chords, for
+ * The menu music: sixteen bars of drum and bass at 172 beats a minute, round four chords, for
  * engine/music.js to play. Written out here as notes; nothing in it is sampled or borrowed.
  */
 

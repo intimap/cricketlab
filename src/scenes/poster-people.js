@@ -6,14 +6,14 @@ import { batMesh } from "../render/batter/bat-mesh.js";
 import { mixJoints } from "../render/rig/figure-blend.js";
 import { unit3 } from "../render/rig/vec3.js";
 import { closeLens } from "../render/poster/lens.js";
-import { addFigure } from "../render/poster/poster-figure.js";
+import { addFigure } from "../render/y2k/y2k-figure.js";
 import { addBat, addSpareHelmet } from "../render/poster/poster-props.js";
 import { colour } from "../render/poster/solids.js";
 import { CREASE } from "../sim/geometry.js";
 import { STRIKER_X, chargeOf } from "./batter-pose.js";
 import { strikerNow } from "./match-striker.js";
 
-/** The poster look's people, put into the world from the game's skeletons: used by all its views. */
+/** The people, put into the world from the game's skeletons: used by all its views. */
 
 /** Where the keeper leaves his spare helmet when he's up to the stumps (m, the striker's frame). */
 const SPARE = { x: -1.6, z: -4.4 };

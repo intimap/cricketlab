@@ -4,7 +4,7 @@ import { figureJoints } from "../../src/render/figures.js";
 import { playerKit } from "../../src/render/kit.js";
 import { teamKit } from "../../src/render/skins.js";
 import { lookFrom } from "../../src/render/poster/lens.js";
-import { addFigure } from "../../src/render/poster/poster-figure.js";
+import { addFigure } from "../../src/render/y2k/y2k-figure.js";
 import { createPoster } from "../../src/render/poster/poster.js";
 import { y2kInksFor } from "../../src/render/y2k/y2k-inks.js";
 import { packed } from "../../src/render/y2k/y2k-moods.js";

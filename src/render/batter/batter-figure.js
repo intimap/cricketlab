@@ -1,10 +1,6 @@
-import { drawHand } from "../rig/figure-body.js";
-import { drawFigureParts, figureParts, figurePen } from "../rig/figure-draw.js";
-import { dressed } from "../rig/cloth.js";
-import { JOINTS } from "../rig/skeleton.js";
 import { add3, cross3, dot3, mul3, sub3, unit3, v3 } from "../rig/vec3.js";
 import { facingAt } from "./batter-trunk.js";
-import { RIG_DEPTH_RISE, UNITS_PER_METRE, footPoints } from "./batter-skeleton.js";
+import { UNITS_PER_METRE, footPoints } from "./batter-skeleton.js";
 
 /**
  * The striker in the same drawing as every other figure (render/rig/figure-draw.js): shaped and shaded from
@@ -70,36 +66,4 @@ export function batterFigure(sk) {
   f.headUp = unit3(add3(mul3(f.neckUp, 1 - HEAD_KEEP), v3(0, HEAD_KEEP, 0)));
   f.headFacing = squareTo(LOOK, f.headUp, f.facing);
   return f;
-}
-
-const mean = (pen, a, b) => (pen.depth(a) + pen.depth(b)) / 2;
-
-/**
- * Draw him from his solved skeleton `sk`. place: { x, y } the screen point of his rig's origin, scale (pixels
- * per rig unit), mx (-1 to draw him mirrored: face on, or a left-hander), away (+1 seen from behind, -1 from
- * the bowler's end). bat: { draw, depth (m, larger is farther), points (its corners on screen) }.
- * The bat and his gloves go in at their own depth among his limbs, the gloves round the handle.
- */
-export function drawBatterFigure(sk, kit, place, bat) {
-  const f = dressed(kit, batterFigure(sk));
-  const view = {
-    root: { x: place.x, y: place.y },
-    ppm: place.scale * UNITS_PER_METRE,
-    line: 0,
-    sx: place.mx,
-    away: place.away,
-    anchor: v3(0, 0, 0),
-    rise: RIG_DEPTH_RISE,
-  };
-  const pen = figurePen(f, kit, view, { bat: true });
-  const parts = figureParts(pen, { headwear: "helmet", hands: false });
-  const arms = Math.min(
-    pen.depth(f.handL),
-    pen.depth(f.handR),
-    ...["L", "R"].map((s) => mean(pen, f[`elbow${s}`], f[`hand${s}`])),
-  );
-  parts.push({ d: Math.min(bat.depth, arms), draw: bat.draw });
-  parts.push({ d: Math.min(bat.depth, arms) - 0.01, draw: () => ["L", "R"].forEach((side) => drawHand(pen, side)) });
-  const points = [...JOINTS.map((name) => pen.screen(f[name])), ...bat.points];
-  drawFigureParts(pen, parts, points);
 }

@@ -10,7 +10,7 @@ import { changed, comingIn, glide, opened } from "./y2k-motion.js";
 import { drawCells, drawBox, drawMetal, drawStripe } from "./y2k-parts.js";
 
 /**
- * The Y2K look's team sheet: narrow enough for two with their best players standing between them. Everything the
+ * The team sheet: narrow enough for two with their best players standing between them. Everything the
  * other looks' sheet has (render/team-sheet.js), with the side's ratings and each player's as meters.
  */
 

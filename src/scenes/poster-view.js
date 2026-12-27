@@ -2,7 +2,7 @@ import { layUnder } from "../engine/screen.js";
 import { closeFromBowlerEnd, closeDepth, viewFacing } from "../render/camera.js";
 import { figureJoints } from "../render/figures.js";
 import { closePinhole } from "../render/poster/lens.js";
-import { addFigure } from "../render/poster/poster-figure.js";
+import { addFigure } from "../render/y2k/y2k-figure.js";
 import { addBall, addBit, addPitched, addStreak, addStumps, addUnder } from "../render/poster/poster-props.js";
 import { addMarks, puffOf } from "../render/poster/pitch-print.js";
 import { PAINT } from "../render/poster/solids.js";
@@ -23,7 +23,7 @@ import { addSpare, addStriker, bowling, outOfStroke, standing, STREAK } from "./
 import { pressFor, viewOf, watchPace } from "./poster-press.js";
 import { inLane, netShown } from "./nets-flow.js";
 
-/** The match's close view in the poster look (render/poster/): where everyone is, handed to the printer. */
+/** The match's close view (render/poster/): where everyone is, handed to the printer. */
 
 /** Nearer the camera than this (m from its stumps) a player would fill the frame, so he's left out. */
 const NEAREST = -2.2;

@@ -2,13 +2,13 @@ import { clamp } from "../math.js";
 import { layUnder } from "../engine/screen.js";
 import { figureJoints } from "../render/figures.js";
 import { lookFrom } from "../render/poster/lens.js";
-import { addFigure } from "../render/poster/poster-figure.js";
+import { addFigure } from "../render/y2k/y2k-figure.js";
 import { wearing } from "../render/rig/cloth.js";
 import { MID_PITCH } from "../sim/geometry.js";
 import { standing } from "./poster-people.js";
 import { pressFor, viewOf, watchPace } from "./poster-press.js";
 
-/** The walk-outs in the poster look: the batters coming through the fence's gate, printed through the gate camera. */
+/** The walk-outs: the batters coming through the fence's gate, printed through the gate camera. */
 
 /** How far round the walkers their shadows are drawn (m). */
 const SHADE = 13;

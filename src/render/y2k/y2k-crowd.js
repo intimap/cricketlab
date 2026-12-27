@@ -5,7 +5,7 @@ import { MID_PITCH } from "../../sim/geometry.js";
 import { BOWL } from "../venue/venue-stadium.js";
 
 /**
- * The Y2K look's crowd: a few modelled spectators, each drawn many times over in different clothes. Everyone is in the
+ * The crowd: a few modelled spectators, each drawn many times over in different clothes. Everyone is in the
  * list twice, watching and on his feet, and the shader (y2k-crowd-shader.js) shows whichever the match has him doing.
  */
 
@@ -133,7 +133,7 @@ export class Crowd {
   }
 }
 
-/** How much fuller the seats are than in the poster look. */
+/** How much fuller the seats are than the map says. */
 export const PACKED = 1.6;
 
 /** Where people are sitting (some of them), for their cameras' flashes: { x, y, z } with the bowling from end 0. */

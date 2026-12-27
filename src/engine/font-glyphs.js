@@ -148,5 +148,3 @@ for (const [ch, art] of Object.entries(SMALL)) SMALL_GLYPHS[ch] = { w: art[0].le
 
 /** The gap (px) between letters, how tall the capitals are, and how tall a line with small letters' tails is. */
 export const GAP = 1;
-export const HEIGHT = 7;
-export const CASED_HEIGHT = 9;

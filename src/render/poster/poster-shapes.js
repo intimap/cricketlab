@@ -1,7 +1,7 @@
 import { ctx } from "../../engine/screen.js";
 
 /**
- * Smooth shapes for the poster look's small pictures (flags, faces, the weather), drawn from (x, y), `k` px to each
+ * Smooth shapes for small pictures (flags, faces, the weather), drawn from (x, y), `k` px to each
  * of their own units. Only for the printed frame (engine/print.js).
  */
 export function shapes(x, y, k = 1) {

@@ -1,6 +1,6 @@
 import { clamp } from "../math.js";
 import { eased, strideCount } from "../render/rig/figure-blend.js";
-import { cadenceAt, leaning, RUNNING, strideOf } from "../render/rig/figure-gait.js";
+import { cadenceAt, leaning, strideOf } from "../render/rig/figure-gait.js";
 import { risen, RUN_ON } from "../render/rig/figure-life.js";
 import { wearing } from "../render/rig/cloth.js";
 import { sampleAtTime } from "../sim/delivery.js";
@@ -95,12 +95,6 @@ export function moving(scene, key, kit, at, { speed = 0, start = 0 } = {}) {
     own,
     tweak: (spec) => leaning(spec, pace),
   };
-}
-
-/** The strides alone, for the pixel look's small figures (scenes/match-wide.js). */
-export function stridesOf(scene, f, kit) {
-  const own = strideOf(kit);
-  return strideCount(`fielder${f.idx}`, scene.now, cadenceAt(f.curSpeed || RUNNING, own), f.idx * 0.37);
 }
 
 /** How a fielder enjoys a wicket, and since when: the bowler (who's had his run by now) leaps, the rest vary. */

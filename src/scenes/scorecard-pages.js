@@ -1,7 +1,6 @@
 import { tapZone } from "../engine/taps.js";
 import { drawChip } from "../render/chips.js";
 import { keys } from "../engine/input.js";
-import { COLORS } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { drawScorecard } from "../render/hud.js";
 import { drawChartsPage } from "../render/innings-charts.js";

@@ -4,9 +4,6 @@ import { bladeFor, batBody, swingSpeedOf, swingTimeOf, windowOf, reachOf, bladeL
 import { strike } from "../src/sim/bat-ball.js";
 import { batImpact } from "../src/sim/bat-impact.js";
 import { TEAMS } from "../src/sim/team-list.js";
-import { styleName } from "../src/sim/teams.js";
-import { textWidth } from "../src/engine/text.js";
-import { SHEET, COLUMNS } from "../src/render/team-sheet.js";
 import { Match } from "../src/sim/match.js";
 import { Rng } from "../src/sim/rng.js";
 
@@ -66,15 +63,7 @@ test("big edges keep more pace off an edge; a long handle reaches further", () =
   assert.ok(reachOf({ ...AVERAGE_BLADE, handle: "long" }) > 0 && reachOf({ ...AVERAGE_BLADE, handle: "short" }) < 0);
 });
 
-test("the team sheet's columns hold every name, bat and job", () => {
-  for (const make of Object.values(TEAMS)) {
-    for (const p of make().players) {
-      assert.ok(COLUMNS.name + textWidth(p.name.toUpperCase()) < COLUMNS.hand - 3, p.name);
-      assert.ok(COLUMNS.bat + textWidth(bladeLabel(p.blade)) < COLUMNS.role - 3, bladeLabel(p.blade));
-      const job = p.keeper ? "KEEPER" : p.bowl ? styleName(p.bowl) : "BATTER";
-      assert.ok(COLUMNS.role + textWidth(job) < SHEET.w - 4, job);
-    }
-  }
+test("a bat's label: its weight, big edges and a long handle", () => {
   assert.equal(bladeLabel({ weight: 1.3, edges: 43, handle: "long" }), "1.30+L");
 });
 

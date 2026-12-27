@@ -1,6 +1,6 @@
 import { PAINT } from "../poster/solids.js";
 
-/** How the Y2K look's crowd moves: each spectator sways in his seat, and gets up when it's exciting enough for him. */
+/** How the crowd moves: each spectator sways in his seat, and gets up when it's exciting enough for him. */
 
 /** `life`: the time (s), how excited the ground is (0..1), then where a Mexican wave has got to (radians) and how high it is. */
 const HEAT = `

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { projectWide, unprojectWide, setWideCamera } from "../src/render/camera.js";
 import { BOUNDARY, MID_PITCH } from "../src/sim/geometry.js";
 import { GROUNDS, GROUND_CHOICES } from "../src/render/grounds.js";
-import { ASSET_URLS } from "../src/assets.js";
+import { FONTS, MODEL_URLS } from "../src/assets.js";
 import fs from "node:fs";
 
 test("fielder placement round-trips through every ground's wide camera within a centimetre, rope in shot", () => {
@@ -22,7 +22,7 @@ test("fielder placement round-trips through every ground's wide camera within a 
   }
 });
 
-test("every ground is built from a map, and every listed image is there", () => {
+test("every ground is built from a map, and every listed file is there", () => {
   for (const id of GROUND_CHOICES) assert.ok(GROUNDS[id].venue?.parts.length, id);
-  for (const [id, url] of Object.entries(ASSET_URLS)) assert.ok(fs.existsSync(url), id);
+  for (const url of [...Object.values(MODEL_URLS), ...FONTS.map((f) => f[2])]) assert.ok(fs.existsSync(url), url.pathname);
 });

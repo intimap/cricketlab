@@ -2,7 +2,7 @@ import { BONE_TEXELS } from "./y2k-bones.js";
 import { FACE, FACE_SURFACE, FACE_VERTEX } from "./y2k-face-shader.js";
 
 /**
- * The shaders for the Y2K look's models (y2k-models.js): each corner carried by its bones, and what the shared
+ * The shaders for the models (y2k-models.js): each corner carried by its bones, and what the shared
  * sheets say about its colours: which way the cloth's creases face and how much sky gets to them, and where the panels,
  * stripes and trim go.
  */

@@ -12,7 +12,7 @@ import { practiceNote, practicePage } from "./menu-practice.js";
 import { squad } from "./menu-teams.js";
 import { drawY2kBackdrop, drawY2kFaceOff, starOf } from "./y2k-title.js";
 
-/** The menu's pages in the Y2K look: the same choices as scenes/menu.js, laid out as a console game's. */
+/** The menu's pages: the same choices as scenes/menu.js, laid out as a console game's. */
 
 const TOP = 56;
 /** What the team sheets' columns are. */
@@ -31,7 +31,7 @@ export function drawY2kPage(menu, about) {
   drawY2kBackdrop(menu.game, 0.6);
   drawHeading("WHERE AND WHEN", what);
   const place = { x: 318, y: TOP, w: 308, h: 173 };
-  drawPreviewAt(menu.cfg, menu.game.images, menu.t, place);
+  drawPreviewAt(menu.cfg, menu.t, place);
   drawCorners(place.x + 6, place.y + 6, place.w - 12, place.h - 12);
   drawMetal(groundFor(menu.cfg).name, place.x + 14, place.y + place.h - 14, 12);
   drawBlurb(blurb, place.x, TOP + 181, place.w);

@@ -1,9 +1,7 @@
-import { keys, mouse } from "../engine/input.js";
-import { setWideView, viewFacing, wideViewNow } from "../render/camera.js";
-import { bowlingEnd } from "./venue-view.js";
-import { sidePart, sideWindow, sideBroken } from "./replay-side.js";
+import { keys } from "../engine/input.js";
+import { wideViewNow } from "../render/camera.js";
+import { sidePart, sideBroken } from "./replay-side.js";
 import { toReturn } from "./walk-out.js";
-import { posterOn } from "./poster-press.js";
 import { replayHold } from "./y2k-cuts.js";
 import { follow, orbitCamera, replayShot, shotKey, turnCamera } from "./replay-cameras.js";
 
@@ -13,7 +11,7 @@ import { follow, orbitCamera, replayShot, shotKey, turnCamera } from "./replay-c
  * a six, a drop or a near run-out is then shown again from another angle: the close view from the other end in
  * slow motion, and the wide view pulled in on the ball; then, for a run-out, a stumping, an lbw or a bowled,
  * side on at half speed (scenes/replay-side.js). Looking only: the match isn't touched, and nothing
- * here uses the match's dice. Space, Enter or a tap skips it. In the POSTER look the camera is free
+ * here uses the match's dice. Space, Enter or a tap skips it. The camera is free
  * (scenes/replay-cameras.js), and the arrows or a drag turn it.
  */
 
@@ -119,7 +117,7 @@ export function replayOrReturn(scene) {
     return;
   }
   // The side-on look after the rest, once that picture's been drawn for this end.
-  const side = posterOn(scene) || scene.groundArt?.sideFor?.(bowlingEnd(scene)) ? sidePart(frames, rec) : null;
+  const side = sidePart(frames, rec);
   if (side) {
     const from = Math.max(side.from, frames[0].now);
     const to = Math.min(side.to, frames.at(-1).now);
@@ -133,7 +131,7 @@ export function replayOrReturn(scene) {
     inn: innAsItWas(scene.inn, last),
     part: 0,
     at: parts[0][0],
-    // The Y2K look's logo is over it first.
+    // The logo is over it first.
     hold: replayHold(),
     view: scene.view,
   };
@@ -155,14 +153,13 @@ export function updateReplay(scene, dt) {
   const held = Math.min(dt, r.hold);
   r.hold -= held;
   r.at += (dt - held) * (frame?.view === "close" || r.parts[r.part][2] ? SLOW : 1);
-  const free = posterOn(scene);
-  const tapped = free ? turnCamera(r, dt) : mouse.pressed;
+  const tapped = turnCamera(r, dt);
   const skip = scene.phaseT > SKIP_AFTER && (keys.pressed("Space") || keys.pressed("Enter") || tapped);
   if (r.at > r.parts[r.part][1]) {
     r.part++;
     if (r.part < r.parts.length) r.at = r.parts[r.part][0];
   }
-  if (free && r.part < r.parts.length) flyCamera(scene, r);
+  if (r.part < r.parts.length) flyCamera(scene, r);
   if (skip || r.part >= r.parts.length) endReplay(scene);
 }
 
@@ -204,18 +201,10 @@ export function replayScene(scene) {
   const f = frameAt(r);
   const shown = tapedScene(scene, f, r.facing, r.inn);
   const side = r.parts[r.part]?.[2];
-  if (r.orbit && posterOn(scene)) {
-    shown.camera = orbitCamera(r.orbit, r.turn);
-    // The light stays where it was over the live view, except square on.
-    shown.lightWay = 1;
-    if (side) shown.side = { broken: sideBroken(side, f.now) };
-    return shown;
-  }
-  if (side) {
-    // Side on: drawn through the borrowed camera (scenes/match-view.js), with the stumps as they are then.
-    shown.view = "wide";
-    shown.side = { window: sideWindow(side, f, viewFacing()), broken: sideBroken(side, f.now) };
-  } else if (f.view === "wide") setWideView(onTheBall(scene, f));
+  shown.camera = orbitCamera(r.orbit, r.turn);
+  // The light stays where it was over the live view, except square on.
+  shown.lightWay = 1;
+  if (side) shown.side = { broken: sideBroken(side, f.now) };
   return shown;
 }
 
@@ -250,19 +239,4 @@ export function replayAngle(scene) {
   const f = frameAt(r);
   if (f.view === "wide") return "ON THE BALL";
   return scene.closeEnd === "bat" ? "FROM BEHIND THE BOWLER" : "FROM BEHIND THE BATTER";
-}
-
-/** The wide camera's window pulled in towards the ball (render/camera.js). */
-function onTheBall(scene, f) {
-  const v = f.wideView;
-  const cam = scene.ground.wide.camera;
-  const ball = f.cur.play?.live?.ball;
-  if (!ball) return v;
-  const p = cam.project(ball.pos.x * viewFacing(), ball.pos.y, ball.pos.z);
-  const zoom = Math.min(3, Math.max(1.6, v.zoom * 1.5));
-  const cx = v.cx + (p.x - v.cx) * 0.7;
-  const cy = v.cy + (p.y - v.cy) * 0.7;
-  const hw = 320 / zoom;
-  const hh = 180 / zoom;
-  return { zoom, cx: Math.min(640 - hw, Math.max(hw, cx)), cy: Math.min(360 - hh, Math.max(hh, cy)) };
 }

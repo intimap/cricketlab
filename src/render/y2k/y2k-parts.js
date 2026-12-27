@@ -7,7 +7,7 @@ import { drawChrome } from "./chrome-text.js";
 import { opened, settle } from "./y2k-motion.js";
 
 /**
- * What the Y2K look's pages are built from (y2k-menu.js, y2k-teams.js, y2k-season.js, y2k-scores.js): the metal
+ * What the pages are built from (y2k-menu.js, y2k-teams.js, y2k-season.js, y2k-scores.js): the metal
  * heading, leaning buttons, meters in cells, and a table's stripes. Drawn from the numbers they're given.
  */
 

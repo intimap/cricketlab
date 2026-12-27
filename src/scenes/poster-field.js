@@ -3,7 +3,7 @@ import { drawUnderfoot, layUnder } from "../engine/screen.js";
 import { setCloseEnd, viewFacing, wideViewNow } from "../render/camera.js";
 import { figureJoints } from "../render/figures.js";
 import { depthOf, groundUnder, pictured, pinhole, pixelsPerMetre, through } from "../render/poster/lens.js";
-import { addFigure } from "../render/poster/poster-figure.js";
+import { addFigure } from "../render/y2k/y2k-figure.js";
 import { addBall, addBit, addStreak, addStumps, addUnder } from "../render/poster/poster-props.js";
 import { addTracked } from "../render/poster/tracking-props.js";
 import { tvPinhole } from "../render/venue/venue-cameras.js";
@@ -16,7 +16,7 @@ import { pressFor, viewOf, watchPace } from "./poster-press.js";
 import { wearing } from "../render/rig/cloth.js";
 import { wideCast } from "./wide-cast.js";
 
-/** The whole ground in the poster look: the wide view, and the replays' free camera (scenes/replay-cameras.js). */
+/** The whole ground: the wide view, and the replays' free camera (scenes/replay-cameras.js). */
 
 /** The TV camera sees from in front of the nearest stand to past the furthest tree (m), for fine depth. */
 const TV_CAMERA = pinhole({ ...tvPinhole(), near: 850, far: 1600 });

@@ -1,7 +1,7 @@
 import { shapes } from "./poster-shapes.js";
 import { drawText } from "../../engine/text.js";
 
-/** The teams' flags in the poster look: flat inks, 36 x 20 like the pixel ones (render/team-flag.js calls this). */
+/** The teams' flags, 36 x 20 (render/team-flag.js calls this). */
 
 const PAPER = "#f8efd8";
 const RED = "#c8412f";

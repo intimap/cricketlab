@@ -7,7 +7,7 @@ import { figureJoints } from "../render/figures.js";
 import { playerKit } from "../render/kit.js";
 import { kitsFor } from "../render/match-kits.js";
 import { lookFrom } from "../render/poster/lens.js";
-import { addFigure } from "../render/poster/poster-figure.js";
+import { addFigure } from "../render/y2k/y2k-figure.js";
 import { addBall, addStumps } from "../render/poster/poster-props.js";
 import { eased } from "../render/rig/figure-blend.js";
 import { teamKit } from "../render/skins.js";
@@ -21,7 +21,7 @@ import { addBatting, standing } from "./poster-people.js";
 import { pressFor, viewFor } from "./poster-press.js";
 
 /**
- * What's behind the menus in the Y2K look: your side's opener on the chosen ground, playing his strokes over and
+ * What's behind the menus: your side's opener on the chosen ground, playing his strokes over and
  * over while the camera swings round him, drawn afresh every frame as a console's title screen was, with the
  * rings and ticks of its menus over the top.
  */

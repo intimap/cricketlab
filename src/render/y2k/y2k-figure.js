@@ -4,9 +4,13 @@ import { PAINT, add, colour, mix } from "../poster/solids.js";
 import { addDressed } from "./y2k-wardrobe.js";
 
 /**
- * A player as the Y2K look models him, on the same skeleton as the poster's (render/poster/poster-figure.js): rounder
+ * A player modelled on the shared skeleton (render/rig/skeleton.js): rounder
  * muscle and looser cloth, and each part named by its paint, so the shader (y2k-cloth.js) can paint its folds, seams
- * and shading where they'd fall. Takes the same `one` as addFigure.
+ * and shading where they'd fall.
+ *
+ * one: { joints, kit, headwear ("cap", "hat", "helmet" or "bare"), umpire?, batter?, keeper?,
+ *        bat? (the way a carried bat points), plain? (far off: the fingers and features left out),
+ *        face? (close enough to look at) }
  */
 
 const WHITE = colour("#f4f1e6");
@@ -21,7 +25,7 @@ const FACES = { none: PAINT.face, stubble: PAINT.stubble, moustache: PAINT.moust
 
 const cross = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
 
-export function addModel(out, one) {
+export function addFigure(out, one) {
   const { kit, plain, umpire } = one;
   const j = dressed(kit, one.joints);
   for (const s of SIDES) {

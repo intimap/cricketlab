@@ -1,7 +1,7 @@
 import { HEAVY, setLine, sizeForCaps } from "../../engine/lettering.js";
 
 /**
- * The Y2K look's big lettering: leaning letters of polished metal, a sky in their top half, a dark horizon across the
+ * The big lettering: leaning letters of polished metal, a sky in their top half, a dark horizon across the
  * middle and light coming back up from below, with a bright rim, a dark edge and a soft glow behind.
  */
 

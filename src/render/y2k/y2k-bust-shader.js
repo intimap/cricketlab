@@ -2,7 +2,7 @@ import { COMMON_NOISE } from "../poster/shaders.js";
 import { MODEL_SURFACE } from "./y2k-model-shader.js";
 
 /**
- * The Y2K look's portraits: the players' own models (y2k-models.js) lit like a console's character screen, over a backdrop
+ * The portraits: the players' own models (y2k-models.js) lit like a console's character screen, over a backdrop
  * in his colour. What's in one is set by y2k-busts.js.
  */
 

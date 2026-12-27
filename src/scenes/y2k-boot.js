@@ -6,7 +6,7 @@ import { BOOT, drawBoot } from "../render/y2k/y2k-boot.js";
 import { playStart } from "./y2k-sounds.js";
 
 /**
- * The Y2K look's start-up (render/y2k/y2k-boot.js), once each time the game's opened, before the menu: any key or tap
+ * The start-up (render/y2k/y2k-boot.js), once each time the game's opened, before the menu: any key or tap
  * goes on to it, at any time. (It's also the first touch a browser wants before it will play a sound.)
  */
 export class BootScene {

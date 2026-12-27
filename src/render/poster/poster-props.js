@@ -4,7 +4,7 @@ import { PAINT, add, colour, mix } from "./solids.js";
 import { pixelsPerMetre } from "./lens.js";
 import { addStrikersBat } from "../y2k/y2k-wardrobe.js";
 
-/** The poster's bats, stumps and ball. */
+/** The bats, stumps and ball. */
 
 const STUMP = 0.021;
 const GLOW = colour("#ff5a2c");
@@ -101,8 +101,7 @@ export function addBit(out, p) {
 const BALL = { white: colour("#ffffff"), red: colour("#d0202a"), pink: colour("#f2509a") };
 const STREAK = { pace: colour("#ffffff"), spin: colour("#ffdf8a") };
 /**
- * The smallest it's drawn (its radius, screen px): at true size it's under a pixel at the far end. A little over the
- * PIXEL look's 1.5, as its edge is soft here.
+ * The smallest it's drawn (its radius, screen px): at true size it's under a pixel at the far end.
  */
 const LEAST_PX = 1.8;
 

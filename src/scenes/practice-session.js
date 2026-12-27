@@ -1,4 +1,4 @@
-import { COLORS, WIDTH, fillRect } from "../engine/screen.js";
+import { WIDTH, fillRect } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { keys } from "../engine/input.js";
 import { tapped } from "../engine/taps.js";
@@ -39,9 +39,7 @@ export function practiceLine(scene) {
  */
 export function changePractice(scene, settings = null, pitch = null) {
   const m = scene.match;
-  const before = m.pitch.type.id;
   setPractice(m, settings ?? m.practice, pitch);
-  if (m.pitch.type.id !== before) scene.buildGround();
   scene.commentary = practiceLine(scene);
   scene.commT = 0;
   if (scene.phase === "pause" && (scene.pausedFrom === "ready" || scene.pausedFrom === "setup")) scene.practiceRedo = true;

@@ -13,7 +13,7 @@ import {
 import { battingFirst, FINALISTS, ladder, lastRound, leaders, playerFixture, roundName } from "../sim/season.js";
 import { CLUB_NAMES, CLUBS, clubPlace } from "../sim/season-clubs.js";
 
-/** The season's pages in the Y2K look: what scenes/season-scene.js shows, laid out by render/y2k/y2k-season.js. */
+/** The season's pages: what scenes/season-scene.js shows, laid out by render/y2k/y2k-season.js. */
 
 /** Each club's colour, looked up once: building a squad to ask is slow. */
 const colours = new Map();

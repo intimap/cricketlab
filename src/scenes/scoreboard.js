@@ -1,26 +1,20 @@
-import { WIDTH, HEIGHT, COLORS, fillRect, drawPanel } from "../engine/screen.js";
 import { MENU_PAD } from "../engine/gamepad.js";
 
-import { drawText } from "../engine/text.js";
-import { drawDisplayText } from "../render/display-font.js";
-import { drawBackdrop } from "./poster-cover.js";
+import { drawY2kBackdrop } from "./y2k-title.js";
 import { keys, onKeyDown } from "../engine/input.js";
 import { sfx } from "../engine/audio.js";
 import { load, save } from "../engine/storage.js";
 import { addScore, readScores } from "../engine/scores.js";
-import { y2kWanted } from "./look-setting.js";
 import { drawY2kScores } from "./y2k-scores.js";
-import { NAME_MAX, NAME_CHARS, cleanName, boardFor, entryTags, sortEntries, validEntry } from "../sim/leaderboard.js";
+import { NAME_MAX, NAME_CHARS, cleanName, boardFor, sortEntries, validEntry } from "../sim/leaderboard.js";
 import { matchTypeOf } from "../sim/formats.js";
-import { drawFootKeys } from "../render/foot-keys.js";
-import { TEXT, hint } from "../render/text-styles.js";
+import { hint } from "../render/text-styles.js";
 
 /** A gamepad while typing a name: A to finish, B to take a letter back. */
 const ENTRY_PAD = Object.freeze({ 0: "Enter", 1: "ArrowLeft", 9: "Enter" });
 
 /** Rows of the table on screen. */
 const SHOWN = 12;
-const ROW_H = 15;
 /** Letters the arcade-style up/down cycles through. */
 const CYCLE = NAME_CHARS;
 
@@ -208,77 +202,8 @@ export class ScoreboardScene {
   }
 
   draw() {
-    drawBackdrop(this.game, 0.72);
-    if (y2kWanted()) {
-      const { shown, mine, note, help } = this;
-      return drawY2kScores(this, { title: boardTitle(this.cfg), shown, mine, note, help });
-    }
-    drawDisplayText("HIGH SCORES", WIDTH / 2, 8, { scale: 4, palette: "title", align: "center" });
-    drawText(boardTitle(this.cfg), WIDTH / 2, 50, { align: "center", ...TEXT.body });
-    if (this.phase === "entry") this.drawEntry();
-    else if (this.phase === "table") this.drawTable();
-    else drawText(this.phase === "saving" ? "SAVING..." : "LOADING...", WIDTH / 2, 170, { align: "center", ...TEXT.secondary });
-  }
-
-  drawEntry() {
-    const e = this.entry;
-    drawPanel(90, 70, 460, 200, "#0d2318");
-    const level = e.kind === "tie" || e.kind === "draw";
-    const color = e.won ? COLORS.gold : level ? COLORS.cream : COLORS.red;
-    drawText(
-      e.kind === "tie" ? "MATCH TIED" : e.kind === "draw" ? "MATCH DRAWN" : e.won ? "YOU WON!" : "YOU LOST",
-      WIDTH / 2,
-      84,
-      {
-        scale: 3,
-        align: "center",
-        color,
-      },
-    );
-    drawText(e.text, WIDTH / 2, 112, { align: "center", ...TEXT.body });
-    const played = entryTags(e) ? `   (${entryTags(e)})` : "";
-    drawText(`${e.score}${played}`, WIDTH / 2, 124, { align: "center", ...TEXT.secondary });
-    drawText("ENTER YOUR NAME", WIDTH / 2, 146, { align: "center", ...TEXT.highlight });
-
-    // One box per letter, arcade style, with a blinking cursor on the next one.
-    const box = 20;
-    const left = WIDTH / 2 - (NAME_MAX * box) / 2;
-    for (let i = 0; i < NAME_MAX; i++) {
-      const x = left + i * box;
-      const cursor = i === Math.min(this.name.length, NAME_MAX - 1) && Math.floor(this.t * 3) % 2 === 0;
-      fillRect(x + 2, 160, box - 4, 24, cursor ? "#24563a" : "#14301f");
-      fillRect(x + 2, 182, box - 4, 2, i < this.name.length ? COLORS.gold : "#2c6b45");
-      if (this.name[i]) drawText(this.name[i], x + box / 2, 165, { scale: 2, align: "center", ...TEXT.body });
-    }
-    this.help.forEach((line, i) => drawText(line, WIDTH / 2, 204 + i * 12, { align: "center", ...TEXT.secondary }));
-    drawText(`UP TO ${NAME_MAX} LETTERS`, WIDTH / 2, 248, { align: "center", ...TEXT.secondary });
-  }
-
-  drawTable() {
-    drawPanel(40, 64, 560, 258, "#0d2318");
-    const cols = { rank: 76, name: 92, result: 210, score: 470 };
-    const head = 74;
-    drawText("#", cols.rank, head, { align: "right", ...TEXT.header });
-    drawText("NAME", cols.name, head, { ...TEXT.header });
-    drawText("RESULT", cols.result, head, { ...TEXT.header });
-    drawText("SCORE", cols.score, head, { ...TEXT.header });
-
-    const { rows, mine, shown } = this;
-    if (!rows.length) drawText("NO SCORES YET. BE THE FIRST!", WIDTH / 2, 150, { align: "center", ...TEXT.body });
-    shown.forEach(([r, i], n) => {
-      const y = head + 16 + n * ROW_H;
-      const me = i === mine;
-      if (me) fillRect(46, y - 4, 548, ROW_H - 1, Math.floor(this.t * 3) % 2 ? "#24563a" : "#1b4630");
-      const color = me ? COLORS.gold : i < 3 ? COLORS.cream : COLORS.dim;
-      drawText(`${i + 1}`, cols.rank, y, { align: "right", color });
-      const w = drawText(r.name, cols.name, y, { color });
-      // Played on EASY or HARD, or with overs simulated: a tag after the name.
-      drawText(entryTags(r), cols.name + w + 4, y, { ...TEXT.secondary });
-      drawText(r.text, cols.result, y, { color });
-      drawText(r.score, cols.score, y, { color });
-    });
-
-    drawText(this.note, WIDTH / 2, 300, { align: "center", ...TEXT.secondary });
-    drawFootKeys([["ENTER", "MENU"]], WIDTH / 2, 334, TEXT.cta);
+    drawY2kBackdrop(this.game, 0.72);
+    const { shown, mine, note, help } = this;
+    return drawY2kScores(this, { title: boardTitle(this.cfg), shown, mine, note, help });
   }
 }

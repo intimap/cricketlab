@@ -15,17 +15,15 @@ export class Targets {
   buffers = [];
   renderbuffers = [];
 
-  constructor(gl, w, h, { glow = false } = {}) {
+  constructor(gl, w, h) {
     Object.assign(this, { gl, w, h });
     this.frame = this.sheetOf(w, h);
     this.scene = this.into(w, h, [this.frame], this.depths(w, h));
     /** Drawn to first, many samples a pixel, then smoothed into `frame` (or a view's kept sheet). */
     this.smooth = this.sampled(w, h, 1);
-    if (glow) {
-      const [gw, gh] = [Math.ceil(w / GLOW), Math.ceil(h / GLOW)];
-      this.glow = this.sheetOf(gw, gh);
-      this.glowing = this.into(gw, gh, [this.glow], this.depths(gw, gh));
-    }
+    const [gw, gh] = [Math.ceil(w / GLOW), Math.ceil(h / GLOW)];
+    this.glow = this.sheetOf(gw, gh);
+    this.glowing = this.into(gw, gh, [this.glow], this.depths(gw, gh));
   }
 
   sheetOf(w, h) {

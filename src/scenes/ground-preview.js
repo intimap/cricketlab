@@ -1,62 +1,50 @@
-import { ctx, fillRect, drawPanel, COLORS } from "../engine/screen.js";
+import { span, bleed } from "../engine/bleed.js";
+import { WIDTH, HEIGHT, ctx } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
-import { TEXT } from "../render/text-styles.js";
 import { groundFor } from "../render/grounds.js";
-import { LIGHTS } from "../render/light.js";
-import { weatherLight } from "../render/weather-look.js";
-import { venueGround } from "../render/venue/venue-build.js";
-import { ballKindFor } from "./match-light.js";
-import { posterWanted } from "./look-setting.js";
-import { coverFor } from "./poster-cover.js";
+import { addStumps } from "../render/poster/poster-props.js";
+import { TEXT } from "../render/text-styles.js";
+import { PITCH_LENGTH } from "../sim/geometry.js";
+import { pressFor, viewFor } from "./poster-press.js";
 
-/**
- * The menu's picture of the chosen ground: the close view from the pavilion end at the chosen time, drawn a
- * slice a frame (as the match does) so choosing doesn't stall.
- */
+/** The setup page's picture of the chosen ground at the chosen time, drawn once and kept till the choice changes. */
 
-/** Where it sits on the setup page: half the screen's size, on the right. */
-export const PREVIEW = { x: 312, y: 98, w: 320, h: 180 };
+/** A new choice is drawn once it's stood this long (ms), so flicking through grounds doesn't stall. */
+const SETTLED = 160;
 
-/** The last picture shown, kept while the next ground draws. */
-let shown = null;
-let art = null;
-let artKey = "";
+/** The last one drawn, { key, picture }, and the one wanted. */
+let print = null;
+let wanted = { key: "", since: 0 };
 
-function pictureOf(cfg, images) {
-  const ground = groundFor(cfg);
-  const key = `${ground.name}:${cfg.light}:${cfg.pitch}:${ballKindFor(cfg)}`;
-  if (key !== artKey) {
-    const look = weatherLight(LIGHTS[cfg.light] ?? LIGHTS.afternoon, "sunny", false);
-    const pitch = { type: { id: cfg.pitch }, wear: 0, roughPatches: [] };
-    art = venueGround(ground, images, pitch, look, { ballKind: ballKindFor(cfg) });
-    artKey = key;
-  }
-  art.work(5, [["close", 0]]);
-  return art.ready("close", 0) ? art.closeFor(0) : null;
+/** A copy of a picture, without what a wide screen shows either side. */
+function kept(canvas) {
+  const width = Math.round((canvas.width * WIDTH) / span().w);
+  const copy = Object.assign(document.createElement("canvas"), { width, height: canvas.height });
+  copy.getContext("2d").drawImage(canvas, (width - canvas.width) / 2, 0);
+  return copy;
 }
 
-/** Draw the chosen ground's picture in its frame, with its name under it. */
-export function drawGroundPreview(cfg, images, now) {
-  const { x, y, w, h } = PREVIEW;
-  drawPanel(x - 4, y - 4, w + 8, h + 20);
-  drawPreviewAt(cfg, images, now, PREVIEW);
-  drawText(groundFor(cfg).name, x + w / 2, y + h + 5, { align: "center", color: COLORS.gold });
+function drawn(cfg, key) {
+  const map = groundFor(cfg).venue;
+  const poster = pressFor(map);
+  poster.people.clear();
+  poster.casting = null;
+  addStumps(poster.people, 0, false);
+  addStumps(poster.people, PITCH_LENGTH, false);
+  const view = viewFor(map, { time: cfg.light, pitch: cfg.pitch });
+  return { key, picture: kept(poster.draw({ ...view, fromBowler: false, way: 1, turned: false, rows: HEIGHT })) };
 }
 
-/** Just the picture, filling { x, y, w, h }. */
-export function drawPreviewAt(cfg, images, now, { x, y, w, h }) {
-  // The poster look's is printed with the menu's backdrop.
-  const print = posterWanted() ? coverFor(cfg) : null;
-  const pic = print ? null : pictureOf(cfg, images);
-  const fresh = !!pic || !!print?.fresh;
-  if (pic) shown = pic;
-  const picture = print?.preview ?? shown;
-  if (picture) {
-    ctx.save();
-    ctx.imageSmoothingEnabled = !!print;
-    ctx.drawImage(picture, 0, 0, picture.width, picture.height, x, y, w, h);
-    ctx.restore();
-  } else fillRect(x, y, w, h, "#0d2318");
-  if (!fresh && Math.floor(now * 3) % 2 === 0)
+/** The menu's choices `cfg`, filling { x, y, w, h }. */
+export function drawPreviewAt(cfg, now, { x, y, w, h }) {
+  const key = [groundFor(cfg).name, cfg.light, cfg.pitch, bleed].join();
+  const at = performance.now();
+  if (key !== wanted.key) wanted = { key, since: at };
+  if (print?.key !== key && (!print || at - wanted.since > SETTLED)) print = drawn(cfg, key);
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(print.picture, x, y, w, h);
+  ctx.restore();
+  if (print.key !== key && Math.floor(now * 3) % 2 === 0)
     drawText("DRAWING...", x + w / 2, y + h / 2 - 3, { align: "center", ...TEXT.secondary });
 }

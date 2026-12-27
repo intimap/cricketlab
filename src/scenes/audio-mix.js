@@ -2,7 +2,6 @@ import { getAudioLevels, setAudioLevels } from "../engine/audio.js";
 import { keys, mouse } from "../engine/input.js";
 import { drawChosen, COLORS, WIDTH, drawPanel, drawBar } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
-import { y2kWanted } from "./look-setting.js";
 import { TEXT, hint } from "../render/text-styles.js";
 import { drawPanelTitle } from "../render/panel-title.js";
 
@@ -12,8 +11,8 @@ const MIX = [
   ["cues", "BROADCAST"],
   ["voice", "VOICES"],
 ];
-/** Only the Y2K look has music (scenes/y2k-sounds.js). */
-const channels = () => (y2kWanted() ? [...MIX, ["music", "MENU MUSIC"]] : MIX);
+/** With the menus' music (scenes/y2k-sounds.js). */
+const channels = () => [...MIX, ["music", "MENU MUSIC"]];
 /** Each channel's row: its label's y. */
 const rowY = (i, n) => 104 + i * (n > 4 ? 25 : 32);
 const BAR_X = 245;

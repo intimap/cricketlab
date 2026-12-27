@@ -4,7 +4,6 @@ import * as beats from "./booth-beats.js";
 import { followOnChoice, testBreakEnding } from "./match-test.js";
 import { keepMatch } from "./match-store.js";
 import { scorecardPages } from "./scorecard-pages.js";
-import { hint } from "../render/text-styles.js";
 
 /**
  * The end of an innings in the match scene: the end screen's words, the box's wrap-up,

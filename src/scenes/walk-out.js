@@ -5,14 +5,13 @@ import { gateOf } from "../render/venue/venue-map.js";
 import { gateCamera } from "../render/venue/venue-cameras.js";
 import { playerKit } from "../render/kit.js";
 import { playerBust } from "../render/y2k/y2k-busts.js";
-import { drawGateWalk, drawWalkOutCaption } from "../render/walk-out.js";
+import { drawWalkOutCaption } from "../render/walk-out.js";
 import { JOG_PACE, newBatterLook, outBatterLook, PACE, RAISE_BAT_FROM } from "../render/walk-out-poses.js";
 import { homeGroundOf } from "../render/home-grounds.js";
 import { sfx } from "../engine/audio.js";
 import { battersWalk } from "./walkout-level.js";
 import { onWalkOut } from "./booth-beats.js";
 import { drawPosterGate } from "./poster-gate.js";
-import { posterOn } from "./poster-press.js";
 
 /**
  * The walk-outs: after a wicket, the new batter walking out to the middle with his name and a stat on a
@@ -242,17 +241,8 @@ export function closeWalker(striker, t, to, time = WALK_TIME) {
   };
 }
 
-/**
- * Are the batters on the gate camera? Decided as their shot starts, by whether its picture is drawn yet
- * (scenes/venue-view.js draws it ahead), so it never cuts part-way through a walk.
- */
-function onGate(scene) {
-  const walk = scene.walkOut;
-  if (!walk?.gate) return false;
-  // The poster prints its own whenever it's wanted.
-  walk.onGate ??= posterOn(scene) || !!scene.groundArt?.gateFor?.();
-  return walk.onGate;
-}
+/** Are the batters on the gate camera? (Every ground with a gate has one.) */
+const onGate = (scene) => !!scene.walkOut?.gate;
 
 /**
  * Who's walking in on the close view just now: { striker, nonStriker, t, time, look(kit) } (which are new, and how
@@ -276,13 +266,7 @@ export function drawWalkOutPicture(scene) {
   const walk = scene.walkOut;
   const shot = walkShot(scene);
   if (shot?.kind !== "batters" || !onGate(scene)) return false;
-  if (posterOn(scene)) {
-    drawPosterGate(scene, walk.gate.cam, gateWalkers(walk.gate, shot), shot.walkers.length, shot.t / shot.time);
-    return true;
-  }
-  const picture = scene.groundArt.gateFor();
-  if (!picture) return false;
-  drawGateWalk(picture, walk.gate.cam, gateWalkers(walk.gate, shot));
+  drawPosterGate(scene, walk.gate.cam, gateWalkers(walk.gate, shot), shot.walkers.length, shot.t / shot.time);
   return true;
 }
 

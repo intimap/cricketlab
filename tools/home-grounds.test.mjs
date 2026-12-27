@@ -5,9 +5,8 @@ import assert from "node:assert/strict";
 import { HOME_GROUNDS, homeGroundOf } from "../src/render/home-grounds.js";
 import { GROUNDS, GROUND_CHOICES } from "../src/render/grounds.js";
 import { TEAM_IDS } from "../src/sim/team-list.js";
-import { PART_KINDS } from "../src/render/venue/venue-parts.js";
+import { canBuild } from "../src/render/poster/poster-ground.js";
 import { ridgeHeight } from "../src/render/venue/venue-landmarks.js";
-import { venuePicture, clearVenueCache } from "../src/render/venue/venue-build.js";
 import { polar } from "../src/render/venue/venue-map.js";
 import { venueCall } from "../src/sim/booth-venue-lines.js";
 import { rollWeather } from "../src/sim/weather.js";
@@ -24,7 +23,7 @@ test("every team has its own home ground, on the menu, built from a map the kit 
     const map = GROUNDS[id].venue;
     assert.equal(map, HOME_GROUNDS[team].map);
     assert.equal(map.ends.length, 2);
-    for (const p of map.parts) assert.ok(PART_KINDS.includes(p.kind), `${id}: ${p.kind}`);
+    assert.ok(canBuild(map), id);
     names.add(map.name);
   }
   assert.equal(names.size, TEAM_IDS.length, "every ground has its own name");
@@ -68,21 +67,11 @@ test("hills and walls stay under the top of the close view, so there's sky over 
     }
     for (const p of map.parts.filter((q) => q.kind === "rampart")) assert.ok(p.height / p.radius < 0.06, map.name);
   }
-  // And the pictures agree: from the mountain end at Kloof and the hills end at Tussock, sky over the hills.
-  clearVenueCache();
-  const row = 24 + 6;
-  for (const id of ["kloof", "tussock"]) {
-    const ground = GROUNDS[id];
-    const pic = venuePicture(ground.venue, ground, pitch, "close", 1);
-    let sky = 0;
-    for (let x = 0; x < pic.w; x++) if (pic.depth[row * pic.w + x] === Infinity) sky++;
-    assert.ok(sky > pic.w * 0.3, `${ground.name}: ${sky} px of sky`);
-  }
 });
 
 test("by the sea, nothing that stands on land is in the water", () => {
   const afloat = ["shore", "pier", "yachts", "path", "ridge", "lighthouse"];
-  for (const id of ["fortGreen", "tradewinds"]) {
+  for (const id of ["bayside", "fortGreen", "tradewinds"]) {
     const map = GROUNDS[id].venue;
     const shore = map.parts.find((p) => p.kind === "shore");
     for (const p of map.parts.filter((q) => !afloat.includes(q.kind))) {

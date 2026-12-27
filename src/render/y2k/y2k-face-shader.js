@@ -1,5 +1,5 @@
 /**
- * The Y2K look's faces and hair (tools/blender/heads.py, hair.py): what each head does that the model itself doesn't. A
+ * The faces and hair (tools/blender/heads.py, hair.py): what each head does that the model itself doesn't. A
  * beard's grown out of the skin, so it fits any face; the jaw drops, the mouth smiles, the brow moves and the eyes blink
  * (y2k-moods.js). Used by y2k-model-shader.js.
  */

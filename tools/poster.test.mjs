@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { projectClose, setCloseEnd, setCloseLens, setFacing, viewFacing } from "../src/render/camera.js";
 import {
   CLOSE_HEIGHTS,
-  POSTER_LENS,
   closeLens,
   setCloseHeight,
   cameraMatrix,
@@ -12,13 +11,12 @@ import {
   pinhole,
   through,
 } from "../src/render/poster/lens.js";
-import { INKS, inksFor } from "../src/render/poster/inks.js";
+import { INKS } from "../src/render/poster/inks.js";
 import { buildScenery, canBuild, CORNER_FLOATS } from "../src/render/poster/poster-ground.js";
 import { Capsules, CAPSULE_FLOATS } from "../src/render/poster/solids.js";
-import { addFigure } from "../src/render/poster/poster-figure.js";
+import { addFigure } from "../src/render/y2k/y2k-figure.js";
 import { figureJoints } from "../src/render/figures.js";
 import { DUSKS, PLACES } from "../src/render/poster/place-inks.js";
-import { PARKLANDS_MAP } from "../src/render/venue/parklands-map.js";
 import { GROUNDS, GROUND_CHOICES } from "../src/render/grounds.js";
 import { tvPinhole, tvWideCamera } from "../src/render/venue/venue-cameras.js";
 import { GATE_GAP, gateOf } from "../src/render/venue/venue-map.js";
@@ -88,19 +86,11 @@ test("each camera height makes the pitch longer on screen, with both ends still 
   for (let i = 1; i < spans.length; i++) assert.ok(spans[i] > spans[i - 1] * 1.07, spans.join());
 });
 
-test("putting the pixel look's lens back leaves its camera as it was", () => {
-  const before = projectClose(0.3, 1, 5);
-  setCloseLens(POSTER_LENS);
-  assert.notEqual(projectClose(0.3, 1, 5).y, before.y);
-  setCloseLens(null);
-  assert.deepEqual(projectClose(0.3, 1, 5), before);
-});
-
 test("every time and weather has a full set of inks", () => {
   for (const time of ["midday", "afternoon", "evening", "night"])
     for (const weather of ["sunny", "hot", "humid", "overcast", "rain"])
       for (const pitch of ["green", "road", "dust", "cracked"]) {
-        const { floats } = inksFor(time, weather, pitch);
+        const { floats } = y2kInksFor(time, weather, pitch);
         assert.equal(floats.length, INKS.length * 3);
         assert.ok(floats.every((v) => v >= 0 && v <= 1));
       }
@@ -125,7 +115,7 @@ test("each ground has inks of its own, by day and at sunset", () => {
   const names = GROUND_CHOICES.map((id) => GROUNDS[id].venue.name);
   for (const place of [...Object.keys(PLACES), ...Object.keys(DUSKS)]) assert.ok(names.includes(place), place);
   for (const time of ["midday", "evening"]) {
-    const skies = names.map((name) => inksFor(time, "sunny", "dust", name).named.sky.join());
+    const skies = names.map((name) => y2kInksFor(time, "sunny", "dust", name).named.sky.join());
     assert.equal(new Set(skies).size, names.length, time);
   }
   for (const named of Object.values(PLACES)) for (const ink of Object.keys(named)) assert.ok(INKS.includes(ink), ink);
@@ -207,11 +197,11 @@ test("every poster ground's fence has the players' gate in it", () => {
   }
 });
 
-test("the printed look swaps the game's own colours for inks and leaves kits and flags alone", () => {
+test("the game's own colours are shown as the console's, leaving kits and flags alone", () => {
   assert.notEqual(inkFor(COLORS.green), COLORS.green);
   assert.notEqual(inkFor(COLORS.gold), COLORS.gold);
   assert.equal(inkFor("#7b1b30"), "#7b1b30");
-  assert.equal(inkFor("rgba(10,28,18,0.85)"), "rgba(18,34,68,0.85)");
+  assert.equal(inkFor("rgba(10,28,18,0.85)"), "rgba(4,10,36,0.85)");
   assert.equal(inkFor("rgba(255,255,255,0.95)"), "rgba(255,255,255,0.95)");
 });
 

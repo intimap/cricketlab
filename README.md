@@ -1,11 +1,11 @@
 # BitWicket
 
-(The repository is still `cricketlab`.) A 16-bit style cricket game (Australia, England, New Zealand, South Africa, India, Pakistan, Sri Lanka and the West Indies) for the browser. Play a five-day
+(The repository is still `cricketlab`.) A cricket game in the style of an early-2000s console (Australia, England, New Zealand, South Africa, India, Pakistan, Sri Lanka and the West Indies) for the browser. Play a five-day
 Test, an ODI or a T20, or practise in the nets, on a green top, a dust bowl or a cracked
 pitch, with a physics-based ball, wearing pitch and ageing ball, the weather, AI field placings and ball-by-ball
 commentary.
 
-Plain JavaScript modules and some images: no build step, and the game itself has no dependencies (`package.json`
+Plain JavaScript modules, a few 3D models and two typefaces: no build step, and the game itself has no dependencies (`package.json`
 is only for the Netlify score service). The one exception is spoken commentary: onnxruntime-web 1.20.1 and Piper's
 British VCTK voice (dataset CC BY 4.0), pinned and fetched only when a player turns VOICE on, from `voice/` beside
 the page (not in git: `tools/fetch-voices.sh` makes it).
@@ -21,7 +21,7 @@ python3 -m http.server 8000
 npx serve .
 ```
 
-Then open http://localhost:8000. It plays with a keyboard, or with on-screen buttons on a phone or tablet. On a touch screen POWER (CONTROLS: BUTTONS) is a
+Then open http://localhost:8000. It needs a browser with WebGL 2 (any from the last few years). It plays with a keyboard, or with on-screen buttons on a phone or tablet. On a touch screen POWER (CONTROLS: BUTTONS) is a
 tap rather than a hold: it lights up and stays on for that ball, then switches off.
 
 It opens on the menu with a T20 chosen, so Enter goes on to choosing the teams, pitch, ground and time,
@@ -44,7 +44,7 @@ To publish it, turn on GitHub Pages (Settings → Pages → Deploy from branch �
 | Batting        | Space to face up. **The arrows are your feet**: up is away from the camera (forward from behind the batter, back from behind the bowler), left and right as on screen. Push forward or back and he strides that way from then (strides take time: push late and he's caught part of the way); push forward twice quickly to go down the pitch; left or right takes him across towards the off side or away to leg while held, and he stays there. Held through the bowler's run-up, it's the trigger: he goes that way as the ball is let go. No push and he stays on the crease. **S** attack (a drive off the front foot, a cut, punch, pull or glance off the back), **A** defend, **W** loft, **D** improvise (a sweep; across to the off side, a reverse sweep; going back, the ramp). No button = leave. **The step is the backswing** (CONTROLS: STEP AND SWING, below): how long you wait between the two is how hard you hit it. Play late to go finer, early to go squarer. **↑** / **↓** after the shot to run or turn back; press the same way again while they're running to keep running (they turn and go again as they get in; turning back cancels it, and **+1** on the run bar shows each run asked for). When a batter is within 2 m of his crease, **DIVE!** flashes over the run bar: **Space** (gamepad A, or a tap on the picture) dives (the batter in danger, if both are close: the one the throw is going to), his bat grounding a metre sooner, but he's down for a second before he can run again |
 | Bowling        | Arrows, or a drag of the mouse from anywhere, set line and length (Shift = fine), number keys pick the delivery (or click its name to see them all), **E** effort, **T** over/around the wicket, **F** field preset, **V** (or a click on the little map) drag fielders with the mouse, **N** new ball (after 80 overs), **Enter** takes the keeper's suggested ball (on a button bottom left until it's set). Space to run in, then Space on his last two footfalls before he leaps (the two notches on the meter: on the beat gives full pace and a tight line, off it slower and wilder; high effort tightens the beats and rewards them more) and Space at the delivery stride to release: early pitches it shorter, late fuller, very late is a no-ball (never let go on EASY, only a poor ball). Holding ←/→ adds aftertouch only if the rhythm earned it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Fielding       | While the ball is live (when bowling): **Space** as a catch arrives (well timed it helps, mistimed it hurts, no press leaves it to the fielder); **Z** / **X** call the throw to the keeper's or the bowler's end                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| Celebrations   | Space, Enter or tap the game to skip a boundary or wicket celebration. A wicket, six, drop or near run-out is then replayed from another angle (the close view from the other end in slow motion, then the wide camera on the ball): Space, Enter or a tap skips it. In the POSTER and Y2K looks the replay's camera is free: the arrows, or a drag, turn it round the play. The walk-outs (each side at the start of an innings, each new batter) skip the same way; WALK-OUTS in the pause menu sets them ON, BATTERS ONLY or OFF. LOOK (there, and on the menu) changes between PIXEL, POSTER and Y2K                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Celebrations   | Space, Enter or tap the game to skip a boundary or wicket celebration. A wicket, six, drop or near run-out is then replayed from another angle (the close view from the other end in slow motion, then the wide camera on the ball): Space, Enter or a tap skips it. The replay's camera is free: the arrows, or a drag, turn it round the play. The walk-outs (each side at the start of an innings, each new batter) skip the same way; WALK-OUTS in the pause menu sets them ON, BATTERS ONLY or OFF. PICTURE (on the where-and-when page) is AUTO, SHARP or SMOOTH: how finely it's drawn |
 | Between balls  | **O** sim an over, **P** sim 5 overs, **V** view the field. In a Test: **L** sim to the next break (lunch, tea or stumps), and batting, **C** twice to declare                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | Assist         | **EASY**, **NORMAL** or **HARD** on the where-and-when page (or in the Esc menu). EASY widens the beats (a miss costs little) and the gold zone, keeps the landing spot up as you run in and picks the keeper's ball for you; batting, it moves your feet to the length for you (you choose the shot and time it), widens the timing window by a third, shows the ring's true path and marks where the ball will land. HARD narrows the beats and zone, hides the aim once you run in, narrows the batting window (0.8 times) and turns the ring off. On NORMAL and HARD the landing mark only shows as the ball pitches. Batting on EASY and NORMAL, half a second before the bowler lets go a beep sounds and the zone the ball will pitch in flashes across the pitch in its ring colour (purple yorker, green full, gold good length, red short), so you can set your feet for it; nothing pauses. Not on HARD. Scores show the easiest level the match was played at                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Test matches   | Five days of 90 overs, with lunch, tea and stumps. The box says when it's time to declare; after the first innings each, a lead of 200 lets the captain enforce the follow-on (arrows and Enter when it's yours, with the dressing room's advice shown)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -173,11 +173,10 @@ Each computer batter has a hidden weakness (loose outside off, a compulsive hook
 
 ```
 index.html            page shell
-assets/               the few images: layers painted over the map-built grounds (venues/), the clouds and the menus' backdrop;
-                      the Y2K look's models (models/, built by tools/blender/: y2k-people, y2k-heads (heads.py, hair.py, make-heads.py) and y2k-ground)
+assets/               the typefaces (fonts/) and the models of people and buildings (models/, built by tools/blender/: y2k-people, y2k-heads (heads.py, hair.py, make-heads.py) and y2k-ground)
 src/
   main.js             boot, asset loading, game loop, scene switching
-  assets.js           every image the game loads, by id
+  assets.js           every model and typeface the game loads, by id
   math.js             clamp, easing, angle helpers
   version.js          the last merge's date, for the menu's LAST VERSION (the build fills it in from git)
   engine/             browser plumbing, no cricket in here
@@ -188,15 +187,12 @@ src/
     glb.js            reads a .glb model file: its meshes and pictures
     pace.js           how big a picture this machine can draw smoothly: smaller when frames come late, bigger again with time to spare
     text.js           drawing, measuring and wrapping text in the game font
-    font-glyphs.js    the text font's letters: bold serif capitals and figures, seven pixels tall, each its own width
+    font-glyphs.js    a small built-in alphabet: only for measuring words before the typefaces are there, and in the tests
     font-field.js     the field font: wide, thin capitals for words that pop up over the play
-    print.js          the printed frame (the POSTER look): the inks the pixel colours turn into, smooth shapes, panels, paper grain
-    y2k-ui.js         the Y2K look's panels, and the colours the pixel look's turn into
-    lettering.js      its typefaces, a set for each look (assets/fonts/): loading, measuring and setting a line
-    silhouette.js     cast shadows: a sprite's shape sheared onto the ground, all of a frame's in one layer
+    print.js          smooth shapes (discs, lines, boxes) on the frame
+    y2k-ui.js         the console's panels, and the colours the game's own (COLORS) are shown in
+    lettering.js      its two typefaces (assets/fonts/): loading, measuring and setting a line
     bug-report.js     test builds: F1 freezes the frame and sends a note, a marked box and the game's state to the artifact database
-    outline.js        a sprite drawn with a 1px outline round its whole shape: one colour, or each edge a shade
-                      darker than the kit it borders, darker still on the shadow side (the figures)
     input.js          keyboard and mouse state, polled per frame
     touch-hints.js    pointing at an on-screen control: a glow round it and a ghost thumb making the move (lessons)
     touch.js          see-through controls for phones (the sticks, MENU) and taps on the picture itself, pressing the same keys
@@ -336,13 +332,10 @@ src/
     camera.js         projections for the close (either end) and wide views
     grounds.js        grounds as data: each one's map, name and ends, the square's colours, pitch looks
     home-grounds.js   each team's home ground (built from its map), and the pitch it usually has
-    ground.js         the close view's field: outfield, pitch, creases and far stumps through the close camera
     ground-paint.js   the ground painter's kit: pitch sizes, colour helpers, noise, clouds, cracks
-    near-stumps.js    the stumps behind the batter in the close view, upright or broken, drawn through the close camera
-    side-stumps.js    the stumps through the side-on replay camera, standing or knocked back
     walk-out.js       a batter walking out: through the gate camera, and the caption with his name and a stat
     walk-out-poses.js the walk-outs' batters: gloves and helmet on as he walks, jogging in, the out batter's raised bat or bowed head
-    poster/           the POSTER look: every view from solid shapes in flat inks (WebGL2)
+    poster/           the printer: every view from solid shapes on the graphics card (WebGL2), lit and textured by y2k/
       poster.js         the printer: the close view's scenery printed once and kept (`draw`), a moving camera's afresh (`drawMoving`)
       pitch-print.js    this match's pitch for the printer: its grass, dust, cracks and damp, the balls' marks, the puff off it
       poster-tell.js    what the printer tells its programs first: the light, the inks, the state of the ground
@@ -354,7 +347,6 @@ src/
       place-inks.js     each ground's own colours by day, and its own sunset
       shaders.js        its shaders: two flat tones each, the sky, the paper grain
       solids.js         capsules, faces and their paints; a player's melt into one skin (fuse)
-      poster-figure.js  a player in solid shapes on the shared skeleton: build, headgear, hair, beard, pads
       poster-props.js   bats, stumps, the ball with its edge, its streak and where it pitched
       tracking-props.js the ball tracking's tube, and the stumps it hits
       poster-ground.js  a ground's scenery from its map: the turf, fence, pavilion, stands, banks and lights
@@ -366,10 +358,10 @@ src/
       poster-flags.js   the teams' flags
       poster-badges.js  the commentators' faces and the weather icons
       scenery.js        what they're all built with: quads, blocks, terraces of people, points round the ground
-    y2k/              the Y2K look: the poster's scenery and players as an early-2000s console drew them
+    y2k/              the look: scenery and players as an early-2000s console drew them, and its menus and dashboard
       y2k-shaders.js    what differs from the poster's shaders: soft light and shadows, blurred textures, haze, a glow on what's bright
       y2k-inks.js       its colours at each time of day
-      y2k-figure.js     the Y2K look's players: rounder muscle, loose cloth, each part named by its paint
+      y2k-figure.js     the players in solid shapes on the shared skeleton: rounder muscle, loose cloth, each part named by its paint
       y2k-files.js    fetches the model files once and hands them out when they've come
       y2k-buildings.js  pavilions, stands, scoreboards and the crowd: Blender pieces repeated to fit each ground
       y2k-models.js   the players' models (assets/models/, made by tools/blender/) on the graphics card: loading, posing, drawing
@@ -409,17 +401,13 @@ src/
       nets-map.js       the practice ground, as a map: the lanes, a pavilion, sheds, trees, two floodlights
       venue-cameras.js  the close camera, the wide TV camera, the replays' side-on camera and the walk-outs' low gate
                         camera as pinholes in the map's frame
-      venue-raster.js   the small renderer: faces with a depth test, sprites, the ground; per-pixel normals and layers
       venue-geometry.js walls, slopes, boxes, roofs and arcs from plan points
       venue-parts.js    the parts kit: each kind of thing round a ground, drawn from its map entry (a tunnel for the gate)
-      venue-bay.js      a ground by the water: the beach and the sea, a pier, yachts, bathing boxes
       bayside-map.js    Bayside Oval's map: a clubhouse at one end, the bay at the other
-      venue-shade.js    soft shade from distance fields: banded shadow edges, darker ground at the foot of things
       venue-stadium.js  a stadium's parts: the bowl (tiers, boxes, roof with lamps), the video screen, advertising boards
       city-bowl-map.js  the City Bowl's map: a two-tier stadium, the members' pavilion at one end, the screen at the other
       venue-landmarks.js landmarks for home grounds: far hills and mountains, a church spire, a fort's rampart, an
                         arcade stand, a lighthouse
-      venue-palm.js     palm trees, as a kind of tree sprite
       ironbark-map.js   Australia's home: Ironbark Oval, a members' bowl and a grass Hill with gums
       abbeyfield-map.js England's home: Abbeyfield, a county ground with marquees and an abbey spire
       tussock-map.js    New Zealand's home: Tussock Park, grass banks in a valley, hills and a snowy range
@@ -432,23 +420,15 @@ src/
       saffron-map.js    Afghanistan's home: Saffron Park, a high plain ringed with bare mountains
       loughside-map.js  Ireland's home: Loughside, a spire at one end and the lough at the other
       msasa-map.js      Zimbabwe's home: Msasa Park, rugs on the bank, msasa trees and granite hills
-      venue-pavilion.js the pavilion: two storeys, verandah and balcony, clock gable, flag
       venue-materials.js the surfaces: weatherboard, brick, iron, windows, seating and crowd, pickets, boards
-      venue-sprites.js  trees and spectators as pixel sprites
       venue-field.js    the outfield, rope, circle, pitch and creases at true size, in the map's frame
-      venue-light.js    relighting for the time and weather, the sun's shadows from the map, night windows
-      venue-build.js    builds and caches each view's picture, a slice a frame; the scoreboard's face
-      venue-sky.js      the sky behind a picture and the floodlights' glow over it
-      venue-paint-over.js layers painted over the drawn ones: laid in before relighting, stale ones left out
-    light.js          times of day: tint, sky glow, stand shadows, shadow length, and each one's HD-2D look
+    light.js          times of day: tint, sky glow, stand shadows, shadow length, and how strong each is
     match-kits.js     what each side wears: the home side its own colours, the visitors their change kit if the shirts clash
     skins.js          skins as data: each team's kit beyond its colours, and player builds
-    lighting.js       the HD-2D look: frame grading, dusk and night skies, dimmed scenery, floodlights, shadow direction
     sprites.js        the ball and its shadow; re-exports kit.js, batter/batter-rig.js and figures.js
     kit.js            kit colours, a player's looks (skin, hair, beard, height), mirroring, shadows
     figures.js        everyone else close up and zoomed in (keeper, fielders, umpires, runners), on render/rig/
     tiny-figures.js   the wide view's tiny figures, and the pose a fielder's state shows
-    tiny-run.js       the small figures' run: four frames, side-on or face-on, the way they're going
     bowler-motion.js  where the bowler is through a ball, on the chosen side: his action for the close view, poses for the wide
     keyframes.js      keyframed motion on smooth curves, shared by the batter's and bowler's rigs
     rig/              the shared skeleton every figure is built on
@@ -466,25 +446,14 @@ src/
       figure-fielding.js a fielder's moves: taking, diving, getting up, throwing over and under, breaking the stumps
       figure-signals.js umpires' signals, applause, a raised bat, the huddle, a batter who's out
       figure-blend.js   easing one pose into the next, strides that never jump, the bowler out of his action
-      cloth.js          loose cloth: shirt tail, sleeves and trouser legs trailing the movement, in both looks
-      figure-draw.js    any skeleton drawn in pixel style: the parts in depth order, the bat, the outline once he's big enough
-      figure-rings.js   the trunk's rings and the faces between them, eased into a smooth curve when he's drawn big
-      figure-body.js    the trunk as shaded rings round the bending spine, legs and arms through the muscles' swell,
-                        the seat and thigh tops as one shape (drawHips), mitten hands with a thumb, boots with a sole,
-                        pads, collar, sleeve hems, knee creases; SHAPE holds the body's proportions
-      figure-head.js    the head: skull, face, jaw, ears and nose in depth order, eyes and hair, cap, helmet and grille, hat
-      figure-light.js   the sun's side of the screen (set by the scene), each colour's tones, shaded discs and
-                        limbs in bands
+      cloth.js          loose cloth: shirt tail, sleeves and trouser legs trailing the movement
       figure-ramps.js   each colour's four sprite tones (lit, base, shade, deep) by rule: cooler shadows, warmer
                         light, golds shading orange-brown; OVERRIDES for hand-picked ramps; setRampLight (contrast, warmth)
-      limb-chain.js     a limb drawn through its joints in one piece, so knees and elbows bend round (the batter's too);
-                        in sprite style in bands, and several chains as one shape (drawMergedBands)
     bowler/           the bowler
       bowler-styles.js  the actions as data: timing, distances, angles from take-off to follow-through; the fast
                         bowlers' express and slinging ones, and which of them a bowler has for good (actionOf)
       bowler-action.js  his pose through a ball: the run-up's gait, the keyed delivery, standing
       bowler-skeleton.js  his joints on the shared skeleton (render/rig/): his own height and build, the bowling arm straight
-      bowler-draw.js    drawing him (render/rig/figure-draw.js) from either end
     batter/           the striker
       batter-rig.js     the striker's drawing (shadows, his bat); re-exports poses and the projected rig for older callers
       batter-figure.js  the striker on the shared figure drawing (render/rig/): his skeleton as the shared one, gloves
@@ -496,7 +465,6 @@ src/
       batter-projection.js  either close-camera view of the same skeleton, limb depth order and bat faces
       rig-3d.js         re-exports render/rig/'s vector maths and hinge solve, for older callers
       bat-mesh.js       the rigid 3D willow blade carried by the solved hands
-      bat.js            draw the projected blade faces in depth order on the pixel grid
       batter-surfaces.js  rotating cloth panels and 3D boots, drawn on the pixel grid
       batter-footwork.js  shot-specific steps, planted-toe pivots, hip-led follow-through and recovery
       batter-backswing.js  higher hand lift and shoulder coil before attack contact
@@ -512,7 +480,6 @@ src/
     hint-line.js      one plain line on a strip: a new player's prompt, or what a big ball means
     display-font.js   the display font: the title and announcements (FOUR!, SIX!, WICKET!, LBW!, OUT) at any scale,
                       two-tone fill, line, base, outline and shadow, in a palette for each
-    display-glyphs.js the display font's letters, digits and punctuation, as rows of cells
     text-styles.js    the named text styles (TEXT.panelTitle, TEXT.body, TEXT.hint ...) and hint(), which writes
                       key hints as KEY = ACTION, naming the on-screen buttons on a touch screen
     score-bar.js      the strip along the foot: who's in, the over, who's bowling, and a line of commentary
@@ -528,7 +495,7 @@ src/
     swing-gauge.js    batting on the stick: the arc showing the backswing and the shot it will be, and the aim
     step-gauge.js     batting with STEP AND SWING: the bar that fills as the bat goes back
     chips.js          the see-through buttons over the picture, for a thumb, a mouse or a key
-    match-broadcast.js the PIXEL look's DRS tracking, verdict cards and celebrations
+    match-broadcast.js DRS tracking, verdict cards and celebrations
     review/           an LBW review: when everything happens (review-times.js) and its graphics (review-graphics.js)
     ball-trail.js     the delivery's fading trail and the pitch-map landing reticle (close view)
     feedback.js       arcade feedback drawn: timing meter and callout, floating words, eased bars
@@ -548,10 +515,7 @@ src/
     weather-icon.js   pixel weather icons (the HUD's beside the score box, and the report's)
     wind-tile.js      the wind beside the weather icon: an arrow that turns with the camera, and km/h
     weather-report.js the weather report panel before play and each Test morning, and the rain stoppage's
-    weather-look.js   the weather laid over a time of day: tint, sky, clouds, shadows, haze
     rain.js           rain falling, and the covers on the pitch
-    team-sheet.js     a team's flag and XI on the team-selection screen
-  scenes/
     menu.js           title screen
     menu-teams.js     the menu's team-selection page: your side and the computer's
     lesson-scene.js   a tutorial lesson: the match in the nets, held or slowed at each cue, and judged
@@ -571,8 +535,6 @@ src/
     nets-flow.js      ball after ball in the nets: the short run-up, the call, the next ball, the ball in the netting
     match.js          the match scene: state, phases, camera, banners
     match-update.js   one frame of the match scene: pause and camera keys, then the phase's update
-    match-shadows.js  the close view's cast shadows, laid before anyone is drawn; the players shaded from the sun's side
-    effects-auto.js   the effects setting; AUTO steps down to SIMPLE on a slow machine (the printed looks change size instead: poster-press.js)
     bug-context.js    what a bug report says the game was doing: scene, phase, camera, score, ball, seed, actions
     ground-preview.js the setup page's picture of the chosen ground, drawn a slice a frame
     player-actions.js every player decision as a message (swing, bowl, review...): the one way input changes the match
@@ -615,7 +577,6 @@ src/
     booth-beats.js    who says what when: the caller on the HUD line through each ball, the box's remarks around it
     commentary-level.js  the COMMENTARY setting: FULL, QUIET or CALLS ONLY
     walkout-level.js  the WALK-OUTS setting: ON, BATTERS ONLY or OFF
-    look-setting.js   the LOOK setting: Y2K or POSTER (PIXEL is parked: only for browsers that can't draw the others)
     voice-setting.js  the VOICE setting (TEXT ONLY / VOICE AND TEXT), its download box's input, REMOVE VOICES
     commentary-voice.js  the commentary spoken: each voice's speaker, big calls cut in, calls next, chat in gaps
     bowling-side.js   per-bowler side selection
@@ -625,22 +586,22 @@ src/
     batter-trigger.js each batter's own movement as the bowler lets go: still, a press, or down deep with the bat high
     batter-line.js    the striker opening up, hips and shoulders round and front foot across, to a ball on his legs (the picture only)
     match-view.js     drawing for the match scene: the close and wide views (drawPicture, the field alone, for replays too)
-    close-cast.js     who and what is in the close view just now, as data both looks draw from
+    close-cast.js     who and what is in the close view just now, as data to draw from
     hero-camera.js    the close-ups after a ball: the bowler celebrating, the batter going, a raised bat, the umpire's six or the batter watching it land
     crowd-life.js     how excited the crowd is, moment by moment
-    poster-press.js   the printer for this match in the POSTER and Y2K looks: which, and how big a picture (AUTO: engine/pace.js)
+    picture-setting.js the PICTURE setting: AUTO, SHARP or SMOOTH
+    poster-press.js   the printer for this match, and how big a picture it draws (AUTO: engine/pace.js)
     poster-people.js  its people, put in the world from the game's skeletons
     poster-view.js    its close view
     poster-field.js   its wide view, and the replays' free camera
     poster-gate.js    its walk-outs, through the gate
-    poster-cover.js   what's behind the menus: a poster of the chosen ground, printed once and kept (or the pixel painting)
     ground-marks.js   what's marked on the pitch: the length cue, the landing spot and the aim, all under the players
-    y2k-cuts.js       when the Y2K look's wipes play: a new screen, a walk-out, a replay and back
-    y2k-title.js      what's behind them in the Y2K look: your opener playing strokes, live, as the camera swings round him
+    y2k-cuts.js       when the wipes play: a new screen, a walk-out, a replay and back
+    y2k-title.js      what's behind the menus: your opener playing strokes, live, as the camera swings round him
     y2k-boot.js       the start-up before the menu: PRESS START
     y2k-flashes.js    cameras going off in the crowd
     y2k-impacts.js    the ball's tail of light, and the burst off the bat
-    y2k-pages.js      the menu's pages laid out for the Y2K look (menu.js still holds the choices)
+    y2k-pages.js      the menu's pages laid out (menu.js still holds the choices)
     y2k-season.js     the season's pages in it
     y2k-scores.js     the high scores in it
     y2k-sounds.js     its menu blips, start-up, big-moment stings, wipe whooshes, and when its music plays
@@ -658,7 +619,7 @@ src/
     huddle.js         the side running in to whoever got the wicket
     stumps-fall.js    stumps and bails knocked over
     figure-life.js    which waiting or celebrating pose each player's in, and his clock, for every view
-    replay-cameras.js the free camera's shots in a POSTER replay, and turning it with the arrows or a drag
+    replay-cameras.js the free camera's shots in a replay, and turning it with the arrows or a drag
     match-wide.js     the wide view: the whole ground with everyone as small figures
     venue-view.js     a map-built ground in the match: the bowling end, each view's picture, the live scoreboard
     wide-director.js  the wide view's TV camera directing itself: the shot for the moment, on a spring that overshoots, cutting for a catch
@@ -677,7 +638,7 @@ src/
 netlify/
   functions/scores.mjs  the shared high-score service on Netlify (/api/scores)
   score-table.mjs       its tables: checks scores, keeps each table's best 200, safe against saves at once
-tools/                frame sheets (bowler-sheet.mjs, tools/sheets/figure-sheet.html for every figure pose, tools/sheets/batter-sheet.html for the striker's strokes, tools/sheets/head-sheet.html for the Y2K heads and hair (?far: from the pitch), tools/sheets/motion-sheet.html for any move as a strip of frames (rows in motion-rows.js), tools/sheets/body-sheet.html for anyone in the poster's shapes from any side, tools/sheets/text-sheet.html for every text style in groups, tools/sheets/kit-ramps.html for every kit's and skin's tones, ground-sheet.mjs for every view of a map-built ground, with tools/sheets/; ground-templates.mjs and fit-painted.mjs for painting over one), balance reports (sim-report.mjs; bowling-report.mjs for the player's bowling, batting-report.mjs for his batting, test-report.mjs for Tests, team-report.mjs for all twelve teams against each other, weather-report.mjs per weather), one-file build, the Y2K look's models (tools/blender/: make-models.py for the players from body.py and kit.py, make-buildings.py for the grounds from buildings.py), art generators (tools/art/), the commentary voice listening test (tools/voice-test/, models fetched by fetch-voices.sh, the game's voice/ packed by pack-voice.py), tests (*.test.mjs), batter-snaps.mjs (animation jolts)
+tools/                frame sheets in tools/sheets/ (head-sheet.html for the heads and hair (?far: from the pitch), motion-sheet.html for any move as a strip of frames (rows in motion-rows.js), body-sheet.html for anyone from any side, text-sheet.html for every text style in groups), balance reports (sim-report.mjs; bowling-report.mjs for the player's bowling, batting-report.mjs for his batting, test-report.mjs for Tests, team-report.mjs for all twelve teams against each other, weather-report.mjs per weather), one-file build, the Y2K look's models (tools/blender/: make-models.py for the players from body.py and kit.py, make-buildings.py for the grounds from buildings.py), art generators (tools/art/), the commentary voice listening test (tools/voice-test/, models fetched by fetch-voices.sh, the game's voice/ packed by pack-voice.py), tests (*.test.mjs), batter-snaps.mjs (animation jolts)
 ```
 
 The rule of thumb: `sim/` knows nothing about the screen, `engine/` knows nothing about cricket, and
@@ -706,17 +667,14 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   themselves, `sim/field.js`.
 - **Fielding and running:** `sim/ball-in-play.js`; the batters' running in `sim/running.js`; fielders' movement,
   choices, catching and throwing in `sim/fielder-motion.js`, `fielder-ai.js`, `fielder-catch.js` and `fielder-throw.js`.
-- **The Y2K look:** colours in `render/y2k/y2k-inks.js` (the ground and players) and `engine/y2k-ui.js` (panels and
-  words), its big letters in `render/y2k/chrome-text.js`, light, textures and haze in `render/y2k/y2k-shaders.js`,
-  its resolution in `render/poster/poster.js` (QUALITY `y2k`), its sponsors in `render/y2k/y2k-signs.js`. Everything else is the POSTER look's.
-- **The POSTER look:** colours in `render/poster/inks.js` (a ground's own in `place-inks.js`), shapes in
-  `poster-figure.js` and `poster-ground.js`, who's in it in `scenes/close-cast.js` and `wide-cast.js`, the replays'
-  camera shots in `scenes/replay-cameras.js`. It covers every ground; a new kind of part in a map needs drawing in
-  `PARTS` (`poster-ground.js`) too, or that ground stays pixel. The words and panels are the pixel look's own drawing calls
-  on a finer sheet: their inks and shapes are in `engine/print.js`, their typeface in `engine/lettering.js`.
-  The typeface is Jost by indestructible type\* (SIL Open Font Licence, `assets/fonts/jost-OFL.txt`), cut down to Latin.
-  The Y2K look's are Orbitron (headings) and Michroma (everything else), under the same licence (`assets/fonts/orbitron-OFL.txt`,
-  `assets/fonts/michroma-OFL.txt`), also only their Latin letters.
+- **The look:** the ground's colours in `render/y2k/y2k-inks.js` (one ground's own in `render/poster/place-inks.js`), the
+  panels' and words' in `engine/y2k-ui.js`, its big letters in `render/y2k/chrome-text.js`, light, textures and haze in
+  `render/y2k/y2k-shaders.js`, how finely it's drawn in `render/poster/poster.js` (QUALITY), its sponsors in
+  `render/y2k/y2k-signs.js`. Shapes are in `render/y2k/y2k-figure.js` and `render/poster/poster-ground.js`, who's in the picture in
+  `scenes/close-cast.js` and `wide-cast.js`, the replays' camera shots in `scenes/replay-cameras.js`. A new kind of part in
+  a map needs drawing in `PARTS` (`poster-ground.js`). The typefaces are Orbitron (headings) and Michroma (everything
+  else), under the SIL Open Font Licence (`assets/fonts/orbitron-OFL.txt`, `assets/fonts/michroma-OFL.txt`), cut down to
+  their Latin letters.
 - **What's shown on screen:** `scenes/match-view.js` (the close view) and `match-wide.js`, `match-striker.js`,
   `match-panels.js` and `render/`.
 - **Bug reports (test builds):** F1 in the play-test artifact saves `bugReports/<id>` (note, marked box, build stamp,
@@ -732,26 +690,22 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   and `render/camera.js` `setFacing` mirrors it back to the world for the views. World-fixed things (bowler, umpire,
   non-striker, footmarks, the sun) are drawn at `x * viewFacing()`.
 - **Fielding calls:** the player's catch press and throw call in `sim/fielding-calls.js`, sent as player actions.
-- **Lighting and time of day:** each time's numbers, and its HD-2D look (`hd`), in `render/light.js`; how they're drawn in
-  `render/lighting.js`. Floodlight heads are `lamps` on a ground's art layers in `render/grounds.js`. The menu's
-  EFFECTS row picks AUTO, FULL, SIMPLE (grading and skies, round shadows) or OFF (the plain look).
+- **Lighting and time of day:** each time's numbers in `render/light.js`, its colours in `render/y2k/y2k-inks.js`, how
+  they fall on things in `render/y2k/y2k-shaders.js`.
 - **Bowler animation:** each style's action is data in `render/bowler/bowler-styles.js` (the event times, distances
-  and angles); `render/bowler/bowler-action.js` turns it into a pose. Review it with `node tools/bowler-sheet.mjs <dir>`
-  (with a local server running) and **G** for slow motion in a match.
+  and angles); `render/bowler/bowler-action.js` turns it into a pose. Review it on
+  `tools/sheets/motion-sheet.html` (with a local server running) and with **G** for slow motion in a match.
 - **Fielder, keeper and umpire animation:** the poses and moves in `render/rig/figure-poses.js` and
   `render/rig/figure-moves.js`, those that run by the clock in `render/rig/figure-life.js`, running in `render/rig/figure-gait.js` (metres, [right, up, forward] for a figure facing the batter's end); which pose a
   fielder's state shows zoomed in is `closeMove` in `scenes/match-wide.js`. Review them on
-  `tools/sheets/figure-sheet.html` (with a local server running; `?rows=THROW,DIVE&px=150`). How they're drawn (the
-  shapes, kit and shading) is `render/rig/figure-body.js` and `figure-head.js`; each colour's tones are
-  `render/rig/figure-ramps.js` (review every kit on `tools/sheets/kit-ramps.html`); `tools/figure-draw.test.mjs` draws
-  every pose at every size.
-- **Batter animation:** which pose or stroke when, in `scenes/batter-pose.js`; the poses, skeleton and drawing in
+  `tools/sheets/motion-sheet.html` and `body-sheet.html` (with a local server running). How they're drawn is
+  `render/y2k/y2k-figure.js`; `tools/figure-shapes.test.mjs` makes the shapes for every pose.
+- **Batter animation:** which pose or stroke when, in `scenes/batter-pose.js`; the poses and skeleton in
   `render/batter/batter-poses.js`, `render/batter/batter-skeleton.js` and `render/batter/batter-rig.js`;
   the skeleton has X across the pitch, Y up and Z towards the bowler, in local rig units (94 units per 1.8 m).
   `render/batter/batter-projection.js` projects the same joints from either end; `batterJointToWorld` converts a joint
   to match-world metres for visual tools. Clips can author `frontFootZ`, `backFootZ`, `pelvisZ`, `chestZ`, `headZ`
-  and `handZ`; existing clips receive inferred depth keyframes. The rigid blade mesh is in `render/batter/bat-mesh.js`,
-  with pixel drawing in `render/batter/bat.js`. `render/batter/batter-footwork.js` adds shot-specific strides, toe pivots
+  and `handZ`; existing clips receive inferred depth keyframes. The rigid blade mesh is in `render/batter/bat-mesh.js`. `render/batter/batter-footwork.js` adds shot-specific strides, toe pivots
   and hip-led follow-through; `render/batter/batter-surfaces.js` makes cloth and boots follow those turns.
   These joints are visual and do not replace simulation contact physics;
   the expanded sampler in `render/batter/batter-motion-all.js` and poses in `render/batter/batter-shots/`;
@@ -761,13 +715,12 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
 - **Tests and the weather:** the clock, declarations, follow-on and result in `sim/test-match.js` (check balance with
   `node tools/test-report.mjs`); each weather's effects and each ground's climate in `sim/weather.js`
   (`node tools/weather-report.mjs`); the scene's side in `scenes/match-test.js`. Rain stopping play in `sim/rain.js`
-  and `scenes/match-rain.js`; how each weather looks in `render/weather-look.js`; when the light changes in
+  and `scenes/match-rain.js`; how each weather looks in `render/poster/inks.js`; when the light changes in
   `scenes/match-light.js`.
 - **Ground art:** every ground is drawn from a map, with no images needed (see "Making a ground from a map" below):
   Parklands, the City Bowl (a stadium), Bayside Oval (on the foreshore, with a climate of its own in `sim/weather.js`)
   and each team's home ground (`src/render/home-grounds.js`; choosing your team on the menu takes you there).
-  `src/render/grounds.js` lists them. The images in `assets/`, listed by id in `src/assets.js`, are the clouds,
-  Bayside's painted-over layers and `menu-backdrop.png` (Parklands from the TV camera, behind the menus).
+  `src/render/grounds.js` lists them.
 - **Commentary voices:** `tools/fetch-voices.sh` downloads Kitten, Piper (British) and Kokoro, the CMU dictionary
   and onnxruntime-web into `tools/voice-test/models/` (not in git; needs python3 with onnx, onnxruntime and numpy),
   then `tools/pack-voice.py` gzips the game's set into `voice/` (Piper int8, about 20 MB in parts under 14 MB).
@@ -776,7 +729,7 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   to `NAMES` in `speech/phonemize.js` (ARPAbet, as in CMUdict). `tools/voice-test/index.html` (served locally)
   is the listening test that chose Piper: ten real lines through each engine and the browser's voice.
 - **One-file builds:** `python3 tools/build-single.py out.html [--ref main] [--stamp]` bundles the game
-  with its images inlined (needs esbuild).
+  with its models and typefaces inlined (needs esbuild).
 - **Tests:** `npm test` runs every `tools/*.test.mjs` (node's built-in runner; no packages needed).
 - **Balance checks:** `node tools/sim-report.mjs [innings] [pitch]` simulates AI-vs-AI innings and prints
   run rates, dismissals, plan figures and commentary moments. `OVERS=20` (or 50) plays the first innings of a
@@ -893,7 +846,7 @@ Run `node tools/bowling-side.test.mjs` to check the side geometry, delivery angl
 
 ### Making a ground from a map
 
-Parklands is drawn from a map of the ground (`src/render/venue/`) rather than paintings, so every
+Parklands is drawn from a map of the ground (`src/render/venue/`) rather than from pictures, so every
 view shows the same place at true scale, both ends look like their own ends, and the views turn round with
 the bowling each over. To make another ground this way:
 
@@ -902,33 +855,18 @@ the bowling each over. To make another ground this way:
    of the pitch: `pavilion`, `terrace`, `stand`, `bank` (with spectators), `scoreboard`, `tents`,
    `floodlight`, `sightscreen`, `trees` (`bush` for shrubs), `carpark`, `nets`, `shed`, `path`
    and for a stadium `bowl` (a run of tiers and roof round the arc; `members: true` for a pavilion front),
-   a `scoreboard` with `style: "screen"`, and `fence.style: "boards"` (`venue-stadium.js`; the City Bowl's map shows them)
-   and by the water `shore`, `pier`, `yachts` and `bathingBoxes` (`venue-bay.js`; Bayside Oval's map shows them),
+   a `scoreboard` with `style: "screen"`, and `fence.style: "boards"` (the City Bowl's map shows them)
+   and by the water `shore`, `pier`, `yachts` and `bathingBoxes` (Bayside Oval's map shows them),
    and the landmarks `ridge` (hills on the skyline), `spire`, `rampart`, `arcade` and `lighthouse`
-   (`venue-landmarks.js`; the home grounds' maps show them) and `palm` trees
-   (`venue-parts.js` lists what each takes). A new kind goes in `venue-parts.js`, and in `venue-light.js`
-   `castersOf` if it should throw a shadow.
+   (the home grounds' maps show them) and `palm` trees
+   (`venue-parts.js` lists what each takes). A new kind goes in `venue-parts.js`, and is drawn in
+   `PARTS` (`render/poster/poster-ground.js`).
 2. **Add the ground**: a team's home ground is an entry in `HOME_GROUNDS` (`src/render/home-grounds.js`); any other
    goes in `GROUNDS` (`src/render/grounds.js`) as `fromMap(<MAP>)`, which puts it on the menu. Then its commentary lines as a `venue` case in
    `sim/lines/scene.json` (and the case in `sim/situations.js`), and its weather in `sim/weather.js` if it has its own.
-3. **Look at it**: `node tools/ground-sheet.mjs <dir> <ground> [white|red] [weather] [lights]` (with the
-   page served on port 8000) draws every view, end and time of day on one sheet, and says how long each
-   light took. Things to know about the cameras:
-   - The close camera sees about 60 m across at the far rope (76 m from the striker, screen row 72). Things
-     taller than about 10 m at 100 m from the middle run off the top; the sightscreen hides what's straight
-     behind it up to about 14 px above the horizon. Far hills show only what's under about 0.055 m up for
-     every metre out (a 130 m mountain 2.5 km away just fits), and need low trees in front of them.
-   - The TV camera is 1.1 km off and 20 degrees up, with the whole ground in its 640 x 360 frame. It zooms
-     in to 3x on the square, where the middle of the frame (`HI_REGION`) is drawn at 3x detail.
-4. **Check it**: `npm test` (`tools/venue.test.mjs`, and `tools/home-grounds.test.mjs` for the home grounds) checks the rope, fence and sightscreen land where the
-   cameras put them at both ends, each end shows its own end, the TV camera has the whole ground in shot,
-   painted layers fit, and drawing stays quick. In the game the menu draws the scenery while the teams are
-   picked. The first view at the start of a match takes about 60-100 ms in the test browser; the rest is
-   drawn a few milliseconds a frame (`venue-build.js` `work`).
-5. **Paint over it** (optional): `node tools/ground-templates.mjs <dir> <ground>` exports every view, end and
-   layer as the code draws it, with a guide showing what's off screen, the rope, fence, horizon and panels.
-   Paint over one (or generate one from it), then `node tools/fit-painted.mjs <image> <view>-<end>-<layer>
---install` fits it: scaled to the layer, cut to its shape, holes filled from the drawn layer, colours
-   snapped to a palette, with a before-and-after preview (leave off `--install` to look first; `--remove`
-   takes it out again). Painted layers are relit with the rest; one painted before the map changed is left
-   out until it's repainted. Keep them under 3 MB a ground (a fully painted ground, every view, is about 2 MB).
+3. **Look at it**: play a ball there from each end, and hit one in the air for the wide view. The close camera sees about
+   60 m across at the far rope (76 m from the striker), and the sightscreen hides what's straight behind it. Far hills need
+   low trees in front of them.
+4. **Check it**: `npm test` (`tools/venue.test.mjs`, and `tools/home-grounds.test.mjs` for the home grounds) checks the rope, fence
+   and sightscreen land where the cameras put them at both ends, each end shows its own end, every part can be drawn, and
+   there's no more of it than the graphics card is asked for at Parklands.

@@ -4,7 +4,7 @@ import { PITCH_IDS, PITCH_TYPES, Pitch, layPitch } from "../src/sim/conditions.j
 import { TRAITS, crackHit, crackX, pitchCase, pitchLook, rollCracks, usualTraits } from "../src/sim/pitch-traits.js";
 import { SITUATIONS } from "../src/sim/situations.js";
 import { pitchPrint, usualPitchPrint } from "../src/render/poster/pitch-print.js";
-import { inksFor } from "../src/render/poster/inks.js";
+import { y2kInksFor } from "../src/render/y2k/y2k-inks.js";
 import { Match } from "../src/sim/match.js";
 import { TEAMS } from "../src/sim/team-list.js";
 import { Rng } from "../src/sim/rng.js";
@@ -75,7 +75,7 @@ test("the balls of a match leave their marks, and only so many are kept", () => 
 });
 
 test("the four kinds are told apart by colour, and a crumbling dust bowl is redder than a baked one", () => {
-  const ink = (print) => inksFor("midday", "sunny", print).named.pitch;
+  const ink = (print) => y2kInksFor("midday", "sunny", print).named.pitch;
   const all = PITCH_IDS.map((id) => ink(usualPitchPrint(id)));
   for (let i = 0; i < all.length; i++)
     for (let j = i + 1; j < all.length; j++)

@@ -6,7 +6,7 @@ import { TEXT } from "../text-styles.js";
 import { comingIn, glide, opened } from "./y2k-motion.js";
 import { drawBox, drawCells, drawMetal, drawStripe } from "./y2k-parts.js";
 
-/** The Y2K look's scorecard: everything render/hud.js's has, with room to breathe and the total in big metal. */
+/** The scorecard: everything render/hud.js's has, with room to breathe and the total in big metal. */
 
 const ROW = 16;
 const LEFT = 392;

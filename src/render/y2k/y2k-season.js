@@ -1,10 +1,10 @@
-import { WIDTH, COLORS, ctx, printed } from "../../engine/screen.js";
+import { WIDTH, COLORS, ctx } from "../../engine/screen.js";
 import { drawText, textWidth } from "../../engine/text.js";
 import { tapRow } from "../../engine/taps.js";
 import { TEXT } from "../text-styles.js";
 import { drawBox, drawCells, drawMetal, drawSlab, drawStripe } from "./y2k-parts.js";
 
-/** The Y2K look's season pages, drawn from plain words and numbers (scenes/y2k-season.js gathers them). */
+/** The season pages, drawn from plain words and numbers (scenes/y2k-season.js gathers them). */
 
 const TOP = 56;
 const colourOf = (mine) => (mine ? COLORS.white : COLORS.cream);
@@ -114,7 +114,7 @@ export function drawY2kLeaders(tables) {
 
 /** Big words in the middle when there's nothing to show yet. */
 export function drawY2kEmpty(words) {
-  const w = textWidth(words, printed() ? 2 : 1) + 60;
+  const w = textWidth(words, 2) + 60;
   drawBox((WIDTH - w) / 2, 160, w, 40);
   drawText(words, WIDTH / 2, 173, { align: "center", ...TEXT.bigValue });
 }

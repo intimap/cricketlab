@@ -1,5 +1,5 @@
 /**
- * What makes the Y2K look's screens move: a value that glides to its new place, and how long ago something appeared or
+ * What makes the screens move: a value that glides to its new place, and how long ago something appeared or
  * changed. Each is kept by name (`key`) for as long as it's on screen; seen again after a while away, it starts afresh.
  * Drawing only, on the real clock, so a paused match's panels still settle.
  */

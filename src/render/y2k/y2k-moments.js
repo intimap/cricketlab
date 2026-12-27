@@ -8,7 +8,7 @@ import { drawBust } from "./y2k-busts.js";
 import { across, leaning } from "./y2k-hud.js";
 
 /**
- * The Y2K look's announcements (FOUR!, OUT, a walk-out's name): a blade of light cuts across, the word slams in from
+ * The announcements (FOUR!, OUT, a walk-out's name): a blade of light cuts across, the word slams in from
  * the front and a gleam runs over it, with whoever it's about beside it. Drawn from a time only.
  */
 

@@ -1,6 +1,5 @@
 import { COLORS, fillRect, drawPanel } from "../engine/screen.js";
 import { CREASE, PITCH_LENGTH, RUN_LENGTH } from "../sim/geometry.js";
-import { HUD_Y } from "./score-bar.js";
 import { drawText } from "../engine/text.js";
 import { TEXT, hint } from "./text-styles.js";
 import { skinned } from "../engine/print.js";
@@ -19,8 +18,8 @@ import { drawY2kRuns } from "./y2k/y2k-meters.js";
  *        throwTo: 0, 1 or null, dive, queued }
  */
 
-/** Between the commentary box (on the left) and the speed gun (on the right). */
-export const RUN_BAR = Object.freeze({ x: 264, y: HUD_Y - 18, w: 256, h: 16 });
+/** Along the foot, where the strip is between balls: between the two thumbs. */
+export const RUN_BAR = Object.freeze({ x: 192, y: 336, w: 256, h: 16 });
 
 const PITCH = "#b59d64";
 const CREASE_LINE = "#f4f4ee";

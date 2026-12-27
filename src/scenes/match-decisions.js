@@ -2,6 +2,8 @@ import { playBroadcast } from "./match-audio.js";
 import { act } from "./player-actions.js";
 import * as beats from "./booth-beats.js";
 import { ON_FIELD_TIME } from "../render/match-broadcast.js";
+import { reviewOutcome } from "../sim/ball-tracking.js";
+import { startShow } from "./review-show.js";
 import { keys } from "../engine/input.js";
 import { sfx } from "../engine/audio.js";
 
@@ -97,9 +99,10 @@ export function reviewTimeLeft(scene) {
 export function startReview(scene, side) {
   const cur = scene.cur;
   cur.reviewBy = side;
-  cur.reviewAudioStage = 0;
+  cur.reviewCues = null;
   playBroadcast("review");
   cur.tracking = scene.match.tracking(cur.play);
+  startShow(scene);
   beats.onReview(scene, side);
   // Tracking and verdict are drawn in sequence, without overlapping banners.
   scene.setPhase("review");
@@ -108,14 +111,10 @@ export function startReview(scene, side) {
 export function endReview(scene) {
   const cur = scene.cur;
   const t = cur.tracking;
-  let out = cur.onField;
-  if (t.verdict === "out") out = true;
-  else if (t.verdict === "notOut") out = false;
-  const won = cur.reviewBy === "bat" ? !out : out;
-  // Umpire's call: the on-field decision stands and the review is kept.
-  if (!won && t.verdict !== "umpiresCall") scene.inn.reviews[cur.reviewBy]--;
+  const { out, lost } = reviewOutcome({ onField: cur.onField, by: cur.reviewBy, verdict: t.verdict });
+  if (lost) scene.inn.reviews[cur.reviewBy]--;
   // The bowlers' review lost: the batter survives, a let-off for the match memory.
-  cur.lostReview = !won && t.verdict !== "umpiresCall" && cur.reviewBy === "bowl";
+  cur.lostReview = lost && cur.reviewBy === "bowl";
   beats.onVerdict(scene, { onField: cur.onField, out, verdict: t.verdict });
   cur.onField = out;
   scene.endDecision();

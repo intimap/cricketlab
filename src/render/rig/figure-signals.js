@@ -1,5 +1,5 @@
 import { pose, mixSpecs, ELBOWS_BACK, ELBOWS_OUT } from "./figure-moves.js";
-import { standing } from "./figure-life.js";
+import { outFinger, standing } from "./figure-life.js";
 
 /**
  * The umpire's signals and everyone's reactions, `t` seconds in, as specs for rig/figure-poses.js. Each starts from
@@ -309,3 +309,33 @@ export function leaning(t) {
     bat: [-0.03, -1, 0.06],
   });
 }
+
+/** Going to the third umpire: a television drawn in the air with both hands, out from the top and down the sides, twice. */
+export function signalTvBox(t) {
+  const once = (((t - 0.35) % 0.75) + 0.75) % 0.75;
+  const across = smooth(0, 0.28, once) * (1 - smooth(0.62, 0.75, once));
+  const down = smooth(0.28, 0.6, once) * (1 - smooth(0.62, 0.75, once));
+  const hand = (side) => [side * (0.07 + 0.24 * across), 1.52 - 0.34 * down, 0.42];
+  return over(t, pose({ hands: [hand(-1), hand(1)], elbows: ELBOWS_OUT }), 0.3, 1.9, 2.3);
+}
+
+/** Taking his decision back: his arms crossed, each hand to the other shoulder. */
+export function signalCrossArms(t) {
+  const beat = 0.015 * wave(t, 0.5);
+  return over(
+    t,
+    pose({
+      hands: [
+        [0.15, 1.38 + beat, 0.2],
+        [-0.15, 1.34 - beat, 0.25],
+      ],
+      elbows: ELBOWS_OUT,
+    }),
+    0.35,
+    2,
+    2.5,
+  );
+}
+
+/** Taking back a not out: his arms crossed, then straight up into the finger. */
+export const signalOverturned = (t) => mixSpecs(signalCrossArms(t), outFinger(t - 1), smooth(0.95, 1.35, t));

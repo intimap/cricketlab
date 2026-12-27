@@ -1,9 +1,11 @@
-import { layUnder } from "../engine/screen.js";
+import { bleed } from "../engine/bleed.js";
+import { drawUnderfoot, layUnder } from "../engine/screen.js";
 import { setCloseEnd, viewFacing, wideViewNow } from "../render/camera.js";
 import { figureJoints } from "../render/figures.js";
 import { depthOf, groundUnder, pictured, pinhole, pixelsPerMetre, through } from "../render/poster/lens.js";
 import { addFigure } from "../render/poster/poster-figure.js";
 import { addBall, addBit, addStreak, addStumps, addUnder } from "../render/poster/poster-props.js";
+import { addTracked } from "../render/poster/tracking-props.js";
 import { tvPinhole } from "../render/venue/venue-cameras.js";
 import { CREASE, PITCH_LENGTH } from "../sim/geometry.js";
 import { STRIKER_X } from "./batter-pose.js";
@@ -40,6 +42,8 @@ export function drawPosterField(scene) {
     way: scene.lightWay ?? 1,
     camera,
     above: !scene.camera,
+    ...(scene.tracked?.clean && { near: true }),
+    marks: scene.underfoot ? drawUnderfoot(0, () => scene.underfoot(camera)) : null,
     shade: shadeFor(camera, !!scene.camera),
   };
   layUnder(poster.drawMoving(view));
@@ -55,7 +59,11 @@ function shadeFor(camera, free) {
     const half = Math.hypot(eye.x - centre.x, eye.z - centre.z) * 1.4 + forward.y * 4;
     return { centre, half: Math.min(FREE_SHADE.most, Math.max(FREE_SHADE.least, half)) };
   }
-  const corners = [groundUnder(camera, 0, 0, 1500), groundUnder(camera, 640, 0, 1500), groundUnder(camera, 320, 360, 1500)];
+  const corners = [
+    groundUnder(camera, -bleed, 0, 1500),
+    groundUnder(camera, 640 + bleed, 0, 1500),
+    groundUnder(camera, 320, 360, 1500),
+  ];
   const zs = corners.map((c) => c.z);
   const centre = { x: (corners[0].x + corners[1].x) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2 };
   const half = Math.max(corners[1].x - corners[0].x, Math.max(...zs) - Math.min(...zs)) / 2;
@@ -65,6 +73,12 @@ function shadeFor(camera, free) {
 /** Everyone, the stumps and the ball. */
 function addField(poster, scene, camera) {
   const { people } = poster;
+  const { tracked } = scene;
+  // The ball tracking, once everyone's been scanned away (scenes/review-show.js).
+  if (tracked?.clean) {
+    addTracked(people, tracked, camera, scene.ballKind);
+    return;
+  }
   const w = viewFacing();
   const live = scene.cur?.play?.live;
   const held = live ? inHand(live) : -1;
@@ -102,6 +116,7 @@ function addField(poster, scene, camera) {
   }
   addStumps(people, 0, stumpsFall(scene, 0));
   addStumps(people, PITCH_LENGTH, stumpsFall(scene, 1));
+  if (tracked) return addTracked(people, tracked, camera, scene.ballKind);
   for (const bit of scene.particles) addBit(people, { x: bit.x * w, y: Math.max(0.02, bit.y), z: bit.z });
   // The ball itself, its shadow and its streak throw no shadows: under it is where it's judged from.
   poster.casting = people.count;

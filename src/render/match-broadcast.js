@@ -1,32 +1,21 @@
-import { WIDTH, COLORS, fillRect, drawPanel, drawBar } from "../engine/screen.js";
+import { WIDTH, COLORS, ctx, fillRect, drawPanel, drawBar } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
 import { clamp } from "../math.js";
-import { hitsStumps } from "../sim/delivery.js";
+import { reviewOutcome, trackingChecks } from "../sim/ball-tracking.js";
+import { PLAIN, SHOW } from "./review/review-times.js";
 import { projectClose } from "./camera.js";
 import { drawBroadcastBanner, drawDisplayBanner } from "./hud.js";
 import { skinned } from "../engine/print.js";
 import { playerKit } from "./kit.js";
 import { playerBust } from "./y2k/y2k-busts.js";
 import { drawReplayTag } from "./replay-overlay.js";
-import { TEXT, hint } from "./text-styles.js";
+import { TEXT } from "./text-styles.js";
+import { drawChip } from "./chips.js";
 
-/**
- * The DRS broadcast's beats (s into the review phases): the on-field call; REPLAY on screen, then the ball
- * tracking; its verdict; the end.
- */
+/** How long the on-field call's up before it can be reviewed (s). A review's own times are in render/review/review-times.js. */
 export const ON_FIELD_TIME = 0.9;
-export const REPLAY_TIME = 2;
-export const TRACKING_TIME = REPLAY_TIME + 3.4;
-export const REVIEW_END = REPLAY_TIME + 6.4;
 /** A wicket or boundary's celebration holds this long (s) before it can be skipped. */
 export const CELEBRATION_HOLD = 2;
-
-/** Presentation only: the rules still resolve the review in match-decisions. */
-export function reviewResult(cur) {
-  const verdict = cur.tracking.verdict;
-  const out = verdict === "out" ? true : verdict === "notOut" ? false : cur.onField;
-  return { out, changed: out !== cur.onField };
-}
 
 const SAFE = COLORS.mint;
 
@@ -34,7 +23,12 @@ const SAFE = COLORS.mint;
 const SAVED_BY = {
   "PITCHING: OUTSIDE LEG": "PITCHED OUTSIDE LEG",
   "IMPACT: OUTSIDE OFF": "IMPACT OUTSIDE THE LINE",
+  "IMPACT: TOO FAR DOWN": "STRUCK TOO FAR DOWN THE PITCH",
 };
+
+/** Four wides or byes to the rope aren't the batter's FOUR. */
+const EXTRAS = { wd: "WIDES", b: "BYES", lb: "LEG BYES" };
+const byExtras = (rec) => !rec.wicket && EXTRAS[rec.extra?.type];
 
 export function drawMatchBroadcast(scene) {
   const cur = scene.cur;
@@ -44,34 +38,26 @@ export function drawMatchBroadcast(scene) {
     const left = scene.inn.reviews[side];
     if (scene.phaseT >= ON_FIELD_TIME && side === (scene.human === "bowl" ? "bowl" : "bat") && left > 0) {
       const secs = scene.reviewTimeLeft;
-      drawPanel(150, 165, 340, 57, "rgba(10,28,18,0.96)", COLORS.gold);
-      drawText(hint(["R", "REVIEW"], ["SPACE", "ACCEPT"]), WIDTH / 2, 175, { align: "center", ...TEXT.cta });
-      drawText(`${left} REVIEWS LEFT   ${Math.ceil(secs)} SECONDS`, WIDTH / 2, 190, { align: "center", ...TEXT.body });
-      drawBar(162, 207, 316, 4, secs / 10, secs < 3 ? COLORS.red : COLORS.gold);
+      drawPanel(150, 165, 340, 74, "rgba(10,28,18,0.96)", COLORS.gold);
+      drawChip({ x: 162, y: 175, w: 154, h: 34, label: "REVIEW", letter: "R", on: true, does: { key: "KeyR" } });
+      drawChip({ x: 324, y: 175, w: 154, h: 34, label: "ACCEPT IT", letter: "SPACE", does: { key: "Space" } });
+      drawText(`${left} LEFT`, WIDTH / 2, 215, { align: "center", ...TEXT.body });
+      drawBar(162, 228, 316, 4, secs / 10, secs < 3 ? COLORS.red : COLORS.gold);
     }
   }
   if (scene.phase === "review") {
-    if (scene.phaseT < REPLAY_TIME) {
+    // The full show has pictures for all but the words at the end (scenes/review-show.js).
+    const times = cur.show ? SHOW : PLAIN;
+    if (scene.phaseT < PLAIN.replay && !cur.show) {
       drawReplayTag(WIDTH / 2, 46, "center");
       drawText("BALL TRACKING", WIDTH / 2, 69, { align: "center", ...TEXT.secondary, ...TEXT.overPlay });
-    } else if (scene.phaseT < TRACKING_TIME) drawReview(scene, scene.phaseT - REPLAY_TIME);
-    else {
-      const { out, changed } = reviewResult(cur);
-      const sub =
-        cur.tracking.verdict === "umpiresCall"
-          ? "UMPIRE'S CALL - REVIEW RETAINED"
-          : (!out && SAVED_BY[cur.tracking.reason]) || "THIRD UMPIRE";
-      // The call first, in words; then the verdict, in the display font.
-      if (scene.phaseT < TRACKING_TIME + 1.5)
-        drawBroadcastBanner(changed ? "DECISION OVERTURNED" : "ORIGINAL DECISION STANDS", out ? COLORS.red : SAFE, sub, 1);
-      else {
-        const t = scene.phaseT - TRACKING_TIME - 1.5;
-        drawDisplayBanner(out ? "OUT" : "NOT OUT", out ? "out" : "notOut", sub, 1, false, { t });
-      }
-    }
+    } else if (scene.phaseT < PLAIN.verdict && !cur.show) drawReview(scene, scene.phaseT - PLAIN.replay);
+    else if (scene.phaseT >= (cur.show ? SHOW.words : PLAIN.verdict)) drawVerdict(cur, scene.phaseT - times.words);
   }
   const rec = cur?.done?.rec;
-  if (scene.phase === "after" && (rec?.wicket || rec?.boundary)) {
+  if (scene.phase === "after" && rec?.boundary && byExtras(rec))
+    drawBroadcastBanner(`${rec.extra.runs === 5 ? "FIVE" : "FOUR"} ${byExtras(rec)}`, COLORS.gold, "", 1);
+  else if (scene.phase === "after" && (rec?.wicket || rec?.boundary)) {
     const batter = scene.inn.bat[rec.wicket ? rec.wicket.batter : rec.striker];
     // An LBW says so (in white); any other wicket is a WICKET! (red).
     const lbw = rec.wicket?.how === "lbw";
@@ -92,12 +78,27 @@ export function drawMatchBroadcast(scene) {
   }
 }
 
+/** The verdict, `t` s in: in the plain review the call comes first, in words. */
+function drawVerdict(cur, t) {
+  const { out, changed } = reviewOutcome({ onField: cur.onField, by: cur.reviewBy, verdict: cur.tracking.verdict });
+  const call = changed ? "DECISION OVERTURNED" : "ORIGINAL DECISION STANDS";
+  const sub =
+    cur.tracking.verdict === "umpiresCall" ? "UMPIRE'S CALL - REVIEW RETAINED" : (!out && SAVED_BY[cur.tracking.reason]) || call;
+  if (t < 0) drawBroadcastBanner(call, out ? COLORS.red : SAFE, sub === call ? "" : sub, 1);
+  else if (cur.show) {
+    // Across his belt, clear of the raised finger.
+    ctx.save();
+    ctx.translate(0, 148);
+    drawDisplayBanner(out ? "OUT" : "NOT OUT", out ? "out" : "notOut", sub, 1, false, { t });
+    ctx.restore();
+  } else drawDisplayBanner(out ? "OUT" : "NOT OUT", out ? "out" : "notOut", sub, 1, false, { t });
+}
+
 function drawTrackingBoxes(lines, time) {
   drawText("BALL TRACKING", 510, 58, { align: "center", ...TEXT.section });
-  lines.forEach(([label, value], i) => {
+  lines.forEach(([label, value, tone], i) => {
     const ready = time >= 1 + i * 0.6;
-    const safe = value.startsWith("OUTSIDE") || value === "MISSING" || value === "GOING OVER" || value === "IN LINE";
-    const color = !ready ? COLORS.dim : value === "UMPIRE'S CALL" ? COLORS.gold : safe ? SAFE : COLORS.red;
+    const color = !ready ? COLORS.dim : { call: COLORS.gold, safe: SAFE, out: COLORS.red }[tone];
     drawPanel(405, 73 + i * 43, 215, 37, "rgba(10,28,18,0.96)", color);
     drawText(label, 415, 79 + i * 43, { ...TEXT.secondary });
     drawText(ready ? value : "CHECKING...", 512, 92 + i * 43, { align: "center", color });
@@ -123,14 +124,6 @@ function drawReview(scene, t) {
     const p = projectClose(d.pitchedAt.x, 0, d.pitchedAt.z);
     fillRect(p.x - 4, p.y - 1, 9, 3, COLORS.white);
   }
-  const lines = [
-    ["PITCHING", res.lbwNote === "pitched outside leg" ? "OUTSIDE LEG" : "IN LINE"],
-    // Outside off only saves him because he played a shot.
-    ["IMPACT", res.lbwNote === "outside the line" ? "OUTSIDE (PLAYING A SHOT)" : "IN LINE"],
-    [
-      "WICKETS",
-      cur.tracking.reason.startsWith("WICKETS: ") ? cur.tracking.reason.slice(9) : hitsStumps(d.samples) ? "HITTING" : "MISSING",
-    ],
-  ];
+  const lines = trackingChecks(cur.play, cur.tracking).map(({ label, value, tone }) => [label, value, tone]);
   drawTrackingBoxes(lines, t);
 }

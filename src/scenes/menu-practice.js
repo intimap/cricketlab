@@ -10,7 +10,7 @@ import { drawPracticePanel } from "../render/practice-panel.js";
 import { squad } from "./menu-teams.js";
 import { practiceRows, stepRow } from "./practice-rows.js";
 import { menuKey, TEXT } from "../render/text-styles.js";
-import { drawFootKeys, ROW_KEYS } from "../render/foot-keys.js";
+import { drawFootKeys, PRACTICE_KEYS } from "../render/foot-keys.js";
 
 /**
  * The menu's practice page (in place of choosing the teams): one squad, its sheet on the left with the batter
@@ -92,7 +92,7 @@ export function drawPractice(menu) {
   wrapText(practiceNote(cfg), 46).forEach((line, i) =>
     drawText(line, x + PANEL_W / 2, TOP + SHEET.h - 26 + i * 10, { align: "center", ...TEXT.secondary }),
   );
-  drawFootKeys(ROW_KEYS("NEXT"), WIDTH / 2, TOP + SHEET.h + 10, TEXT.hint);
+  drawFootKeys(PRACTICE_KEYS, WIDTH / 2, TOP + SHEET.h + 10, TEXT.hint);
   drawText("GOLD = BATTING   BLUE = BOWLING   NO OVERS, NO SCORE: THE COACH RATES EVERY BALL", WIDTH / 2, TOP + SHEET.h + 22, {
     align: "center",
     ...TEXT.hint,

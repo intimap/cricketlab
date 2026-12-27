@@ -35,15 +35,13 @@ export const menuKey = () => (touchScreen() ? "MENU" : "ESC");
 
 // The on-screen button for each key (engine/touch.js ACTIONS); a key that has none is left out of a touch hint.
 const BUTTONS = {
-  SPACE: "GO",
-  ENTER: "OK",
+  SPACE: "TAP",
+  ENTER: "TAP",
   ESC: "BACK",
   CLICK: "TAP",
   SHIFT: "POWER",
   H: "APPEAL",
   R: "REVIEW",
-  E: "EFFORT",
-  T: "SIDE",
   ARROWS: "ARROWS",
   "UP/DOWN": "UP/DOWN",
   "LEFT/RIGHT": "LEFT/RIGHT",

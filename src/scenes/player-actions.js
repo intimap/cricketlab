@@ -22,7 +22,7 @@ import { takeAdvice } from "./bowling-advice.js";
  *   newBall {}                   wicketSide { side }      placeFielder { idx, pos }
  *   simulate { overs }           catchPress {}            throwCall { end }
  *   declare {}                   followOn { enforce }     (a Test: scenes/match-test.js)
- *   takeAdvice { plan }          (the keeper's suggested ball: scenes/bowling-advice.js)
+ *   takeAdvice { plan, quiet }   (the keeper's suggested ball: scenes/bowling-advice.js)
  *   practice { settings, pitch } (practice: who bats and bowls, the ball asked for, the pitch: scenes/practice-session.js)
  */
 export function act(scene, action) {
@@ -56,7 +56,7 @@ export function act(scene, action) {
       return scene.changePractice(action.settings ?? null, action.pitch ?? null);
     case "takeAdvice":
       takeAdvice(scene, action.plan);
-      return scene.flash("THE KEEPER'S BALL", COLORS.blue);
+      return undefined;
     case "beat":
       scene.cur.beats[action.index].error = action.error;
       return sfx.click();

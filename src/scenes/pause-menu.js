@@ -1,3 +1,4 @@
+import { tapped } from "../engine/taps.js";
 import { updateAudioMix, drawAudioMix } from "./audio-mix.js";
 import { drawChosen, COLORS, WIDTH, fillRect, drawPanel } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
@@ -13,50 +14,34 @@ import { drawVoiceBox } from "../render/voice-box.js";
 import { CONTROL_NAMES, controlsSetting, cycleControls } from "./bat-stick.js";
 import { updatePracticeScreen, drawPracticeScreen } from "./practice-session.js";
 import { helpPages } from "./help-pages.js";
+import { canFill, filling, toggleFill } from "../engine/full-screen.js";
 import { TEXT, hint } from "../render/text-styles.js";
 
-const ITEMS = [
-  "RESUME",
-  "SCORECARD",
-  "INSTRUCTIONS",
-  "VIEW",
-  "ASSIST",
-  "COMMENTARY",
-  "VOICE",
-  "WALK-OUTS",
-  "LOOK",
-  "CONTROLS",
-  "SOUND",
-  "AUDIO MIX",
-  "SAVE AND QUIT",
-];
+/** What there is to do. The rest is a page in, under SETTINGS. */
+const ITEMS = ["RESUME", "SCORECARD", "SETTINGS", "SAVE AND QUIT"];
+/** Between balls in a match, after RESUME: with no key for them, a touch screen needs them here. */
+const BETWEEN_BALLS = ["SET THE FIELD", "SIM AN OVER"];
+const SETTINGS = ["ASSIST", "CONTROLS", "VIEW", "LOOK", "SOUND", "AUDIO MIX", "COMMENTARY", "VOICE", "WALK-OUTS", "INSTRUCTIONS"];
 /** In practice, there's no score and nothing to save. */
 const IN_PRACTICE = { SCORECARD: "PRACTICE", "SAVE AND QUIT": "QUIT TO MENU" };
 /** In a lesson (scenes/lesson-scene.js). */
-const LESSON_ITEMS = [
-  "RESUME",
-  "SKIP THIS STEP",
-  "START AGAIN",
-  "INSTRUCTIONS",
-  "LOOK",
-  "CONTROLS",
-  "SOUND",
-  "AUDIO MIX",
-  "LEAVE THE LESSON",
-];
-const MENU_X = 220;
-const MENU_W = 200;
-const MENU_TOP = 92;
-/** The menu's top: 92 px down, or higher when it has more items, so it stays clear of the score bar. */
-const menuTop = (items) => Math.min(MENU_TOP, 326 - (22 + items.length * ROW_H + 6));
-const ROW_H = 18;
+const LESSON_ITEMS = ["RESUME", "SKIP THIS STEP", "START AGAIN", "SETTINGS", "LEAVE THE LESSON"];
+/** What a lesson or the nets have no use for among the settings. */
+const LEFT_OUT = { lesson: ["ASSIST", "VIEW", "COMMENTARY", "VOICE", "WALK-OUTS"], practice: ["WALK-OUTS"] };
+
+const MENU_X = 200;
+const MENU_W = 240;
+/** Rows a thumb can find: less tall when there are more of them. */
+const rowH = (items) => Math.min(34, Math.floor(276 / items.length));
+/** The first row's top, with the menu in the middle. */
+const menuTop = (items) => Math.round((360 - 26 - items.length * rowH(items)) / 2);
 
 const TAB_W = 102;
 const tabsX = (pages) => WIDTH / 2 - (TAB_W * pages.length) / 2;
 
 const inside = (x, y, w, h) => mouse.x >= x && mouse.x < x + w && mouse.y >= y && mouse.y < y + h;
 
-/** The Esc menu: resume, scorecard, instructions, sound, quit. */
+/** The Esc menu: what there is to do, and SETTINGS behind it. */
 export class PauseMenu {
   sel = 0;
   /** "menu", "card", "help", "mix" or "practice" (scenes/practice-session.js). */
@@ -74,11 +59,19 @@ export class PauseMenu {
   open(practice = false, between = false, lesson = false) {
     this.sel = 0;
     this.screen = "menu";
-    // The nets have no walk-outs to set.
-    const items = practice ? ITEMS.filter((item) => item !== "WALK-OUTS").map((item) => IN_PRACTICE[item] ?? item) : [...ITEMS];
-    if (between && !practice && !lesson) items.splice(2, 0, "SET THE FIELD", "SIM AN OVER");
-    this.items = lesson ? LESSON_ITEMS : items;
+    const items = practice ? ITEMS.map((item) => IN_PRACTICE[item] ?? item) : [...ITEMS];
+    if (between && !practice && !lesson) items.splice(1, 0, ...BETWEEN_BALLS);
+    this.main = lesson ? LESSON_ITEMS : items;
+    this.items = this.main;
+    const out = LEFT_OUT[lesson ? "lesson" : practice ? "practice" : ""] ?? [];
+    this.settings = SETTINGS.filter((item) => !out.includes(item));
     this.lastMouse = { x: mouse.x, y: mouse.y };
+  }
+
+  /** The other list: SETTINGS, or back from it with SETTINGS picked. */
+  turnTo(items) {
+    this.sel = items === this.main ? items.indexOf("SETTINGS") : 0;
+    this.items = items;
   }
 
   /**
@@ -110,12 +103,17 @@ export class PauseMenu {
         }
       }
       if (this.screen === "card") updateScorecardPages(this.cardPages, scene.inn);
-      const back = mouse.pressed && (this.screen === "card" || inside(20, 286, 110, 30));
+      const back = mouse.pressed && !tapped() && (this.screen === "card" || inside(20, 286, 110, 30));
       if (keys.pressed("Escape") || keys.pressed("Enter") || keys.pressed("Backspace") || back) this.screen = "menu";
       return null;
     }
 
-    if (keys.pressed("Escape")) return "resume";
+    const within = this.items !== this.main;
+    if (keys.pressed("Escape")) {
+      if (!within) return "resume";
+      this.turnTo(this.main);
+      return null;
+    }
     // REMOVE VOICES is there only while the voices are kept in this browser.
     const items = [...this.items];
     if (voicesKept() && items.includes("VOICE")) items.splice(items.indexOf("VOICE") + 1, 0, "REMOVE VOICES");
@@ -127,7 +125,7 @@ export class PauseMenu {
     const moved = mouse.x !== this.lastMouse.x || mouse.y !== this.lastMouse.y;
     this.lastMouse = { x: mouse.x, y: mouse.y };
     items.forEach((_, i) => {
-      if (!inside(MENU_X + 6, menuTop(items) + 22 + i * ROW_H - 4, MENU_W - 12, ROW_H)) return;
+      if (!inside(MENU_X + 6, menuTop(items) + 22 + i * rowH(items), MENU_W - 12, rowH(items))) return;
       if (moved || mouse.pressed) this.sel = i;
       if (mouse.pressed) chosen = true;
     });
@@ -135,6 +133,15 @@ export class PauseMenu {
     switch (items[this.sel]) {
       case "RESUME":
         return "resume";
+      case "SETTINGS":
+        this.turnTo([...this.settings, ...(canFill() ? ["FULL SCREEN"] : []), "BACK"]);
+        return null;
+      case "BACK":
+        this.turnTo(this.main);
+        return null;
+      case "FULL SCREEN":
+        toggleFill();
+        return null;
       case "SCORECARD":
         this.screen = "card";
         this.cardPages = scorecardPages();
@@ -210,33 +217,31 @@ export class PauseMenu {
       return;
     }
     fillRect(0, 0, WIDTH, 360, "rgba(0,0,0,0.45)");
-    const items = this.shown ?? this.items;
-    const top = menuTop(items);
-    drawPanel(MENU_X, top, MENU_W, 22 + items.length * ROW_H + 6, "#0d2318");
-    drawText("PAUSED", WIDTH / 2, top + 7, { align: "center", ...TEXT.highlight });
+    const items = this.shown?.includes(this.items[0]) ? this.shown : this.items;
+    const [top, step] = [menuTop(items), rowH(items)];
+    drawPanel(MENU_X, top, MENU_W, 26 + items.length * step, "#0d2318");
+    drawText(this.items === this.main ? "PAUSED" : "SETTINGS", WIDTH / 2, top + 8, { align: "center", ...TEXT.highlight });
+    const now = {
+      SOUND: isMuted() ? "OFF" : "ON",
+      VIEW: `BEHIND ${closeEnd === "bowl" ? "BOWLER" : "BATTER"}`,
+      ASSIST: assist,
+      COMMENTARY: commentaryLevel(),
+      VOICE: voiceLabel(),
+      "WALK-OUTS": walkoutLevel(),
+      LOOK: lookLabel(),
+      CONTROLS: CONTROL_NAMES[controlsSetting()],
+      "FULL SCREEN": filling() ? "ON" : "OFF",
+    };
     items.forEach((item, i) => {
-      const y = top + 22 + i * ROW_H;
+      const y = top + 22 + i * step;
       const selected = i === this.sel;
-      if (selected) drawChosen(MENU_X + 6, y - 4, MENU_W - 12, 15);
-      const label =
-        item === "SOUND"
-          ? `SOUND: ${isMuted() ? "OFF" : "ON"}`
-          : item === "VIEW"
-            ? `VIEW: BEHIND ${closeEnd === "bowl" ? "BOWLER" : "BATTER"}`
-            : item === "ASSIST"
-              ? `ASSIST: ${assist}`
-              : item === "COMMENTARY"
-                ? `COMMENTARY: ${commentaryLevel()}`
-                : item === "VOICE"
-                  ? `VOICE: ${voiceLabel()}`
-                  : item === "WALK-OUTS"
-                    ? `WALK-OUTS: ${walkoutLevel()}`
-                    : item === "LOOK"
-                      ? `LOOK: ${lookLabel()}`
-                      : item === "CONTROLS"
-                        ? `CONTROLS: ${CONTROL_NAMES[controlsSetting()]}`
-                        : item;
-      drawText(label, WIDTH / 2, y, { align: "center", color: selected ? COLORS.gold : COLORS.cream });
+      if (selected) drawChosen(MENU_X + 6, y + 1, MENU_W - 12, step - 2);
+      const color = selected ? COLORS.gold : COLORS.cream;
+      const base = y + step / 2 - 3.5;
+      if (!now[item]) return drawText(item, WIDTH / 2, base, { align: "center", color });
+      // A setting: its name on the left, what it's on on the right.
+      drawText(item, MENU_X + 16, base, { color });
+      drawText(now[item], MENU_X + MENU_W - 16, base, { align: "right", color });
     });
     if (voiceBox()) drawVoiceBox(voiceBox(), speechProgress(), onPhone(), scene?.now ?? 0);
   }

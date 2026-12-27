@@ -1,3 +1,5 @@
+import { pickBowler } from "./bowling-plan.js";
+import { finishing, playingIn } from "./finish.js";
 import { clamp } from "../math.js";
 import { isSpinner, bowlingSpeed } from "./teams.js";
 import { simulateFlight, crossingAtZ, readOf } from "./delivery.js";
@@ -35,40 +37,19 @@ const LIMITED_OVERS_BASE = 0.16;
 const LIMITED_OVERS_PUSH = 0.5;
 /** And in the powerplay, with the boundary open (times the tempo). */
 const POWERPLAY_PUSH = 0.3;
+/** At the finish (sim/finish.js): extra aggression, and the odds he goes after a ball he'd leave, or block. */
+const FINISH_PUSH = 0.25;
+const FINISH_REACH = 0.9;
+const FINISH_HIT = 0.6;
+/** ...and that a drive goes over the top instead, with a full swing. */
+const FINISH_LOFT = 0.45;
+/** Just in, in a limited-overs game: he goes at it this much less, hits it softer, and times it better for it. */
+const PLAY_IN_CARE = 0.25;
+const PLAY_IN_CHARGE = 0.4;
+const PLAY_IN_TIMING = 0.25;
 
-// The captain sets the field in sim/captain.js; older callers import it from here.
-export { pickFieldPreset };
-
-/** Pick the best available bowler for the next over, given conditions and fatigue. */
-export function pickBowler(inn) {
-  const ball = inn.ball;
-  let best = -1;
-  let bestScore = -1e9;
-  // Whoever bowled the over before last can carry on their spell from this end.
-  const thisEnd = inn.bowl.findIndex((b) => b.lastOver === inn.overNo - 2);
-  inn.bowl.forEach((b, i) => {
-    if (!inn.canBowl(i)) return;
-    const skills = b.p.bowl;
-    const spinner = isSpinner(skills);
-    let suits = 0.5;
-    if (spinner) suits = 0.25 + 0.55 * ball.rough + 0.6 * (inn.pitch.turn - 0.6) + 0.15 * inn.pitch.wear;
-    else if (skills.style === "swing") suits = 0.5 + 0.45 * ball.swing + 0.6 * ball.reverse;
-    else if (skills.style === "fast")
-      suits = 0.55 + 0.35 * ball.hardness + 0.2 * inn.pitch.type.bounce - 0.25 + 0.4 * ball.reverse;
-    else suits = 0.42 + 0.1 * ball.seam;
-    const quality = (skills.accuracy + Math.max(skills.swing, skills.seam, skills.spin)) / 2;
-    let score = suits * 0.8 + quality * 0.6 + b.stamina * 0.9;
-    if (b.stamina < 0.45) score -= 0.6;
-    if (i === thisEnd && b.stamina > 0.62 && b.spell < (spinner ? 14 : 7)) score += 0.45;
-    if (b.spell >= (spinner ? 16 : 8)) score -= 0.6;
-    score += inn.rng.normal(0, 0.05);
-    if (score > bestScore) {
-      bestScore = score;
-      best = i;
-    }
-  });
-  return best < 0 ? inn.bowl.findIndex((_, i) => inn.canBowl(i)) : best;
-}
+// The captain sets the field in sim/captain.js and picks his bowlers in sim/bowling-plan.js; older callers import them from here.
+export { pickFieldPreset, pickBowler };
 
 /**
  * The computer captain's plan for the over, from the bowler's type, the
@@ -226,7 +207,7 @@ export function battingAggression(inn, index) {
   let a = b.p.bat.aggression * (0.6 + 0.5 * state.settled);
   a += clamp(b.dotStreak / 25) * 0.25 * (1 - b.p.bat.temperament);
   if (inn.wkts >= 7) a += 0.15;
-  if (!inn.test && inn.oversLimit * 6 - inn.legal < 30) a += 0.15;
+  a += FINISH_PUSH * finishing(inn) - PLAY_IN_CARE * playingIn(inn, index);
   // Only two men out: hit over and through the ring while it lasts.
   if (inPowerplay(inn)) a += POWERPLAY_PUSH * inn.tempo;
   if (inn.ball.hardness > 0.85 && inn.ball.overs < 10) a -= 0.12;
@@ -338,6 +319,14 @@ export function pickShot(d, inn, rng) {
     if (spinner) leaveOdds = line < 0.45 ? 0 : leaveOdds * 0.25;
     type = roll < leaveOdds ? "leave" : rng.chance(0.4) ? "defend" : "drive";
   }
+  // The finish: nothing's left alone that can be reached, and there's no point in blocking.
+  const finish = finishing(inn);
+  if (finish > 0) {
+    const reach = line > -0.75 && line < 1.05 && height < 1.6;
+    if (type === "leave" && reach && rng.chance(FINISH_REACH * finish)) type = pitchZ > 6.5 || height > 1 ? "cutpull" : "drive";
+    else if (type === "defend" && height < 1.2 && pitchZ > 1.6 && rng.chance(FINISH_HIT * finish))
+      type = pitchZ > 8 ? "cutpull" : "drive";
+  }
   // Weaknesses pull the bat towards the wrong shot.
   if (batter.p.weakness === "offStump" && weak > 0 && type === "leave" && rng.chance(0.25 * weak)) type = "drive";
   if (batter.p.weakness === "hook" && seenBall.length === "short" && height > 1.1) type = "cutpull";
@@ -358,8 +347,12 @@ export function pickShot(d, inn, rng) {
   }
   if (spinner && type === "drive" && rng.chance(aggression * 0.25 * style.overSpin)) type = "loft";
   // The format's style: lofted drives in a hurry, the odd ramp off a quick (sim/styles.js).
-  if (!spinner && type === "drive" && rng.chance(style.loft * aggression)) type = "loft";
+  if (!spinner && type === "drive" && rng.chance(style.loft * aggression * (1 - playingIn(inn, index)))) type = "loft";
   if (!spinner && type === "drive" && pitchZ > 1.5 && pitchZ < 5 && rng.chance(style.ramp * aggression)) type = "ramp";
+  if (type === "drive" && pitchZ > 1.8 && rng.chance(FINISH_LOFT * finish)) {
+    type = "loft";
+    slog = true;
+  }
   // Sweep the spinner when it's pitched up.
   if (
     spinner &&
@@ -389,11 +382,13 @@ export function pickShot(d, inn, rng) {
   else if (batter.p.weakness === "hook" && type === "cutpull" && height > 1.1) charge = Math.max(charge, rng.range(0.5, 0.8));
   // He's seen this one before: he's lined it up.
   if (familiar >= 3 && charge > 0) charge = Math.min(1, charge + 0.1);
-  charge = styledCharge(charge, style) * AI_SHOT_POWER;
+  const fresh = playingIn(inn, index);
+  charge = styledCharge(charge, style) * AI_SHOT_POWER * (1 - PLAY_IN_CHARGE * fresh);
   const vsType = spinner ? skills.vsSpin : skills.vsPace;
   const timingSd =
     ((0.03 - 0.012 * skills.timing - 0.006 * state.settled) * (1.25 - 0.4 * vsType) * (1 + charge * 0.4) + 0.006) *
     AI_TIMING_SPREAD *
+    (1 - PLAY_IN_TIMING * fresh) *
     (inn.test ? TEST.timing : 1);
   // A slower ball he hasn't picked: through the shot too early.
   const timingError = rng.normal(d.paceMisread ? -0.035 : 0, Math.max(0.006, timingSd) * Math.sqrt(hard));

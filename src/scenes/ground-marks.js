@@ -1,10 +1,14 @@
-import { COLORS, drawLine, drawUnderfoot, fillRect } from "../engine/screen.js";
+import { COLORS, drawUnderfoot, fillCircle, strokeEllipse } from "../engine/screen.js";
+import { drawText } from "../engine/text.js";
 import { clamp } from "../math.js";
 import { drawPitchReticle } from "../render/ball-trail.js";
 import { projectClose } from "../render/camera.js";
 import { drawLengthZone } from "../render/length-zone.js";
 import { PITCH_LENGTH } from "../sim/geometry.js";
+import { TEXT } from "../render/text-styles.js";
+import { lengthName, lineName } from "../sim/delivery.js";
 import { assistOf } from "./assists.js";
+import { AIM_WORDS_FOR } from "./bowling-controls.js";
 
 /**
  * What's marked on the pitch in the close view: the length about to be bowled, where the ball will land, and the
@@ -64,14 +68,24 @@ function landingMarker(scene) {
   };
 }
 
-/** Blinking crosshair where the player is aiming to pitch the ball. */
+/** Where the player's aiming to pitch the ball: a ring lying on the pitch, and in words for a moment after it moves. */
 function drawTarget(scene) {
   const p = projectClose(scene.target.line, 0, scene.target.length);
-  const color = Math.floor(scene.now * 4) % 2 ? COLORS.gold : COLORS.cream;
-  const size = Math.max(4, 7 * (p.s * 10));
-  drawLine(p.x - size - 3, p.y, p.x - 2, p.y, 1, color);
-  drawLine(p.x + 2, p.y, p.x + size + 3, p.y, 1, color);
-  drawLine(p.x, p.y - size * 0.5 - 2, p.x, p.y - 1, 1, color);
-  drawLine(p.x, p.y + 1, p.x, p.y + size * 0.5 + 2, 1, color);
-  fillRect(p.x - 1, p.y - 1, 2, 2, COLORS.red);
+  const wide = Math.max(9, 62 * p.s * 2.2);
+  const beat = 0.5 + 0.5 * Math.sin(scene.now * 6);
+  for (const [r, color] of [
+    [wide + 1.4, COLORS.black],
+    [wide, COLORS.gold],
+    [wide - 1, beat > 0.5 ? COLORS.white : COLORS.gold],
+  ])
+    strokeEllipse(p.x, p.y, r, r * 0.36, color);
+  fillCircle(p.x, p.y, 1.5, COLORS.red);
+}
+
+/** "GOOD LENGTH, OFF STUMP", beside the ring just after it's moved. */
+export function drawAimWords(scene) {
+  if (scene.phase !== "setup" || scene.now - (scene.aimedAt ?? -9) > AIM_WORDS_FOR) return;
+  const p = projectClose(scene.target.line, 0, scene.target.length);
+  const words = `${lengthName(scene.target.length, scene.spinner)}, ${lineName(scene.target.line)}`.toUpperCase();
+  drawText(words, p.x, p.y - 22, { align: "center", ...TEXT.value, ...TEXT.overPlay });
 }

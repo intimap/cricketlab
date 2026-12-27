@@ -15,6 +15,8 @@ import { setCaptain } from "./captain-notes.js";
  *   landing                batting: the landing mark shows from release (otherwise only as it pitches)
  *   cue                    batting: half a second before release, the zone the ball will pitch in flashes on
  *                          the pitch in its ring colour, with a beep (scenes/match-ball.js); not on HARD
+ *   why                    batting: a plain line on why he missed or got out (scenes/new-player.js); EASY only
+ *   forgotten              how late (s) a ball never let go comes out: past 0.14 is a no-ball (sim/delivery.js)
  *   gauge                  batting with the bat on a stick: the swing gauge (scenes/bat-stick.js); not on HARD
  */
 export const ASSISTS = ["easy", "normal", "hard"];
@@ -26,6 +28,7 @@ export const ASSIST = {
     beatWiden: 1.8,
     missedBeat: 0.5,
     zone: 1.6,
+    forgotten: [0.1, 0.13],
     aim: "marker",
     ring: "truth",
     advice: "selected",
@@ -34,11 +37,13 @@ export const ASSIST = {
     landing: true,
     cue: true,
     gauge: true,
+    why: true,
   },
   normal: {
     beatWiden: 1,
     missedBeat: 0,
     zone: 1,
+    forgotten: [0.17, 0.2],
     aim: "crosshair",
     ring: "read",
     advice: "shown",
@@ -52,6 +57,7 @@ export const ASSIST = {
     beatWiden: 0.75,
     missedBeat: 0,
     zone: 0.7,
+    forgotten: [0.17, 0.2],
     aim: "none",
     ring: "none",
     advice: "shown",

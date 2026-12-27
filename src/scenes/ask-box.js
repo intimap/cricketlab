@@ -32,6 +32,6 @@ export function updateAsk() {
 
 export function drawAsk() {
   const { title, words, rows, sel } = box;
-  const foot = hint(["UP/DOWN", "CHOOSE", "TAP"], ["ENTER", "OK", null], ["ESC", "BACK", null]);
+  const foot = hint(["UP/DOWN", "CHOOSE", null], ["ENTER", "OK", null], ["ESC", "BACK", null]);
   drawLessonEnd({ title, words, rows: rows.map(([label], i) => [label, i === sel]), foot });
 }

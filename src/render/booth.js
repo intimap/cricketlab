@@ -163,6 +163,14 @@ export function scheduleCalls(calls, t0) {
   });
 }
 
+/** Whichever of them is on air, and how many characters of it have been said: { call, spoken }, or null. */
+export function onAir(calls, now, hpd = "") {
+  const call = safeBoothCalls(calls ?? [], hpd, fitsBox).find((c) => now >= c.t0 && now - c.t0 <= callDuration(c));
+  if (!call) return null;
+  const spoken = Math.floor((now - call.t0 - (call.cont ? 0 : SLIDE)) * TALK_RATE);
+  return { call, spoken: Math.min(call.text.length, (call.from ?? 0) + Math.max(0, spoken)) };
+}
+
 /** Draw whichever of the scheduled calls is on air. */
 export function drawBooth(calls, now, hpd = "") {
   for (const call of safeBoothCalls(calls, hpd, fitsBox)) drawCall(call, now);

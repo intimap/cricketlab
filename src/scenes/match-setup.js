@@ -2,9 +2,13 @@ import { selectedWicketSide, updateBowlingSide } from "./bowling-side.js";
 import { keys, mouse } from "../engine/input.js";
 import { EFFORTS } from "../sim/delivery.js";
 import { PRESET_ORDER, clampFieldPosition } from "../sim/field.js";
+import { tapped } from "../engine/taps.js";
+import { dragAim, updateFan } from "./bowling-controls.js";
 import { projectWide, unprojectWide } from "../render/camera.js";
 import * as input from "./match-input.js";
 import { act } from "./player-actions.js";
+import { touchScreen } from "../render/text-styles.js";
+import { facedUp } from "./new-player.js";
 import { updateDeclareKey } from "./match-test.js";
 import { inLane, quickNets } from "./nets-flow.js";
 
@@ -43,11 +47,15 @@ export function betweenBalls(scene) {
 export function updateReady(scene) {
   if (scene.betweenBalls()) return;
   // (In the nets a quick press counts: you're there for the next ball.)
-  if ((scene.phaseT > 0.25 || quickNets(scene)) && keys.pressed("Space")) scene.setPhase("runup");
+  if ((scene.phaseT > 0.25 || quickNets(scene)) && keys.pressed("Space")) {
+    facedUp(scene);
+    scene.setPhase("runup");
+  }
 }
 
 export function updateSetup(scene) {
-  if (scene.betweenBalls()) return;
+  if (updateFan(scene) || scene.betweenBalls()) return;
+  dragAim(scene);
   const skills = scene.inn.bowler.p.bowl;
   input.aimTarget(scene);
   updateBowlingSide(scene);
@@ -84,18 +92,24 @@ export function updateChooseBowler(scene) {
   for (let i = 0; i < count; i++) {
     if (keys.pressed(`Digit${i + 1}`)) scene.selBowler = i;
   }
-  if ((keys.pressed("Enter") || keys.pressed("Space")) && inn.canBowl(scene.selBowler))
+  // A tap picks him out; another on him gives him the ball.
+  const tap = tapped()?.bowler;
+  const again = tap !== undefined && tap === scene.selBowler && scene.phaseT > 0.3;
+  if (tap !== undefined) scene.selBowler = tap;
+  if ((keys.pressed("Enter") || keys.pressed("Space") || again) && inn.canBowl(scene.selBowler))
     act(scene, { type: "chooseBowler", bowler: scene.selBowler });
 }
 
 export function updateFieldEdit(scene) {
   const inn = scene.inn;
   if (keys.pressed("KeyF") && scene.human === "bowl") scene.cyclePreset();
+  const tap = tapped();
+  if (tap?.preset) act(scene, { type: "field", preset: tap.preset });
   if (scene.human === "bowl") {
-    if (mouse.pressed) {
-      // Grab the nearest fielder within 12px.
+    if (mouse.pressed && !tap) {
+      // Grab the nearest fielder: within 12px of a mouse, and more of a thumb.
       let nearest = -1;
-      let best = 12;
+      let best = touchScreen() ? 26 : 12;
       inn.placements.forEach((place, i) => {
         const p = projectWide(place.pos.x, 0, place.pos.z);
         const dist = Math.hypot(p.x - mouse.x, p.y - 4 - mouse.y);

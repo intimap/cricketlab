@@ -6,15 +6,15 @@ import { freeze, SAVE_VERSION, thaw } from "../sim/match-saving.js";
 
 /**
  * The match in progress, kept in this browser after every ball (sim/match-saving.js is how a match is written
- * down): one ordinary match and one season match, so neither replaces the other. A ball that was in the air when
- * the page closed is bowled again. Practice and the lessons aren't kept.
+ * down): one ordinary match and one season match, so neither replaces the other. It's kept again as each ball starts,
+ * so one that was in the air when the page closed still counts (scenes/ball-in-air.js). Practice and the lessons aren't kept.
  */
 
 const KEYS = { match: "matchSaved", season: "seasonMatchSaved" };
 /** This visit's saves, for a browser that won't store them. */
 const here = {};
 
-const slotOf = (cfg) => (cfg.format === "season" ? "season" : "match");
+export const slotOf = (cfg) => (cfg.format === "season" ? "season" : "match");
 
 /** What the scene knows that the match doesn't. */
 const sceneState = (scene) => ({
@@ -32,14 +32,20 @@ export function restoreScene(scene, { sides, walkStats, rain, ...rest }) {
   Object.assign(scene, rest, { walkStats: new Set(walkStats), bowlingSides: new Map(sides), pendingRain: rain });
 }
 
-/** Save the match as it stands between balls. */
+/** Is this a match to be kept at all? */
+export const isKept = (scene) => !scene.nets && !scene.cfg.lesson;
+
+/** No two saves share a time: it's how a ball's note finds its match. */
+let lastAt = 0;
+
+/** Save the match as it stands; returns when it was (`at`). */
 export function keepMatch(scene) {
   const { match, cfg } = scene;
-  if (scene.nets || cfg.lesson) return;
+  if (!isKept(scene)) return 0;
   const slot = slotOf(cfg);
   const kept = {
     version: SAVE_VERSION,
-    at: Date.now(),
+    at: (lastAt = Math.max(Date.now(), lastAt + 1)),
     cfg,
     about: about(match, cfg),
     match: freeze(match),
@@ -48,6 +54,7 @@ export function keepMatch(scene) {
   here[slot] = kept;
   // Not a stale one in its place, if there's no room for this one.
   if (!save(KEYS[slot], kept)) forget(KEYS[slot]);
+  return kept.at;
 }
 
 /** What the menu says of it without unpacking it. */

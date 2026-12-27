@@ -1,8 +1,8 @@
 import { drawText } from "../engine/text.js";
 import { WIDTH, COLORS } from "../engine/screen.js";
 import { drawDisplayText } from "../render/display-font.js";
-import { TEXT } from "../render/text-styles.js";
-import { ROW_KEYS, SIDE_KEYS } from "../render/foot-keys.js";
+import { TEXT, touchScreen } from "../render/text-styles.js";
+import { PRACTICE_KEYS, ROW_KEYS, SIDE_KEYS } from "../render/foot-keys.js";
 import { groundFor } from "../render/grounds.js";
 import { drawBlurb, drawSettingRows, drawTitleRows, drawVersion } from "../render/y2k/y2k-menu.js";
 import { drawCorners, drawHeading, drawKeys, drawMetal } from "../render/y2k/y2k-parts.js";
@@ -48,7 +48,7 @@ function drawNets(menu) {
   const [x, w] = [250, 376];
   drawSettingRows(rows, menu.prow ?? 0, () => false, { x, y: TOP, w, now: menu.t, name: "PRACTICE" });
   drawBlurb(practiceNote(menu.cfg), x, TOP + 32 + rows.length * 17, w);
-  drawKeys(ROW_KEYS("NEXT"));
+  drawKeys(PRACTICE_KEYS);
 }
 
 /** Who's playing: a sheet either side, and each side's best player between them. */
@@ -66,6 +66,11 @@ function drawSides(menu, what) {
       side: i,
     }),
   );
-  drawText(COLUMNS, WIDTH / 2, 324, { align: "center", ...TEXT.body, outline: COLORS.shade });
+  // (On a touch screen NEXT is at the right.)
+  drawText(COLUMNS, touchScreen() ? 8 : WIDTH / 2, 324, {
+    align: touchScreen() ? "left" : "center",
+    ...TEXT.body,
+    outline: COLORS.shade,
+  });
   drawKeys(SIDE_KEYS);
 }

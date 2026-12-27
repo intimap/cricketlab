@@ -1,3 +1,4 @@
+import { bleed, span } from "../engine/bleed.js";
 import { WIDTH, HEIGHT, COLORS, ctx, fillRect } from "../engine/screen.js";
 import { sampleGameBatterMotion } from "../render/batter/batter-motion-all.js";
 import { UNITS_PER_METRE } from "../render/batter/batter-skeleton.js";
@@ -36,15 +37,17 @@ const SETTLED = 160;
 let prints = null;
 let wanted = { key: "", since: 0 };
 
-const kept = (canvas) => {
-  const copy = Object.assign(document.createElement("canvas"), { width: canvas.width, height: canvas.height });
-  copy.getContext("2d").drawImage(canvas, 0, 0);
+/** A copy of a print, or of its `frame` only: without what a wide screen shows either side. */
+const kept = (canvas, frame = false) => {
+  const width = frame ? Math.round((canvas.width * WIDTH) / span().w) : canvas.width;
+  const copy = Object.assign(document.createElement("canvas"), { width, height: canvas.height });
+  copy.getContext("2d").drawImage(canvas, (width - canvas.width) / 2, 0);
   return copy;
 };
 
 /** The prints for the menu's choices: { cover, preview, fresh (they're for this choice) }, or null before the first. */
 export function coverFor(cfg) {
-  const key = [y2kWanted(), groundFor(cfg).name, cfg.light, cfg.pitch, cfg.team].join();
+  const key = [y2kWanted(), groundFor(cfg).name, cfg.light, cfg.pitch, cfg.team, bleed].join();
   const now = performance.now();
   if (key !== wanted.key) wanted = { key, since: now };
   if (prints?.key !== key && (!prints || now - wanted.since > SETTLED)) prints = print(cfg, key) ?? prints;
@@ -61,7 +64,7 @@ function print(cfg, key) {
   poster.casting = null;
   addStumps(people, 0, false);
   addStumps(people, PITCH_LENGTH, false);
-  const preview = kept(poster.draw({ ...base, fromBowler: false, way: 1, turned: false, rows: HEIGHT }));
+  const preview = kept(poster.draw({ ...base, fromBowler: false, way: 1, turned: false, rows: HEIGHT }), true);
 
   people.clear();
   addStumps(people, 0, false);
@@ -93,14 +96,14 @@ export function drawBackdrop(game, wash) {
   }
   ctx.save();
   ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(print.cover, 0, 0, WIDTH, HEIGHT);
+  ctx.drawImage(print.cover, span().x, 0, span().w, HEIGHT);
   ctx.restore();
   if (wash) fillRect(0, 0, WIDTH, HEIGHT, `rgba(6,18,10,${wash})`);
   for (const [x, y, w, h] of [
     [0, 0, WIDTH, MARGIN],
     [0, HEIGHT - MARGIN, WIDTH, MARGIN],
-    [0, 0, MARGIN, HEIGHT],
-    [WIDTH - MARGIN, 0, MARGIN, HEIGHT],
+    [-bleed, 0, MARGIN, HEIGHT],
+    [WIDTH + bleed - MARGIN, 0, MARGIN, HEIGHT],
   ])
     fillRect(x, y, w, h, COLORS.cream);
 }
@@ -108,6 +111,6 @@ export function drawBackdrop(game, wash) {
 /** The title page shows the poster whole, with a band along its foot for the small print. */
 export function drawTitleBand() {
   if (y2kWanted()) return;
-  fillRect(MARGIN, 339, WIDTH - 2 * MARGIN, HEIGHT - MARGIN - 339, COLORS.green);
-  fillRect(MARGIN, 338, WIDTH - 2 * MARGIN, 1, COLORS.cream);
+  fillRect(MARGIN - bleed, 339, span().w - 2 * MARGIN, HEIGHT - MARGIN - 339, COLORS.green);
+  fillRect(MARGIN - bleed, 338, span().w - 2 * MARGIN, 1, COLORS.cream);
 }

@@ -74,6 +74,7 @@ export const SITUATIONS = {
       "WICKETS: UMPIRE'S CALL",
       "PITCHING: OUTSIDE LEG",
       "IMPACT: OUTSIDE OFF",
+      "IMPACT: TOO FAR DOWN",
       "WICKETS: GOING OVER",
       "WICKETS: MISSING",
     ],

@@ -1,9 +1,10 @@
-// The game draws into a fixed 640x360 offscreen canvas, which is scaled up
-// (pixelated) onto the visible canvas once per frame.
+// The game draws into an offscreen canvas, 640x360 and whatever a wide screen shows either side (engine/bleed.js),
+// which is scaled up onto the visible canvas once per frame.
 import { inkFor, overprint, printPanel, smoothEllipse, smoothLine, smoothPolygon, smoothRing, skinBar } from "./print.js";
 
-export const WIDTH = 640;
-export const HEIGHT = 360;
+import { WIDTH, HEIGHT } from "./frame-size.js";
+import { bleed, span, bleedFor, setBleed } from "./bleed.js";
+export { WIDTH, HEIGHT };
 
 export const COLORS = {
   green: "#0f2a1c",
@@ -36,6 +37,8 @@ let bufferCtx;
 let fine = 1;
 let screen;
 let screenCtx;
+/** Fit the picture to the window, set by initScreen. */
+let fitToWindow = () => {};
 /** The element shown, with the canvas in it. */
 let frame;
 
@@ -57,13 +60,20 @@ export function initScreen(container) {
     const dpr = window.devicePixelRatio || 1;
     const availW = container.clientWidth || window.innerWidth;
     const availH = container.clientHeight || window.innerHeight;
-    let scale = Math.min(availW / WIDTH, availH / HEIGHT);
+    // The pixel look's grounds are painted 640 wide: only the printed ones reach further.
+    const more = fine > 1 ? bleedFor(availW, availH) : 0;
+    if (more !== bleed) {
+      setBleed(more);
+      sizeBuffer();
+    }
+    const wide = span().w;
+    let scale = Math.min(availW / wide, availH / HEIGHT);
     // Prefer a whole-device-pixel scale when it doesn't waste too much room.
-    if (scale >= 1) {
+    if (scale >= 1 && fine === 1) {
       const snapped = Math.max(1, Math.floor(scale * dpr) / dpr);
       if (snapped >= scale * 0.85) scale = snapped;
     }
-    const cssW = Math.round(WIDTH * scale);
+    const cssW = Math.round(wide * scale);
     const cssH = Math.round(HEIGHT * scale);
     frame.style.width = cssW + "px";
     frame.style.height = cssH + "px";
@@ -72,8 +82,16 @@ export function initScreen(container) {
     screenCtx.imageSmoothingEnabled = false;
   };
   window.addEventListener("resize", resize);
+  fitToWindow = resize;
   resize();
   return frame;
+}
+
+function sizeBuffer() {
+  buffer.width = span().w * fine;
+  buffer.height = HEIGHT * fine;
+  bufferCtx.setTransform(fine, 0, 0, fine, bleed * fine, 0);
+  bufferCtx.imageSmoothingEnabled = false;
 }
 
 /**
@@ -81,16 +99,15 @@ export function initScreen(container) {
  * twice and `most` times the frame.
  */
 export function setPrinted(on, most = 3) {
-  const wanted = on ? Math.min(most, Math.max(2, Math.ceil(screen.width / WIDTH - 0.05))) : 1;
+  const wanted = on ? Math.min(most, Math.max(2, Math.ceil(screen.width / span().w - 0.05))) : 1;
   if (wanted === fine) return;
+  const looked = fine > 1;
   fine = wanted;
-  buffer.width = WIDTH * fine;
-  buffer.height = HEIGHT * fine;
-  bufferCtx.setTransform(fine, 0, 0, fine, 0, 0);
-  bufferCtx.imageSmoothingEnabled = false;
+  sizeBuffer();
+  if (looked !== fine > 1) fitToWindow();
 }
-/** How many of the window's own pixels the picture is across. */
-export const shownWidth = () => screen?.width ?? WIDTH;
+/** How many of the window's own pixels the 640-wide frame is across. */
+export const shownWidth = () => (screen ? (screen.width * WIDTH) / span().w : WIDTH);
 /** Is what's drawn now being printed? (Not on a scratch canvas: those are pixel art.) */
 export const printed = () => fine > 1 && ctx === bufferCtx;
 
@@ -153,7 +170,8 @@ let joined = null;
  */
 export function layUnder(canvas) {
   const { a, d, e, f } = ctx.getTransform();
-  under = { canvas, a: a / fine, d: d / fine, e: e / fine, f: f / fine };
+  // (Its own left edge, once shaken or zoomed.)
+  under = { canvas, a: a / fine, d: d / fine, e: e / fine - (bleed * a) / fine, f: f / fine };
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, buffer.width, buffer.height);
@@ -168,7 +186,7 @@ export function drawUnderfoot(dy, draw) {
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, buffer.width, buffer.height);
-  ctx.setTransform(fine, 0, 0, fine, 0, dy * fine);
+  ctx.setTransform(fine, 0, 0, fine, bleed * fine, dy * fine);
   draw();
   ctx.restore();
   return buffer;
@@ -184,7 +202,7 @@ function lay(g, w, h) {
     g.imageSmoothingEnabled = true;
     // Shaken or zoomed, it's drawn still first, so no edge of it shows a gap.
     if (a !== 1 || e || f) g.drawImage(canvas, 0, 0, w, h);
-    g.drawImage(canvas, (e * w) / WIDTH, (f * h) / HEIGHT, w * a, h * d);
+    g.drawImage(canvas, (e * w) / span().w, (f * h) / HEIGHT, w * a, h * d);
   }
   if (fine > 1) overprint(bufferCtx, buffer.width, buffer.height);
   g.imageSmoothingEnabled = fine > 1;
@@ -194,7 +212,9 @@ function lay(g, w, h) {
 /** The whole frame as one canvas: the buffer itself, or it over the picture behind. */
 export function framePicture() {
   if (!under && fine === 1) return buffer;
-  if (!joined) joined = Object.assign(document.createElement("canvas"), { width: WIDTH * 2, height: HEIGHT * 2 });
+  if (!joined) joined = Object.assign(document.createElement("canvas"), {});
+  const wide = span().w * 2;
+  if (joined.width !== wide) Object.assign(joined, { width: wide, height: HEIGHT * 2 });
   lay(joined.getContext("2d"), joined.width, joined.height);
   return joined;
 }
@@ -202,10 +222,19 @@ export function framePicture() {
 /** The last frame shown, until the next is presented. */
 export const lastPicture = () => screen;
 
+function fillAll(g, w, h) {
+  g.fillStyle = "#01030c";
+  g.fillRect(0, 0, w, h);
+}
+
 /** Copy the frame buffer to the visible canvas. */
 export function present() {
+  // (Where there's no picture, the sides are dark.)
+  if (bleed) fillAll(screenCtx, screen.width, screen.height);
   lay(screenCtx, screen.width, screen.height);
   under = null;
+  // What only covers the frame leaves nothing of the last one at its sides.
+  if (bleed) for (const x of [-bleed, WIDTH]) bufferCtx.clearRect(x, 0, bleed, HEIGHT);
 }
 
 /** Convert a mouse event to frame-buffer coordinates. */
@@ -213,10 +242,12 @@ export function toGameCoords(event) {
   const rect = frame.getBoundingClientRect();
   const u = (event.clientX - rect.left) / rect.width;
   const v = (event.clientY - rect.top) / rect.height;
-  return { x: u * WIDTH, y: v * HEIGHT };
+  return { x: u * span().w - bleed, y: v * HEIGHT };
 }
 
+/** (As wide as the frame means as wide as the picture.) */
 export function fillRect(x, y, w, h, color) {
+  if (x <= 0 && x + w >= WIDTH) [x, w] = [Math.min(x, -bleed), Math.max(w, span().w)];
   ctx.fillStyle = printed() ? inkFor(color) : color;
   ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 }

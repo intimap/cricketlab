@@ -3,7 +3,7 @@ import { drawText } from "../engine/text.js";
 import { TEXT, hint } from "../render/text-styles.js";
 import { drawBox, drawHeading, drawKeys, drawMetal, drawSlab, drawStripe } from "../render/y2k/y2k-parts.js";
 import { drawY2kEmpty } from "../render/y2k/y2k-season.js";
-import { NAME_MAX } from "../sim/leaderboard.js";
+import { NAME_MAX, entryTags } from "../sim/leaderboard.js";
 
 /** The high scores in the Y2K look: what scenes/scoreboard.js holds, laid out as a console game's. */
 
@@ -26,8 +26,7 @@ export function drawY2kScores(scene, { title, shown, mine, note, help }) {
       if (i < 3) drawMetal(String(i + 1), cols.rank, y + 15, 11, { palette: MEDALS[i], align: "center" });
       else drawText(String(i + 1), cols.rank, y + 6, { align: "center", color });
       const w = drawText(r.name, cols.name, y + 6, { color });
-      if (r.assist === "easy" || r.assist === "hard")
-        drawText(r.assist.toUpperCase(), cols.name + w + 5, y + 6, { color: me ? COLORS.white : COLORS.dim });
+      drawText(entryTags(r), cols.name + w + 5, y + 6, { color: me ? COLORS.white : COLORS.dim });
       drawText(r.text, cols.result, y + 6, { color });
       drawText(r.score, cols.score, y + 6, { align: "right", color });
     });
@@ -50,7 +49,7 @@ function drawEntry(scene, help) {
           : ["YOU LOST", "out"];
   drawMetal(words, WIDTH / 2, 114, 26, { palette, align: "center" });
   drawText(e.text, WIDTH / 2, 128, { align: "center", ...TEXT.value });
-  const played = e.assist && e.assist !== "normal" ? `   (${e.assist.toUpperCase()})` : "";
+  const played = entryTags(e) ? `   (${entryTags(e)})` : "";
   drawText(`${e.score}${played}`, WIDTH / 2, 142, { align: "center", ...TEXT.secondary });
   drawText("ENTER YOUR NAME", WIDTH / 2, 168, { align: "center", ...TEXT.highlight });
   const box = 26;

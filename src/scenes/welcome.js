@@ -31,6 +31,6 @@ export function updateWelcome(game) {
 }
 
 export function drawWelcome() {
-  const foot = hint(["UP/DOWN", "CHOOSE"], ["ENTER", "OK"]);
+  const foot = hint(["UP/DOWN", "CHOOSE", null], ["ENTER", "OK", null]);
   drawLessonEnd({ title: "NEW TO BITWICKET?", words: WORDS, rows: ROWS.map((label, i) => [label, i === sel]), foot });
 }

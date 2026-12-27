@@ -527,6 +527,17 @@
     },
     {
       "situation": "tracking",
+      "case": "IMPACT: TOO FAR DOWN",
+      "kind": "call",
+      "lines": {
+        "any": [
+          "IT'S HITTING, BUT HE WAS STRUCK A LONG WAY DOWN THE PITCH. NOT OUT.",
+          "TOO FAR FORWARD TO BE SURE OF IT. THE BATTER'S SAFE."
+        ]
+      }
+    },
+    {
+      "situation": "tracking",
       "case": "WICKETS: GOING OVER",
       "kind": "call",
       "lines": {

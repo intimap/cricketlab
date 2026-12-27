@@ -1,3 +1,4 @@
+import { wantsHomeScreen } from "../engine/full-screen.js";
 import { drawChosen, WIDTH, HEIGHT, COLORS, drawPanel, printed } from "../engine/screen.js";
 import { drawText, wrapText } from "../engine/text.js";
 import { keys } from "../engine/input.js";
@@ -72,8 +73,10 @@ export class Menu {
     ...load("menu", {}),
   };
   t = 0;
-  /** Which on-screen buttons a touch screen shows (engine/touch.js). */
-  touchMode = "menu";
+  /** Which on-screen buttons a touch screen shows (engine/touch.js): on the first page there's nowhere to go back to. */
+  get touchMode() {
+    return this.page === "game" ? "root" : "menu";
+  }
 
   constructor(game) {
     this.game = game;
@@ -278,12 +281,13 @@ export class Menu {
       if (key === "music") return "DRUM AND BASS ON THESE PAGES. ITS VOLUME IS IN A MATCH'S AUDIO MIX.";
       return PITCH_TYPES[cfg.pitch].blurb;
     }
-    if (key?.startsWith("continue ")) return `${wordsFor(keptMatch(key.slice(9)))} IT GOES ON FROM THE NEXT BALL.`;
+    if (key?.startsWith("continue ")) return `${wordsFor(keptMatch(key.slice(9)))} A BALL LEFT UNDER WAY STILL COUNTS.`;
     return (matchTypeOf(cfg) ?? FORMATS[cfg.format]).blurb;
   }
 
   /** When this version was made (the last merge), for the foot of the page. */
   get version() {
+    if (wantsHomeScreen()) return "FULL SCREEN: TAP SHARE, THEN ADD TO HOME SCREEN";
     return `LAST VERSION ${versionDate(LAST_VERSION)}${BUILD_STAMP ? `   BUILD ${BUILD_STAMP}` : ""}`;
   }
 

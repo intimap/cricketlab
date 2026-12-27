@@ -27,10 +27,13 @@ export function waiting(scene, i = 1) {
   return live ? { pose: "stand", phase: scene.now + 6 * i } : { pose: "leanOnBat", phase: scene.now + 6 * i };
 }
 
-/** A batter who's just got to fifty or a hundred, his bat up to the crowd: { pose, phase }, or null. `bat`: his place in the order. */
+/** A batter who's just got to fifty or a hundred, or either of the pair who've just won it, his bat up to the crowd: { pose, phase }, or null. `bat`: his place in the order. */
 export function raising(scene, bat) {
   const { cur, phase, phaseT } = scene;
-  if (phase !== "after" || !cur?.done || cur.play?.striker !== bat || cur.done.rec.wicket) return null;
+  if (phase !== "after" || !cur?.done || cur.done.rec.wicket) return null;
+  if (cur.done.rec.moment?.kind === "winningRuns" && cur.play?.live?.runners?.some((r) => r.bat === bat))
+    return { pose: "raiseBat", phase: Math.max(0, phaseT - 0.4) };
+  if (cur.play?.striker !== bat) return null;
   const reached = cur.done.applied?.milestones?.some((m) => /^(FIFTY|HUNDRED)/.test(m));
   return reached ? { pose: "raiseBat", phase: Math.max(0, phaseT - 0.4) } : null;
 }

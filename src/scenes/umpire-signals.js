@@ -14,6 +14,8 @@ const fingered = (how) => how === "lbw" || how === "caught" || how === "runout";
 
 export function signalled(scene) {
   const { cur, phase, phaseT } = scene;
+  // (A review says what he's doing: scenes/review-show.js.)
+  if (scene.umpireSays) return scene.umpireSays;
   if (!cur) return null;
   if (phase === "decision") return cur.onField ? { pose: "outFinger", phase: phaseT } : null;
   const rec = cur.done?.rec;

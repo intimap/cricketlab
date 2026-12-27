@@ -101,9 +101,8 @@ export function viewOf(scene, fromBowler) {
       inks: inksNow(time, weather, type, scene.ground.venue.name),
     };
   const wet = raining(scene) ? scene.now : 0;
-  // A replay fills the frame: there's no scoreboard over its foot.
   const crowd = y2kWanted() ? crowdLife(scene) : undefined;
-  return { ...lastView, crowd, wet, smear: scene.replaying ? 0.4 : 0, rows: scene.replaying ? 360 : undefined };
+  return { ...lastView, crowd, wet, smear: scene.replaying ? 0.4 : 0 };
 }
 
 // --- AUTO: how big a picture can this machine print smoothly? (engine/pace.js) ---

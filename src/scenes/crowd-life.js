@@ -1,4 +1,5 @@
 import { clamp } from "../math.js";
+import { bigBallMood } from "./big-ball.js";
 
 /**
  * How the crowd in the ground is behaving (render/y2k/y2k-crowd-shader.js): a few on their feet at any time, more as a
@@ -22,6 +23,8 @@ function mood(scene) {
   const { cur, phase, phaseT } = scene;
   const rec = cur?.done?.rec;
   if (scene.replaying) return 0.3;
+  const big = bigBallMood(scene);
+  if (big !== null) return big;
   if (phase === "after" && rec?.wicket) return phaseT < 3.5 ? 1 : 0.6;
   if (phase === "after" && rec?.boundary) return rec.boundary === 6 ? 1 : 0.75;
   if (phase === "walkout") return 0.35;

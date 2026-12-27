@@ -1,7 +1,7 @@
 import { scheduleCalls, callDuration, fitsBox } from "../render/booth.js";
 import { fitsHud, shownOf } from "../render/call-line.js";
 import { GROUNDS } from "../render/grounds.js";
-import { TRACKING_TIME } from "../render/match-broadcast.js";
+import { timesOf } from "./review-show.js";
 import {
   setupCall,
   deliveryCall,
@@ -338,7 +338,7 @@ export function onReview(scene, by) {
   if (!live(scene)) return;
   const who = (lead(scene) + 1) % 3;
   interrupt(scene, { who, text: reviewCall(who, by, names(scene), pick), event: true });
-  const at = Math.max(scene.boothEndsAt(), scene.now + TRACKING_TIME - 0.6);
+  const at = Math.max(scene.boothEndsAt(), scene.now + timesOf(scene).checks[2] + 0.1);
   sayOnHud(scene, lead(scene), trackingCall(scene.cur.tracking.reason, pick), false, at);
 }
 

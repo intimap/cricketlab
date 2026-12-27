@@ -64,16 +64,21 @@ export function initInput(target, toGameCoords, onGesture) {
     if (mouse.down) mouse.released = true;
     mouse.down = false;
   });
-  // One finger on the game is the mouse (dragging fielders); no scrolling or zooming the page.
+  // The last finger down on the game is the mouse (dragging fielders); no scrolling or zooming the page.
+  let finger = null;
   const touchAt = (e) => {
     e.preventDefault();
-    const p = toGameCoords(e.changedTouches[0]);
+    const touch = [...e.changedTouches].find((t) => t.identifier === finger);
+    if (!touch) return false;
+    const p = toGameCoords(touch);
     mouse.x = p.x;
     mouse.y = p.y;
+    return true;
   };
   target.addEventListener(
     "touchstart",
     (e) => {
+      finger = e.changedTouches[0].identifier;
       touchAt(e);
       mouse.down = true;
       mouse.pressed = true;
@@ -83,7 +88,7 @@ export function initInput(target, toGameCoords, onGesture) {
   );
   target.addEventListener("touchmove", touchAt, { passive: false });
   const touchEnd = (e) => {
-    touchAt(e);
+    if (!touchAt(e)) return;
     if (mouse.down) mouse.released = true;
     mouse.down = false;
   };

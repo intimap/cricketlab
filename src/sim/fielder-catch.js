@@ -61,7 +61,13 @@ export function resolvePlan(live) {
         live.emit("catch", { fielder: f.idx });
         f.state = "celebrate";
         f.stateAt = live.t;
-        live.endWithWicket({ how: "caught", batter: live.setup.strikerIdx, fielder: name, caughtBehind: f.role === "keeper" });
+        live.endWithWicket({
+          how: "caught",
+          batter: live.setup.strikerIdx,
+          fielder: name,
+          by: f.player.short,
+          caughtBehind: f.role === "keeper",
+        });
       }
       return;
     }

@@ -1,7 +1,11 @@
-import { snugly } from "../engine/lettering.js";
 import { walkOnWide } from "./walk-out.js";
-import { selectedWicketSide } from "./bowling-side.js";
-import { drawSetupPanel } from "../render/bowling-setup.js";
+import { bowlingChips } from "./bowling-controls.js";
+import { fieldChips, fieldWords, FIELD_WORDS_AT } from "./field-editor.js";
+import { hudPlan } from "./hud-plan.js";
+import { drawAimWords } from "./ground-marks.js";
+import { drawChip, drawChips, reach } from "../render/chips.js";
+import { drawPitchMap } from "../render/pitch-map.js";
+import { tapZone } from "../engine/taps.js";
 import { drawBatterMeters, meterAnchors } from "../render/batter-meters.js";
 import { WEAKNESS_NAMES } from "../sim/scouting.js";
 import { drawChosen, WIDTH, COLORS, fillRect, drawPanel, drawBar } from "../engine/screen.js";
@@ -9,13 +13,15 @@ import { inkFor, skinned } from "../engine/print.js";
 import { drawBust, playerBust } from "../render/y2k/y2k-busts.js";
 import { drawY2kSpeed } from "../render/y2k/y2k-callouts.js";
 import { drawY2kRelease } from "../render/y2k/y2k-meters.js";
-import { drawText } from "../engine/text.js";
+import { drawText, textWidth } from "../engine/text.js";
 import { clamp } from "../math.js";
 import { CREASE } from "../sim/geometry.js";
 import { movementParts, deliveryName } from "../sim/delivery.js";
 import { styleName } from "../sim/teams.js";
 import { PRESET_LABELS } from "../sim/field.js";
 import { ringLine } from "./captain-notes.js";
+import { hintLineOf } from "./new-player.js";
+import { drawHintLine } from "../render/hint-line.js";
 import { closeFromBowlerEnd, projectWide } from "../render/camera.js";
 import { playerKit } from "../render/sprites.js";
 import { drawTimingMeter, drawFloat } from "../render/feedback.js";
@@ -49,6 +55,9 @@ const GAUGE_AT = { x: 232, y: 200 };
  * feedback (timing meter, floating words). Drawing only; scenes/match-view.js calls drawPanels.
  */
 
+/** The button that moves a page on, bottom right where the thumb is. */
+const NEXT_AT = { x: WIDTH - 152, y: 292, w: 142, h: 32 };
+
 const PANEL_TEXT = { align: "center", ...TEXT.overPlay };
 /** Is the wide view on screen (rather than the close one)? DRS and appeals always use the close view. */
 export function showingWide(scene) {
@@ -59,17 +68,24 @@ export function showingWide(scene) {
   return (scene.view === "wide" || scene.phase === "fieldEdit") && !tracking;
 }
 
-/** The speed gun's tallest (speed plus two lines of movement), in the bottom right corner above the score bar. */
-export const SPEED_GUN_MAX_H = 42;
+/** The middle of the scorecard's right-hand side (render/hud.js drawScorecard). */
+const CARD_SIDE = 514;
+
 // --- Prompts and panels over either view. ---
 
 export function drawPanels(scene) {
   const inn = scene.inn;
-  if (scene.phase === "setup") snugly(() => drawSetupPanel(scene, selectedWicketSide(scene)));
+  drawAimWords(scene);
+  drawChips(bowlingChips(scene));
+  if (scene.phase === "setup" && scene.fanOpen) {
+    // With his balls open: where the last ones to this batter pitched.
+    const pitches = inn.bat[inn.striker].pitches ?? [];
+    if (pitches.length) drawPitchMap(6, 124, 84, 88, pitches, { title: "TO HIM", facing: scene.screenTurn });
+  }
 
   if (scene.phase === "ready" && scene.human === "bat") {
     if (declareAdvice(scene)) {
-      drawText(`THE DRESSING ROOM SAYS DECLARE  ${hint(["C TWICE", "DECLARE", null])}`, WIDTH / 2, 36, {
+      drawText(`TIME TO DECLARE  ${hint(["C TWICE", "DECLARE", null])}`, WIDTH / 2, 36, {
         ...PANEL_TEXT,
         ...TEXT.cta,
       });
@@ -86,17 +102,8 @@ export function drawPanels(scene) {
     drawOverSummary({ title, tally, dots, line: review.line, facing: scene.screenTurn }, scene.now);
   }
 
-  if (scene.phase === "runup" && scene.human === "bowl" && !scene.lesson && scene.cur && scene.cur.tRun < 0.6) {
-    drawText(
-      hint(["SPACE", "HIS LAST TWO STRIDES, THEN THE DELIVERY STRIDE"], ["HOLD LEFT/RIGHT", "AFTERTOUCH", "HOLD LEFT/RIGHT"]),
-      WIDTH / 2,
-      6,
-      {
-        ...PANEL_TEXT,
-        ...TEXT.cta,
-      },
-    );
-  }
+  const newcomer = hintLineOf(scene);
+  if (newcomer) drawHintLine(newcomer);
   // Batting on the stick: the swing gauge beside him (EASY and NORMAL).
   const gauge = swingGauge(scene);
   if (gauge) drawSwingGauge(GAUGE_AT.x, GAUGE_AT.y, gauge);
@@ -112,32 +119,16 @@ export function drawPanels(scene) {
     drawReleaseMeter(scene);
   }
 
-  // Appeals and reviews.
-  const cur = scene.cur;
-  const res = cur?.play?.res;
-  const blink = Math.floor(scene.now * 3) % 2 === 0;
-  if (
-    scene.human === "bowl" &&
-    scene.phase === "flight" &&
-    cur?.contactDone &&
-    res?.padHit &&
-    !cur.appealed &&
-    blink &&
-    !inLane(scene)
-  ) {
-    drawText(hint(["H", "APPEAL!"]), WIDTH / 2, 6, { ...PANEL_TEXT, ...TEXT.cta, scale: 2 });
-  }
-  if (scene.phase === "appeal" && blink) drawText(hint(["H", "APPEAL!"]), WIDTH / 2, 6, { ...PANEL_TEXT, ...TEXT.cta, scale: 2 });
-
   if (scene.phase === "chooseBowler") {
-    drawPanel(150, 60, 340, 40 + inn.bowl.length * 22);
-    const title = inn.midOver ? `FINISH OVER ${inn.overNo + 1}` : `OVER ${inn.overNo + 1}: YOUR BOWLER`;
+    drawPanel(150, 60, 340, 30 + inn.bowl.length * 22);
+    const title = inn.midOver ? `FINISH OVER ${inn.overNo + 1}` : `WHO BOWLS OVER ${inn.overNo + 1}?`;
     drawPanelTitle(title, WIDTH / 2, 65);
     if (skinned()) drawBowlerCard(scene, inn.bowl[scene.selBowler]?.p);
     inn.bowl.forEach((b, i) => {
       const y = 84 + i * 22;
       const available = inn.canBowl(i);
       if (i === scene.selBowler) drawChosen(156, y - 3, 328, 20);
+      tapZone(156, y - 4, 328, 22, { bowler: i });
       drawText(`${i + 1}. ${b.p.name.toUpperCase()}`, 162, y, { color: available ? COLORS.cream : COLORS.grey });
       drawText(`${styleName(b.p.bowl)}  ${inn.bowlerOvers(b)}-${b.maidens}-${b.runs}-${b.wkts}`, 162, y + 9, {
         ...TEXT.secondary,
@@ -148,15 +139,7 @@ export function drawPanels(scene) {
       else if (b.bouncerWarnings) drawText("WARNED: BOUNCERS", 400, y + 10, { ...TEXT.highlight });
       else if (b.spell >= 5) drawText(`SPELL ${b.spell} OV`, 400, y + 10, { ...TEXT.secondary });
     });
-    drawText(
-      `${hint([`ARROWS/1-${inn.bowl.length}`, "CHOOSE", "ARROWS"], ["ENTER", "BOWL"])}  STAMINA RECOVERS WHEN RESTED`,
-      WIDTH / 2,
-      92 + inn.bowl.length * 22,
-      {
-        align: "center",
-        ...TEXT.hint,
-      },
-    );
+    drawChip({ ...NEXT_AT, label: "GIVE HIM THE BALL", letter: "ENTER", does: { key: "Enter" } });
   }
 
   if (scene.phase === "simSummary") {
@@ -173,46 +156,33 @@ export function drawPanels(scene) {
       align: "center",
       ...TEXT.value,
     });
-    drawText(hint(["SPACE", "CONTINUE"]), WIDTH / 2, 282, { align: "center", ...TEXT.cta });
+    drawChip({ ...NEXT_AT, label: "CARRY ON", letter: "SPACE", does: { key: "Space" } });
+    if (scene.hasScoreTable)
+      drawText("SIMULATED MATCHES RANK BELOW PLAYED ONES", WIDTH / 2, 294, { align: "center", ...TEXT.hint });
   }
 
   if (scene.phase === "fieldEdit") {
-    drawPanel(4, 4, 250, ringLine(inn) ? 46 : 34, "#0d2318");
-    drawText(
-      scene.human === "bowl" ? hint(["MOUSE", "DRAG A FIELDER", "DRAG"], ["F", "PRESET"]) : "THE OPPOSITION FIELD",
-      10,
-      10,
-      {
-        ...TEXT.secondary,
-      },
-    );
-    drawText(`FIELD: ${inn.customField ? "CUSTOM" : PRESET_LABELS[inn.preset]}  ${hint(["V/ENTER", "DONE", "OK"])}`, 10, 22, {
-      ...TEXT.cta,
-    });
-    const ring = ringLine(inn);
-    if (ring) drawText(ring, 10, 34, { ...TEXT.body });
+    drawChips(fieldChips(scene));
+    drawText(fieldWords(scene), FIELD_WORDS_AT.x, FIELD_WORDS_AT.y, { align: "center", ...TEXT.value, ...TEXT.overPlay });
   }
 
   const said = netsLineOf(scene);
   if (said) drawNetsLine(said);
-  if (SPEED_GUN_PHASES.has(scene.phase)) snugly(() => drawSpeedGun(scene));
-  if (METER_PHASES.has(scene.phase)) drawBatterPanel(scene);
+  if (SPEED_GUN_PHASES.has(scene.phase)) drawSpeedGun(scene);
+  if (hudPlan(scene).pressure) drawBatterPanel(scene);
   if (scene.phase === "pause") scene.pauseMenu.draw(inn, scene.closeEnd, ASSIST_NAMES[scene.assist], scene);
 
   if (scene.phase === "inningsEnd") {
     const ending = scene.ending;
     drawScorecardPages(scene.cardPages, inn, 20, 18, 600, 290, ending.title);
-    drawText(ending.sub, WIDTH / 2, 284, { align: "center", ...TEXT.body });
-    if (ending.followOn) drawFollowOnChoice(scene.followOn.enforce, 296);
+    // On the card, under the bowling: the fall of wickets has the width below the batting.
+    const card = scene.cardPages.page === "card" && !ending.followOn;
+    const [endX, endY] = card ? [CARD_SIDE, 274] : [WIDTH / 2, 290];
+    drawText(ending.sub, endX, endY, { align: "center", ...TEXT.body });
+    if (ending.followOn) drawFollowOnChoice(scene.followOn.enforce);
     else {
-      const prompt =
-        ending.prompt ??
-        (scene.cfg.format === "season"
-          ? hint(["ENTER", "BACK TO THE SEASON"])
-          : scene.hasScoreboard
-            ? hint(["ENTER", "HIGH SCORES"])
-            : hint(["ENTER", "MENU"]));
-      drawText(prompt, WIDTH / 2, 296, { align: "center", ...TEXT.highlight });
+      const next = scene.cfg.format === "season" ? "BACK TO THE SEASON" : scene.hasScoreboard ? "HIGH SCORES" : "MENU";
+      drawChip({ ...NEXT_AT, y: NEXT_AT.y + 24, h: 30, label: ending.prompt ?? next, letter: "ENTER", does: { key: "Enter" } });
     }
   }
 }
@@ -226,39 +196,36 @@ function drawBowlerCard(scene, p) {
   drawText(p.short.toUpperCase(), x + size / 2, y + size + 5, { align: "center", ...TEXT.value });
 }
 
-/** The player's follow-on call (a Test): the chosen option bright, arrows to change it. */
-function drawFollowOnChoice(enforce, y) {
-  drawText(enforce ? "> ENFORCE THE FOLLOW-ON <" : "ENFORCE THE FOLLOW-ON", WIDTH / 2 - 8, y, {
-    align: "right",
-    color: enforce ? COLORS.gold : COLORS.dim,
-  });
-  drawText(enforce ? "BAT AGAIN" : "> BAT AGAIN <", WIDTH / 2 + 8, y, { color: enforce ? COLORS.dim : COLORS.gold });
+/** The player's follow-on call (a Test): the chosen one lit; a tap on the other picks it, and on that one goes. */
+function drawFollowOnChoice(enforce) {
+  [
+    ["ENFORCE FOLLOW-ON", enforce],
+    ["BAT AGAIN", !enforce],
+  ].forEach(([label, on], i) =>
+    drawChip({ x: WIDTH - 316 + i * 156, y: 316, w: 150, h: 30, label, on, does: { key: on ? "Enter" : "ArrowRight" } }),
+  );
 }
 
-const SPEED_GUN_PHASES = new Set(["flight", "after", "return", "appeal", "decision"]);
+const SPEED_GUN_PHASES = new Set(["flight", "after"]);
 
-/** Broadcast-style speed gun: pace as it's bowled, then the movement once it has passed the bat. */
+/** The speed gun, under the score: how fast, and what it was, once it's been played and till the next. */
 function drawSpeedGun(scene) {
   const d = scene.cur?.delivery;
   if (!d) return;
-  const played = scene.cur.contactDone || scene.cur.t > 1.2;
-  const parts = played ? movementParts(d) : [];
-  const shown = played ? (parts.length ? parts : ["STRAIGHT ON"]) : [];
-  // Batting, what he bowled, once it's been played (it isn't on the score bar before).
-  if (played && scene.human === "bat") shown.unshift(deliveryName(scene.cur.intent.type, scene.inn.bowler?.p.bowl));
-  const w = 108;
+  if (!scene.cur.contactDone && scene.cur.t <= 1.2) return;
+  const said = scene.human === "bat" ? deliveryName(scene.cur.intent.type, scene.inn.bowler?.p.bowl) : movementParts(d)[0];
+  const shown = said ? [said] : [];
+  const w = Math.max(108, textWidth(said ?? "") + 16);
   const h = (skinned() ? 26 : 24) + shown.length * 9;
-  const x = WIDTH - w - 4;
-  const y = HUD_Y - h - 3;
+  const x = WIDTH + reach() - w - 4;
+  const y = 58;
   if (skinned()) return drawY2kSpeed(Math.round(d.speed * 3.6), shown, x, y, w, h);
   drawPanel(x, y, w, h, "rgba(10,28,18,0.88)", COLORS.gold2);
   drawText(`${Math.round(d.speed * 3.6)} KM/H`, x + w / 2, y + 5, { align: "center", ...TEXT.highlight, scale: 2 });
   shown.forEach((line, i) => drawText(line, x + w / 2, y + 21 + i * 9, { align: "center", ...TEXT.body }));
 }
 
-const METER_PHASES = new Set(["ready", "runup", "flight", "after", "return", "appeal", "decision", "review"]);
-
-/** The shared meter panel returns once the run-up has begun. */
+/** The battle between bat and ball, while it's news (scenes/hud-plan.js). */
 function drawBatterPanel(scene) {
   const striker = scene.inn.bat[scene.inn.striker];
   const eye = striker.eye;
@@ -286,7 +253,7 @@ const TIMING_METER = { x: 440, y: 268 };
  */
 export function drawFeedback(scene) {
   const fb = scene.juice;
-  const anchors = METER_PHASES.has(scene.phase) ? meterAnchors() : {};
+  const anchors = hudPlan(scene).pressure ? meterAnchors() : {};
   if (fb.floats.some((f) => f.anchor === "striker")) {
     if (showingWide(scene)) {
       const p = projectWide(STRIKER_X, 2, CREASE);
@@ -315,7 +282,7 @@ function drawReleaseMeter(scene) {
   const to = 1 + 0.3 / r.dur;
   const x0 = 200;
   const w = 240;
-  const y = 22;
+  const y = 78;
   const toX = (pos) => x0 + ((pos - from) / (to - from)) * w;
   const at = toX(clamp(cur.delivery ? cur.releaseMark : meterPos(r, cur.tRun), from, to));
   const half = r.zone / r.dur;
@@ -323,15 +290,14 @@ function drawReleaseMeter(scene) {
   if (skinned()) {
     drawY2kRelease({
       x: x0,
-      // (Clear of the weather and wind beside the score.)
-      y: y + 10,
+      y,
       w,
       at,
       zone: [toX(1 - half), Math.max(toX(1 - half) + 3, toX(1 + half))],
       over: [toX(noBallPos(r)), toX(to)],
-      beats: beats.map((b) => ({ x: b.x, color: inkFor(b.colour) })),
+      beats: beats.map((b) => ({ x: b.x, color: inkFor(b.colour), soon: b.soon })),
     });
-    return drawAftertouch(scene, x0 + w / 2, y + 26);
+    return drawAftertouch(scene, x0 + w / 2, y + 17);
   }
   fillRect(x0 - 1, y - 1, w + 2, 8, COLORS.black);
   fillRect(x0, y, w, 6, "#203a2a");
@@ -343,7 +309,8 @@ function drawReleaseMeter(scene) {
   fillRect(zoneL - 1, y - 1, zoneW + 2, 8, COLORS.black);
   fillRect(zoneL, y, zoneW, 6, RELEASE_GOLD);
   // The two beats before the release: a notch each, lit by how well it was tapped.
-  for (const { x, colour } of beats) {
+  for (const { x, colour, soon } of beats) {
+    if (soon > 0.5) fillRect(x - 3, y - 4, 7, 14, COLORS.white);
     fillRect(x - 2, y - 2, 5, 10, COLORS.black);
     fillRect(x - 1, y - 1, 3, 8, colour);
   }
@@ -351,7 +318,10 @@ function drawReleaseMeter(scene) {
   drawAftertouch(scene, x0 + w / 2, y + 10);
 }
 
-/** The beats to tap before the release, lit by how well each was: { x (`place` of it), colour }. */
+/** How long (s) before a beat it starts to light up. */
+const COMING = 0.3;
+
+/** The beats to tap before the release, lit by how well each was: { x (`place` of it), colour, soon (0..1, about to be due) }. */
 function beatsOn(scene, place) {
   const { cur } = scene;
   const help = assistOf(scene);
@@ -360,7 +330,8 @@ function beatsOn(scene, place) {
     .map((b) => {
       const q = b.error === null ? null : gradeTap(b.error, cur.intent.effort, help.beatWiden, help.missedBeat);
       const untapped = b.missed ? COLORS.red : COLORS.cream;
-      return { x: place(b), colour: q === null ? untapped : q > 0.95 ? RELEASE_GOLD : q > 0 ? COLORS.cream : COLORS.red };
+      const soon = q === null && !b.missed ? clamp(1 - Math.abs(b.at - cur.tRun) / COMING, 0, 1) : 0;
+      return { x: place(b), soon, colour: q === null ? untapped : q > 0.95 ? RELEASE_GOLD : q > 0 ? COLORS.cream : COLORS.red };
     });
 }
 

@@ -253,9 +253,9 @@ void main() {
 export const SKY_FRAGMENT = `
 in vec2 uv; layout(location = 0) out vec4 plain; layout(location = 1) out vec4 inShadow;
 ${COMMON}
-uniform vec3 lens, right, up, forward; uniform vec2 span; uniform float cloudy, stars, way;
+uniform vec3 lens, right, up, forward; uniform vec2 span; uniform float cloudy, stars, way, wide;
 void main() {
-  vec2 px = vec2(uv.x * 640.0, span.x + (1.0 - uv.y) * span.y);
+  vec2 px = vec2(320.0 + (uv.x - 0.5) * wide, span.x + (1.0 - uv.y) * span.y);
   vec3 d = right * (px.x - lens.y) / lens.x + up * (lens.z - px.y) / lens.x + forward;
   d.xz *= way;
   float round = atan(d.x, d.z);
@@ -279,7 +279,7 @@ void main() {
 export const LAY_FRAGMENT = `
 in vec2 uv; out vec4 colour;
 uniform sampler2D plain, inShadow, depths; uniform highp sampler2DShadow shadows;
-uniform vec2 slide; uniform vec4 lens; uniform vec4 eye; uniform mat4 lightView; uniform float top;
+uniform vec2 slide; uniform vec4 lens; uniform vec4 eye; uniform mat4 lightView; uniform float top, wide;
 void main() {
   vec2 at = vec2(uv.x, uv.y * slide.x + slide.y);
   gl_FragDepth = texture(depths, at).r;
@@ -287,7 +287,7 @@ void main() {
   vec3 c = texture(plain, at).rgb;
   if (shaded.a > 0.5) {
     // Turf: down the ray to the ground, then ask the light.
-    vec2 px = vec2(uv.x * 640.0, top + (1.0 - uv.y) * 360.0);
+    vec2 px = vec2(320.0 + (uv.x - 0.5) * wide, top + (1.0 - uv.y) * 360.0);
     float away = eye.y * lens.y / max(0.5, px.y - lens.x);
     vec3 world = vec3((px.x - 320.0) / lens.y * away * eye.w, 0.0, eye.z + away * eye.w);
     vec4 q = lightView * vec4(world, 1.0);
@@ -346,7 +346,7 @@ void main() {
   vec3 c = vec3(0.0);
   for (int i = 0; i < 4; i++) c += texture(src, uv + (wander + vec2(i & 1, i >> 1) * 0.7 - 0.35) / size).rgb;
   c = mix(c * 0.25, paper, g.b * 0.3) * (0.965 + 0.07 * g.a);
-  if (wet > 0.0) c = mix(c, paper, rain(uv * vec2(640.0, 360.0), wet));
+  if (wet > 0.0) c = mix(c, paper, rain(uv * vec2(360.0 * size.x / size.y, 360.0), wet));
   colour = vec4(c, 1.0);
 }`;
 

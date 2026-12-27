@@ -1,3 +1,4 @@
+import { bleed } from "../../engine/bleed.js";
 import { PITCH_LENGTH } from "../../sim/geometry.js";
 
 /**
@@ -81,12 +82,12 @@ export function groundUnder(cam, x, y, most) {
   return { x: eye.x + ray("x") * t, y: 0, z: eye.z + ray("z") * t };
 }
 
-/** World to clip space (column-major, for WebGL), showing `rows` rows of the 640-wide frame from row `top`. */
-export function cameraMatrix(cam, top = 0, rows = 360) {
+/** World to clip space (column-major, for WebGL), showing `rows` rows of the frame from row `top`, and `half` px either side of its middle. */
+export function cameraMatrix(cam, top = 0, rows = 360, half = 320 + bleed) {
   const { eye, right, up, forward, near, far } = cam;
-  const sx = cam.f / 320;
+  const sx = cam.f / half;
   const sy = (cam.f * 2) / rows;
-  const shiftX = cam.cx / 320 - 1;
+  const shiftX = (cam.cx - 320) / half;
   const shiftY = 1 - ((cam.cy - top) * 2) / rows;
   const a = (far + near) / (far - near);
   const m = [];

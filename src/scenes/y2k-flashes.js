@@ -1,6 +1,8 @@
+import { bleed } from "../engine/bleed.js";
 import { ctx } from "../engine/screen.js";
 import { pictured } from "../render/poster/lens.js";
 import { MID_PITCH } from "../sim/geometry.js";
+import { bigBallMood } from "./big-ball.js";
 import { pressFor } from "./poster-press.js";
 
 /**
@@ -18,6 +20,7 @@ function rate(scene) {
   const rec = scene.cur?.done?.rec;
   if (scene.phase === "after" && (rec?.wicket || rec?.boundary)) return scene.phaseT < 3 ? 46 : 14;
   if (scene.phase === "walkout") return 12;
+  if (bigBallMood(scene) > 0) return 26;
   if (scene.phase === "runup") return 7;
   return scene.phase === "flight" ? 14 : 1.5;
 }
@@ -40,7 +43,7 @@ export function drawFlashes(scene, camera, turned) {
   for (const { p, t, size } of flashes) {
     const at = pictured(camera, { x: p.x * way, y: p.y, z: MID_PITCH + (p.z - MID_PITCH) * way });
     // (From above, the near side of a stadium is cut away.)
-    if (!at || at.x < 0 || at.x > 640 || (camera.eye.y > 100 && at.y > 170)) continue;
+    if (!at || at.x < -bleed || at.x > 640 + bleed || (camera.eye.y > 100 && at.y > 170)) continue;
     const bright = 1 - (now - t) / LASTS;
     const r = Math.min(9, Math.max(3.5, (camera.f / at.depth) * 0.9)) * size;
     const glow = ctx.createRadialGradient(at.x, at.y, 0, at.x, at.y, r);

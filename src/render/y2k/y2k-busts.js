@@ -92,7 +92,7 @@ function posed(kit, turn) {
 /** A square camera on his head and shoulders. */
 function framing(head) {
   const eye = { x: head.x, y: head.y + 0.03, z: head.z + 2.4 };
-  return { eye, view: cameraMatrix(lookFrom(eye, { ...head, y: head.y - 0.035 }, 3300), -140, 640) };
+  return { eye, view: cameraMatrix(lookFrom(eye, { ...head, y: head.y - 0.035 }, 3300), -140, 640, 320) };
 }
 
 /** null if this browser can't, undefined if his model's still on its way. */

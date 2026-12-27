@@ -1,7 +1,7 @@
 import { activeWicketSide } from "./bowling-side.js";
 import { bowlingGeometry, armOf } from "../sim/bowling-side.js";
 import { COLORS, fillRect } from "../engine/screen.js";
-import { drawText } from "../engine/text.js";
+import { drawText, textWidth } from "../engine/text.js";
 import { clamp } from "../math.js";
 import { CREASE, PITCH_LENGTH, MID_PITCH } from "../sim/geometry.js";
 import { keeperSpot } from "../sim/field.js";
@@ -268,15 +268,26 @@ export function drawWideLabels(scene) {
 
 /** Placing the field: each place's name under its fielder, the one picked up in gold. */
 export function drawPlaceNames(scene) {
-  scene.inn.placements.forEach((place, i) => {
-    const p = projectWide(place.pos.x, 0, place.pos.z);
-    drawPlaceName(place, i === scene.dragIdx, p.x, p.y);
-  });
+  /** Where names already are: { x, y, half (its width) }. */
+  const taken = [];
+  const places = scene.inn.placements.map((place, i) => ({ place, i, p: projectWide(place.pos.x, 0, place.pos.z) }));
+  // The one being dragged is always told.
+  places.sort((a, b) => (b.i === scene.dragIdx) - (a.i === scene.dragIdx));
+  for (const { place, i, p } of places) {
+    const words = place.name.toUpperCase();
+    const half = textWidth(words, 1, "field") / 2 + 2;
+    // Clear of the others': under him, over him, or a line further off (a row of slips).
+    const spot = [3, -20, 13, -30, 23].map((dy) => ({ x: p.x, y: p.y + dy, half }));
+    const at = spot.find((s) => !taken.some((t) => Math.abs(t.y - s.y) < 9 && Math.abs(t.x - s.x) < t.half + s.half));
+    if (!at) continue;
+    taken.push(at);
+    drawPlaceName(words, i === scene.dragIdx, at.x, at.y);
+  }
 }
 
-function drawPlaceName(place, picked, x, y) {
+function drawPlaceName(words, picked, x, y) {
   const color = picked ? COLORS.gold : COLORS.cream;
-  drawText(place.name.toUpperCase(), x, y + 3, { align: "center", color, shadow: COLORS.shade, font: "field" });
+  drawText(words, x, y, { align: "center", color, shadow: COLORS.shade, font: "field" });
 }
 
 /** The way along the pitch, on screen, towards `end` from a batter at `pos`: a unit vector. */

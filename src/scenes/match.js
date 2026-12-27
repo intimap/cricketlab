@@ -1,4 +1,8 @@
 import { setCaptain } from "./captain-notes.js";
+import { boardFor, resultEntry } from "../sim/leaderboard.js";
+import { hushForIt } from "./big-ball.js";
+import { clearNotices, noticePlace } from "./notices.js";
+import { ballUnderWay, playOutBall } from "./ball-in-air.js";
 import { callFromBooth } from "./broadcast-commentary.js";
 import { matchPad } from "./pad-bindings.js";
 import { COLORS } from "../engine/screen.js";
@@ -26,10 +30,8 @@ import { GROUND_WEAR_STEPS } from "./match-ball.js";
 import * as flight from "./match-flight.js";
 import * as setup from "./match-setup.js";
 import { PauseMenu } from "./pause-menu.js";
-import { stickSetting } from "./bat-stick.js";
-import { stepSwing } from "./step-swing.js";
+import { touchModeOf } from "./touch-modes.js";
 import { ScoreboardScene } from "./scoreboard.js";
-import { resultEntry } from "../sim/leaderboard.js";
 import * as ending from "./match-ending.js";
 import * as test from "./match-test.js";
 import { updateLight, ballKindFor } from "./match-light.js";
@@ -95,9 +97,9 @@ export class MatchScene {
 
   /**
    * cfg: the menu choice (see createMatch); `match`: carry on an existing match into its next innings, or (with
-   * `kept`, what the scene knew) from where it was saved (scenes/match-store.js).
+   * `kept`, what the scene knew) from where it was saved (scenes/match-store.js), `ball` being one that was under way then (scenes/ball-in-air.js).
    */
-  constructor(game, cfg, match = null, kept = null) {
+  constructor(game, cfg, match = null, kept = null, ball = null) {
     this.game = game;
     this.cfg = cfg;
     // The seed of the match's dice, kept so a bug report can start the same match again (cfg.seed replays one).
@@ -139,6 +141,7 @@ export class MatchScene {
           : `${inn.batTeam.name} to bat on a ${pitch.name.toLowerCase()}. ${pitch.blurb}`;
     if (kept) restoreScene(this, kept);
     else keepMatch(this);
+    playOutBall(this, ball);
     // The weather report first, then the first ball (or the choice of bowler).
     this.nextBall();
   }
@@ -150,6 +153,11 @@ export class MatchScene {
   /** How the innings (or match) ended, for the end screen (scenes/match-ending.js). */
   get ending() {
     return ending.endingOf(this);
+  }
+
+  /** Will it, when it's finished? */
+  get hasScoreTable() {
+    return !!boardFor(this.cfg);
   }
 
   /** Does this game's result go on a high-score table (a finished match)? */
@@ -165,7 +173,12 @@ export class MatchScene {
   setPhase(phase) {
     this.phase = phase;
     this.phaseT = 0;
-    if (phase === "runup") beats.onRunup(this);
+    if (phase === "runup") {
+      ballUnderWay(this);
+      clearNotices(this);
+      hushForIt(this);
+      beats.onRunup(this);
+    }
   }
 
   get inn() {
@@ -180,14 +193,9 @@ export class MatchScene {
     return !["pause", "inningsEnd", "chooseBowler", "simSummary", "forecast", "rain"].includes(this.phase);
   }
 
-  /** Counts up each ball, so on-screen toggles (POWER) switch off for the next one. */
-  touchEpoch = 0;
-
-  /** Which on-screen buttons a touch screen shows (engine/touch.js), and what a gamepad's press: pause, bat or bowl. */
+  /** What a touch screen's glass does now (scenes/touch-modes.js), and what a gamepad's buttons press. */
   get touchMode() {
-    if (this.phase === "pause") return "menu";
-    if (this.human !== "bat") return this.human;
-    return stepSwing() ? "batStep" : stickSetting() ? "batStick" : "bat";
+    return touchModeOf(this);
   }
   get padBinding() {
     return matchPad(this);
@@ -284,7 +292,7 @@ export class MatchScene {
   }
 
   /** Small notice near the top of the screen, or at `at` ({ x, y }: its centre and top line). */
-  flash(text, color = COLORS.cream, at = null) {
+  flash(text, color = COLORS.cream, at = noticePlace(this)) {
     this.banner(text, color, 1, 2, at?.y ?? 40, this.now, true);
     if (at) this.banners[this.banners.length - 1].x = at.x;
   }

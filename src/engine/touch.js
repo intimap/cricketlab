@@ -1,4 +1,4 @@
-import { pressKey, releaseKey } from "./input.js";
+import { eventTime, pressKey, releaseKey } from "./input.js";
 import { setStick, clearStick, setStickPresent } from "./analog.js";
 import { toGameCoords } from "./screen.js";
 import { tapAt } from "./taps.js";
@@ -102,7 +102,7 @@ export function initTouch() {
       e.preventDefault();
       b.setPointerCapture?.(e.pointerId);
       b.classList.add("on");
-      pressKey(code);
+      pressKey(code, eventTime(e));
     });
     for (const type of ["pointerup", "pointercancel"])
       b.addEventListener(type, (e) => {
@@ -168,12 +168,12 @@ function onThePicture(mode) {
   const game = document.getElementById("game");
   /** Finger → { key (the one it's pressing), x (where a leaning one went down) }. */
   const fingers = new Map();
-  const hold = (id, key) => {
+  const hold = (id, key, at) => {
     const finger = fingers.get(id);
     if (finger.key === key) return;
     if (finger.key) releaseKey(finger.key);
     finger.key = key;
-    if (key) pressKey(key);
+    if (key) pressKey(key, at);
   };
   game?.addEventListener("pointerdown", (e) => {
     const running = mode() === "bowlRun";
@@ -182,13 +182,13 @@ function onThePicture(mode) {
     if (tapAt(at.x, at.y)) return;
     const leaning = running && e.clientX < window.innerWidth / 2;
     fingers.set(e.pointerId, { key: null, x: leaning ? e.clientX : null });
-    if (!leaning) hold(e.pointerId, "Space");
+    if (!leaning) hold(e.pointerId, "Space", eventTime(e));
   });
   window.addEventListener("pointermove", (e) => {
     const finger = fingers.get(e.pointerId);
     if (!finger || finger.x === null) return;
     const by = e.clientX - finger.x;
-    hold(e.pointerId, Math.abs(by) < LEAN ? null : by > 0 ? "ArrowRight" : "ArrowLeft");
+    hold(e.pointerId, Math.abs(by) < LEAN ? null : by > 0 ? "ArrowRight" : "ArrowLeft", eventTime(e));
   });
   for (const type of ["pointerup", "pointercancel"])
     window.addEventListener(type, (e) => {
@@ -229,7 +229,7 @@ function feetStick(parent) {
     }
     for (const code of want) {
       if (pushed.has(code)) continue;
-      pressKey(code);
+      pressKey(code, eventTime(e));
       pushed.add(code);
     }
   };
@@ -273,8 +273,13 @@ function swingStick(parent) {
   parent.appendChild(el);
   setStickPresent("touch", true);
   let finger = null;
-  const aim = (e) => {
+  /** Everywhere the thumb's been since the last word of it: a browser tells a page once a frame, however far it's gone. */
+  const follow = (e) => {
     const r = el.getBoundingClientRect();
+    const steps = e.getCoalescedEvents?.() ?? [];
+    for (const step of steps.length ? steps : [e]) aim(step, r);
+  };
+  const aim = (e, r) => {
     let dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
     let dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
     const k = Math.min(1, 1 / (Math.hypot(dx, dy) || 1));
@@ -282,13 +287,13 @@ function swingStick(parent) {
     dy *= k;
     el.classList.add("held");
     knob.style.transform = `translate(${dx * 34}px, ${dy * 34}px)`;
-    setStick("touch", dx, dy);
+    setStick("touch", dx, dy, eventTime(e));
   };
-  const letGo = () => {
+  const letGo = (e) => {
     finger = null;
     el.classList.remove("held");
     knob.style.transform = "";
-    clearStick("touch");
+    clearStick("touch", eventTime(e));
   };
   el.addEventListener("pointerdown", (e) => {
     e.preventDefault();
@@ -298,14 +303,14 @@ function swingStick(parent) {
     } catch {
       // A pointer the browser no longer tracks: it still swings until it lifts.
     }
-    aim(e);
+    follow(e);
   });
   el.addEventListener("pointermove", (e) => {
-    if (e.pointerId === finger) aim(e);
+    if (e.pointerId === finger) follow(e);
   });
   for (const type of ["pointerup", "pointercancel"]) {
     el.addEventListener(type, (e) => {
-      if (e.pointerId === finger) letGo();
+      if (e.pointerId === finger) letGo(e);
     });
   }
   return { el, letGo };

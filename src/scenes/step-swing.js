@@ -1,8 +1,9 @@
 import { COLORS } from "../engine/screen.js";
-import { hasSecondStick, secondStick } from "../engine/analog.js";
+import { hasSecondStick } from "../engine/analog.js";
 import { GAP, SPIN_PATIENCE, swingFrom } from "../sim/step-swing.js";
 import { isSpinner } from "../sim/teams.js";
 import { assistOf } from "./assists.js";
+import { stickSamples } from "./press-time.js";
 import { controlsSetting } from "./bat-stick.js";
 
 /**
@@ -28,8 +29,9 @@ export function loadUp(cur, t, stride = true) {
 /** Whether it's a spinner's ball he's facing. */
 export const facingSpin = (scene) => isSpinner(scene.inn?.bowler?.p?.bowl ?? {});
 
-/** How long since he stepped (s of ball time); 0 if he hasn't. */
-export const gapNow = (scene) => (Number.isFinite(scene.cur?.loadedAt) ? Math.max(0, scene.clock() - scene.cur.loadedAt) : 0);
+/** How long since he stepped (s of ball time), now or at `t`; 0 if he hasn't. */
+export const gapNow = (scene, t = scene.clock()) =>
+  Number.isFinite(scene.cur?.loadedAt) ? Math.max(0, t - scene.cur.loadedAt) : 0;
 
 /** The right stick this far out is a shot, once it's been back within MIDDLE of the centre since the ball was let go. */
 const OUT = 0.5;
@@ -45,12 +47,17 @@ export function readPush(track, { x, y }) {
   return { button: y < 0 ? "attack" : "defend", side: 0 };
 }
 
-/** The right stick's shot this frame: { button, side: "off", "leg" or null }, or null. */
+/** The right stick's shot this frame: { button, side: "off", "leg" or null, share (how long ago) }, or null. */
 export function pushedShot(scene) {
   if (!hasSecondStick()) return null;
-  const read = readPush((scene.cur.push ??= {}), secondStick());
-  if (!read) return null;
-  return { button: read.button, side: read.side ? (read.side * (scene.screenTurn ?? 1) > 0 ? "off" : "leg") : null };
+  const track = (scene.cur.push ??= {});
+  for (const at of stickSamples(scene)) {
+    const read = readPush(track, at);
+    if (!read) continue;
+    const side = read.side ? (read.side * (scene.screenTurn ?? 1) > 0 ? "off" : "leg") : null;
+    return { button: read.button, side, share: at.share };
+  }
+  return null;
 }
 
 /** How long the gauge stays up after the shot (s), showing the swing it was. */

@@ -79,5 +79,5 @@ export function drawPosterGate(scene, cam, walkers, coming, k) {
     shade: { centre: { ...inWorld(middle), y: 0 }, half: SHADE },
   };
   layUnder(poster.drawMoving(view));
-  watchPace("moving");
+  watchPace("moving", scene.phase);
 }

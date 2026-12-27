@@ -132,11 +132,11 @@ const AFTERTOUCH_BUILD = 0.5;
 const BEAT_LATE = 0.16;
 
 /** The next beat still to tap (index), or -1 once both are tapped or gone by. Beats gone by are marked missed. */
-export function nextBeat(cur) {
+export function nextBeat(cur, tRun = cur.tRun) {
   const beats = cur.beats ?? [];
   for (const [i, b] of beats.entries()) {
     if (b.error !== null || b.missed) continue;
-    if (cur.tRun > b.at + BEAT_LATE) {
+    if (tRun > b.at + BEAT_LATE) {
       b.missed = true;
       continue;
     }
@@ -166,9 +166,11 @@ export function updateRunup(scene, dt) {
   const cur = scene.cur;
   cur.tRun += dt;
   if (scene.human === "bowl") {
-    const beat = nextBeat(cur);
-    if (keys.pressed("Space") && beat >= 0 && cur.tRun > cur.beats[beat].at - BEAT_LATE * 2) {
-      act(scene, { type: "beat", index: beat, error: cur.tRun - cur.beats[beat].at });
+    // Where his run-up was as the finger came down (press-time.js).
+    const at = cur.tRun - keys.since("Space") * dt;
+    const beat = nextBeat(cur, at);
+    if (keys.pressed("Space") && beat >= 0 && at > cur.beats[beat].at - BEAT_LATE * 2) {
+      act(scene, { type: "beat", index: beat, error: at - cur.beats[beat].at });
       return;
     }
     // Aftertouch: hold left or right through the run-up for extra swing or spin that way.
@@ -178,7 +180,7 @@ export function updateRunup(scene, dt) {
     }
     // Release on Space: early drops it short, late drags it full, very late is a no-ball.
     const r = cur.runup;
-    const pos = meterPos(r, cur.tRun);
+    const pos = meterPos(r, at);
     // (Sooner than the worst of early is only a beat tapped too late: nothing's let go.)
     if (keys.pressed("Space") && pos > METER_FROM && releaseError(r, pos) > -EARLIEST) {
       const stamina = scene.inn.bowler.stamina;

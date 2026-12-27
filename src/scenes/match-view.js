@@ -1,6 +1,8 @@
 import { drawMatchBroadcast } from "../render/match-broadcast.js";
 import { tapZone } from "../engine/taps.js";
-import { WIDTH, ctx } from "../engine/screen.js";
+import { HEIGHT, WIDTH, ctx, fillRect } from "../engine/screen.js";
+import { bleed } from "../engine/bleed.js";
+import { pressFor } from "./poster-press.js";
 import { BALL_RADIUS } from "../sim/geometry.js";
 import { deliveryName } from "../sim/delivery.js";
 import { keeperSpot } from "../sim/field.js";
@@ -50,6 +52,8 @@ export function drawPicture(scene) {
   // The sim's positions are in the striker's frame; the camera mirrors them back for a left-hander.
   setFacing(scene.facing);
   setCloseLens(closeLens());
+  // (The graphics card's been taken away: it comes back in a moment.)
+  if (!pressFor(scene.ground.venue)) return fillRect(-bleed, 0, WIDTH + 2 * bleed, HEIGHT, "#01030c");
   // A walk-out through the gate camera draws its own picture (scenes/walk-out.js).
   if (scene.phase === "walkout" && drawWalkOutPicture(scene)) return;
   if (scene.camera || showingWide(scene)) drawPosterWide(scene);

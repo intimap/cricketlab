@@ -62,6 +62,50 @@
         image-rendering: pixelated;
         image-rendering: crisp-edges;
       }
+      /* Before there's a game to see (src/engine/opening.js): here at once, whatever's still to come. */
+      #opening {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding: 24px;
+        text-align: center;
+        background: radial-gradient(ellipse at 50% 45%, #0c2466, #01030c 70%);
+        color: #dfeaff;
+        font:
+          600 15px/1.5 system-ui,
+          sans-serif;
+      }
+      #opening b {
+        font:
+          italic 900 clamp(34px, 9vw, 76px) / 1 system-ui,
+          sans-serif;
+        letter-spacing: 0.04em;
+        color: #cfe4ff;
+        text-shadow: 0 0 22px #2f86ff;
+      }
+      #opening i {
+        width: 150px;
+        height: 4px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, #14306e 35%, #ff9010 50%, #14306e 65%) 0 0 / 300% 100%;
+        animation: coming 1.3s linear infinite;
+      }
+      #opening.failed i {
+        display: none;
+      }
+      @keyframes coming {
+        from {
+          background-position: 100% 0;
+        }
+        to {
+          background-position: 0 0;
+        }
+      }
       /* On a touch screen the on-screen buttons (src/engine/touch.js) are the controls. */
       .touch-device body {
         touch-action: none;
@@ -72,6 +116,21 @@
   </head>
   <body>
     <div id="game"></div>
+    <div id="opening"><b>BITWICKET</b><i></i><span>LOADING</span></div>
+    <script>
+      // A file that won't come, or anything that goes wrong before the first picture: say so, and try again on a tap.
+      window.openingFailed = (why, again = true) => {
+        const opening = document.getElementById("opening");
+        if (!opening || opening.className) return;
+        opening.className = "failed";
+        opening.querySelector("span").textContent = why;
+        if (again) opening.addEventListener("click", () => location.reload());
+      };
+      const failed = () => openingFailed("COULDN'T LOAD. TAP TO TRY AGAIN");
+      // (Caught on the way down: a script that didn't load tells only itself.)
+      window.addEventListener("error", failed, true);
+      window.addEventListener("unhandledrejection", failed);
+    </script>
     <script type="module" src="src/main.js"></script>
   </body>
 </html>

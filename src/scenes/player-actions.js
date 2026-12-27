@@ -20,7 +20,7 @@ import { takeAdvice } from "./bowling-advice.js";
  *   bowl { plan }                beat { index, error }    release { error, rhythm }        appeal {}         review { side }   accept {}
  *   chooseBowler { bowler }      delivery { delivery }    effort { effort } field { preset }
  *   newBall {}                   wicketSide { side }      placeFielder { idx, pos }
- *   simulate { overs }           catchPress {}            throwCall { end }
+ *   simulate { overs }           catchPress { t }         throwCall { end }
  *   declare {}                   followOn { enforce }     (a Test: scenes/match-test.js)
  *   takeAdvice { plan, quiet }   (the keeper's suggested ball: scenes/bowling-advice.js)
  *   practice { settings, pitch } (practice: who bats and bowls, the ball asked for, the pitch: scenes/practice-session.js)
@@ -90,7 +90,7 @@ export function act(scene, action) {
     case "simulate":
       return scene.simulate(action.overs);
     case "catchPress":
-      scene.cur.play.live.catchPressAt = scene.cur.play.live.t;
+      scene.cur.play.live.catchPressAt = action.t ?? scene.cur.play.live.t;
       return;
     case "throwCall":
       scene.cur.play.live.calledEnd = action.end;

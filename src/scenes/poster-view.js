@@ -54,7 +54,7 @@ export function drawPoster(scene, tilt) {
     addMarks(people, scene.inn.pitch, bowlingEnd(scene));
   }
   layUnder(poster.draw({ ...viewOf(scene, fromBowler), net: netShown(scene, w) }, tilt, markSheet(scene, tilt)));
-  watchPace("still");
+  watchPace("still", scene.phase);
 }
 
 function addPerson(people, one, w, fromBowler, now) {

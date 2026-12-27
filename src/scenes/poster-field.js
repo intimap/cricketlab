@@ -47,7 +47,7 @@ export function drawPosterField(scene) {
     shade: shadeFor(camera, !!scene.camera),
   };
   layUnder(poster.drawMoving(view));
-  watchPace("moving");
+  watchPace("moving", scene.phase);
   return camera;
 }
 

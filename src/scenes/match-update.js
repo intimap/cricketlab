@@ -31,6 +31,7 @@ export function updateMatch(scene, dt) {
   }
   if (scene.slowMotion && scene.phase !== "pause") dt *= SLOW_MOTION;
   scene.now += dt;
+  scene.dt = dt;
   const striker = scene.inn.bat[scene.inn.striker];
   stepFeedback(scene.juice, scene.now, dt, scene.human === "bat" && striker ? striker.eye : null, scene.inn.pressure);
   scene.phaseT += dt;
@@ -82,7 +83,6 @@ export function updateMatch(scene, dt) {
       scene.updateBatInput();
       break;
     case "flight":
-      scene.updateFootwork(dt);
       scene.updateFlight(dt);
       if (scene.human === "bowl" && keys.pressed("KeyH")) act(scene, { type: "appeal" });
       break;

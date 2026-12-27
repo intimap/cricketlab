@@ -17,6 +17,12 @@ const MAX_SHOT = 220_000;
 
 let state = null;
 
+/** Something the test page's host offers ("db", "dictation"), or null. */
+export function useClaude(name) {
+  const claude = typeof window !== "undefined" ? window.claude : undefined;
+  return claude?.use ? claude.use(name).catch(() => null) : Promise.resolve(null);
+}
+
 /** Whether the box is open (main.js holds the game still while it is). */
 export const bugReportOpen = () => !!state?.open;
 
@@ -25,10 +31,8 @@ export const bugReportOpen = () => !!state?.open;
  * context () => what the game is doing, as plain JSON, stamp (the build's "branch @ commit") }.
  */
 export function initBugReport({ container, frame, context, stamp }) {
-  const claude = typeof window !== "undefined" ? window.claude : undefined;
-  const use = (name) => (claude?.use ? claude.use(name).catch(() => null) : Promise.resolve(null));
-  state = { open: false, frame, context, stamp, db: use("db"), dictation: null, ui: null };
-  use("dictation").then((d) => {
+  state = { open: false, frame, context, stamp, db: useClaude("db"), dictation: null, ui: null };
+  useClaude("dictation").then((d) => {
     state.dictation = d;
     if (state.ui) state.ui.mic.hidden = !d;
   });

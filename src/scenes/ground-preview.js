@@ -27,6 +27,7 @@ function kept(canvas) {
 function drawn(cfg, key) {
   const map = groundFor(cfg).venue;
   const poster = pressFor(map);
+  if (!poster) return null;
   poster.people.clear();
   poster.casting = null;
   addStumps(poster.people, 0, false);
@@ -40,7 +41,8 @@ export function drawPreviewAt(cfg, now, { x, y, w, h }) {
   const key = [groundFor(cfg).name, cfg.light, cfg.pitch, bleed].join();
   const at = performance.now();
   if (key !== wanted.key) wanted = { key, since: at };
-  if (print?.key !== key && (!print || at - wanted.since > SETTLED)) print = drawn(cfg, key);
+  if (print?.key !== key && (!print || at - wanted.since > SETTLED)) print = drawn(cfg, key) ?? print;
+  if (!print) return;
   ctx.save();
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(print.picture, x, y, w, h);

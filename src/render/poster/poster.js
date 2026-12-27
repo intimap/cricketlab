@@ -38,10 +38,25 @@ const TURF = 6;
 /** The whole picture, as far off as can be: for the sky. */
 const BEHIND = FULLSCREEN.replace("0.0, 1.0); }", "1.0, 1.0); }");
 
-/** How finely it's drawn: "sharp", or "light" for a slower machine or a saved battery. */
+/**
+ * How finely it's drawn: "sharp", or "light" for a slower machine or a saved battery. `seats`: how
+ * full they are; `clumps`: corners round the trees' leaves from far off; `samples`: a pixel; `plain`: no glow round what's bright.
+ */
 const QUALITY = {
   sharp: { w: 1280, h: 720, shadows: 1024, round: 14, rings: 2, waists: 3, close: [24, 5, 4], far: [8, 2, 1] },
-  light: { w: 640, h: 360, shadows: 1024, round: 10, rings: 2, waists: 2 },
+  light: {
+    w: 640,
+    h: 360,
+    shadows: 512,
+    round: 8,
+    rings: 2,
+    waists: 2,
+    far: [6, 1, 1],
+    seats: 0.5,
+    clumps: [4, 1],
+    samples: 2,
+    plain: true,
+  },
 };
 
 /** `base` px across the 640-wide frame, and as much more as the screen shows either side of it (engine/bleed.js). */
@@ -134,7 +149,7 @@ class Poster {
     canvas.height = q.h;
     this.targets?.free();
     this.sheets.clear();
-    this.targets = new Targets(gl, q.w, q.h);
+    this.targets = new Targets(gl, q.w, q.h, q.samples);
     this.extras.fit();
   }
 
@@ -143,7 +158,7 @@ class Poster {
     const { gl } = this;
     const parts = buildingsFor(map);
     this.awaiting = parts ? null : map;
-    const scenery = buildScenery(map, { packed: PACKED, parts: parts ?? {}, more: addBoards });
+    const scenery = buildScenery(map, { packed: PACKED * (this.q.seats ?? 1), parts: parts ?? {}, more: addBoards });
     // The turf first, then what's on it.
     const [turf, built] = [
       scenery.faces.subarray(0, TURF * CORNER_FLOATS),
@@ -158,7 +173,11 @@ class Poster {
     this.extras.raise(scenery, parts?.fans);
     const { data: still, slices } = slicedCapsules(capsules.data.subarray(0, capsules.count * CAPSULE_FLOATS));
     this.still = { ...capsuleArray(gl, capsuleMesh(9, 2), still, gl.STATIC_DRAW), count: capsules.count, slices };
-    this.stillPlain = { ...capsuleArray(gl, capsuleMesh(6, 1), still, gl.STATIC_DRAW), count: capsules.count, slices };
+    this.stillPlain = {
+      ...capsuleArray(gl, capsuleMesh(...(this.q.clumps ?? [6, 1])), still, gl.STATIC_DRAW),
+      count: capsules.count,
+      slices,
+    };
   }
 
   /** The buildings have come: put them up, and print every view afresh (into the same textures). */
@@ -430,10 +449,12 @@ class Poster {
     const { pull, glow } = this.programs;
     const { frame, glowing } = this.targets;
     gl.disable(gl.DEPTH_TEST);
-    glowing.bind();
-    glow.use();
-    glow.tex("src", 0, frame);
-    this.fullscreen();
+    if (!q.plain) {
+      glowing.bind();
+      glow.use();
+      glow.tex("src", 0, frame);
+      this.fullscreen();
+    }
     this.mask(view);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, q.w, q.h);

@@ -2,6 +2,7 @@ import { COLORS } from "../engine/screen.js";
 import { keys } from "../engine/input.js";
 import { clamp } from "../math.js";
 import { strokeFor } from "../sim/strokes.js";
+import { ballTimeAt } from "./press-time.js";
 import { BIG } from "../sim/step-swing.js";
 import { PLAYER_ACROSS, contactFor } from "../sim/feet.js";
 import { assistOf } from "./assists.js";
@@ -44,8 +45,10 @@ const upIsForward = (scene) => (scene.view === "close" && scene.closeEnd === "bo
 
 /** The stick: forward (+1) or back (-1), off side (+1) or leg side (-1), as the screen shows it. */
 function stick(scene) {
-  const up = (keys.down("ArrowUp") ? 1 : 0) - (keys.down("ArrowDown") ? 1 : 0);
-  const right = (keys.down("ArrowRight") ? 1 : 0) - (keys.down("ArrowLeft") ? 1 : 0);
+  // (A push that was over before the frame was still a push.)
+  const on = (code) => (keys.down(code) || keys.pressed(code) ? 1 : 0);
+  const up = on("ArrowUp") - on("ArrowDown");
+  const right = on("ArrowRight") - on("ArrowLeft");
   return { forward: up * upIsForward(scene), off: right * scene.screenTurn };
 }
 
@@ -102,18 +105,21 @@ export function updateFeet(scene) {
   const dt = Math.max(0, t - (cur.feetT ?? t));
   cur.feetT = t;
   const s = stick(scene);
+  // When he was sent, which may have been part of a frame ago.
+  const pushed = ballTimeAt(scene, Math.max(keys.since("ArrowUp"), keys.since("ArrowDown")));
   if (feet.from === null && s.forward !== 0) {
     feet.stride = s.forward > 0 ? "forward" : "back";
-    feet.from = t;
-    feet.pushedAt = t;
+    feet.from = pushed;
+    feet.pushedAt = pushed;
   } else if (feet.stride === "forward") {
-    if (s.forward <= 0) feet.letGo = true;
-    else if (feet.letGo && t - feet.pushedAt < DOUBLE_PUSH) feet.stride = "down";
+    if (s.forward <= 0 || keys.pressed("ArrowUp") || keys.pressed("ArrowDown")) feet.letGo = true;
+    if (s.forward > 0 && feet.letGo && pushed - feet.pushedAt < DOUBLE_PUSH) feet.stride = "down";
   }
   if (s.off !== 0) feet.across = clamp(feet.across + s.off * ACROSS_SPEED * dt, PLAYER_ACROSS.leg, PLAYER_ACROSS.off);
   cur.footwork = feet.across;
   cur.stepping = stepSwing();
-  if (cur.stepping && (s.forward || s.off)) loadUp(cur, t, !!s.forward);
+  if (cur.stepping && (s.forward || s.off))
+    loadUp(cur, s.forward ? pushed : ballTimeAt(scene, Math.max(keys.since("ArrowLeft"), keys.since("ArrowRight"))), !!s.forward);
   // On EASY his feet go to the length whichever way he was sent.
   if (Number.isFinite(cur.loadedAt) && assistOf(scene).feet === "auto")
     cur.feetShown = { ...easyFeet(cur.delivery, feet.across, facingSpin(scene)), from: cur.loadedAt };
@@ -150,18 +156,19 @@ export function updateButtons(scene) {
       });
   };
   /** Stepped, the bat's already back: it comes down from now, as hard as it's had time for. */
-  const swing = (button, side = null) => {
-    if (button === "defend") return play(button, false, t);
-    cur.stepped = { gap: gapNow(scene), at: scene.now };
-    return play(button, cur.stepped.gap > BIG, t, side, true);
+  const swing = (button, at, side = null) => {
+    if (button === "defend") return play(button, false, at);
+    cur.stepped = { gap: gapNow(scene, at), at: scene.now };
+    return play(button, cur.stepped.gap > BIG, at, side, true);
   };
   for (const [code, button] of Object.entries(BAT_BUTTONS)) {
     if (!keys.pressed(code)) continue;
-    if (stepSwing()) return swing(button);
-    return play(button, powered(cur), t);
+    const at = ballTimeAt(scene, keys.since(code));
+    if (stepSwing()) return swing(button, at);
+    return play(button, powered(cur), at);
   }
   const pushed = stepSwing() ? pushedShot(scene) : null;
-  if (pushed) return swing(pushed.button, pushed.side);
+  if (pushed) return swing(pushed.button, ballTimeAt(scene, pushed.share), pushed.side);
   if (batWithStick()) {
     const shot = stickShot(scene);
     // The bat's already up: it comes down from the moment the stick went forward.

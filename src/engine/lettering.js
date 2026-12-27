@@ -1,3 +1,5 @@
+import { persist } from "./fetching.js";
+
 /**
  * The game's lettering, all under the SIL Open Font Licence (assets/fonts/): wide squared-off letters as an
  * early-2000s console had, heavy for headings, whose capitals are `caps` of the type size tall.
@@ -20,7 +22,7 @@ let ready = false;
 export async function loadLettering(faces) {
   const fetched = await Promise.allSettled(
     faces.map(async ([family, weight, url]) =>
-      document.fonts.add(await new FontFace(family, `url("${url}")`, { weight }).load()),
+      document.fonts.add(await persist(() => new FontFace(family, `url("${url}")`, { weight }).load())),
     ),
   );
   for (const f of fetched) if (f.status === "rejected") console.warn("Lettering unavailable:", f.reason);

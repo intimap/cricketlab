@@ -39,9 +39,24 @@ const KEPT_AS = "pictureWidth";
 export const lettersFineness = () =>
   press?.pace ? (press.sizes[press.pace.size] > 854 ? 3 : 2) : pictureSetting() === "simple" ? 2 : 3;
 
+/** The graphics card can be taken away for a moment (another app, a phone waking): how long before asking again (ms). */
+const TRY_AGAIN = 1500;
+
+/** Where the match is between balls: a change of picture size, which shows, is kept for then. (A menu's never too soon.) */
+const BETWEEN = new Set([undefined, "ready", "setup", "chooseBowler", "forecast", "overEnd", "inningsEnd", "return"]);
+
+/** How wide a picture it's drawing now (px), and which kind the last was. */
+export const pictureNow = () => ({ width: press?.poster?.q.base ?? 0, kind: last.kind });
+
+/** The printer for `map`, or null while there isn't one to be had. */
 export function pressFor(map) {
   const q = quality();
-  if (press?.map !== map || press.quality !== q || !!press.pace !== (pictureSetting() === "auto") || press.poster?.lost) {
+  if (
+    press?.map !== map ||
+    press.quality !== q ||
+    !!press.pace !== (pictureSetting() === "auto") ||
+    (press.poster ? press.poster.lost : performance.now() > press.tryAt)
+  ) {
     press?.poster?.close();
     press = { map, quality: q };
     if (pictureSetting() === "auto") {
@@ -51,6 +66,7 @@ export function pressFor(map) {
       press.pace = new Pace(kept < 0 ? sizes.indexOf(START) : kept, sizes.length);
     }
     press.poster = createPoster(map, q, press.sizes?.[press.pace.size]);
+    if (!press.poster) press.tryAt = performance.now() + TRY_AGAIN;
   }
   return press.poster;
 }
@@ -107,14 +123,13 @@ export function viewOf(scene, fromBowler) {
 
 let last = { at: 0, kind: null };
 
-/** Called after each print: `kind` "still" for the close view, "moving" for a moving camera. */
-export function watchPace(kind) {
+/** Called after each print: `kind` "still" for the close view, "moving" for a moving camera, in this `phase` of a match. */
+export function watchPace(kind, phase) {
   const now = performance.now();
   const gap = now - last.at;
-  const cut = kind !== last.kind;
   last = { at: now, kind };
   if (!press.pace) return;
-  const size = press.pace.tick(gap, cut);
+  const size = press.pace.tick(gap, kind, BETWEEN.has(phase));
   if (size === null) return;
   press.poster.resize(press.sizes[size]);
   save(KEPT_AS, press.sizes[size]);

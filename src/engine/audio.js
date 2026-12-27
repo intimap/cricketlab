@@ -25,10 +25,19 @@ for (const name of Object.keys(levels)) {
 }
 let muted = load("muted", false);
 
+/** Nobody's watching (engine/away.js): not a sound until they're back. */
+let hushed = false;
+export function hushAudio(on) {
+  hushed = on;
+  if (ac) (on ? ac.suspend() : ac.resume()).catch(() => {});
+}
+
 /** Create (or resume) the audio context. Must run from a user gesture. */
 export function unlockAudio() {
+  if (hushed) return;
   if (ac) {
-    if (ac.state === "suspended") ac.resume().catch(() => {});
+    // (Not only "suspended": an iPhone calls it "interrupted" after a phone call.)
+    if (ac.state !== "running") ac.resume().catch(() => {});
     return;
   }
   try {
@@ -147,7 +156,7 @@ export function setAudioLevels(next) {
  * cricket-specific profiles live in the scene layer.
  */
 export function playSound({ tones = [], bursts = [], clicks = [], bus = "effects" }) {
-  if (!ac || muted || ac.state === "suspended") return;
+  if (!ac || muted || ac.state !== "running") return;
   const synth = { cues, crowd: crowdEffects }[bus] ?? effects;
   for (const layer of tones) synth.tone(...layer);
   for (const layer of bursts) synth.burst(...layer);
@@ -170,7 +179,7 @@ function duck(on) {
  * { stop(), ends } (ends: seconds of audio-clock time), or null if there's no sound to play it on.
  */
 export function playSpeech(samples, rate) {
-  if (!ac || ac.state === "suspended") return null;
+  if (!ac || ac.state !== "running") return null;
   const buffer = ac.createBuffer(1, samples.length, rate);
   buffer.copyToChannel(samples, 0);
   const src = ac.createBufferSource();

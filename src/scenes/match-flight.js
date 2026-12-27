@@ -1,6 +1,7 @@
 import { updateStrikePresentation } from "./strike-presentation.js";
 import { canDive } from "../sim/running.js";
 import { act } from "./player-actions.js";
+import { ballTimeAt } from "./press-time.js";
 import { playContact, playBroadcast } from "./match-audio.js";
 import { COLORS } from "../engine/screen.js";
 import { RUN_BAR } from "../render/run-bar.js";
@@ -25,7 +26,9 @@ export function updateFlight(scene, dt) {
   if (!cur.delivery) return;
   updateStrikePresentation(scene);
   const slowmo = scene.human === "bat" && !cur.contactDone ? PLAYER_SLOWMO : 1;
-  cur.t += dt * scene.timeScale * slowmo * timeFactor(scene.juice, scene.now);
+  cur.step = dt * scene.timeScale * slowmo * timeFactor(scene.juice, scene.now);
+  cur.t += cur.step;
+  scene.updateFootwork(dt);
   scene.updateBatInput();
   const d = cur.delivery;
   if (!cur.bounceDone && d.bounceIndex >= 0 && cur.t >= d.samples[d.bounceIndex].t) {
@@ -64,6 +67,9 @@ export function updateFlight(scene, dt) {
 
   if (cur.contactDone) {
     const live = play.live;
+    // A press for a catch, before the ball moves on: it may have been in time where this frame isn't.
+    if (scene.human === "bowl" && scene.phase === "flight" && !live.dead && !inLane(scene) && keys.pressed("Space"))
+      act(scene, { type: "catchPress", t: ballTimeAt(scene, keys.since("Space")) });
     for (let i = 0; live.t < cur.t && i++ < 50; ) live.step(Math.min(1 / 120, cur.t - live.t + 1e-6));
     if (inLane(scene)) {
       netsEvents(scene, live.events);
@@ -96,7 +102,6 @@ export function updateFlight(scene, dt) {
         cur.catchPrompted = true;
         scene.flash("CATCH IT! SPACE AS IT ARRIVES", COLORS.gold);
       }
-      if (keys.pressed("Space")) act(scene, { type: "catchPress" });
       if (keys.pressed("KeyZ")) act(scene, { type: "throwCall", end: 0 });
       if (keys.pressed("KeyX")) act(scene, { type: "throwCall", end: 1 });
     }

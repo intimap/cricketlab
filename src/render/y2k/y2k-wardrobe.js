@@ -6,7 +6,7 @@ import { HEADS, headOf, whoIs } from "./y2k-looks.js";
 import { MADE } from "./y2k-model-shader.js";
 import { faceNow } from "./y2k-moods.js";
 
-/** What each player wears in the Y2K look: which of its models (y2k-models.js), in what colours, for his kit and job. */
+/** What each player wears: which of its models (y2k-models.js), in what colours, for his kit and job. */
 
 const WHITE = colour("#f2f0e8");
 const KEEPER_GLOVE = colour("#e8a428");
@@ -24,7 +24,7 @@ const both = (put) => {
 };
 
 /**
- * Dress a player as addFigure's `one` (render/poster/poster-figure.js) has him, `j` his joints with the way his cloth
+ * Dress a player as addFigure's `one` (render/y2k/y2k-figure.js) has him, `j` his joints with the way his cloth
  * hangs (rig/cloth.js). False if there's no room for him.
  */
 export function addDressed(models, one, j) {

@@ -1,57 +1,40 @@
+import { persist } from "./fetching.js";
+
 /**
- * The printed looks' lettering (engine/print.js), all under the SIL Open Font Licence (assets/fonts/). Each set has a
- * face for words and one for the big headings, whose capitals are `caps` of the type size tall. The words' face runs
- * about as wide as the pixel font, so they take the same room in any look.
+ * The game's lettering, all under the SIL Open Font Licence (assets/fonts/): wide squared-off letters as an
+ * early-2000s console had, heavy for headings, whose capitals are `caps` of the type size tall.
+ *
+ * Michroma's words would run two fifths wider than there's room for, so they're set a little small and narrowed
+ * (`squeeze`), and its thin strokes are thickened (`bolder`, as a share of the type size). Its own space is too narrow to
+ * part words this small, so a `gap` is two. Orbitron's figures run into a score's slash, so its letters are set one by
+ * one, a little `apart` (a share of the type size).
  */
-const JOST = { family: "Jost", caps: 0.7 };
-const SETS = {
-  /** A geometric face after the 1920s posters'. */
-  jost: { words: JOST, big: JOST },
-  /**
-   * An early-2000s console's: wide squared-off letters, heavy for headings. Michroma's words would run two fifths wider
-   * than the rest, so they're set a little small and narrowed (`squeeze`), and its thin strokes are thickened (`bolder`,
-   * as a share of the type size). Its own space is too narrow to part words this small, so a `gap` is two. Orbitron's
-   * figures run into a score's slash, so its letters are set one by one, a little `apart` (a share of the type size).
-   */
-  console: {
-    words: { family: "Michroma", caps: 0.82, squeeze: 0.77, bolder: 0.055, gap: "  " },
-    big: { family: "Orbitron", caps: 0.77, apart: 0.09 },
-  },
-};
-/** The pixel fonts' capitals are this many rows tall: the size for scale 1. */
+const WORDS = { family: "Michroma", caps: 0.82, squeeze: 0.77, bolder: 0.055, gap: "  " };
+const BIG = { family: "Orbitron", caps: 0.77, apart: 0.09 };
+/** Capitals at scale 1 are this many px tall. */
 const ROWS = 7;
 /** How heavy: small words, headings, and the big ones. */
 const WEIGHTS = [540, 540, 680, 800];
 export const HEAVY = 800;
 
-const ready = new Set();
-/**
- * Fetch the faces: `files` is { set: [[family, weight, url], ...] }. Until a set's here (or if it never comes) its look
- * is lettered in Jost, or without that in the pixel font.
- */
-export async function loadLettering(files) {
-  const fetchSet = async ([name, faces]) => {
-    try {
-      const loaded = await Promise.all(
-        faces.map(([family, weight, url]) => new FontFace(family, `url("${url}")`, { weight }).load()),
-      );
-      loaded.forEach((face) => document.fonts.add(face));
-      ready.add(name);
-    } catch (err) {
-      console.warn("Lettering unavailable:", name, err);
-    }
-  };
-  await Promise.all(Object.entries(files).map(fetchSet));
+let ready = false;
+/** Fetch the faces, [[family, weight, url], ...]. If one can't be had its words are in the browser's own lettering. */
+export async function loadLettering(faces) {
+  const fetched = await Promise.allSettled(
+    faces.map(async ([family, weight, url]) =>
+      document.fonts.add(await persist(() => new FontFace(family, `url("${url}")`, { weight }).load())),
+    ),
+  );
+  for (const f of fetched) if (f.status === "rejected") console.warn("Lettering unavailable:", f.reason);
+  ready = true;
+  // Anything measured before they came was measured in another face.
+  widths.clear();
 }
-export const letteringReady = () => ready.has("jost");
+export const letteringReady = () => ready;
 
-let set = SETS.jost;
-/** Which set of faces words are drawn in from now on. */
-export const setLettering = (name) => (set = ready.has(name) ? SETS[name] : SETS.jost);
-
-const faceOf = (weight) => (weight >= HEAVY ? set.big : set.words);
+const faceOf = (weight) => (weight >= HEAVY ? BIG : WORDS);
 /** (Jost has the odd sign the others lack.) */
-const fontOf = (size, weight) => `${weight} ${size}px "${faceOf(weight).family}", Jost`;
+const fontOf = (size, weight) => `${weight} ${size}px "${faceOf(weight).family}", Jost, sans-serif`;
 /** Small words are set this much bigger: a phone's screen during play (main.js). */
 let smallWords = 1;
 export const setSmallWords = (times) => (smallWords = times);
@@ -68,7 +51,7 @@ export function typeFor(scale) {
   return { size: (ROWS / faceOf(weight).caps) * scale * (scale <= 1 ? smallWords : 1), weight };
 }
 /** The type size whose capitals are `caps` px tall, in the big face. */
-export const sizeForCaps = (caps) => caps / set.big.caps;
+export const sizeForCaps = (caps) => caps / BIG.caps;
 
 let ruler = null;
 const widths = new Map();

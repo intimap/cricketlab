@@ -3,7 +3,7 @@ import { add3, length3, mix3, mul3, sub3, v3 } from "./vec3.js";
 /**
  * Loose cloth: the tail of a shirt, its sleeves and the bottoms of the trousers each hang on a soft spring from the
  * body, so they trail behind a run, swing past when he stops and flick with a swing of the bat. Only the look of
- * him; the bodies in both looks (rig/figure-body.js, poster/poster-figure.js) read it as `joints.cloth`.
+ * him; the bodies (render/y2k/) read it as `joints.cloth`.
  */
 
 /** The spring, how it settles, the air it drags through, and its own weight (per second squared, per second, m/s/s). */

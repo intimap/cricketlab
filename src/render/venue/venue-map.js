@@ -58,28 +58,3 @@ export function gateOf(map) {
   const span = (members.to - members.from + 360) % 360;
   return { bearing: (members.from + span / 2 + GATE_ASIDE) % 360 };
 }
-
-/** The bearing (degrees, 0..360) of map point (x, z). */
-export function bearingOf(x, z) {
-  return ((Math.atan2(x, z) * 180) / Math.PI + 360) % 360;
-}
-
-/** Is `bearing` within [from, to] going clockwise (wrapping through 0)? */
-export function withinBearings(bearing, from, to) {
-  const b = (bearing - from + 360) % 360;
-  return b <= (to - from + 360) % 360;
-}
-
-/**
- * A short fingerprint of a map's layout and the cameras' numbers, so a layer painted over a template can
- * tell when the map has moved under it (venue-paint-over.js). The names and painted list don't count.
- */
-export function fingerprint(map, cameraNumbers) {
-  const text = JSON.stringify({ parts: map.parts, fence: map.fence, boundary: map.boundary, camera: cameraNumbers });
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return (h >>> 0).toString(16).padStart(8, "0");
-}

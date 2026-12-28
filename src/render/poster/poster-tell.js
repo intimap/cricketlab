@@ -1,6 +1,7 @@
 import { texture } from "../../engine/gl.js";
 import { LANE } from "../../sim/net-lane.js";
 import { unit } from "./lens.js";
+import { tellStrip } from "./pitch-print.js";
 
 /** What the poster's printer (poster.js, `poster`) tells its programs before they draw: the light, the inks, the ground. */
 
@@ -29,7 +30,7 @@ export function telling(poster, p, view, matrix) {
     new Float32Array(6).map((_, i) => rough[i]?.strength ?? 0),
   );
   poster.extras?.forScenery(p);
-  p.f("cracks", view.cracks ? 1 : 0);
+  tellStrip(p, view.pitch);
   p.f("covered", view.covered ? 1 : 0);
   const { shore, paved, lanes } = poster.ground;
   p.f("lanes", ...(lanes ? [LANE.half * 2, lanes.left, lanes.right] : [0, 0, 0]));

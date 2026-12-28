@@ -4,7 +4,7 @@ import { noteFeet } from "./styles.js";
 import { windInOver } from "./wind.js";
 import { facingOf, mirrorDelivery, toStriker } from "./handedness.js";
 import { scout } from "./scouting.js";
-import { PITCH_TYPES, Pitch } from "./conditions.js";
+import { layPitch } from "./conditions.js";
 import { Innings } from "./innings.js";
 import { Commentary } from "./commentary.js";
 import { Rng } from "./rng.js";
@@ -68,10 +68,10 @@ export class Match {
     // Limited-overs games (anything with a target to set or chase) are played in a hurry, more so the shorter they are.
     const limited = !this.clock && (this.totalInnings > 1 || opts.target);
     this.tempo = limited ? clamp((60 - overs) / 55, 0.15, 1) : 0;
-    this.pitch = new Pitch(PITCH_TYPES[pitchId]);
-    if (this.clock) this.pitch.wearScale = TEST_WEAR;
     /** The weather (sim/weather.js): a Test's changes day by day. */
     this.weather = this.clock?.weather ?? opts.weather ?? null;
+    this.pitch = layPitch(pitchId, rng, { ground: opts.ground, weather: this.weather?.id });
+    if (this.clock) this.pitch.wearScale = TEST_WEAR;
     if (this.weather) this.pitch.weather = this.weather;
     // The commentary has its own dice (seeded from the match's), so what's said never changes what happens.
     this.comm = new Commentary(new Rng(rng.state ^ 0x5bd1e995));
@@ -198,7 +198,10 @@ export class Match {
       inn.pitch,
       releaseError,
       this.rng,
+      { end: inn.nets ? 0 : inn.overNo % 2, mirror: arm },
     );
+    // How much slower than the last one he had from a spinner: what beats a batter who's set for the other.
+    if (this.spinner) world.paceDrop = (inn.bat[inn.striker].spinPace ?? world.speed) - world.speed;
     const d = { ...(flip < 0 ? mirrorDelivery(world) : world), intent, facing, arm };
     inn.spendStamina(intent.effort, releaseError);
     // Too many bouncers (sim/bouncer-law.js); not in the nets.
@@ -321,6 +324,10 @@ export class Match {
     const { delivery, res, shot } = play;
     // The bowlers see where his feet go (sim/styles.js).
     noteFeet(inn.bat[inn.striker], shot, delivery.pitchedAt?.z ?? 0);
+    // The mark it left, where it is on the pitch itself (a left-hander sees it in a mirror); the pace he's set for.
+    const pitched = delivery.pitchedAt;
+    if (pitched) inn.pitch.mark(pitched.x * this.facing, pitched.z, inn.nets ? 0 : inn.overNo % 2, this.spinner);
+    if (this.spinner) inn.bat[inn.striker].spinPace = delivery.speed;
     const noBall = delivery.noBall;
     const wide = res.wide && !noBall;
     let runsBat = 0;

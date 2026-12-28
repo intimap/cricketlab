@@ -11,9 +11,10 @@ import { STRIKER_X } from "./batter-pose.js";
 import { LEFT_CREASE } from "./match-striker.js";
 import { runnerCast, trudging } from "./runner-cast.js";
 import { nonStrikerDepth, bowlerState, runnerSpot, walkInShare } from "./match-positions.js";
+import { settling } from "./close-catchers.js";
 import { fielderCast } from "./fielder-cast.js";
 import { idling, keeping, moving } from "./figure-life.js";
-import { dejected, raising, umpireNow, waiting, walkingOff } from "./reactions.js";
+import { dejected, raising, strolling, umpireNow, waiting, walkingOff } from "./reactions.js";
 import { fieldJog } from "./team-walk-out.js";
 
 /**
@@ -104,6 +105,12 @@ const plain = (kit) => ({ hair: "#3b2a1e", height: 1.82, ...kit });
 function batting(scene, i, r, live, standX, world, add, w) {
   const { cur, inn } = scene;
   const out = cur.done?.rec.wicket?.batter === r.bat;
+  const stroll = i === 0 && r.progress <= LEFT_CREASE ? strolling(scene, w) : null;
+  if (stroll) {
+    const mine = playerKit(scene.kitBat, inn.bat[r.bat]?.p);
+    const doing = stroll.there ? { ...idling(scene, i), pose: "stand" } : moving(scene, "stroll", mine, stroll.at, { speed: 1 });
+    return add(stroll.at, { kit: mine, bat: true, struck: true, ...doing, way: stroll.way });
+  }
   if (i === 0 && r.progress <= LEFT_CREASE && !out && !raising(scene, r.bat)) return add({ x: 0, z: 0 }, { role: "striker" });
   const kit = playerKit(scene.kitBat, inn.bat[r.bat]?.p);
   const one = { kit, bat: true, struck: i === 0 };
@@ -130,6 +137,6 @@ export function ringman(scene, spot, i, w) {
   const going = moving(scene, `ring${i}`, null, { x: at.x * w, z: at.z }, { speed: 1, start: i * 0.37 });
   // He comes down into his crouch over the last of it.
   const down = clamp((walk - 0.8) / 0.2);
-  if (down >= 1) return { ...idling(scene, i), pose: "ready" };
+  if (down >= 1) return settling(scene, spot.pos, { ...idling(scene, i), pose: "ready" });
   return { ...going, tweak: (spec) => mixSpecs(going.tweak(spec), figureSpec("ready", scene.now), down * down * (3 - 2 * down)) };
 }

@@ -5,7 +5,7 @@ import { ORANGE, down, glass, leaning } from "./y2k-hud.js";
 import { opened, settle, spring } from "./y2k-motion.js";
 import { drawCells } from "./y2k-parts.js";
 
-/** What pops up over play in the Y2K look: the speed gun's reading, and what someone in the middle says. */
+/** What pops up over play: the speed gun's reading, and what someone in the middle says. */
 
 const LIME = "#b6ff3a";
 const RED = "#ff3048";

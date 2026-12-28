@@ -5,7 +5,6 @@ import { reviewOutcome, trackingChecks } from "../sim/ball-tracking.js";
 import { PLAIN, SHOW } from "./review/review-times.js";
 import { projectClose } from "./camera.js";
 import { drawBroadcastBanner, drawDisplayBanner } from "./hud.js";
-import { skinned } from "../engine/print.js";
 import { playerKit } from "./kit.js";
 import { playerBust } from "./y2k/y2k-busts.js";
 import { drawReplayTag } from "./replay-overlay.js";
@@ -73,7 +72,7 @@ export function drawMatchBroadcast(scene) {
       `${how}${batter.p.short.toUpperCase()} ${batter.runs} (${batter.balls})`,
       Math.min(1, scene.phaseT / 0.15),
       scene.phaseT >= CELEBRATION_HOLD,
-      { t: scene.phaseT, bust: skinned() ? playerBust(batter.p.name, playerKit(scene.kitBat, batter.p), "helmet") : null },
+      { t: scene.phaseT, bust: playerBust(batter.p.name, playerKit(scene.kitBat, batter.p), "helmet") },
     );
   }
 }

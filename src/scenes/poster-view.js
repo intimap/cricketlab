@@ -2,8 +2,9 @@ import { layUnder } from "../engine/screen.js";
 import { closeFromBowlerEnd, closeDepth, viewFacing } from "../render/camera.js";
 import { figureJoints } from "../render/figures.js";
 import { closePinhole } from "../render/poster/lens.js";
-import { addFigure } from "../render/poster/poster-figure.js";
-import { addBall, addBit, addPitched, addStreak, addStumps } from "../render/poster/poster-props.js";
+import { addFigure } from "../render/y2k/y2k-figure.js";
+import { addBall, addBit, addPitched, addStreak, addStumps, addUnder } from "../render/poster/poster-props.js";
+import { addMarks, puffOf } from "../render/poster/pitch-print.js";
 import { PAINT } from "../render/poster/solids.js";
 import { CREASE, PITCH_LENGTH } from "../sim/geometry.js";
 import { keeperSpot } from "../sim/field.js";
@@ -14,14 +15,15 @@ import { ringman } from "./wide-cast.js";
 import { wearing } from "../render/rig/cloth.js";
 import { STRIKER_X } from "./batter-pose.js";
 import { ballPast, ballPosition, closeCast } from "./close-cast.js";
+import { bowlingEnd } from "./venue-view.js";
 import { stumpsFall } from "./stumps-fall.js";
 import { markSheet } from "./ground-marks.js";
 import { walkInShare } from "./match-positions.js";
-import { addStriker, bowling, outOfStroke, standing, STREAK } from "./poster-people.js";
+import { addSpare, addStriker, bowling, outOfStroke, standing, STREAK } from "./poster-people.js";
 import { pressFor, viewOf, watchPace } from "./poster-press.js";
 import { inLane, netShown } from "./nets-flow.js";
 
-/** The match's close view in the poster look (render/poster/): where everyone is, handed to the printer. */
+/** The match's close view (render/poster/): where everyone is, handed to the printer. */
 
 /** Nearer the camera than this (m from its stumps) a player would fill the frame, so he's left out. */
 const NEAREST = -2.2;
@@ -44,12 +46,15 @@ export function drawPoster(scene, tilt) {
       else if (closeDepth(one.z) > NEAREST) addPerson(people, one, w, fromBowler, scene.now);
     if (!inLane(scene)) addFielders(people, scene, w);
     for (const bit of scene.particles) if (!bit.wide) addBit(people, { x: bit.x * w, y: Math.max(0.02, bit.y), z: bit.z });
+    addSpare(people, scene, w);
     addStumps(people, 0, stumpsFall(scene, 0));
     addStumps(people, PITCH_LENGTH, stumpsFall(scene, 1));
     addTheBall(poster, scene, eye, w);
+    poster.casting ??= people.count;
+    addMarks(people, scene.inn.pitch, bowlingEnd(scene));
   }
   layUnder(poster.draw({ ...viewOf(scene, fromBowler), net: netShown(scene, w) }, tilt, markSheet(scene, tilt)));
-  watchPace("still");
+  watchPace("still", scene.phase);
 }
 
 function addPerson(people, one, w, fromBowler, now) {
@@ -131,9 +136,11 @@ function addTheBall(poster, scene, eye, w) {
   if (seen) addBall(people, world(p), eye, scene.ballKind);
   // The rest is only ink: no shadows.
   poster.casting = people.count;
+  // On its way to him, the spot it's over: how far off it is, whatever height it's at.
+  if (seen && scene.phase === "flight" && !cur.contactDone && p.y > 0.12) addUnder(people, world(p), eye);
   const past = ballPast(scene, STREAK.points, STREAK.step).map(world);
   if (seen && past.length) addStreak(people, world(p), past, eye, scene.spinner);
   const d = cur.delivery;
   const since = d.pitchedAt && d.bounceIndex >= 0 ? cur.t - d.samples[d.bounceIndex].t : -1;
-  if (since >= 0) addPitched(people, world(d.pitchedAt), since);
+  if (since >= 0) addPitched(people, world(d.pitchedAt), since, puffOf(scene.inn.pitch));
 }

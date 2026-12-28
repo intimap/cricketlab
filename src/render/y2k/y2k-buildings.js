@@ -1,6 +1,5 @@
 import { frame } from "../venue/venue-geometry.js";
 import { at, glass } from "../poster/scenery.js";
-import { MID_PITCH } from "../../sim/geometry.js";
 import { PAINT, colour } from "../poster/solids.js";
 import { seatFan } from "./y2k-crowd.js";
 import { modelFile } from "./y2k-files.js";
@@ -8,7 +7,7 @@ import { fullTrees } from "./y2k-trees.js";
 import { tree } from "../poster/poster-trees.js";
 
 /**
- * The Y2K look's pavilions, stands and scoreboards: pieces modelled in Blender (tools/blender/buildings.py), repeated and
+ * The pavilions, stands and scoreboards: pieces modelled in Blender (tools/blender/buildings.py), repeated and
  * stretched to each ground's own sizes, in place of the poster's plain boxes (render/poster/poster-ground.js PARTS).
  */
 

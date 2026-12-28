@@ -22,6 +22,8 @@ import { FOOTWORK_MAX } from "./feet.js";
 
 /** A ball this high (m) where the front foot meets it is pulled, not driven. */
 export const PULL_HEIGHT = 0.95;
+/** And one no higher than this (m) is too low to cut or pull. */
+const PUNCH_BELOW = 0.5;
 /** Up at the body (m): a block becomes a fend. */
 const FEND_HEIGHT = 1.15;
 /** Gone this far across (m) and his angles have turned. */
@@ -34,6 +36,8 @@ const TURNED = 0.12;
 export function strokeFor(button, feet, ball = null, power = false, side = null) {
   const back = feet.stride === "back";
   if (button === "defend") return { type: "defend", foot: back ? "back" : "front" };
+  // Off the back foot, one that's stayed down is punched with a straight bat: a flat one would go over it.
+  if (button === "attack" && back && ball && ball.y < PUNCH_BELOW) return { type: "drive" };
   if (button === "attack") return { type: back || (ball && ball.y >= PULL_HEIGHT) ? "cutpull" : "drive" };
   if (button === "loft") return back ? { type: "cutpull", variant: "aerial" } : { type: "loft" };
   if (back) return { type: "ramp" };

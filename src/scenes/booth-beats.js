@@ -13,6 +13,7 @@ import {
   PLAN_READS,
 } from "../sim/booth-beats.js";
 import { COLORS } from "../engine/screen.js";
+import { pitchCase } from "../sim/pitch-traits.js";
 import { venueCall } from "../sim/booth-venue-lines.js";
 import { wrapUpCall } from "../sim/booth-wrap-lines.js";
 import { weatherCall, breakCall, declareCall, rainStopCall, rainCostCall } from "../sim/booth-weather-lines.js";
@@ -195,7 +196,7 @@ export function onNextBall(scene, moved = null) {
   if (beats.innings !== inn) {
     beats.innings = inn;
     beats.fieldSaid.clear();
-    const text = venueCall(scene.cfg.ground, inn.pitch.type.id, scene.cfg.light, scene.match.innings.length === 1, pick);
+    const text = venueCall(scene.cfg.ground, pitchCase(inn.pitch), scene.cfg.light, scene.match.innings.length === 1, pick);
     if (text && fitsBox(text)) calls.push({ who: boxVoice(scene, 0), text, keep: true, event: true });
   }
   const sig = fieldSignature(inn);

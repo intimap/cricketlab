@@ -218,7 +218,7 @@
           "GRASS ON THE SURFACE. EXPECT SEAM AND SWING EARLY.",
           "A GREEN TINGE. THE QUICKS WILL WANT TO BOWL FIRST.",
           "LIVE GRASS ON IT. THE NEW BALL WILL TALK.",
-          "GREEN AND DAMP-LOOKING. THE TOP ORDER WILL HAVE TO GRAFT."
+          "PLENTY OF GRASS LEFT ON. THE SEAMERS WON'T STOP SMILING."
         ]
       }
     },
@@ -232,7 +232,7 @@
           "A DUST BOWL. IT'LL TURN, AND IT'LL KEEP LOW.",
           "BONE DRY. THE SPINNERS WILL BE ON EARLY.",
           "DUSTY. EXPECT IT TO GRIP AND TURN.",
-          "THE SURFACE IS ALREADY BREAKING UP. SPIN WILL RULE."
+          "NOT A BLADE OF GRASS ON IT. THE SPINNERS HAVE NOTICED."
         ]
       }
     },
@@ -247,6 +247,59 @@
           "CRACKS ALL OVER IT. UNEVEN BOUNCE IS COMING.",
           "A CRAZY-PAVING PITCH. HIT A CRACK AND ANYTHING GOES.",
           "THE CRACKS WILL WIDEN AS IT BAKES. BAT FIRST."
+        ]
+      }
+    },
+    {
+      "situation": "pitch",
+      "case": "road",
+      "kind": "match",
+      "lines": {
+        "any": [
+          "FLAT AS A CARPET. BOWLERS, MY SYMPATHIES.",
+          "A PALE, TRUE ROAD. RUNS IN THIS ONE.",
+          "THIS PITCH HAS NO SECRETS. BAT, AND BAT LONG.",
+          "A BELTER. THE BOWLERS WILL HAVE TO USE THEIR HEADS.",
+          "SMOOTH AND PALE. IT'LL COME ON TO THE BAT ALL DAY."
+        ]
+      }
+    },
+    {
+      "situation": "pitch",
+      "case": "greenDamp",
+      "kind": "match",
+      "lines": {
+        "any": [
+          "GREEN AND DAMP. THE BALL WILL STICK IN IT EARLY ON.",
+          "STILL DAMP, THAT DARK PATCH. DRIVE EARLY AT YOUR PERIL.",
+          "THERE'S MOISTURE IN IT. IT'LL DRY, SO USE IT NOW, BOWLERS.",
+          "DARK AND DAMP. THE FIRST DOZEN OVERS WILL BE HARD WORK."
+        ]
+      }
+    },
+    {
+      "situation": "pitch",
+      "case": "dustCrumbling",
+      "kind": "match",
+      "lines": {
+        "any": [
+          "THE SURFACE IS ALREADY BREAKING UP. SPIN WILL RULE.",
+          "RED DUST, AND CRUMBLING. SOME WILL RIP AND SOME WON'T TURN AT ALL.",
+          "IT'S FLAKING BEFORE WE'VE STARTED. GOOD LUCK, BATTERS.",
+          "EVERY BALL WILL PUFF ON THIS. WATCH THE ONE THAT GOES STRAIGHT ON."
+        ]
+      }
+    },
+    {
+      "situation": "pitch",
+      "case": "dustBaked",
+      "kind": "match",
+      "lines": {
+        "any": [
+          "DRY, BUT BAKED HARD. A FEW LONG CRACKS TO WATCH.",
+          "PALE AND BAKED. IT'LL SKID LOW MORE THAN IT RIPS.",
+          "A DRY ONE, BUT FIRM ON TOP. FLATTER BALLS WILL SKID THROUGH.",
+          "NOT MUCH DUST YET. IT'S THE CRACKS I'D WORRY ABOUT."
         ]
       }
     },

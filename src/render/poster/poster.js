@@ -7,11 +7,11 @@ import { Targets } from "./poster-targets.js";
 import { buildScenery, groundOf } from "./poster-ground.js";
 import { Netting } from "./net-lane.js";
 import { CORNER_FLOATS } from "./scenery.js";
-import { POSTER_LENS, cameraMatrix, closePinhole, lightMatrix } from "./lens.js";
+import { closeLens, cameraMatrix, closePinhole, lightMatrix } from "./lens.js";
 import { MID_PITCH } from "../../sim/geometry.js";
 import { layMarks, lightFor, printing, solid, telling } from "./poster-tell.js";
-import * as inked from "./shaders.js";
-import * as y2k from "../y2k/y2k-shaders.js";
+import { DEPTH_FRAGMENT, MARKS_FRAGMENT, SOLID_VERTEX } from "./shaders.js";
+import * as looks from "../y2k/y2k-shaders.js";
 import { Extras } from "../y2k/y2k-extras.js";
 import { PACKED, seatsIn } from "../y2k/y2k-crowd.js";
 import { addBoards } from "../y2k/y2k-signs.js";
@@ -20,7 +20,7 @@ import { Contacts } from "../y2k/y2k-contacts.js";
 import { buildingsFor } from "../y2k/y2k-buildings.js";
 
 /**
- * The poster look's printer, on the graphics card. For the close view, whose camera stands still, the scenery is
+ * The printer, on the graphics card. For the close view, whose camera stands still, the scenery is
  * printed once and kept (with its depth), so a frame only lays that sheet down, adds the players' shadows and
  * draws the players on top (draw). A camera that moves, the wide view's or a replay's, has the scenery printed
  * afresh in fewer corners, its edges smoothed so they don't crawl (drawMoving).
@@ -38,35 +38,48 @@ const TURF = 6;
 /** The whole picture, as far off as can be: for the sky. */
 const BEHIND = FULLSCREEN.replace("0.0, 1.0); }", "1.0, 1.0); }");
 
-/** How finely it's printed: "full", or "light" for a slower machine; or "y2k", another look altogether (render/y2k/). */
+/**
+ * How finely it's drawn: "sharp", or "light" for a slower machine or a saved battery. `seats`: how
+ * full they are; `clumps`: corners round the trees' leaves from far off; `samples`: a pixel; `plain`: no glow round what's bright.
+ */
 const QUALITY = {
-  full: { w: 1280, h: 720, shadows: 2048, round: 16, rings: 3, waists: 4 },
-  y2k: { w: 1280, h: 720, shadows: 1024, round: 14, rings: 2, waists: 3, y2k: true, close: [24, 5, 4], far: [8, 2, 1] },
-  y2kLight: { w: 640, h: 360, shadows: 1024, round: 10, rings: 2, waists: 2, y2k: true },
-  light: { w: 800, h: 450, shadows: 1024, round: 10, rings: 2, waists: 2 },
+  sharp: { w: 1280, h: 720, shadows: 1024, round: 14, rings: 2, waists: 3, close: [24, 5, 4], far: [8, 2, 1] },
+  light: {
+    w: 640,
+    h: 360,
+    shadows: 512,
+    round: 8,
+    rings: 2,
+    waists: 2,
+    far: [6, 1, 1],
+    seats: 0.5,
+    clumps: [4, 1],
+    samples: 2,
+    plain: true,
+  },
 };
 
 /** `base` px across the 640-wide frame, and as much more as the screen shows either side of it (engine/bleed.js). */
 const sized = (base) => ({ base, bleed, w: Math.round((base * span().w) / 640), h: Math.round((base * 9) / 16) });
 
 /** The printer for a map, or null if this browser can't. `width`: how wide a picture, if not as the quality says. */
-export function createPoster(map, quality = "full", width = 0) {
+export function createPoster(map, quality = "sharp", width = 0) {
   if (typeof document === "undefined") return null;
   const canvas = document.createElement("canvas");
   const gl = context(canvas);
   if (!gl) return null;
   try {
-    const q = { ...(QUALITY[quality] ?? QUALITY.full) };
+    const q = { ...(QUALITY[quality] ?? QUALITY.sharp) };
     Object.assign(q, sized(width || q.w));
     return new Poster(gl, canvas, map, q);
   } catch (err) {
-    console.warn("Poster look unavailable:", err);
+    console.warn("No picture:", err);
     return null;
   }
 }
 
 class Poster {
-  /** Filled by the caller for each frame (render/poster/poster-figure.js, poster-props.js). */
+  /** Filled by the caller for each frame (render/y2k/y2k-figure.js, poster/poster-props.js). */
   people = new Capsules(PEOPLE);
   /** How many of them throw a shadow: those added before the caller set this (null: all). */
   casting = null;
@@ -75,10 +88,9 @@ class Poster {
 
   constructor(gl, canvas, map, q) {
     Object.assign(this, { gl, canvas, q });
-    this.people.modelled = !!q.y2k;
     canvas.addEventListener("webglcontextlost", () => (this.lost = true));
-    this.extras = q.y2k ? new Extras(gl, q, map) : null;
-    const shaders = q.y2k ? { ...inked, ...y2k } : inked;
+    this.extras = new Extras(gl, q, map);
+    const shaders = { DEPTH_FRAGMENT, MARKS_FRAGMENT, SOLID_VERTEX, ...looks };
     const make = (vs, fs) => program(gl, vs, fs);
     this.programs = {
       scenery: make(shaders.SOLID_VERTEX, shaders.SCENERY_FRAGMENT),
@@ -87,20 +99,17 @@ class Poster {
       depth: make(shaders.SOLID_VERTEX, shaders.DEPTH_FRAGMENT),
       lay: make(FULLSCREEN, shaders.LAY_FRAGMENT),
       people: make(shaders.SOLID_VERTEX, shaders.PEOPLE_FRAGMENT),
-      paper: make(FULLSCREEN, shaders.PAPER_FRAGMENT),
-      pull: make(shaders.PULL_VERTEX ?? FULLSCREEN, shaders.PULL_FRAGMENT),
+      pull: make(shaders.PULL_VERTEX, shaders.PULL_FRAGMENT),
       marks: make(FULLSCREEN, shaders.MARKS_FRAGMENT),
     };
-    if (q.y2k) {
-      this.models = this.people.models = new Models(gl);
-      this.people.contacts = new Contacts();
-      this.programs.contacts = make(shaders.CONTACT_VERTEX, shaders.CONTACT_FRAGMENT);
-      this.programs.glow = make(FULLSCREEN, shaders.GLOW_FRAGMENT);
-      this.programs.crowd = make(shaders.CROWD_VERTEX, shaders.MOVING_FRAGMENT);
-      this.programs.crowdDepth = make(shaders.CROWD_VERTEX, shaders.DEPTH_FRAGMENT);
-      this.programs.models = make(shaders.MODEL_VERTEX, shaders.MODEL_FRAGMENT);
-      this.programs.modelsDepth = make(shaders.MODEL_VERTEX, shaders.DEPTH_FRAGMENT);
-    }
+    this.models = this.people.models = new Models(gl);
+    this.people.contacts = new Contacts();
+    this.programs.contacts = make(shaders.CONTACT_VERTEX, shaders.CONTACT_FRAGMENT);
+    this.programs.glow = make(FULLSCREEN, shaders.GLOW_FRAGMENT);
+    this.programs.crowd = make(shaders.CROWD_VERTEX, shaders.MOVING_FRAGMENT);
+    this.programs.crowdDepth = make(shaders.CROWD_VERTEX, shaders.DEPTH_FRAGMENT);
+    this.programs.models = make(shaders.MODEL_VERTEX, shaders.MODEL_FRAGMENT);
+    this.programs.modelsDepth = make(shaders.MODEL_VERTEX, shaders.DEPTH_FRAGMENT);
     this.empty = gl.createVertexArray();
     this.raise(map);
     this.ground = groundOf(map);
@@ -140,23 +149,16 @@ class Poster {
     canvas.height = q.h;
     this.targets?.free();
     this.sheets.clear();
-    this.targets = new Targets(gl, q.w, q.h, { glow: q.y2k });
-    this.extras?.fit();
-    if (q.y2k) return;
-    this.paper = this.targets.sheetOf(q.w, q.h);
-    this.targets.into(q.w, q.h, [this.paper], this.targets.depths(q.w, q.h)).bind();
-    gl.disable(gl.DEPTH_TEST);
-    this.programs.paper.use();
-    this.programs.paper.f("size", q.w, q.h);
-    this.fullscreen();
+    this.targets = new Targets(gl, q.w, q.h, q.samples);
+    this.extras.fit();
   }
 
-  /** Build the ground's scenery. The Y2K look's buildings may still be on their way: then it's built again when they come. */
+  /** Build the ground's scenery. The buildings may still be on their way: then it's built again when they come. */
   raise(map) {
-    const { gl, q } = this;
-    const parts = q.y2k ? buildingsFor(map) : {};
+    const { gl } = this;
+    const parts = buildingsFor(map);
     this.awaiting = parts ? null : map;
-    const scenery = buildScenery(map, q.y2k ? { packed: PACKED, parts: parts ?? {}, more: addBoards } : {});
+    const scenery = buildScenery(map, { packed: PACKED * (this.q.seats ?? 1), parts: parts ?? {}, more: addBoards });
     // The turf first, then what's on it.
     const [turf, built] = [
       scenery.faces.subarray(0, TURF * CORNER_FLOATS),
@@ -167,11 +169,15 @@ class Poster {
     faces.set(built.data, turf.length);
     this.faces = { vao: faceArray(gl, faces), corners: scenery.corners, slices: built.slices };
     const { capsules } = scenery;
-    if (this.extras) this.extras.seats = seatsIn(map, capsules, scenery.seats);
-    this.extras?.raise(scenery, parts?.fans);
+    this.extras.seats = seatsIn(map, capsules, scenery.seats);
+    this.extras.raise(scenery, parts?.fans);
     const { data: still, slices } = slicedCapsules(capsules.data.subarray(0, capsules.count * CAPSULE_FLOATS));
     this.still = { ...capsuleArray(gl, capsuleMesh(9, 2), still, gl.STATIC_DRAW), count: capsules.count, slices };
-    this.stillPlain = { ...capsuleArray(gl, capsuleMesh(6, 1), still, gl.STATIC_DRAW), count: capsules.count, slices };
+    this.stillPlain = {
+      ...capsuleArray(gl, capsuleMesh(...(this.q.clumps ?? [6, 1])), still, gl.STATIC_DRAW),
+      count: capsules.count,
+      slices,
+    };
   }
 
   /** The buildings have come: put them up, and print every view afresh (into the same textures). */
@@ -274,7 +280,7 @@ class Poster {
   printCrowd(view, matrix) {
     const { crowd, moving } = this.programs;
     const now = view.crowd ?? { clock: performance.now() / 1000, excited: 0.06, wave: [0, 0] };
-    this.extras?.drawCrowd((p) => telling(this, p, view, matrix), crowd, moving, now, {
+    this.extras.drawCrowd((p) => telling(this, p, view, matrix), crowd, moving, now, {
       matrix,
       turned: view.turned ? -1 : 1,
     });
@@ -302,7 +308,7 @@ class Poster {
       p.m("view", this.groundView);
       p.f("turned", view.turned ? -1 : 1);
     };
-    this.extras?.drawCrowd(told, this.programs.crowdDepth, depth);
+    this.extras.drawCrowd(told, this.programs.crowdDepth, depth);
   }
 
   /** Send this frame's players over, and print their shadows: `half` m each way round `centre`. */
@@ -368,7 +374,7 @@ class Poster {
   /**
    * Print the close view: `view` { key (changes when the scenery would), fromBowler, way (1, or -1 with the sun
    * over the striker's end), turned (the ground's far end is end 1), time, inks (render/poster/inks.js),
-   * rough: [{ box: [x0, x1, z0, z1], strength }], cracks, covered (against the rain), wet (the time, if it's raining), rows (shown: all of them if left out) }
+   * rough: [{ box: [x0, x1, z0, z1], strength }], pitch (render/poster/pitch-print.js), covered (against the rain), wet (the time, if it's raining), rows (shown: all of them if left out) }
    * with `people` drawn on it and the camera tilted up `tilt` px. `marks` (a canvas
    * the frame's shape) are painted on the ground, under the players. Returns the canvas.
    */
@@ -393,7 +399,7 @@ class Poster {
     lay.f("slide", 360 / (360 + ABOVE), tilt / (360 + ABOVE));
     lay.f("top", -tilt);
     lay.f("wide", span().w);
-    lay.f("lens", POSTER_LENS.horizonY, POSTER_LENS.lateralGain, 0, 0);
+    lay.f("lens", closeLens().horizonY, closeLens().lateralGain, 0, 0);
     lay.f("eye", eye.x, eye.y, eye.z, forward.z);
     lay.m("lightView", this.lightView);
     this.fullscreen();
@@ -437,13 +443,13 @@ class Poster {
     return this.pull(view);
   }
 
-  /** The print pulled onto the canvas: the paper's grain over it all. */
+  /** The picture pulled onto the canvas, with the glow round what's bright. */
   pull(view) {
     const { gl, q } = this;
     const { pull, glow } = this.programs;
     const { frame, glowing } = this.targets;
     gl.disable(gl.DEPTH_TEST);
-    if (glow) {
+    if (!q.plain) {
       glowing.bind();
       glow.use();
       glow.tex("src", 0, frame);
@@ -454,15 +460,13 @@ class Poster {
     gl.viewport(0, 0, q.w, q.h);
     pull.use();
     pull.tex("src", 0, frame);
-    pull.tex("sheet", 1, this.paper ?? frame);
-    pull.tex("glow", 2, this.targets.glow ?? frame);
+    pull.tex("glow", 2, this.targets.glow);
     pull.f("size", q.w, q.h);
-    pull.f("paper", ...view.inks.named.paper);
     pull.f("wet", view.wet ?? 0);
-    this.extras?.forPull(pull, view);
+    this.extras.forPull(pull, view);
     this.fullscreen();
     gl.disable(gl.SCISSOR_TEST);
-    this.extras?.keep(view);
+    this.extras.keep(view);
     return this.canvas;
   }
 }

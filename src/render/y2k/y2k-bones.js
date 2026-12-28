@@ -1,7 +1,7 @@
 import { add3, cross3, dot3, length3, mul3, sub3, unit3, v3 } from "../rig/vec3.js";
 
 /**
- * How the Y2K look's models (assets/models/y2k-people.glb) follow the shared skeleton: a bone for each part of him,
+ * How the models (assets/models/y2k-people.glb) follow the shared skeleton: a bone for each part of him,
  * each turned and stretched from where it lay when the model was built (tools/blender/skeleton.py, the same numbers) to
  * where his joints are now. A limb turns the shortest way from its parent, so nothing twists.
  */

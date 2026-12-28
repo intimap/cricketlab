@@ -1,7 +1,7 @@
 import { texture } from "../../engine/gl.js";
 import { depthTarget, depthTexture } from "./poster-buffers.js";
 
-/** Samples a pixel, so no edge of a player or a building shows steps. */
+/** Samples a pixel unless it's told, so no edge of a player or a building shows steps. */
 const SAMPLES = 4;
 /** The glow's picture is this many times smaller each way. */
 const GLOW = 4;
@@ -15,17 +15,15 @@ export class Targets {
   buffers = [];
   renderbuffers = [];
 
-  constructor(gl, w, h, { glow = false } = {}) {
-    Object.assign(this, { gl, w, h });
+  constructor(gl, w, h, samples = SAMPLES) {
+    Object.assign(this, { gl, w, h, samples });
     this.frame = this.sheetOf(w, h);
     this.scene = this.into(w, h, [this.frame], this.depths(w, h));
     /** Drawn to first, many samples a pixel, then smoothed into `frame` (or a view's kept sheet). */
     this.smooth = this.sampled(w, h, 1);
-    if (glow) {
-      const [gw, gh] = [Math.ceil(w / GLOW), Math.ceil(h / GLOW)];
-      this.glow = this.sheetOf(gw, gh);
-      this.glowing = this.into(gw, gh, [this.glow], this.depths(gw, gh));
-    }
+    const [gw, gh] = [Math.ceil(w / GLOW), Math.ceil(h / GLOW)];
+    this.glow = this.sheetOf(gw, gh);
+    this.glowing = this.into(gw, gh, [this.glow], this.depths(gw, gh));
   }
 
   sheetOf(w, h) {
@@ -55,7 +53,7 @@ export class Targets {
     for (let i = 0; i <= n; i++) {
       const r = gl.createRenderbuffer();
       gl.bindRenderbuffer(gl.RENDERBUFFER, r);
-      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, SAMPLES, i < n ? gl.RGBA8 : gl.DEPTH_COMPONENT24, w, h);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, this.samples, i < n ? gl.RGBA8 : gl.DEPTH_COMPONENT24, w, h);
       gl.framebufferRenderbuffer(gl.FRAMEBUFFER, i < n ? gl.COLOR_ATTACHMENT0 + i : gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, r);
       held.push(r);
     }

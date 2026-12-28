@@ -1,5 +1,5 @@
 import { ctx } from "../engine/screen.js";
-import { HEAVY, letteringReady, lineWidth, setLine, sizeForCaps } from "../engine/lettering.js";
+import { HEAVY, lineWidth, setLine, sizeForCaps } from "../engine/lettering.js";
 import { closeFromBowlerEnd } from "../render/camera.js";
 import { closePinhole, pictured } from "../render/poster/lens.js";
 import { frame } from "../render/venue/venue-geometry.js";
@@ -34,7 +34,6 @@ function linesFor(inn) {
 
 /** On every board that faces `camera` (render/poster/lens.js pinhole; the close view's if left out). */
 export function drawPosterBoards(scene, camera = closePinhole(closeFromBowlerEnd())) {
-  if (!letteringReady()) return;
   const turn = bowlingEnd(scene) === 1 ? -1 : 1;
   for (const p of scene.ground.venue.parts) {
     if (p.kind !== "scoreboard") continue;

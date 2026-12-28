@@ -1,6 +1,6 @@
 /**
- * The Y2K look's panels and colours, put over the printed frame's (engine/print.js setSkin): the pixel look's greens
- * and golds swapped for a console menu's deep blue, silver, orange and lime.
+ * The panels and colours on the frame: the game's own named greens and golds (engine/screen.js COLORS) shown as a console
+ * menu's deep blue, silver, orange and lime.
  */
 const SWAPS = {
   // Panels, and the rows picked out on them.
@@ -31,7 +31,7 @@ const SWAPS = {
 };
 
 const known = new Map();
-/** A pixel-look colour as this look shows it. Anything that isn't the game's own (a kit, a flag) is kept. */
+/** One of the game's colours as it's shown. Anything that isn't its own (a kit, a flag) is kept. */
 export function y2kColour(color) {
   if (typeof color !== "string") return color;
   let c = known.get(color);
@@ -48,7 +48,7 @@ function glaze(color) {
 }
 
 /** A panel: tinted glass, lit along the top, with a fine silver edge and one corner cut. */
-function y2kPanel(g, x, y, w, h, fill) {
+export function y2kPanel(g, x, y, w, h, fill) {
   const cut = Math.min(9, Math.min(w, h) / 4);
   g.save();
   g.beginPath();
@@ -79,7 +79,7 @@ function y2kPanel(g, x, y, w, h, fill) {
 }
 
 /** The picked row's bar: orange, brightest at its left, fading away. */
-function y2kBar(g, x, y, w, h) {
+export function y2kBar(g, x, y, w, h) {
   const paint = g.createLinearGradient(x, 0, x + w, 0);
   paint.addColorStop(0, "#c84a00");
   paint.addColorStop(0.7, "#7a2c00");
@@ -91,6 +91,3 @@ function y2kBar(g, x, y, w, h) {
   g.fillStyle = "rgba(255,220,170,0.4)";
   g.fillRect(x, y, w, 0.8);
 }
-
-/** For engine/print.js setSkin. */
-export const Y2K_SKIN = { colour: y2kColour, panel: y2kPanel, bar: y2kBar };

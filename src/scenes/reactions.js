@@ -1,3 +1,5 @@
+import { CREASE } from "../sim/geometry.js";
+import { STRIKER_X } from "./batter-pose.js";
 import { signalled } from "./umpire-signals.js";
 
 /** What the people with nothing to do with the ball make of it: the umpire, and the batter at the other end. */
@@ -36,6 +38,21 @@ export function raising(scene, bat) {
   if (cur.play?.striker !== bat) return null;
   const reached = cur.done.applied?.milestones?.some((m) => /^(FIFTY|HUNDRED)/.test(m));
   return reached ? { pose: "raiseBat", phase: Math.max(0, phaseT - 0.4) } : null;
+}
+
+/** After a six the striker wanders this far down the pitch (m), at this pace (m/s), from this long after it's gone over (s). */
+const STROLL = { far: 3.2, pace: 1, from: 0.35 };
+
+/** The striker strolling out of his crease to watch his six land: { at (the world), way }, or null. */
+export function strolling(scene, w) {
+  const { cur } = scene;
+  const live = cur?.play?.live;
+  const six = live?.events.find((e) => e.type === "six" && e.t <= live.t);
+  if (!six || cur.done?.rec.wicket || raising(scene, cur.play.striker)) return null;
+  // (The ball in play's own clock stops soon after: from there it's the scene's.)
+  cur.sixAt ??= scene.now;
+  const gone = Math.min(STROLL.far, (scene.now - cur.sixAt - STROLL.from) * STROLL.pace);
+  return gone > 0 ? { at: { x: STRIKER_X * w, z: CREASE + gone }, way: { x: 0.25 * w, z: 1 }, there: gone >= STROLL.far } : null;
 }
 
 /** How fast (m/s) somebody out walks off, and where the pavilion is (the striker's frame). */

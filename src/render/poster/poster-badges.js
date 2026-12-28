@@ -1,7 +1,7 @@
 import { shapes } from "./poster-shapes.js";
 
 /**
- * The poster look's faces and weather: the commentators' portraits (render/booth.js, and the little heads of
+ * Faces and weather: the commentators' portraits (render/booth.js, and the little heads of
  * render/call-line.js) and the weather's icon (render/weather-icon.js), in flat inks lit from the left.
  */
 

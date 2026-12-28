@@ -1,5 +1,5 @@
 import { isSpinner } from "./teams.js";
-import { PITCH_TYPES, Pitch } from "./conditions.js";
+import { PITCH_IDS, PITCH_TYPES, layPitch } from "./conditions.js";
 import { aimAllowance, expectedTurnAtBat, crossingAtZ } from "./delivery.js";
 import { armOf } from "./bowling-side.js";
 import { facingOf } from "./handedness.js";
@@ -10,17 +10,22 @@ import { facingOf } from "./handedness.js";
  * as they were chosen. Batting, the player says what's bowled: over or around the wicket, the delivery, its
  * length and its line, each one fixed or RANDOM (RANDOM is what the bowler would choose in a match).
  *
- * settings: { batter, bowler (indexes into the squad), side, delivery, length, line }.
+ * settings: { batter, bowler (indexes into the squad), side, delivery, flight (a spinner's), length, line }.
  */
 
 export const PRACTICE_SIDES = ["random", "over", "around"];
 export const PRACTICE_LENGTHS = ["random", "full", "good", "short"];
+/** A spinner's flight (sim/spin.js efforts). */
+export const PRACTICE_FLIGHTS = ["random", "low", "med", "high"];
 export const PRACTICE_LINES = ["random", "off", "stumps", "leg"];
-export const PRACTICE_PITCHES = ["green", "dust", "cracked"];
+export const PRACTICE_PITCHES = PITCH_IDS;
 export const PRACTICE_WORDS = {
   random: "RANDOM",
   over: "OVER THE WICKET",
   around: "AROUND THE WICKET",
+  low: "LOOPED UP",
+  med: "STOCK",
+  high: "FLAT AND FAST",
   full: "FULL",
   good: "GOOD LENGTH",
   short: "SHORT",
@@ -62,7 +67,15 @@ export const deliveriesOf = (player) => ["random", ...(player?.bowl?.repertoire 
 
 /** A new session: the opener against the squad's last bowler (its spearhead or its spinner), all RANDOM. */
 export function practiceDefaults(team) {
-  return { batter: 0, bowler: bowlersOf(team).at(-1) ?? 0, side: "random", delivery: "random", length: "random", line: "random" };
+  return {
+    batter: 0,
+    bowler: bowlersOf(team).at(-1) ?? 0,
+    side: "random",
+    delivery: "random",
+    flight: "random",
+    length: "random",
+    line: "random",
+  };
 }
 
 /** Settings made good for this squad: a batter in it, a bowler who bowls (not the batter too), his deliveries. */
@@ -74,6 +87,7 @@ export function fixPractice(settings, team) {
   if (!bowlers.includes(s.bowler)) s.bowler = bowlers.at(-1) ?? 0;
   if (!PRACTICE_SIDES.includes(s.side)) s.side = "random";
   if (!deliveriesOf(team.players[s.bowler]).includes(s.delivery)) s.delivery = "random";
+  if (!PRACTICE_FLIGHTS.includes(s.flight) || !isSpinner(team.players[s.bowler].bowl)) s.flight = "random";
   if (!PRACTICE_LENGTHS.includes(s.length)) s.length = "random";
   if (!PRACTICE_LINES.includes(s.line)) s.line = "random";
   return s;
@@ -95,6 +109,7 @@ export function stepPractice(settings, key, dir, team) {
     s.bowler = step(bowlers, s.bowler, dir);
   } else if (key === "side") s.side = step(PRACTICE_SIDES, s.side, dir);
   else if (key === "delivery") s.delivery = step(deliveriesOf(team.players[s.bowler]), s.delivery, dir);
+  else if (key === "flight") s.flight = step(PRACTICE_FLIGHTS, s.flight, dir);
   else if (key === "length") s.length = step(PRACTICE_LENGTHS, s.length, dir);
   else if (key === "line") s.line = step(PRACTICE_LINES, s.line, dir);
   return fixPractice(s, team);
@@ -114,7 +129,7 @@ const bowlIndex = (inn, squadIndex) =>
 export function setPractice(match, settings, pitch = null) {
   match.practice = fixPractice(settings, match.inn.batTeam);
   if (pitch && PITCH_TYPES[pitch] && pitch !== match.pitch.type.id) {
-    match.pitch = new Pitch(PITCH_TYPES[pitch]);
+    match.pitch = layPitch(pitch, match.rng);
     match.inn.pitch = match.pitch;
   }
   match.startOver(bowlIndex(match.inn, match.practice.bowler));
@@ -157,7 +172,7 @@ export function practicePlan(match, plan, rng) {
   else if (s.length !== "random") length = LENGTHS[s.length][spin ? "spin" : "pace"] + rng.normal(0, LENGTH_SD);
   // He'd planned a bouncer or a yorker, and it's something else now: a good length.
   else if (OWN_LENGTH[planned.type]) length = LENGTHS.good[spin ? "spin" : "pace"] + rng.normal(0, LENGTH_SD);
-  const effort = type === "bouncer" ? "high" : planned.effort;
+  const effort = type === "bouncer" ? "high" : spin && s.flight !== "random" ? s.flight : planned.effort;
   const wicketSide = s.side === "random" ? (rng.chance(0.5) ? "over" : "around") : s.side;
   const intent = { type, length, effort, wicketSide };
   // The line it reaches him on: asked for, a bouncer's or yorker's own, his stock line for a ball he hadn't

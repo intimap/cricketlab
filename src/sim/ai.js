@@ -1,7 +1,10 @@
+import { aimAtCrack, planSpin } from "./spin-plan.js";
+import { facingOf } from "./handedness.js";
+import { armOf } from "./bowling-side.js";
 import { pickBowler } from "./bowling-plan.js";
 import { finishing, playingIn } from "./finish.js";
 import { clamp } from "../math.js";
-import { isSpinner, bowlingSpeed } from "./teams.js";
+import { isSpinner } from "./teams.js";
 import { simulateFlight, crossingAtZ, readOf } from "./delivery.js";
 import { reactionTime } from "./batting.js";
 import { computerFeet } from "./feet.js";
@@ -10,6 +13,7 @@ import { describeBall, readAgainst, exploits, difficulty } from "./plans.js";
 import { TEST_BATTING as TEST } from "./test-match.js";
 import { pickFieldPreset } from "./captain.js";
 import { inPowerplay } from "./powerplay.js";
+import { draggedDown } from "./shot-choice.js";
 
 /**
  * How wayward the computer's shot timing is (times its ratings' spread). Tuned against simulated innings
@@ -101,34 +105,10 @@ export function pickDeliveryPlan(inn, rng) {
   const plan = inn.overPlan;
   const has = (t) => skills.repertoire.includes(t);
   if (isSpinner(skills)) {
-    const offspin = skills.style === "offspin";
-    type = offspin ? "offspin" : "legspin";
-    length = 5.4 + rng.normal(0, 0.3);
-    // Aim so the expected turn brings it back onto (or just outside) off stump.
-    const turn = Math.min(2.6, 0.85 * skills.spin * ball.grip * inn.pitch.turn) * (offspin ? -1 : 1);
-    const timeAfterBounce = length / (bowlingSpeed(skills) * 0.86 * inn.pitch.pace);
-    line = (offspin ? 0.12 : 0.16) - turn * timeAfterBounce * 0.8;
-    if (plan === "rough") {
-      // Leg-spinner into the rough outside leg; off-spinner into the patch outside off.
-      line = offspin ? 0.5 : -0.55;
-      length = 4.6 + rng.normal(0, 0.4);
-    }
-    effort = plan === "flight" ? "low" : plan === "squeeze" ? "high" : rng.chance(0.15) ? "low" : "med";
-    if (has("googly") && rng.chance(0.09)) {
-      type = "googly";
-      line = 0.1;
-    } else if (has("armBall") && rng.chance(0.1)) {
-      type = "armBall";
-      line = 0.05;
-    } else if (rng.chance(0.06)) {
-      type = "seam";
-      line = 0.05;
-    }
+    ({ type, line, length, effort } = planSpin(inn, plan, rng));
     if (batter.p.bat.vsSpin < 0.45 && rng.chance(0.15)) length -= 0.6;
     const read = lengthAgainstFeet(batter, true, rng);
     if (read !== null) length = read;
-    if (rng.chance(0.06)) length = 7.5;
-    if (bowler.stamina < 0.35) effort = "low";
   } else {
     const swinging = ball.swing > 0.18 && ball.reverse < 0.25;
     const reversing = ball.reverse > 0.25;
@@ -196,6 +176,8 @@ export function pickDeliveryPlan(inn, rng) {
       length += 0.4;
     }
   }
+  const crack = facingOf(batter.p) > 0 && armOf(skills) > 0 && type !== "bouncer" ? aimAtCrack(inn, rng) : null;
+  if (crack) ({ line, length } = crack);
   const releaseSd = 0.012 + 0.024 * (1 - skills.accuracy) + 0.02 * (1 - bowler.stamina);
   return { intent: { type, line, length, effort }, releaseError: rng.normal(0, releaseSd) };
 }
@@ -259,6 +241,12 @@ function chaseAggression(inn) {
   return push * (wicketsLeft <= 2 ? 0.6 : 1);
 }
 
+/** Between a spinner's loop and his dart (m/s), and the power a full dart takes off the shot. */
+const LOOP_TO_DART = 23;
+const RUSHED_POWER = 0.3;
+/** How early (s) a spinner's ball 7 m/s slower than the last one has him, or how late a quicker one. */
+const PACE_CHANGE = 0.024;
+
 /** The computer batter's shot to delivery `d`, judged from an early read of it. */
 export function pickShot(d, inn, rng) {
   const index = inn.striker;
@@ -290,6 +278,8 @@ export function pickShot(d, inn, rng) {
 
   let type = "defend";
   const roll = rng.next();
+  // A dart from a spinner gives no time to set up a big hit; a loop asks for one.
+  const rushed = spinner ? clamp((d.speed - LOOP_TO_DART) / 4, -1, 1) : 0;
   if (line > (spinner ? 0.62 : 0.42)) {
     // Wide outside off.
     if (pitchZ > 7.5 && roll < 0.25 + aggression * 0.5) type = "cutpull";
@@ -299,6 +289,9 @@ export function pickShot(d, inn, rng) {
     // Down leg.
     type =
       pitchZ > 8 ? (roll < 0.4 + aggression * 0.4 ? "cutpull" : "leave") : roll < 0.55 + aggression * 0.3 ? "drive" : "leave";
+  } else if (draggedDown(spinner, pitchZ)) {
+    // Dragged down by a spinner: there to be hit.
+    type = roll < 0.4 + aggression * 0.6 ? (height > 0.4 ? "cutpull" : "drive") : "defend";
   } else if (height > 1.25) {
     // Short: take it on, or (more often when it's really up there) sway out of the way.
     const hooker = batter.p.weakness === "hook";
@@ -345,7 +338,7 @@ export function pickShot(d, inn, rng) {
     type = "drive";
     softPush = true;
   }
-  if (spinner && type === "drive" && rng.chance(aggression * 0.25 * style.overSpin)) type = "loft";
+  if (spinner && type === "drive" && rng.chance(aggression * 0.25 * style.overSpin * (1 - 0.7 * rushed))) type = "loft";
   // The format's style: lofted drives in a hurry, the odd ramp off a quick (sim/styles.js).
   if (!spinner && type === "drive" && rng.chance(style.loft * aggression * (1 - playingIn(inn, index)))) type = "loft";
   if (!spinner && type === "drive" && pitchZ > 1.5 && pitchZ < 5 && rng.chance(style.ramp * aggression)) type = "ramp";
@@ -360,7 +353,7 @@ export function pickShot(d, inn, rng) {
     pitchZ > 1.5 &&
     pitchZ < 6 &&
     height < 0.8 &&
-    rng.chance(aggression * 0.2)
+    rng.chance(aggression * 0.2 * (1 - 0.6 * rushed))
   ) {
     type = rng.chance(0.15) ? "reverseSweep" : "sweep";
   }
@@ -383,7 +376,7 @@ export function pickShot(d, inn, rng) {
   // He's seen this one before: he's lined it up.
   if (familiar >= 3 && charge > 0) charge = Math.min(1, charge + 0.1);
   const fresh = playingIn(inn, index);
-  charge = styledCharge(charge, style) * AI_SHOT_POWER * (1 - PLAY_IN_CHARGE * fresh);
+  charge = styledCharge(charge, style) * AI_SHOT_POWER * (1 - PLAY_IN_CHARGE * fresh) * (1 - RUSHED_POWER * Math.max(0, rushed));
   const vsType = spinner ? skills.vsSpin : skills.vsPace;
   const timingSd =
     ((0.03 - 0.012 * skills.timing - 0.006 * state.settled) * (1.25 - 0.4 * vsType) * (1 + charge * 0.4) + 0.006) *
@@ -391,7 +384,9 @@ export function pickShot(d, inn, rng) {
     (1 - PLAY_IN_TIMING * fresh) *
     (inn.test ? TEST.timing : 1);
   // A slower ball he hasn't picked: through the shot too early.
-  const timingError = rng.normal(d.paceMisread ? -0.035 : 0, Math.max(0.006, timingSd) * Math.sqrt(hard));
+  // A spinner's change of pace drags him the same way: early on the loop, late on the dart.
+  const paceJump = spinner ? clamp((d.paceDrop ?? 0) / 7, -1, 1) * PACE_CHANGE * (1.2 - 0.6 * skills.vsSpin) : 0;
+  const timingError = rng.normal((d.paceMisread ? -0.035 : 0) - paceJump, Math.max(0.006, timingSd) * Math.sqrt(hard));
   // His feet from his read of the length, so a misread can leave him on the wrong foot.
   const feet = computerFeet({
     type,

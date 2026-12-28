@@ -3,7 +3,7 @@ import { BONES, BONE_TEXELS, POSE_FLOATS } from "./y2k-bones.js";
 import { modelFile } from "./y2k-files.js";
 
 /**
- * The Y2K look's models on the graphics card: everyone's shirt, head, pads and so on are each one mesh from
+ * The models on the graphics card: everyone's shirt, head, pads and so on are each one mesh from
  * assets/models/y2k-people.glb (built by tools/blender/), drawn once for all who wear it, each bent to its wearer's pose.
  * Their heads and hair are in y2k-heads.glb. What each player wears is decided in y2k-wardrobe.js.
  */

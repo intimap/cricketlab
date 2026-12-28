@@ -4,9 +4,6 @@ import { bowlerPose } from "../render/bowler-motion.js";
 
 /** Where the non-striker and bowler are through a ball: shared by the close and wide views. */
 
-/** Near the close camera, figures are capped at the striker's size (about 1.8 m in 94 px). */
-export const NEAR_PIXELS_PER_METRE = 52;
-
 /** Where the non-striker stands (m from the striker's stumps): just behind his crease. */
 export const NON_STRIKER_Z = 19.1;
 

@@ -2,11 +2,10 @@ import { musicOut, playSound, setClick } from "../engine/audio.js";
 import { keys } from "../engine/input.js";
 import { playSong, stopSong, tickSong } from "../engine/music.js";
 import { load, save } from "../engine/storage.js";
-import { y2kWanted } from "./look-setting.js";
 import { MENU_SONG } from "./y2k-song.js";
 
 /**
- * The Y2K look's own sounds: a blip for each kind of menu key in place of the click, a whoosh for its wipes
+ * The own sounds: a blip for each kind of menu key in place of the click, a whoosh for its wipes
  * (scenes/y2k-cuts.js) and its menu music, which plays on the pages outside a match unless it's switched off.
  */
 
@@ -98,9 +97,9 @@ export function toggleMenuMusic() {
 
 /** Each frame: the right clicks for the look, a big moment's notes, and the music in or out: `playing` is false in a match. */
 export function tickSounds(scene, playing) {
-  if (y2kWanted()) watchMoments(scene);
-  setClick(y2kWanted() ? blip : null);
-  if (playing && wanted && y2kWanted()) playSong(MENU_SONG, musicOut());
+  watchMoments(scene);
+  setClick(blip);
+  if (playing && wanted) playSong(MENU_SONG, musicOut());
   else stopSong();
   tickSong();
 }

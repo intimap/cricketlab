@@ -5,13 +5,13 @@ import { bowlingGeometry, armOf } from "../sim/bowling-side.js";
 import { PITCH_LENGTH } from "../sim/geometry.js";
 import { activeWicketSide } from "./bowling-side.js";
 import { heroOf, turnedTo } from "./huddle.js";
-import { posterOn } from "./poster-press.js";
-import { raising, walkingOff } from "./reactions.js";
+import { raising, strolling, walkingOff } from "./reactions.js";
 
 /**
  * The camera down on the grass once a big ball is over, as television has it: in on whoever got the wicket as the side
- * runs to him, then the batter trudging off; the umpire's arms going up for a six; a batter raising his bat. The
- * POSTER and Y2K looks only (their ground can be seen from anywhere), with the camera on AUTO.
+ * runs to him, then the batter trudging off; the umpire's arms going up for a six, or the batter wandering out to
+ * watch it land; a batter raising his bat. Only with
+ * the camera on AUTO.
  */
 
 /** When each cut comes (s after the ball's dead). */
@@ -26,6 +26,7 @@ const FRAMED = {
   celebrating: { dist: 8, high: 1.7, up: 1.42, f: 740, drift: 0.16 },
   leaving: { dist: 7.4, high: 1.4, up: 1.62, f: 640, drift: 0.05 },
   raising: { dist: 8.4, high: 1.25, up: 1.82, f: 640, drift: 0.14 },
+  strolling: { dist: 7.6, high: 1.2, up: 1.75, f: 640, drift: 0.08 },
   umpire: { dist: 9, high: 1.4, up: 1.92, f: 640, drift: 0.06 },
 };
 
@@ -48,6 +49,9 @@ function shotNow(scene) {
   if (r)
     return phaseT > CUT.raising ? { name: "raising", at: world(live.runnerPos(r)), way: Math.atan2(-30 * w, 75) + 0.3 } : null;
   if (rec.boundary !== 6 || phaseT < CUT.umpire) return null;
+  // Every other one of his, it's him rather than the umpire.
+  const hit = scene.inn.bat[cur.play.striker]?.sixes % 2 === 1 && strolling(scene, w);
+  if (hit) return { name: "strolling", at: hit.at, way: 0.5 * w };
   const { umpireX } = bowlingGeometry(scene.spinner, activeWicketSide(scene), armOf(scene.inn.bowler?.p.bowl));
   // From his own side of the stumps, so the bowler's not in the way.
   return { name: "umpire", at: { x: umpireX, z: PITCH_LENGTH + 2.4 }, way: Math.PI - 0.55 * Math.sign(umpireX) };
@@ -58,7 +62,7 @@ let on = null;
 /** The camera for this frame (render/poster/lens.js) with the name of its `shot`, or null to leave it to the usual ones. */
 export function heroCamera(scene) {
   const shot = scene.cam === "auto" ? shotNow(scene) : null;
-  if (!shot || !posterOn(scene)) return (on = null);
+  if (!shot) return (on = null);
   // A new shot is a cut: the camera's set where that begins, and only drifts from there.
   if (on?.name !== shot.name || on.cur !== scene.cur)
     on = { ...shot, ...FRAMED[shot.name], cur: scene.cur, from: scene.now, last: scene.now };

@@ -1,5 +1,5 @@
 /**
- * What the Y2K look's faces are doing: a mood for what he's up to, eased from one to the next, and blinking. Only for
+ * What the faces are doing: a mood for what he's up to, eased from one to the next, and blinking. Only for
  * show, so it's timed by the clock on the wall.
  */
 

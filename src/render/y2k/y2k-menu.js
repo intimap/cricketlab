@@ -5,7 +5,7 @@ import { TEXT } from "../text-styles.js";
 import { comingIn, glide, opened } from "./y2k-motion.js";
 import { drawBox, drawCells, drawSlab } from "./y2k-parts.js";
 
-/** The Y2K look's lists of choices: the title page's buttons, and the settings pages' closer rows. */
+/** The lists of choices: the title page's buttons, and the settings pages' closer rows. */
 
 /** Arrows either side of a value that can be changed, nudging outwards. */
 function drawValue(value, x, y, on, now, align = "left") {

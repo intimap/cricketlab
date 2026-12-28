@@ -69,7 +69,6 @@ export function nextBall(scene) {
   // Rain first: it may have ended the innings or the day.
   if (rainDue(scene)) return openRain(scene);
   updateLight(scene);
-  if (Math.floor(inn.pitch.wear * GROUND_WEAR_STEPS) !== scene.groundWear) scene.buildGround();
   if (inn.isOver) {
     scene.endInnings();
     return;

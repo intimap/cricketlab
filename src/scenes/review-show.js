@@ -8,14 +8,13 @@ import { PLAIN, SHOW, between, clamp01 } from "../render/review/review-times.js"
 import { alongPath, reviewOutcome, trackedPath, trackingChecks } from "../sim/ball-tracking.js";
 import { bowlingGeometry, armOf } from "../sim/bowling-side.js";
 import { activeWicketSide } from "./bowling-side.js";
-import { posterOn } from "./poster-press.js";
 import { tapedScene } from "./replay.js";
 import { trackingCamera, umpireCamera } from "./review-cameras.js";
 
 /**
- * An LBW review as television shows it, in the POSTER and Y2K looks (render/review/review-times.js has the order of it,
+ * An LBW review as television shows it (render/review/review-times.js has the order of it,
  * scenes/review-cameras.js the cameras). Looking only: scenes/match-decisions.js has already asked what the tracking
- * says and settles the review when this is over. The PIXEL look keeps its still picture (render/match-broadcast.js).
+ * says and settles the review when this is over.
  */
 
 /** A press can't skip it till it's been up this long (s). */
@@ -30,7 +29,7 @@ export function startShow(scene) {
   const frames = scene.tape?.cur === cur ? scene.tape.frames : [];
   const released = frames.find((f) => f.phase === "flight");
   const struck = frames.find((f) => f.cur.contactDone);
-  if (!posterOn(scene) || !released || !struck) return;
+  if (!released || !struck) return;
   const path = trackedPath(cur.play, cur.tracking);
   const w = scene.facing;
   cur.show = {

@@ -69,7 +69,7 @@ export function createMatch(cfg, rng) {
   if (cfg.format === "season") {
     const [mine, theirs] = [CLUBS[cfg.team](), CLUBS[cfg.opponent]()];
     const [bat, bowl] = cfg.mode === "bat" ? [mine, theirs] : [theirs, mine];
-    return new Match(bat, bowl, cfg.pitch, 20, rng, cfg.mode, { innings: 2 });
+    return new Match(bat, bowl, cfg.pitch, 20, rng, cfg.mode, { innings: 2, ground: cfg.ground });
   }
   // The player's side (cfg.team) and the other (cfg.opponent), by abbreviation (sim/team-list.js).
   const mine = (TEAMS[cfg.team] ?? TEAMS.AUS)(sideFor(cfg));
@@ -79,7 +79,11 @@ export function createMatch(cfg, rng) {
   if (cfg.format === "test") return new Match(bat, bowl, cfg.pitch, 0, rng, cfg.mode, { test: true, ground: cfg.ground });
   const weather = rollWeather(rng, cfg.ground);
   const overs = Math.max(Math.min(cfg.overs, MIN_RAIN_OVERS), Math.round(cfg.overs * (1 - weather.lost)));
-  const match = new Match(bat, bowl, cfg.pitch, overs, rng, cfg.mode, { innings: FORMATS[cfg.format]?.innings ?? 1, weather });
+  const match = new Match(bat, bowl, cfg.pitch, overs, rng, cfg.mode, {
+    innings: FORMATS[cfg.format]?.innings ?? 1,
+    weather,
+    ground: cfg.ground,
+  });
   /** Overs the rain took before the start (the weather report says so). */
   match.oversLost = cfg.overs - overs;
   return match;

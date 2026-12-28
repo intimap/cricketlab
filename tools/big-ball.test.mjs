@@ -48,11 +48,13 @@ test("they stay rare, and the ball that wins a match is always seen again", () =
     for (;;) {
       let hit = false;
       let rec;
+      let target;
       while (!match.inn.isOver) {
         if (match.needOver) match.startOver();
         const big = bigBall(match.inn, match.moments, hit);
         if (big) seen++;
         hit ||= big?.kind === "winningHit";
+        ({ target } = match.inn);
         ({ rec } = match.simBall());
         if (big?.kind === "hatTrick") offered++;
         // Nobody takes one unannounced.
@@ -61,7 +63,8 @@ test("they stay rare, and the ball that wins a match is always seen again", () =
           assert.equal(big?.kind, "hatTrick");
         }
       }
-      if (match.inn.chaseWon) assert.ok(replayWorthy(rec));
+      // (Rain can win it by bringing the target down, with nothing off the bat to show.)
+      if (match.inn.chaseWon && match.inn.target === target) assert.ok(replayWorthy(rec));
       if (!match.hasNextInnings) break;
       match.nextInnings();
     }

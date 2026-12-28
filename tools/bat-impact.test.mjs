@@ -84,7 +84,7 @@ test("timing shifts contact along the blade without extra random draws", () => {
 });
 
 test("seeded match records retain contact geometry and finite velocities on every pitch", () => {
-  for (const pitch of ["green", "dust", "cracked"]) {
+  for (const pitch of ["green", "road", "dust", "cracked"]) {
     const run = () => {
       const match = new Match(australia(), england(), pitch, 10, new Rng(43), "bat");
       const records = [];

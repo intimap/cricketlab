@@ -4,12 +4,10 @@ import { WIDTH, HEIGHT, ctx } from "../../engine/screen.js";
 import { drawText, textWidth } from "../../engine/text.js";
 import { TEXT } from "../text-styles.js";
 import { changed, glide, settle, spring } from "./y2k-motion.js";
-import { drawCells } from "./y2k-parts.js";
 
 /**
- * The Y2K look's dashboard during a match: the score, the strip along the foot, the radar, the meters and the speed
- * gun, as an early-2000s sports game's. Each stands in for the pixel look's own drawing of the same thing and takes
- * the same numbers. Nothing here decides anything.
+ * The dashboard during a match: the score, the strip along the foot, the radar, the meters and the speed
+ * gun, as an early-2000s sports game's. Nothing here decides anything.
  */
 
 export const ORANGE = "#ff7a10";

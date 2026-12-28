@@ -11,7 +11,7 @@ import { PAINT, colour } from "./solids.js";
  * ground: the turf's sheet prints its sand and sea, shaders.js.)
  */
 
-/** The hills stand this much taller than life, as a poster's do. */
+/** The hills stand this much taller than life. */
 const TALLER = 1.7;
 
 /** Smooth noise along the skyline, -0.5 to 0.5, changing about every `every` degrees. */
@@ -118,7 +118,7 @@ function pier(s, p, c) {
 
 const HULLS = ["#f0f0e8", "#2c4678", "#f0f0e8", "#aa342e"].map(colour);
 const SAILS = ["#ecd6a0", "#f6f6f0", "#f6f6f0"].map(colour);
-/** Yachts at their moorings, laid out as the pixel look has them. */
+/** Yachts at their moorings. */
 function yachts(s, p) {
   const span = (p.to - p.from + 360) % 360;
   const seed = p.seed ?? 41;

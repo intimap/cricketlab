@@ -2,10 +2,9 @@ import { ctx, lastPicture } from "../engine/screen.js";
 import { drawReplayLogo, drawSweep, LOGO } from "../render/y2k/wipes.js";
 import { playWipe } from "./y2k-sounds.js";
 import { showPart } from "./review-show.js";
-import { y2kWanted } from "./look-setting.js";
 
 /**
- * The Y2K look's cuts: when the game goes from one kind of picture to another (a new screen, a walk-out, a replay and
+ * The cuts: when the game goes from one kind of picture to another (a new screen, a walk-out, a replay and
  * back), the one before is held and wiped off by render/y2k/wipes.js. Only drawing: the game carries on underneath,
  * except that a replay waits for its logo (scenes/replay.js).
  */
@@ -31,7 +30,7 @@ export function cutBetween(from, to) {
 }
 
 /** How long a replay holds still at its start (s): till the logo's going off it. */
-export const replayHold = () => (y2kWanted() ? LOGO.off : 0);
+export const replayHold = () => LOGO.off;
 
 let on = null;
 let cut = null;
@@ -40,7 +39,7 @@ let held = null;
 /** After the update and before anything's drawn: has the picture changed? Keeps the one still on screen if so. */
 export function watchCuts(scene, dt) {
   const now = showing(scene, on);
-  const next = y2kWanted() ? cutBetween(on, now) : null;
+  const next = cutBetween(on, now);
   on = now;
   if (cut && (cut.t += dt) >= cut.time) cut = null;
   if (!next) return;
@@ -55,7 +54,7 @@ export function watchCuts(scene, dt) {
 
 /** Over the finished frame. */
 export function drawWipe() {
-  if (!cut || !y2kWanted()) return;
+  if (!cut) return;
   if (cut.kind === "logo") drawReplayLogo(ctx, held, cut.t);
   else drawSweep(ctx, held, cut.t / cut.time);
 }

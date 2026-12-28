@@ -3,7 +3,7 @@ import { HEAVY, lineWidth, sizeForCaps } from "../../engine/lettering.js";
 import { drawChrome } from "./chrome-text.js";
 
 /**
- * The Y2K look's television graphics: leaning blades that sweep one picture off another, and the logo that spins up
+ * The television graphics: leaning blades that sweep one picture off another, and the logo that spins up
  * before a replay. Drawn from a time only; when they play is scenes/y2k-cuts.js.
  */
 

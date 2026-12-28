@@ -3,6 +3,7 @@ import { load, save } from "../engine/storage.js";
 import { secondStick, hasSecondStick } from "../engine/analog.js";
 import { clamp } from "../math.js";
 import { assistOf } from "./assists.js";
+import { ballTimeAt, stickSamples } from "./press-time.js";
 
 /**
  * Batting with the bat on one stick (CONTROLS: STICK): a gamepad's right stick, or the touch screen's second
@@ -216,10 +217,15 @@ export const swingTrack = (cur) => (cur.stickSwing ??= {});
 export function stickShot(scene) {
   const cur = scene.cur;
   const track = swingTrack(cur);
-  const { x, y } = secondStick();
   const read = stickPlus() ? readSwingPlus : readSwing;
-  const held = track.lift ?? 0;
-  const shot = read(track, { x, y, t: scene.now }, !!cur.delivery);
+  const samples = stickSamples(scene);
+  let held, shot, share;
+  for (const at of samples) {
+    held = track.lift ?? 0;
+    share = at.share;
+    shot = read(track, { x: at.x, y: at.y, t: scene.now - share * (scene.dt ?? 0) }, !!cur.delivery);
+    if (shot) break;
+  }
   // Once the shot's played the lift is kept as it was: how high the bat was as it started down.
   cur.stickLift = shot ? held : (track.lift ?? 0);
   cur.stickDepth = track.depth ?? 0;
@@ -229,7 +235,7 @@ export function stickShot(scene) {
   const turn = scene.screenTurn ?? 1;
   const side = shot.side * turn > 0 ? "off" : shot.side ? "leg" : null;
   const aim = shot.aim ? shot.aim * turn : null;
-  return { ...shot, side, aim, t: scene.clock() };
+  return { ...shot, side, aim, t: ballTimeAt(scene, share) };
 }
 
 /** What a backswing will play, as the gauge names it. */

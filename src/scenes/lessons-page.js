@@ -6,7 +6,7 @@ import { LESSONS } from "../sim/lessons.js";
 import { drawLessonList, lessonRowAt } from "../render/lesson-list.js";
 import { hint } from "../render/text-styles.js";
 import { deviceNow } from "./lesson-words.js";
-import { drawBackdrop } from "./poster-cover.js";
+import { drawY2kBackdrop } from "./y2k-title.js";
 
 /** HOW TO PLAY: the lessons, ticked as they're done, for a new player to go through or anyone to go back to. */
 
@@ -46,7 +46,7 @@ export class LessonsPage {
   }
 
   draw() {
-    drawBackdrop(this.game, 0.66);
+    drawY2kBackdrop(this.game, 0.66);
     drawLessonList({
       rows: this.rows,
       sel: this.sel,

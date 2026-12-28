@@ -1,5 +1,7 @@
 import { clamp } from "../math.js";
 import { NO_WEATHER } from "./weather.js";
+import { crackHit, rollCracks, rollTraits, usualTraits } from "./pitch-traits.js";
+import { Rng } from "./rng.js";
 
 export const PITCH_TYPES = {
   green: {
@@ -18,18 +20,34 @@ export const PITCH_TYPES = {
     wearRate: 0.6,
     outfield: 1.08,
   },
+  road: {
+    id: "road",
+    name: "ROAD",
+    blurb: "Flat, pale and true. Bowlers earn every wicket.",
+    pace: 1,
+    bounce: 1.02,
+    seam: 0.6,
+    swingAir: 0.9,
+    turn: 0.65,
+    variability: 0.03,
+    lowChance: 0.005,
+    highChance: 0.008,
+    abrasion: 1,
+    wearRate: 0.6,
+    outfield: 1.04,
+  },
   dust: {
     id: "dust",
     name: "DUST BOWL",
     blurb: "Slow, low and turning. Spinners will be licking their lips.",
     pace: 0.88,
-    bounce: 0.86,
+    bounce: 0.94,
     seam: 0.6,
     swingAir: 0.85,
-    turn: 2,
-    variability: 0.06,
-    lowChance: 0.05,
-    highChance: 0.02,
+    turn: 1.75,
+    variability: 0.045,
+    lowChance: 0.02,
+    highChance: 0.012,
     abrasion: 1.5,
     wearRate: 1.4,
     outfield: 0.95,
@@ -43,14 +61,33 @@ export const PITCH_TYPES = {
     seam: 1,
     swingAir: 1,
     turn: 1,
-    variability: 0.12,
-    lowChance: 0.06,
-    highChance: 0.045,
+    variability: 0.1,
+    lowChance: 0.03,
+    highChance: 0.022,
     abrasion: 1.2,
     wearRate: 1,
     outfield: 1,
   },
 };
+
+/** The kinds of pitch, in the order the menus offer them. */
+export const PITCH_IDS = Object.keys(PITCH_TYPES);
+
+/** A damp pitch is dry after this many overs. */
+const DRIES_IN = 12;
+/** How many balls' marks a pitch shows, newest last. */
+const MARKS_KEPT = 48;
+
+/**
+ * This match's pitch: its kind, and what's its own (sim/pitch-traits.js), rolled on dice of its own seeded from
+ * the match's. `where`: { ground (id), weather (id) }, which lean the roll.
+ */
+export function layPitch(id, rng, where) {
+  const type = PITCH_TYPES[id];
+  const dice = new Rng(rng.state ^ 0x3c6ef372);
+  const traits = rollTraits(type.id, dice, where);
+  return new Pitch(type, traits, [rollCracks(traits.cracks, dice), rollCracks(traits.cracks, dice)]);
+}
 
 /** A pitch wears as overs are bowled: more turn and uneven bounce, less pace and seam. */
 export class Pitch {
@@ -60,16 +97,49 @@ export class Pitch {
   /** How fast it wears for the format: a Test's five days wear it slower per over (sim/test-match.js). */
   wearScale = 1;
 
-  constructor(type) {
+  /** Where balls have pitched: { x, z, end, spin }, for the marks they leave. */
+  marks = [];
+
+  /** `cracks`: each end's (the end the ball's bowled at, 0 or 1 by the over). Without traits, a usual one of its kind. */
+  constructor(type, traits = usualTraits(type.id), cracks = [[], []]) {
     this.type = type;
+    this.traits = traits;
+    this.cracks = cracks;
+    this.damp = traits.damp ?? 0;
+    const usual = usualTraits(type.id);
+    /** How far this one is from the usual. */
+    this.off = {
+      grass: traits.grass - usual.grass,
+      crumble: traits.crumble - usual.crumble,
+      cracks: traits.cracks - usual.cracks,
+    };
+  }
+
+  /** A ball's mark, where it pitched as the striker's end `end` sees it. */
+  mark(x, z, end, spin) {
+    this.marks.push({ x, z, end, spin });
+    if (this.marks.length > MARKS_KEPT) this.marks.shift();
+  }
+
+  /** The crack under a ball pitching at (x, z) at `end`, or null. */
+  crackAt(x, z, end) {
+    return crackHit(this.cracks[end] ?? [], x, z, this.wear);
+  }
+
+  /** The odds a spinner's ball just goes straight on: a crumbling top gives nothing even to grip. */
+  get straightOn() {
+    return 0.02 + 0.2 * this.traits.crumble * (0.4 + 1.2 * this.wear);
   }
 
   addOvers(overs) {
-    this.wear = clamp(this.wear + overs * 0.0022 * this.type.wearRate * this.weather.wear * this.wearScale);
+    this.damp = Math.max(0, this.damp - overs / DRIES_IN);
+    this.wear = clamp(
+      this.wear + overs * 0.0022 * this.type.wearRate * (1 + 0.8 * this.off.crumble) * this.weather.wear * this.wearScale,
+    );
   }
 
   get turn() {
-    return this.type.turn * (1 + 0.9 * this.wear) * this.weather.turn;
+    return this.type.turn * (1 + 0.9 * this.wear) * (1 + 0.95 * this.off.crumble - 0.8 * this.off.grass) * this.weather.turn;
   }
   /** Swing in the air: the pitch's, as the sky helps or hinders it. */
   get swingAir() {
@@ -80,7 +150,7 @@ export class Pitch {
     return this.type.outfield * this.weather.drag;
   }
   get variability() {
-    return this.type.variability + 0.12 * this.wear;
+    return Math.max(0.02, this.type.variability + 0.12 * this.wear + 0.09 * this.off.crumble);
   }
   get lowChance() {
     return this.type.lowChance + 0.06 * this.wear;
@@ -89,22 +159,29 @@ export class Pitch {
     return this.type.highChance + 0.03 * this.wear;
   }
   get bounce() {
-    return this.type.bounce * (1 - 0.12 * this.wear) * this.weather.bounce;
+    return (
+      this.type.bounce * (1 - 0.12 * this.wear) * (1 + 0.12 * this.off.grass - 0.16 * this.off.crumble) * this.weather.bounce
+    );
   }
   get pace() {
-    return this.type.pace * (1 - 0.08 * this.wear) * this.weather.pace;
+    return (
+      this.type.pace *
+      (1 - 0.08 * this.wear) *
+      (1 + 0.1 * this.off.grass - 0.12 * this.off.crumble + 0.06 * this.off.cracks) *
+      this.weather.pace
+    );
   }
   get seam() {
-    return this.type.seam * (1 - 0.35 * this.wear) * this.weather.seam;
+    return this.type.seam * (1 - 0.35 * this.wear) * (1 + 0.8 * this.off.grass + 0.2 * this.damp) * this.weather.seam;
   }
 
   /**
    * Bowlers' footmarks at the striker's end, as rectangles in world x/z with
-   * a 0..1 strength. They appear as the pitch wears (fastest on a dust bowl).
+   * a 0..1 strength. They appear as the pitch wears (fastest on a crumbling one).
    * The bigger patch is outside the right-hander's leg stump.
    */
   get roughPatches() {
-    const s = clamp((this.wear - 0.06) * 3.5 * (this.type.id === "dust" ? 1.5 : 1));
+    const s = clamp((this.wear - 0.06) * 3.5 * (0.65 + 1.2 * this.traits.crumble));
     if (s <= 0) return [];
     return [
       { x0: -0.85, x1: -0.25, z0: 2.6, z1: 6.4, strength: s },

@@ -1,3 +1,4 @@
+import { raiseCamera } from "./camera-height.js";
 import { updateBigBall } from "./big-ball.js";
 import { heroCamera } from "./hero-camera.js";
 import { gatherRound } from "./huddle.js";
@@ -30,6 +31,7 @@ export function updateMatch(scene, dt) {
   }
   if (scene.slowMotion && scene.phase !== "pause") dt *= SLOW_MOTION;
   scene.now += dt;
+  scene.dt = dt;
   const striker = scene.inn.bat[scene.inn.striker];
   stepFeedback(scene.juice, scene.now, dt, scene.human === "bat" && striker ? striker.eye : null, scene.inn.pressure);
   scene.phaseT += dt;
@@ -63,6 +65,8 @@ export function updateMatch(scene, dt) {
     return;
   }
   if (keys.pressed("KeyB")) scene.toggleCloseEnd();
+  const raise = (keys.pressed("Equal") || keys.pressed("NumpadAdd")) - (keys.pressed("Minus") || keys.pressed("NumpadSubtract"));
+  if (raise) scene.flash(`CAMERA HEIGHT ${raiseCamera(raise)}`);
 
   updateBigBall(scene);
   switch (scene.phase) {
@@ -79,7 +83,6 @@ export function updateMatch(scene, dt) {
       scene.updateBatInput();
       break;
     case "flight":
-      scene.updateFootwork(dt);
       scene.updateFlight(dt);
       if (scene.human === "bowl" && keys.pressed("KeyH")) act(scene, { type: "appeal" });
       break;

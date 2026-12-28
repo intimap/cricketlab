@@ -11,9 +11,9 @@ const PITCH = byCase("pitch");
 const LIGHT = byCase("light");
 
 /** The innings' opening scene-setter: the ground, and on the first innings the pitch. */
-export function venueCall(groundId, pitchId, light, firstInnings, pick) {
+export function venueCall(groundId, pitchCase, light, firstInnings, pick) {
   const venue = VENUE[groundId] ? pick(VENUE[groundId]) : "";
-  const pitch = firstInnings && PITCH[pitchId] ? pick(PITCH[pitchId]) : "";
+  const pitch = firstInnings && PITCH[pitchCase] ? pick(PITCH[pitchCase]) : "";
   const parts = [venue, pitch || (LIGHT[light] ? pick(LIGHT[light]) : "")].filter(Boolean);
   return parts.join(" ");
 }

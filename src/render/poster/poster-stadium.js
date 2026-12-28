@@ -4,7 +4,7 @@ import { at, glass, rim, round, spanOf } from "./scenery.js";
 import { PAINT, colour } from "./solids.js";
 
 /**
- * A stadium in solid shapes, to the pixel look's own sizes (render/venue/venue-stadium.js BOWL): the bowl and its
+ * A stadium in solid shapes (sizes: render/venue/venue-stadium.js BOWL): the bowl and its
  * roof, a stand behind arches, the players' tunnel and the video screen. The crowd in them is drawn by the shader
  * on the slope of the seats (shaders.js, the `seats` paint), so a full house costs no more than an empty one.
  */

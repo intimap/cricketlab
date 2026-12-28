@@ -16,8 +16,8 @@ import { closeWalker, closeWalking } from "./walk-out.js";
 import { inLane, netsBall } from "./nets-flow.js";
 
 /**
- * Who and what is in the close view just now, as plain facts: the pixel look (scenes/match-view.js) and the
- * poster (scenes/poster-view.js) both draw from these. x is in the striker's frame, as projectClose takes it.
+ * Who and what is in the close view just now, as plain facts, for
+ * scenes/poster-view.js to draw from. x is in the striker's frame, as projectClose takes it.
  */
 
 /** Where the non-striker stands for this ball, across the pitch. */

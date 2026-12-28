@@ -1,6 +1,6 @@
 import { colour } from "../poster/solids.js";
 
-/** Which of the Y2K look's heads, haircuts and beards (tools/blender/heads.py, hair.py) each player has. */
+/** Which of the heads, haircuts and beards (tools/blender/heads.py, hair.py) each player has. */
 
 /** The heads there are, and how wide each is, for the hair: `wide` there. */
 export const HEADS = { headLean: 0.96, headBroad: 1.05, headRound: 1.05, headLong: 0.95, headYoung: 0.98, headCraggy: 1.02 };

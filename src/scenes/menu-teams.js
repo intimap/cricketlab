@@ -1,14 +1,9 @@
-import { WIDTH, COLORS } from "../engine/screen.js";
-import { drawText } from "../engine/text.js";
 import { keys } from "../engine/input.js";
 import { tapped } from "../engine/taps.js";
 import { sfx } from "../engine/audio.js";
 import { sideFor } from "../sim/formats.js";
 import { TEAMS, TEAM_IDS } from "../sim/team-list.js";
-import { drawTeamSheet, SHEET } from "../render/team-sheet.js";
 import { HOME_GROUNDS } from "../render/home-grounds.js";
-import { TEXT, touchScreen } from "../render/text-styles.js";
-import { drawFootKeys, SIDE_KEYS } from "../render/foot-keys.js";
 
 /**
  * The menu's team-selection page: your side on the left and the computer's on the right, each with its
@@ -18,8 +13,6 @@ import { drawFootKeys, SIDE_KEYS } from "../render/foot-keys.js";
  */
 
 const SIDES = ["team", "opponent"];
-const GAP = 6;
-const TOP = 92;
 
 /** A team's side for the match chosen, built once for showing (sim/team-list.js builds a fresh one for each match). */
 const shown = new Map();
@@ -70,28 +63,4 @@ export function playAtHome(cfg) {
   if (!home) return;
   cfg.ground = home.id;
   cfg.pitch = home.pitch ?? "green";
-}
-
-export function drawTeams(menu) {
-  const cfg = menu.cfg;
-  const left = (WIDTH - 2 * SHEET.w - GAP) / 2;
-  const labels = menu.practice ? ["YOUR SIDE", "FACING"] : ["YOU", "THE COMPUTER"];
-  SIDES.forEach((key, i) =>
-    drawTeamSheet(squad(cfg[key], cfg), left + i * (SHEET.w + GAP), TOP, {
-      label: labels[i],
-      active: menu.side === i,
-      now: menu.t,
-      side: i,
-    }),
-  );
-  drawFootKeys(SIDE_KEYS, WIDTH / 2, TOP + SHEET.h + 10, TEXT.hint);
-  drawText(
-    "RATING /100 (BAT OR BOWL)   BAT: WEIGHT (KG)  + BIG EDGES  L / S HANDLE",
-    touchScreen() ? 8 : WIDTH / 2,
-    TOP + SHEET.h + 22,
-    {
-      align: touchScreen() ? "left" : "center",
-      ...TEXT.secondary,
-    },
-  );
 }

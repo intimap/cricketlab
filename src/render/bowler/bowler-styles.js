@@ -13,6 +13,8 @@
  *   arm: the bowling arm's angle round the shoulder (0 down by his side, 90 out behind when side-on,
  *        180 straight up, 270 at the batter), and `reach` how straight it is (1 straight)
  *   handRight/handUp/handFwd: the front hand from its shoulder (m)
+ * `trail` is how far behind the front foot the back one still is as it kicks up after release (m; under 0, already past).
+ * `sets`: he settles into a fielder's crouch when he's done, as a spinner does; a quick straightens up and looks.
  * `kick` is how high (m) the front foot swings at back-foot contact, `heel` the back foot's as it comes through.
  */
 
@@ -44,12 +46,13 @@ const FAST = {
   roll: { takeoff: 0, peak: 0, bfc: 6, ffc: 10, release: 12, f1: 8, f2: 0, f3: 0, f4: 0 },
   ...SEAM_HAND,
   kick: 0.22,
-  heel: 0.5,
+  heel: 0.82,
+  trail: 0.42,
   arm: { takeoff: 300, peak: 330, bfc: 385, ffc: 455, release: 538, f1: 630, f2: 690, f3: 720, f4: 720 },
   reach: { takeoff: 0.62, peak: 0.55, bfc: 0.96, ffc: 1, release: 1, f1: 1, f2: 0.95, f3: 0.85, f4: 0.8 },
   /** How far the follow-through carries him down the pitch, and off it to his left. */
-  follow: 2.6,
-  veer: 1.15,
+  follow: 3.1,
+  veer: 1.25,
   /** His hips' drift to his right at release (m), putting the hand over the sim's release point. */
   releaseX: 0.12,
 };
@@ -71,8 +74,9 @@ const SWING = variant(FAST, {
   height: { peak: 1.12 },
   shoulders: { bfc: 90, ffc: 66 },
   arm: { release: 537 },
-  follow: 2.3,
-  veer: 1.0,
+  heel: 0.74,
+  follow: 2.9,
+  veer: 1.05,
 });
 
 const MEDIUM = variant(FAST, {
@@ -85,7 +89,9 @@ const MEDIUM = variant(FAST, {
   shoulders: { bfc: 84, ffc: 60 },
   pitch: { release: 14, f1: 50, f2: 46 },
   arm: { release: 538 },
-  follow: 1.9,
+  heel: 0.58,
+  trail: 0.25,
+  follow: 2.2,
   veer: 0.9,
 });
 
@@ -104,6 +110,8 @@ const OFFSPIN = variant(FAST, {
   reach: { takeoff: 0.6, peak: 0.55, bfc: 0.9 },
   ...SPIN_HAND,
   heel: 0.35,
+  trail: -0.15,
+  sets: true,
   follow: 1.6,
   veer: 0.7,
   releaseX: 0.03,
@@ -132,8 +140,9 @@ const EXPRESS = variant(FAST, {
   handRight: { peak: 0.14 },
   handUp: { peak: 0.3, bfc: 0.56, ffc: 0.42, f2: 0.5 },
   handFwd: { peak: 0.26, bfc: 0.28 },
-  heel: 0.62,
-  follow: 2.9,
+  heel: 0.92,
+  trail: 0.5,
+  follow: 3.4,
 });
 
 /** A slinger: leaning right back with his front leg kicked out, the ball low behind him till it whips over. */

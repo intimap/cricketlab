@@ -22,7 +22,7 @@ const format = process.env.FORMAT ?? "odi";
 const OVERS = { t20: 20, odi: 50, test: 0 };
 /** He goes for power when the computer would swing this hard at it (its charges run at AI_SHOT_POWER). */
 const POWER_FROM = 0.45;
-const pitches = ["green", "dust", "cracked"];
+const pitches = ["green", "road", "dust", "cracked"];
 /** The right feet for the length, made in good time: forward to a full one, back to a short one. */
 const right = (shot, d, hand) => {
   const feet = computerFeet({

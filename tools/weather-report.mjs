@@ -6,7 +6,7 @@ import { australia, england } from "../src/sim/teams.js";
 import { WEATHER, NO_WEATHER } from "../src/sim/weather.js";
 
 const n = Number(process.argv[2] ?? 60);
-const pitches = ["green", "dust", "cracked"];
+const pitches = ["green", "road", "dust", "cracked"];
 for (const [id, w] of [["none", NO_WEATHER], ...Object.entries(WEATHER)]) {
   const t = { legal: 0, runs: 0, wkts: 0, fours: 0, swingOuts: 0 };
   for (let seed = 1; seed <= n; seed++) {

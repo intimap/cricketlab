@@ -3,7 +3,7 @@ import { drawText } from "../../engine/text.js";
 import { TEXT, hint } from "../text-styles.js";
 import { ORANGE, across, down, glass, leaning } from "./y2k-hud.js";
 
-/** The Y2K look's timing meters: the bowler's release, the batter's swing and the run between the wickets. */
+/** The timing meters: the bowler's release, the batter's swing and the run between the wickets. */
 
 const RED = "#ff3048";
 const LIME = "#b6ff3a";

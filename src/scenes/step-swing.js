@@ -1,7 +1,9 @@
 import { COLORS } from "../engine/screen.js";
-import { hasSecondStick, secondStick } from "../engine/analog.js";
-import { GAP, swingFrom } from "../sim/step-swing.js";
+import { hasSecondStick } from "../engine/analog.js";
+import { GAP, SPIN_PATIENCE, swingFrom } from "../sim/step-swing.js";
+import { isSpinner } from "../sim/teams.js";
 import { assistOf } from "./assists.js";
+import { stickSamples } from "./press-time.js";
 import { controlsSetting } from "./bat-stick.js";
 
 /**
@@ -12,13 +14,24 @@ import { controlsSetting } from "./bat-stick.js";
 
 export const stepSwing = () => controlsSetting() === "step";
 
-/** Note the first step any way this ball, at ball time t: the bat starts back from then (drawn by batter-pose.js heldPose). */
-export function loadUp(cur, t) {
+/**
+ * Note the first step this ball, at ball time t: the bat starts back from then (drawn by batter-pose.js heldPose).
+ * A stride counts whenever it comes: a shuffle to the line before it doesn't start the clock on his swing.
+ */
+export function loadUp(cur, t, stride = true) {
+  if (stride && !cur.strode) {
+    cur.strode = true;
+    cur.loadedAt = t;
+  }
   cur.loadedAt ??= t;
 }
 
-/** How long since he stepped (s of ball time); 0 if he hasn't. */
-export const gapNow = (scene) => (Number.isFinite(scene.cur?.loadedAt) ? Math.max(0, scene.clock() - scene.cur.loadedAt) : 0);
+/** Whether it's a spinner's ball he's facing. */
+export const facingSpin = (scene) => isSpinner(scene.inn?.bowler?.p?.bowl ?? {});
+
+/** How long since he stepped (s of ball time), now or at `t`; 0 if he hasn't. */
+export const gapNow = (scene, t = scene.clock()) =>
+  Number.isFinite(scene.cur?.loadedAt) ? Math.max(0, t - scene.cur.loadedAt) : 0;
 
 /** The right stick this far out is a shot, once it's been back within MIDDLE of the centre since the ball was let go. */
 const OUT = 0.5;
@@ -34,12 +47,17 @@ export function readPush(track, { x, y }) {
   return { button: y < 0 ? "attack" : "defend", side: 0 };
 }
 
-/** The right stick's shot this frame: { button, side: "off", "leg" or null }, or null. */
+/** The right stick's shot this frame: { button, side: "off", "leg" or null, share (how long ago) }, or null. */
 export function pushedShot(scene) {
   if (!hasSecondStick()) return null;
-  const read = readPush((scene.cur.push ??= {}), secondStick());
-  if (!read) return null;
-  return { button: read.button, side: read.side ? (read.side * (scene.screenTurn ?? 1) > 0 ? "off" : "leg") : null };
+  const track = (scene.cur.push ??= {});
+  for (const at of stickSamples(scene)) {
+    const read = readPush(track, at);
+    if (!read) continue;
+    const side = read.side ? (read.side * (scene.screenTurn ?? 1) > 0 ? "off" : "leg") : null;
+    return { button: read.button, side, share: at.share };
+  }
+  return null;
 }
 
 /** How long the gauge stays up after the shot (s), showing the swing it was. */
@@ -51,11 +69,19 @@ export function stepGauge(scene) {
   if (scene.human !== "bat" || !cur?.delivery || !stepSwing() || !assistOf(scene).gauge) return null;
   if (cur.shot && (!cur.stepped || scene.now - cur.stepped.at > GAUGE_AFTER)) return null;
   const gap = cur.stepped?.gap ?? gapNow(scene);
-  const { size, name } = swingFrom(gap);
+  const spin = facingSpin(scene);
+  const { size, name } = swingFrom(gap, spin);
   return {
     size,
     name: cur.stepped ? name : "",
-    colour: gap > GAP.stale ? COLORS.red : size >= 1 ? COLORS.gold : gap <= GAP.poke ? COLORS.blue : COLORS.mint,
+    colour:
+      gap > GAP.stale * (spin ? SPIN_PATIENCE : 1)
+        ? COLORS.red
+        : size >= 1
+          ? COLORS.gold
+          : gap <= GAP.poke
+            ? COLORS.blue
+            : COLORS.mint,
     marks: [GAP.poke / GAP.full, GAP.normal / GAP.full],
   };
 }

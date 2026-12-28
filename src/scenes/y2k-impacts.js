@@ -3,7 +3,7 @@ import { projectClose } from "../render/camera.js";
 import { ballPast } from "./close-cast.js";
 
 /**
- * Light on the ball in the Y2K look's close view: a comet's tail behind it as it comes, and a burst off the bat as
+ * Light on the ball in the close view: a comet's tail behind it as it comes, and a burst off the bat as
  * it's hit, bigger the better it's struck. Over the picture; it knows only what the ball in play already does.
  */
 

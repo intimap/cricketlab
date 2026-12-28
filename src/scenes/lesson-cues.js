@@ -9,7 +9,7 @@ import { strokeFor } from "../sim/strokes.js";
 import { BAT_BUTTONS, easyFeet, feetSoFar, feetToSend } from "./bat-controls.js";
 import { assistOf } from "./assists.js";
 import { batWithStick, swingTrack, BACK, FULL } from "./bat-stick.js";
-import { stepSwing } from "./step-swing.js";
+import { facingSpin, stepSwing } from "./step-swing.js";
 import { GAP } from "../sim/step-swing.js";
 import { CATCH_ON_TIME } from "../sim/lessons.js";
 
@@ -29,7 +29,7 @@ function swingDue(scene, button) {
   const cur = scene.cur;
   if (!cur?.delivery || cur.shot) return NEVER;
   const own = feetSoFar(cur);
-  const feet = assistOf(scene).feet === "auto" ? easyFeet(cur.delivery, own.across) : feetToSend(own);
+  const feet = assistOf(scene).feet === "auto" ? easyFeet(cur.delivery, own.across, facingSpin(scene)) : feetToSend(own);
   const batter = scene.inn.bat[scene.inn.striker].p;
   const shot = strokeFor(button, feet, contactFor(cur.delivery, feet, batter.bat.footwork).at);
   const arrive = scene.arrival(shot.type, shot.foot ?? null, feet);

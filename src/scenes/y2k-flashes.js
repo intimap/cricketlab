@@ -6,7 +6,7 @@ import { bigBallMood } from "./big-ball.js";
 import { pressFor } from "./poster-press.js";
 
 /**
- * Cameras going off in the crowd, in the Y2K look: a few as the bowler runs in, a storm of them for a wicket or a
+ * Cameras going off in the crowd: a few as the bowler runs in, a storm of them for a wicket or a
  * boundary. Presentation only, so by Math.random; drawn over the picture where the seats are.
  */
 

@@ -27,7 +27,7 @@ export const PAINT = {
   window: 14,
   /** An advertising board (render/y2k/y2k-signs.js). */
   sign: 15,
-  /** The Y2K look's players, part by part (render/y2k/y2k-figure.js); anywhere else these print as kit. */
+  /** The players, part by part (render/y2k/y2k-figure.js); anywhere else these print as kit. */
   shirt: 20,
   hem: 21,
   sleeve: 22,

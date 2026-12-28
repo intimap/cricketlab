@@ -4,7 +4,7 @@ import { drawChrome } from "./chrome-text.js";
 import { drawBall } from "./wipes.js";
 
 /**
- * The Y2K look's start-up picture: a ball comes out of the dark on a tail of light, shatters three stumps of glass
+ * The start-up picture: a ball comes out of the dark on a tail of light, shatters three stumps of glass
  * standing in the mist, and the game's name is left in their place. Drawn from a time only (scenes/y2k-boot.js).
  */
 

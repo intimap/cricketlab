@@ -1,11 +1,11 @@
 import { WIDTH, COLORS } from "../engine/screen.js";
 import { drawText } from "../engine/text.js";
-import { TEXT, hint } from "../render/text-styles.js";
+import { TEXT } from "../render/text-styles.js";
 import { drawBox, drawHeading, drawKeys, drawMetal, drawSlab, drawStripe } from "../render/y2k/y2k-parts.js";
 import { drawY2kEmpty } from "../render/y2k/y2k-season.js";
 import { NAME_MAX, entryTags } from "../sim/leaderboard.js";
 
-/** The high scores in the Y2K look: what scenes/scoreboard.js holds, laid out as a console game's. */
+/** The high scores: what scenes/scoreboard.js holds, laid out as a console game's. */
 
 const [X, TOP, W, STEP] = [14, 56, 612, 20];
 const MEDALS = ["gold", "silver", "out"];

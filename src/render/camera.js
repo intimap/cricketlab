@@ -26,7 +26,7 @@ export const CLOSE_CAMERA = Object.freeze({
   heightGain: HEIGHT_GAIN,
 });
 
-/** The lens in use: the pixel look's own, with its rows on screen, or another look's (render/poster/lens.js). */
+/** The lens in use: this one till the printer's (render/poster/lens.js) is set, and in the tests. */
 const PAINTED = Object.freeze({ ...CLOSE_CAMERA, horizonY: HORIZON_Y + CLOSE_Y_OFFSET, widen: true });
 let lens = PAINTED;
 
@@ -64,11 +64,6 @@ function depthScale(depth) {
 /** Screen y of the ground at a depth from the camera's end. */
 export function closeGroundY(depth) {
   return lens.horizonY + lens.depthGain * depthScale(depth);
-}
-
-/** The depth (m from the camera's end) of the ground at screen row y, in the paintings' lens: for painting them. */
-export function closeRowDepth(y) {
-  return DEPTH_GAIN / Math.max(0.01, y - PAINTED.horizonY) - CAMERA_Z;
 }
 
 /** World point to screen as seen from behind the striker, whichever end the camera is at. */
@@ -164,22 +159,6 @@ export function groundDirection(view, x, z) {
   const ax = along(at(-9, MID_PITCH), at(9, MID_PITCH));
   const az = along(at(0, MID_PITCH - 9), at(0, MID_PITCH + 9));
   return { right: x * ax.right + z * az.right, up: x * ax.up + z * az.up };
-}
-
-/**
- * A thrown ball in the wide view, k (0..1) of the way through its flight at height y. The wide view
- * magnifies the square, so a straight throw across the ground would bend on screen: draw it straight
- * between the projected ends instead. Returns the ball and its shadow.
- */
-export function projectWideThrow(from, to, k, y) {
-  const a = projectWide(from.x, 0, from.z);
-  const b = projectWide(to.x, 0, to.z);
-  // Height lifts the ball by the camera's scale at each end, blended along the throw.
-  const riseA = projectWide(from.x, y, from.z).y - a.y;
-  const riseB = projectWide(to.x, y, to.z).y - b.y;
-  const rise = riseA + (riseB - riseA) * k;
-  const ground = { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
-  return { ground, ball: { x: ground.x, y: ground.y + rise } };
 }
 
 /** Screen point to ground position (inverse of projectWide at y = 0). */

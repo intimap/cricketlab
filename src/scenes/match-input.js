@@ -14,6 +14,7 @@ import { assistOf } from "./assists.js";
 import { LEAVE_LIFT } from "./batter-pose.js";
 import { act } from "./player-actions.js";
 import { lengthCue, LENGTH_CUE } from "./match-ball.js";
+import { facingSpin } from "./step-swing.js";
 
 /**
  * The player's controls in the match scene: committing the batter's shot, defence or leave (the controls
@@ -41,7 +42,7 @@ function keyFeet(scene, type, foot, t) {
 export function commitSwing(scene, t, type, power, given = null, variant = null, lifted = false, aim = null, gap = null) {
   const cur = scene.cur;
   cur.swingType = type;
-  const step = gap === null ? null : swingFrom(gap);
+  const step = gap === null ? null : swingFrom(gap, facingSpin(scene));
   const backlift = power ? POWER_BACKLIFT_TIME : BACKLIFT_TIME;
   // Lifted, it's as if the backlift had started its usual time before (the stroke clips time from it).
   cur.backliftAt = lifted ? t - backlift : t;
@@ -60,9 +61,13 @@ export function commitSwing(scene, t, type, power, given = null, variant = null,
     feet,
     variant,
     aim,
+    lineUp: lineUpOf(scene),
   };
   playShot(scene);
 }
+
+/** Who lines the bat up with a turning ball (sim/spin-read.js): on EASY the batter, otherwise it's the player's step across. */
+const lineUpOf = (scene) => (assistOf(scene).feet === "auto" ? "auto" : "own");
 
 /** The shot (or the leave) is what it is: work out what comes of it, and note it, so leaving can't undo it. */
 function playShot(scene) {
@@ -85,6 +90,7 @@ export function commitDefend(scene, t, foot, given = null, aim = null) {
     footwork: feet.across,
     feet,
     aim,
+    lineUp: lineUpOf(scene),
   };
   playShot(scene);
 }
@@ -126,11 +132,11 @@ const AFTERTOUCH_BUILD = 0.5;
 const BEAT_LATE = 0.16;
 
 /** The next beat still to tap (index), or -1 once both are tapped or gone by. Beats gone by are marked missed. */
-export function nextBeat(cur) {
+export function nextBeat(cur, tRun = cur.tRun) {
   const beats = cur.beats ?? [];
   for (const [i, b] of beats.entries()) {
     if (b.error !== null || b.missed) continue;
-    if (cur.tRun > b.at + BEAT_LATE) {
+    if (tRun > b.at + BEAT_LATE) {
       b.missed = true;
       continue;
     }
@@ -160,9 +166,11 @@ export function updateRunup(scene, dt) {
   const cur = scene.cur;
   cur.tRun += dt;
   if (scene.human === "bowl") {
-    const beat = nextBeat(cur);
-    if (keys.pressed("Space") && beat >= 0 && cur.tRun > cur.beats[beat].at - BEAT_LATE * 2) {
-      act(scene, { type: "beat", index: beat, error: cur.tRun - cur.beats[beat].at });
+    // Where his run-up was as the finger came down (press-time.js).
+    const at = cur.tRun - keys.since("Space") * dt;
+    const beat = nextBeat(cur, at);
+    if (keys.pressed("Space") && beat >= 0 && at > cur.beats[beat].at - BEAT_LATE * 2) {
+      act(scene, { type: "beat", index: beat, error: at - cur.beats[beat].at });
       return;
     }
     // Aftertouch: hold left or right through the run-up for extra swing or spin that way.
@@ -172,7 +180,7 @@ export function updateRunup(scene, dt) {
     }
     // Release on Space: early drops it short, late drags it full, very late is a no-ball.
     const r = cur.runup;
-    const pos = meterPos(r, cur.tRun);
+    const pos = meterPos(r, at);
     // (Sooner than the worst of early is only a beat tapped too late: nothing's let go.)
     if (keys.pressed("Space") && pos > METER_FROM && releaseError(r, pos) > -EARLIEST) {
       const stamina = scene.inn.bowler.stamina;

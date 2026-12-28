@@ -1,6 +1,6 @@
 # BitWicket (repo `cricketlab`)
 
-16-bit browser cricket game. Plain JS ES modules, no build step, no game dependencies
+Browser cricket game in the style of an early-2000s console. Plain JS ES modules, no build step, no game dependencies
 (`package.json` is only for the Netlify score function).
 
 **Code map:** README.md, "How the code is organised" and "Where to start for common changes". Read that
@@ -57,8 +57,7 @@ from me narrows the checks to exactly that.
   Put the link and the build stamp in your reply.
 - **Bug reports:** "check reports" means: `ArtifactData` query `bugReports` where `status` is `new` on the test artifact,
   read each one's `bugShots/<id>` picture, fix them one by one, then set `status: "done"` and a short `fix` note on each.
-- **Visual changes:** check the matching sheet in `tools/sheets/` first (figures, batter, bowler, kit ramps, text,
-  grounds); a browser play-test (`python3 -m http.server 8000` + Playwright screenshots) only when a sheet can't
+- **Visual changes:** check the matching sheet in `tools/sheets/` first (motion, body, heads, text); a browser play-test (`python3 -m http.server 8000` + Playwright screenshots) only when a sheet can't
   show it, or when I ask.
 
 ## The round table

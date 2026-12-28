@@ -3,7 +3,7 @@ import { spotAt } from "../poster/scenery.js";
 import { PAINT } from "../poster/solids.js";
 
 /**
- * The Y2K look's trees: each crown a heap of leafy clumps round its own shape, where the poster's is two or three smooth
+ * The trees: each crown a heap of leafy clumps round its own shape, where the poster's is two or three smooth
  * lumps. The shader (y2k-shaders.js) makes their edges ragged and mottles them. Pines and palms stay the poster's: their outlines
  * already read.
  */

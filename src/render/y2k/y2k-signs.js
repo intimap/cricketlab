@@ -4,7 +4,7 @@ import { PAINT } from "../poster/solids.js";
 import { GATE_GAP, gateOf } from "../venue/venue-map.js";
 
 /**
- * The Y2K look's advertising: a ring of lit boards just past the rope. Every company is made up. The boards are plain faces here; the shader (y2k-shaders.js) lays the sheet
+ * The advertising: a ring of lit boards just past the rope. Every company is made up. The boards are plain faces here; the shader (y2k-shaders.js) lays the sheet
  * of signs drawn below along them.
  */
 

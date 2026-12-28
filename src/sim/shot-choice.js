@@ -34,6 +34,7 @@ export function shotSuitability(type, height, pitchZ, line, spinner, foot = null
     if (line < -0.3) s -= 0.15;
   } else if (type === "cutpull") {
     if (pitchZ < 6 && pitchZ > 1.3) s -= 0.5;
+    if (draggedDown(spinner, pitchZ)) return clamp(height < PULLS_FROM ? 0.6 : 1);
     if (height < 0.45) s -= 0.35;
     if (line > 0.2 && line < 0.32) s -= 0.15;
     // No width and not much bounce: only a punch down the ground, and that's a risk.
@@ -69,15 +70,20 @@ export function shotSuitability(type, height, pitchZ, line, spinner, foot = null
   return clamp(s, 0.15, 1);
 }
 
+/** Dragged down by a spinner: slow enough to pull from anywhere. */
+export const draggedDown = (spinner, pitchZ) => spinner && pitchZ > 7;
+const PULLS_FROM = 0.4;
+
 /**
  * Which back-foot shot a ball calls for, from its line and height at the bat:
  * "cut" with width outside off ("upperCut" when it's up above the shoulder:
  * steered over the slips), "punch" (back-foot drive) with no width and not
  * much bounce, "glance" off the hip down leg, otherwise "pull" (a hook when
- * it's up around the head).
+ * it's up around the head). A `gift` (draggedDown) is pulled whatever its line, unless it keeps low.
  */
-export function backFootShot(line, height) {
+export function backFootShot(line, height, gift = false) {
   if (line > 0.24) return height > UPPER_CUT_HEIGHT ? "upperCut" : "cut";
+  if (gift && line > -0.3 && height > PULLS_FROM) return "pull";
   if (line > -0.12 && height < 1) return "punch";
   if (line < -0.3 && height < 0.95) return "glance";
   return "pull";

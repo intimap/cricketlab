@@ -4,13 +4,28 @@
 /** His feet in line down the pitch rather than sprawled across it, and his weight out over the front knee. */
 const PLANTED = { frontFootX: 13, frontFootY: -16, frontLift: 0, backFootX: -6, backFootY: -2, pelvisX: 2, pelvisY: -46 };
 
+/** For the square one: feet spread wide across the crease, his front knee well bent and his weight low between them. */
+const WIDE = {
+  frontFootX: 19,
+  backFootX: -11,
+  backFootY: -1,
+  pelvisX: 3,
+  pelvisY: -39,
+  chestX: 16,
+  chestY: -67,
+  headX: 23,
+  headY: -79,
+  px: 20,
+  py: -54,
+};
+
 /**
  * One of them. `contact` is where bat meets ball; `through` just after, and `finish` how he ends up, each saying how
  * far towards the off side the blade goes on (`toOff`, degrees round from the line its plane gives).
  */
-function throughTheOffSide(clip, stance, name, { contact, through, finish, lead = {} }) {
+function throughTheOffSide(clip, stance, name, { contact, through, finish, lead = {}, base = {}, turned = 0.9, recover = {} }) {
   // The blade has turned to the off side by the time it passes straight down, so it never dips to leg.
-  const partWay = { toOff: through.toOff * 0.9 };
+  const partWay = { toOff: through.toOff * turned };
   const met = { py: -46, plane: 0.35, ...contact };
   for (const key of ["px", "py", "angle", "plane"]) partWay[key] = met[key] + (through[key] - met[key]) * 0.33;
   const frames = [
@@ -38,7 +53,7 @@ function throughTheOffSide(clip, stance, name, { contact, through, finish, lead 
     [
       -0.085,
       "Plant / backswing",
-      { ...PLANTED, px: 16, py: -52, angle: 118, chestX: 14, headX: 20, hipTurn: 78, shoulderTurn: 82, batFace: 0.6 },
+      { ...PLANTED, px: 16, py: -52, angle: 118, chestX: 14, headX: 20, hipTurn: 78, shoulderTurn: 82, batFace: 0.6, ...base },
     ],
     // The hands lead: down by his front hip with the blade still trailing behind them.
     [-0.042, "Hands lead", { px: 20, py: -46, angle: 76, plane: 0.5, batFace: 0.8, shoulderTurn: 77, ...lead }],
@@ -76,6 +91,7 @@ function throughTheOffSide(clip, stance, name, { contact, through, finish, lead 
         headY: -85,
         hipTurn: 74,
         shoulderTurn: 70,
+        ...recover,
       },
     ],
     [1, "Ready", stance()],
@@ -111,6 +127,31 @@ export function extendOffSideDrives({ clip, stance }) {
       contact: cover,
       through: { px: 27, py: -63, angle: -52, plane: 0.5, toOff: 80, batFace: 1 },
       finish: { px: 17, py: -93, handZ: 52, angle: -106, plane: 0.5, toOff: 95, batFace: 0.8 },
+    }),
+    // Out square of him with the arms thrown wide after it, and he stays down on that front knee.
+    squareDrive: make("Square drive", {
+      base: WIDE,
+      lead: { px: 25, py: -47, angle: 84, plane: 0.3 },
+      contact: { px: 31, py: -43, angle: 32, plane: 0.15 },
+      // (Round in front of him like a cut, rather than under and up.)
+      turned: 0.33,
+      recover: { angle: 30, toOff: -20 },
+      through: { px: 31, py: -55, angle: 74, plane: 0.15, toOff: -52, batFace: 0.9 },
+      finish: {
+        px: 17,
+        py: -82,
+        handZ: 46,
+        angle: 134,
+        plane: 0.2,
+        toOff: -128,
+        batFace: 0.6,
+        pelvisX: 5,
+        pelvisY: -42,
+        chestX: 15,
+        chestY: -70,
+        headX: 21,
+        headY: -82,
+      },
     }),
   };
 }

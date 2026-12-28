@@ -4,8 +4,7 @@ import { CREASE, MID_PITCH, PITCH_LENGTH } from "../sim/geometry.js";
 import { STRIKER_X } from "./batter-pose.js";
 
 /**
- * The replays' free camera in the POSTER look (scenes/replay.js plays them; the pixel look keeps its three
- * painted angles). It flies itself: behind the ball down the pitch, chasing it off the bat, behind the stumps
+ * The replays' free camera (scenes/replay.js plays them). It flies itself: behind the ball down the pitch, chasing it off the bat, behind the stumps
  * for a throw, square on for the line decisions. The arrows, or a drag, turn it round what it's watching.
  *
  * A shot is an orbit: { target: { x, y, z } (the world, m), yaw (radians round it: 0 looks from the bowler's

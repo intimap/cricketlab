@@ -1,3 +1,4 @@
+import { pitchLook } from "../sim/pitch-traits.js";
 import { setCaptain } from "./captain-notes.js";
 import { boardFor, resultEntry } from "../sim/leaderboard.js";
 import { hushForIt } from "./big-ball.js";
@@ -14,19 +15,17 @@ import { feetOf, contactFor } from "../sim/feet.js";
 import { pickBowler } from "../sim/ai.js";
 import { callDuration } from "../render/booth.js";
 import { kitsFor } from "../render/match-kits.js";
-import { updateVenue, venueArt } from "./venue-view.js";
+import { updateVenue } from "./venue-view.js";
 import { groundFor } from "../render/grounds.js";
 import { stepTilt } from "./close-tilt.js";
-import { setCloseLens, setWideCamera } from "../render/camera.js";
+import { setWideCamera } from "../render/camera.js";
 import { drawMatch } from "./match-view.js";
 import { updateMatch } from "./match-update.js";
-import { drawTimed } from "./effects-auto.js";
 import * as decisions from "./match-decisions.js";
 import * as beats from "./booth-beats.js";
 import { createFeedback } from "./match-feedback.js";
 import * as input from "./match-input.js";
 import * as ball from "./match-ball.js";
-import { GROUND_WEAR_STEPS } from "./match-ball.js";
 import * as flight from "./match-flight.js";
 import * as setup from "./match-setup.js";
 import { PauseMenu } from "./pause-menu.js";
@@ -121,7 +120,6 @@ export class MatchScene {
     updateLight(this);
     /** A Test's red ball (pink if it goes on under lights), limited overs' white one (render/sprites.js drawBall). */
     this.ballKind = ballKindFor(cfg);
-    this.buildGround();
     /** Nets: balls faced or bowled, and how many the coach rated good. */
     this.netsTally = { balls: 0, good: 0, streak: 0, best: 0 };
     /** Nets: the coach's verdict on the last ball. */
@@ -138,7 +136,7 @@ export class MatchScene {
         ? `${inn.batTeam.name} need ${inn.runsNeeded} to win off ${inn.ballsLeft} balls.`
         : inn.legal
           ? `${inn.batTeam.name} ${inn.runs}/${inn.wkts} after ${Math.floor(inn.legal / 6)}.${inn.legal % 6} overs.`
-          : `${inn.batTeam.name} to bat on a ${pitch.name.toLowerCase()}. ${pitch.blurb}`;
+          : `${inn.batTeam.name} to bat on a ${pitch.name.toLowerCase()}: ${pitchLook(inn.pitch).toLowerCase()}.`;
     if (kept) restoreScene(this, kept);
     else keepMatch(this);
     playOutBall(this, ball);
@@ -209,15 +207,6 @@ export class MatchScene {
     return isSpinner(this.inn.bowler?.p.bowl);
   }
 
-  /** (Re)build the ground's backgrounds for the pitch as it is now. */
-  buildGround() {
-    const pitch = this.inn.pitch;
-    // The ground's pictures are painted through their own lens, whatever look is showing.
-    setCloseLens(null);
-    this.groundWear = Math.floor(pitch.wear * GROUND_WEAR_STEPS);
-    this.groundArt = venueArt(this, pitch);
-  }
-
   nextBall() {
     return ball.nextBall(this);
   }
@@ -283,7 +272,7 @@ export class MatchScene {
   }
 
   draw() {
-    drawTimed(this, () => drawMatch(this));
+    drawMatch(this);
   }
 
   /** Every banner is in the display font when it has all the letters (`big: false` keeps the text font). */

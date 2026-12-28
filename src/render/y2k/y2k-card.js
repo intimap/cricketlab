@@ -1,3 +1,4 @@
+import { pitchLook } from "../../sim/pitch-traits.js";
 import { COLORS, ctx } from "../../engine/screen.js";
 import { drawText, wrapText } from "../../engine/text.js";
 import { drawTeamFlag } from "../team-flag.js";
@@ -5,7 +6,7 @@ import { TEXT } from "../text-styles.js";
 import { comingIn, glide, opened } from "./y2k-motion.js";
 import { drawBox, drawCells, drawMetal, drawStripe } from "./y2k-parts.js";
 
-/** The Y2K look's scorecard: everything render/hud.js's has, with room to breathe and the total in big metal. */
+/** The scorecard: everything render/hud.js's has, with room to breathe and the total in big metal. */
 
 const ROW = 16;
 const LEFT = 392;
@@ -74,7 +75,7 @@ function drawBowling(inn, x, y, w, t) {
   const row = y + 11 + bowled.length * step;
   const { ball, pitch } = inn;
   drawText("CONDITIONS", x + 4, row + 10, { ...TEXT.section });
-  drawText(`PITCH: ${pitch.type.name}`, x + 4, row + 22, { ...TEXT.body });
+  drawText(`${pitch.type.name}: ${pitchLook(pitch)}`, x + 4, row + 22, { ...TEXT.body });
   drawText(`BALL ${ball.number}: ${ball.overs.toFixed(1)} OV, ${ball.label}`, x + 4, row + 33, { ...TEXT.body });
   const parts = { WEAR: pitch.wear, HARD: ball.hardness, SHINE: ball.shine, ROUGH: ball.rough, REVERSE: ball.reverse };
   Object.entries(parts).forEach(([name, value], n) => {

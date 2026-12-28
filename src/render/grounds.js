@@ -42,13 +42,3 @@ export const NETS_GROUND = fromMap(NETS_MAP);
 /** The ground for a menu's or a match's choices: the nets for practice (and the lessons that say so), else the one chosen. */
 export const groundFor = (cfg) =>
   cfg.format === "nets" || cfg.inNets ? NETS_GROUND : (GROUNDS[cfg.ground] ?? GROUNDS[DEFAULT_GROUND]);
-
-/**
- * How each pitch type looks: base colour, its specks, how wear changes it,
- * and whether it's cracked.
- */
-export const PITCH_LOOKS = {
-  green: { base: "#6f974a", speck: "#5d8a3c", worn: "#9a9a5c", cracks: 0 },
-  dust: { base: "#b59d64", speck: "#9c8350", worn: "#c7ae76", cracks: 0 },
-  cracked: { base: "#a8955e", speck: "#8f7c4b", worn: "#b8a46c", cracks: 26 },
-};

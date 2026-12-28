@@ -1,8 +1,7 @@
-import { WIDTH, HEIGHT, COLORS, ctx, fillRect } from "../engine/screen.js";
+import { WIDTH, HEIGHT, COLORS, ctx } from "../engine/screen.js";
 import { drawText, textWidth } from "../engine/text.js";
 import { overBallLayout, drawOverBalls } from "./over-balls.js";
 import { TEXT } from "./text-styles.js";
-import { skinned } from "../engine/print.js";
 import { drawY2kStrip, drawY2kStriker } from "./y2k/y2k-hud.js";
 
 /** Nothing the play needs goes under this: practice's strip starts here, and a match's a little lower. */
@@ -33,10 +32,7 @@ function playerLabel(player, figures, width) {
 
 /** The strip itself, for this bar or practice's. */
 export function drawStrip(top = HUD_Y) {
-  if (skinned()) return drawY2kStrip(top);
-  fillRect(0, top, WIDTH, HEIGHT - top, COLORS.green);
-  fillRect(0, top, WIDTH, 1, COLORS.gold2);
-  fillRect(0, top + 1, WIDTH, 1, "#2c6b45");
+  return drawY2kStrip(top);
 }
 
 /** Who's in, the over so far and who's bowling, in a line; `commentary` (or `sayCall`, drawing it at a height) under it. `up` (0..1): how far it has slid into view. */
@@ -55,8 +51,7 @@ export function drawScoreBar(inn, commentary, up = 1, sayCall = null) {
   const striker = inn.bat[inn.striker];
   const other = inn.bat[inn.nonStriker];
   const onStrike = playerLabel(striker.p, `${striker.runs} (${striker.balls})`, (side - GAP) * 0.56);
-  if (skinned()) drawY2kStriker(LEFT, y, textWidth(onStrike));
-  else drawText("•", LEFT - 7, y, { ...TEXT.highlight });
+  drawY2kStriker(LEFT, y, textWidth(onStrike));
   const x = LEFT + drawText(onStrike, LEFT, y, { ...TEXT.value }) + GAP;
   drawText(playerLabel(other.p, `${other.runs}`, LEFT + side - x), x, y, { ...TEXT.secondary });
   if (bowler) {

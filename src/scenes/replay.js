@@ -135,6 +135,8 @@ export function replayOrReturn(scene) {
     hold: replayHold(),
     view: scene.view,
   };
+  // It's drawn once before its first updateReplay, so the camera's in place already.
+  flyCamera(scene, scene.replay);
   scene.setPhase("replay");
 }
 

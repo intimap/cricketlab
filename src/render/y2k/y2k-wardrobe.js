@@ -41,7 +41,6 @@ export function addDressed(models, one, j) {
   const cap = colour(kit.cap);
   const trim = umpire ? BLACK : colour(kit.cap2 && kit.cap2 !== kit.shirt ? kit.cap2 : kit.cap);
   wear("shirt", "shirt", umpire ? WHITE : colour(kit.shirt), umpire ? WHITE : trim);
-  wear("collar", "shirt", umpire ? WHITE : trim, umpire ? WHITE : trim, { more: 1 });
   wear("trousers", "cloth", umpire ? BLACK : colour(kit.pants), trim);
   // An umpire's sleeves are long: his arms puffed out into cloth.
   both((left) => wear("arm", umpire ? "cloth" : "skin", umpire ? WHITE : skin, trim, { left, puff: umpire ? 0.011 : 0 }));

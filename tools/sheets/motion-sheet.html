@@ -20,7 +20,8 @@
       // shows in pixels, but near enough to judge weight, feet and hands. ?rows=run,throw picks rows, ?turn=0 faces
       // them to the camera (90 side on), ?look=poster for the poster's own bodies. ?strokes=pull,sweep, ?triggers=high,high-pull
       // and ?bowling=fast show a batter's strokes, his trigger (and into a stroke) and a bowler's actions instead, ?turn= degrees round from the far end of the pitch
-      // (90 from the off side, -90 from leg), ?left=1 the other hand.
+      // (90 from the off side, -90 from leg), ?left=1 the other hand, ?zoom=2 prints it all bigger, ?team=IND picks the kit
+      // and ?whites=1 the Test one.
       import { createPoster } from "../../src/render/poster/poster.js";
       import { GROUNDS } from "../../src/render/grounds.js";
       import { lookFrom } from "../../src/render/poster/lens.js";
@@ -45,18 +46,20 @@
       const rows = played.length ? played : MOTION_ROWS.filter((r) => !only || only.includes(r.name));
       const turn = params.has("turn") ? Number(params.get("turn")) : null;
       // Ten frames a strip, printed five at a time so each is a couple of hundred pixels tall.
-      const HALF = 854;
-      const TALL = 270;
+      const zoom = Number(params.get("zoom") ?? 1);
+      const HALF = 854 * zoom;
+      const TALL = 270 * zoom;
       const FRAMES = 10;
       const APART = 1.5;
       const sheet = document.getElementById("sheet");
+      sheet.width = HALF * 2;
       sheet.height = TALL * rows.length;
       const g = sheet.getContext("2d");
       const map = GROUNDS.parklands.venue;
       const poster = createPoster(map, look);
       const view = viewFor(map, { time: "afternoon", pitch: "green" });
-      const team = TEAMS.AUS();
-      const kit = playerKit(teamKit(team, true), team.players[2]);
+      const team = TEAMS[params.get("team") ?? "AUS"]();
+      const kit = playerKit(teamKit(team, !params.get("whites")), team.players[2]);
       const middle = 30;
       const hand = params.get("left") ? -1 : 1;
       // Strokes and actions are looked at from all round them, spread out across the picture whichever way that is.
@@ -83,7 +86,8 @@
               const at = spot(i);
               const joints = bowling({ action: row.bowls(frame), line: 0, arm: hand }, kit);
               const from = { x: at.x - joints.pelvis.x, z: at.z - joints.pelvis.z };
-              for (const p of Object.values(joints)) if (Math.hypot(p.x, p.y, p.z) > 1.5) Object.assign(p, { x: p.x + from.x, z: p.z + from.z });
+              for (const p of Object.values(joints))
+                if (Math.hypot(p.x, p.y, p.z) > 1.5) Object.assign(p, { x: p.x + from.x, z: p.z + from.z });
               addFigure(people, { joints, kit, headwear: "bare" });
               continue;
             }

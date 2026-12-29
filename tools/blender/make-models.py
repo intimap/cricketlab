@@ -1,9 +1,10 @@
 """Build the Y2K look's models in Blender: assets/models/y2k-people.glb.
 
     pip install bpy==5.3.1 scikit-image scipy pillow
-    python tools/blender/make-models.py [--only shirt,head --kept DIR] [--check DIR]
+    git clone https://github.com/microsoft/Microsoft-Rocketbox (the people the bodies are made from)
+    python tools/blender/make-models.py --people Microsoft-Rocketbox/Assets/Avatars [--only shirt,cap --kept DIR] [--check DIR]
 
-Each part is sculpted as a solid (body.py, kit.py), meshed, thinned to a console's budget and unwrapped by Blender,
+The bodies come from real models (rocketbox.py). The rest of the kit is sculpted as solids (kit.py), meshed, thinned to a console's budget and unwrapped by Blender,
 then its creases and seams are baked from the full sculpt into two textures they all share: the way out and the shade
 (normals.webp), and where its other colours go (masks.webp). src/render/y2k/y2k-models.js reads the result.
 """
@@ -14,7 +15,7 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-import body, glb_file, kit
+import body, glb_file, kit, rocketbox
 from meshing import built, lists, packed, picture, tube_mesh
 from shapes import V
 from skeleton import BONES
@@ -22,20 +23,16 @@ from skeleton import BONES
 ap = argparse.ArgumentParser()
 ap.add_argument("--kept", help="keep each part here, to build again with --only the ones that changed")
 ap.add_argument("--only", help="the parts to make afresh; the rest are read from --kept")
+ap.add_argument("--people", required=True, help="Microsoft-Rocketbox's Assets/Avatars folder")
 ap.add_argument("--part", help="(one part of a build)")
 ap.add_argument("--check", help="also save the two sheets here, as pictures")
 ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/models/y2k-people.glb"))
 args = ap.parse_args()
-SHEET = 1024
+WIDE, HIGH = 2048, 1024
 
 on = lambda *names: lambda p: body.on_head(p)
 # name: (solid, masks, weights, box, voxel (m), triangles, side of its square on the sheet)
 PARTS = {
-    "shirt": (body.shirt, body.shirt_masks, body.shirt_weights, ((-0.42, 0.80, -0.20), (0.42, 1.62, 0.20)), 0.0060, 2000, 512),
-    "trousers": (body.trousers, body.trousers_masks, body.trousers_weights, ((-0.27, 0.0, -0.19), (0.27, 1.12, 0.19)), 0.0060, 1500, 416),
-    "collar": (body.collar, body.collar_masks, body.shirt_weights, ((-0.14, 1.44, -0.15), (0.14, 1.62, 0.13)), 0.0020, 900, 192),
-    "arm": (body.arm, body.arm_masks, body.arm_weights, ((0.18, 0.98, -0.09), (0.72, 1.52, 0.09)), 0.0040, 420, 128),
-    "hand": (body.hand, body.arm_masks, body.hand_weights, ((0.60, 0.86, -0.11), (0.78, 1.10, 0.06)), 0.0022, 700, 160),
     "cap": (kit.cap, kit.cap_masks, body.on_head, ((-0.16, 1.70, -0.27), (0.16, 1.88, 0.12)), 0.0030, 560, 160),
     "hat": (kit.hat, kit.hat_masks, body.on_head, ((-0.20, 1.70, -0.27), (0.20, 1.88, 0.18)), 0.0032, 600, 128),
     "helmet": (kit.helmet, kit.helmet_masks, body.on_head, ((-0.15, 1.62, -0.24), (0.15, 1.88, 0.12)), 0.0028, 1100, 224),
@@ -46,16 +43,16 @@ PARTS = {
     "bat": (kit.bat, kit.bat_masks, kit.bat_weights, ((-0.07, -0.01, -0.04), (0.07, 0.88, 0.06)), 0.0028, 460, 192),
 }
 
-
-# What else shades a part.
-OVER = {"collar": ("shirt",), "trousers": ("shirt", "boot"), "arm": ("shirt",), "shirt": ("trousers",)}
+# His body's pieces, from real people (rocketbox.py): the side of each one's square.
+BODY = {"shirt": 1024, "trousers": 512, "arm": 256, "hand": 256}
+SIDES = {**BODY, **{name: part[6] for name, part in PARTS.items()}}
 
 
 def make(name):
     """One part, start to finish."""
-    f, masks, bones, box, step, triangles, side = PARTS[name]
-    scene = lambda p: np.min([f(p, False)] + [PARTS[o][0](p, False) for o in OVER.get(name, ())], 0)
-    return built(name, f, masks, bones, box, step, triangles, side, scene)
+    if name in BODY:
+        return rocketbox.piece(name, args.people, BODY[name])
+    return built(name, *PARTS[name])
 
 
 def parts():
@@ -66,24 +63,24 @@ def parts():
     file = lambda name: os.path.join(kept, name + ".pickle")
 
     def run(name):
-        subprocess.run([sys.executable, __file__, "--part", name, "--kept", kept], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run([sys.executable, __file__, "--part", name, "--kept", kept, "--people", args.people], check=True, stdout=subprocess.DEVNULL)
 
     with ThreadPoolExecutor(os.cpu_count()) as pool:
-        list(pool.map(run, args.only.split(",") if args.only else PARTS))
-    return {name: pickle.load(open(file(name), "rb")) for name in PARTS}
+        list(pool.map(run, args.only.split(",") if args.only else SIDES))
+    return {name: pickle.load(open(file(name), "rb")) for name in SIDES}
 
 
 def main():
     start = time.time()
-    spots = packed({k: v[6] for k, v in PARTS.items()}, SHEET)
-    sheet = [np.zeros((SHEET, SHEET, 4)), np.zeros((SHEET, SHEET, 4))]
+    spots = packed(SIDES, WIDE, HIGH)
+    sheet = [np.zeros((HIGH, WIDE, 4)), np.zeros((HIGH, WIDE, 4))]
     meshes = {}
     found = parts()
-    for name in PARTS:
-        m, side, (x, y) = found[name], PARTS[name][6], spots[name]
+    for name, side in SIDES.items():
+        m, (x, y) = found[name], spots[name]
         sheet[0][y : y + side, x : x + side] = m["out"]
         sheet[1][y : y + side, x : x + side] = m["colour"]
-        meshes[name] = {**m, "uv": (m["uv"] * side + V(x, y)) / SHEET}
+        meshes[name] = {**m, "uv": (m["uv"] * side + V(x, y)) / V(WIDE, HIGH)}
         print(f"{name}: {len(m['tri'])} triangles, {len(m['at'])} corners")
     bars, r = kit.grille_bars()
     at, n, tri = tube_mesh(bars, r)

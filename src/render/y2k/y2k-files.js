@@ -2,6 +2,8 @@ import { MODEL_URLS } from "../../assets.js";
 import { persist } from "../../engine/fetching.js";
 import { readGlb } from "../../engine/glb.js";
 
+/*! Players' bodies made from Microsoft Rocketbox, Copyright (c) 2020 Microsoft, MIT licence: assets/models/ROCKETBOX-LICENSE.txt */
+
 /** The model files (assets/models/), each fetched once however many ask, and there when they've come. */
 
 const files = new Map();

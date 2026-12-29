@@ -23,7 +23,9 @@ SOURCES = {
 THUMB = V(0, 0, -1)
 PALM = V(-0.7071, -0.7071, 0)
 # Our shoulders are jointed high, near the skin, for the way the game's skeleton shrugs; a real one's is lower and further in.
-SOCKET = V(0.182, 1.460, -0.006)
+SOCKET = V(0.198, 1.474, -0.006)
+# They're office workers: an athlete's arms are this much thicker, his chest and shoulders this much broader.
+ARMS, CHEST_WIDE = 1.20, 1.07
 # How far the fingers curl at each joint (degrees), so an empty hand hangs easy.
 CURL = (22, 34, 24)
 
@@ -40,8 +42,11 @@ def turned(a, b):
 
 
 def long_shirt(p):
-    """Tails well over the belt, so they stay there when he bends."""
+    """Broader across the chest, with tails well over the belt, so they stay there when he bends."""
     p = p.copy()
+    p[:, 0] *= 1 + (CHEST_WIDE - 1) * ramp(1.05, 1.32, p[:, 1]) * ramp(0.32, 0.20, np.abs(p[:, 0]))
+    # Its collar higher up his neck.
+    p[:, 1] += 0.014 * ramp(1.46, 1.54, p[:, 1])
     p[:, 1] -= np.maximum(0, 1.15 - p[:, 1]) * 0.10
     return p
 
@@ -120,27 +125,27 @@ class Person:
         # His trunk's as tall as ours: only set back a little.
         carry(("Pelvis", "Spine", "Neck", "Head", "M", "REye", "LEye", "RMo", "LMo", "RMa", "LMa", "RC", "LC", "RU", "LU", "RI", "LI", "RO", "LO"), lambda p: p + V(0, 0, -0.012))
 
-        def bone(a, b, to_a, to_b):
-            """Turned to lie from to_a to to_b, and as long; no fatter."""
+        def bone(a, b, to_a, to_b, fat=1.0):
+            """Turned to lie from to_a to to_b, as long, and `fat` times as thick."""
             R, d = turned(b - a, to_b - to_a), unit(to_b - to_a)
             k = np.linalg.norm(to_b - to_a) / np.linalg.norm(b - a)
             def how(p):
                 q = (p - a) @ R.T
-                return to_a + q + d * ((q @ d) * (k - 1))[:, None]
+                return to_a + q * fat + d * ((q @ d) * (k - fat))[:, None]
             return how, R
 
         for s, x in (("R", 1), ("L", -1)):
             m = V(x, 1, 1)
             j = lambda n: J[f"{s} {n}"]
-            carry((f"{s} Clavicle",), lambda p: p + (SOCKET * m - j("UpperArm")) * 0.75 + V(0, 0, -0.003))
-            carry((f"{s} UpperArm",), bone(j("UpperArm"), j("Forearm"), SOCKET * m, ELBOW * m)[0])
-            carry((f"{s} Forearm",), bone(j("Forearm"), j("Hand"), ELBOW * m, HAND * m)[0])
+            carry((f"{s} Clavicle",), lambda p: p + (SOCKET * m - j("UpperArm")) * 0.85 + V(0, 0, -0.003))
+            carry((f"{s} UpperArm",), bone(j("UpperArm"), j("Forearm"), SOCKET * m, ELBOW * m, ARMS)[0])
+            carry((f"{s} Forearm",), bone(j("Forearm"), j("Hand"), ELBOW * m, HAND * m, 1 + (ARMS - 1) * 0.7)[0])
             # The hand: its fingers along the arm, its thumb to the front.
             frame = lambda d, t: np.stack([d, unit(t - d * (t @ d)), np.cross(d, unit(t - d * (t @ d)))], 1)
             wrist = j("Hand")
             was = frame(unit(j("Finger2") - wrist), j("Finger0") - wrist)
             R = frame(D * m, THUMB) @ was.T
-            hand = lambda p, R=R, wrist=wrist: (p - wrist) @ R.T * 1.04 + HAND * m
+            hand = lambda p, R=R, wrist=wrist: (p - wrist) @ R.T * 1.09 + HAND * m
             carry((f"{s} Hand",), hand)
             for f in range(5):
                 bones = [f"{s} Finger{f}", f"{s} Finger{f}1", f"{s} Finger{f}2"]

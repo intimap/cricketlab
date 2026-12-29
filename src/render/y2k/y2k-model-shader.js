@@ -31,7 +31,8 @@ void main() {
   if (made == MADE_face) {
     // (A face isn't puffed out: that number's his mood.)
     mood = moodOf(who.w);
-    moved = livened(at, faces, textureLod(masks, place, 1.0).b, tint.w, mood);
+    vec4 where_ = textureLod(masks, place, 1.0);
+    moved = livened(tucked(at, where_.a, floor(trim_.w * 0.5)), faces, where_.b, tint.w, mood);
     p = moved * vec3(1.0, 1.0, -1.0) * 0.118 + vec3(0.0, 1.716, -0.045);
   }
   // Hair fits the head it's on.

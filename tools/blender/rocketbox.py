@@ -41,6 +41,39 @@ def turned(a, b):
     return np.array(Vector(unit(a)).rotation_difference(Vector(unit(b))).to_matrix())
 
 
+def ways_out(at, tri):
+    """Each corner's way out."""
+    n = np.zeros_like(at)
+    a, b, c = (at[tri[:, i]] for i in range(3))
+    face = np.cross(b - a, c - a)
+    for i in range(3):
+        np.add.at(n, tri[:, i], face)
+    # (Corners split for the sheet's sake still share one.)
+    _, same = np.unique(np.round(at, 5), axis=0, return_inverse=True)
+    whole = np.zeros((same.max() + 1, 3))
+    np.add.at(whole, same.reshape(-1), n)
+    n = whole[same.reshape(-1)]
+    return n / np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
+
+
+def open_sky(at, out, tri, rays=48, far=0.16):
+    """How much light gets to each corner past the rest of him."""
+    tree = BVHTree.FromPolygons(at.tolist(), tri.tolist())
+    rng = np.random.default_rng(1)
+    ways = rng.normal(size=(rays, 3))
+    ways /= np.linalg.norm(ways, axis=1)[:, None]
+    sky = np.ones(len(at))
+    for i, (p, n) in enumerate(zip(at, out)):
+        shut = 0
+        for w in ways:
+            w = unit(w + n * 1.02)
+            hit = tree.ray_cast(Vector(p + n * 0.003), Vector(w), far)
+            if hit[0] is not None:
+                shut += 1 - hit[3] / far * 0.6
+        sky[i] = 1 - 0.8 * shut / rays
+    return sky
+
+
 def long_shirt(p):
     """Broader across the chest, with tails well over the belt, so they stay there when he bends."""
     p = p.copy()
@@ -166,34 +199,7 @@ class Person:
         fit = FITS.get(self.piece)
         if fit:
             self.at = fit(self.at)
-        n = np.zeros_like(self.at)
-        a, b, c = (self.at[self.all[:, i]] for i in range(3))
-        face = np.cross(b - a, c - a)
-        for i in range(3):
-            np.add.at(n, self.all[:, i], face)
-        # (Corners split for the sheet's sake still share a way out.)
-        _, same = np.unique(np.round(self.at, 5), axis=0, return_inverse=True)
-        whole = np.zeros((same.max() + 1, 3))
-        np.add.at(whole, same.reshape(-1), n)
-        n = whole[same.reshape(-1)]
-        self.n = n / np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
-
-    def open_sky(self, rays=48, far=0.16):
-        """How much light gets to each corner past the rest of him."""
-        tree = BVHTree.FromPolygons(self.at.tolist(), self.all.tolist())
-        rng = np.random.default_rng(1)
-        ways = rng.normal(size=(rays, 3))
-        ways /= np.linalg.norm(ways, axis=1)[:, None]
-        out = np.ones(len(self.at))
-        for i, (p, n) in enumerate(zip(self.at, self.n)):
-            shut = 0
-            for w in ways:
-                w = unit(w + n * 1.02)
-                hit = tree.ray_cast(Vector(p + n * 0.003), Vector(w), far)
-                if hit[0] is not None:
-                    shut += 1 - hit[3] / far * 0.6
-            out[i] = 1 - 0.8 * shut / rays
-        return out
+        self.n = ways_out(self.at, self.all)
 
 
 def wanted(name, who):
@@ -275,10 +281,10 @@ def trim_of(colour):
     return ndimage.gaussian_filter(kept.astype(np.float32), 1.5)
 
 
-def baked(name, who, side, tri, uv, sky):
-    """The piece's square of our sheets: the way out and how much light gets there; and its masks."""
+def printed(who, side, tri, uv, sky, fold):
+    """His triangles `tri` laid on a square of ours at `uv`. For each dot of it: where on him it is, its way out (his creases
+    `fold` times as deep), the place on his own sheets, and how much light gets there."""
     H = who.colour.shape[0]
-    light = who.colour @ V(0.3, 0.59, 0.11)
     src = who.uv[tri]
     where, way, spot, open_ = (np.full((side, side, k), np.nan) for k in (3, 3, 2, 1))
     for t, (ids, q, s) in enumerate(zip(who.tri[tri], uv * side, src)):
@@ -309,27 +315,34 @@ def baked(name, who, side, tri, uv, sky):
         for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
             crease += who.creases[np.minimum(px[:, 1] + dy, H - 1), np.minimum(px[:, 0] + dx, H - 1)] / 4
         crease = crease * 2 - 1
-        way[iy, ix] = unit(T) * crease[:, :1] * FOLD[name] + unit(B) * crease[:, 1:2] * FOLD[name] + n
+        way[iy, ix] = unit(T) * crease[:, :1] * fold + unit(B) * crease[:, 1:2] * fold + n
         where[iy, ix], spot[iy, ix], open_[iy, ix, 0] = b @ P, px, b @ sky[ids]
     empty = np.isnan(where[..., 0])
     near = ndimage.distance_transform_edt(empty, return_distances=False, return_indices=True)
     where, way, spot, open_ = (a[near[0], near[1]] for a in (where, way, spot, open_))
     way /= np.linalg.norm(way, axis=-1, keepdims=True)
-    px, py = spot[..., 0].astype(int), spot[..., 1].astype(int)
+    return where, way, (spot[..., 1].astype(int), spot[..., 0].astype(int)), open_[..., 0]
+
+
+def baked(name, who, side, tri, uv, sky):
+    """The piece's square of our sheets: the way out and how much light gets there; and its masks."""
+    H = who.colour.shape[0]
+    light = who.colour @ V(0.3, 0.59, 0.11)
+    where, way, spot, open_ = printed(who, side, tri, uv, sky, FOLD[name])
     # Hollows between creases catch less light: found by blurring the creases' own slopes.
     slope = (who.creases[..., :2] * 2 - 1) * V(1, -1)
     step = H / 1024
     smooth = [ndimage.gaussian_filter(slope[..., i], 3 * step) for i in (0, 1)]
     hollow = -(np.gradient(smooth[0], axis=1) + np.gradient(smooth[1], axis=0)) * 14 * step
-    k = open_[..., 0] * np.clip(1 - np.clip(hollow, -0.12, 0.35)[py, px], 0, 1.1)
+    k = open_ * np.clip(1 - np.clip(hollow, -0.12, 0.35)[spot], 0, 1.1)
     if name != "shirt":
         # (The shirt's own picture has stripes on it.)
         broad = ndimage.gaussian_filter(light, 30 * step)
-        k = k * np.clip((light / np.maximum(broad, 0.02))[py, px], 0.72, 1.15) ** (0.5 if name == "trousers" else 0.8)
+        k = k * np.clip((light / np.maximum(broad, 0.02))[spot], 0.72, 1.15) ** (0.5 if name == "trousers" else 0.8)
     masks = np.stack([np.broadcast_to(np.asarray(m, float), (side * side,)) for m in PAINTED[name](where.reshape(-1, 3), way.reshape(-1, 3))], -1)
     masks = masks.reshape(side, side, 4).copy()
     if name == "shirt":
-        trim = trim_of(who.colour)[py, px]
+        trim = trim_of(who.colour)[spot]
         masks[..., 2] = trim
         masks[..., :2] *= 1 - trim[..., None]
     masks = ndimage.gaussian_filter(masks, (0.6, 0.6, 0))
@@ -352,13 +365,18 @@ def piece(name, folder, side):
     who = Person(folder, name)
     tri = np.flatnonzero(wanted(name, who))
     uv = laid_out(who.at, who.tri[tri])
-    out, colour = baked(name, who, side, tri, uv, who.open_sky())
+    out, colour = baked(name, who, side, tri, uv, open_sky(who.at, who.n, who.all))
+    return corners(who, tri, uv, lambda at, i: bones_for(name, who, at, i), out=out, colour=colour)
+
+
+def corners(who, tri, uv, bones, **sheets):
+    """The mesh itself: a corner for every place on the sheet, on its bones."""
     ids = who.tri[tri].reshape(-1)
     key = np.concatenate([ids[:, None], np.round(uv.reshape(-1, 2) * 8192)], 1)
     _, first, back = np.unique(key, axis=0, return_index=True, return_inverse=True)
     i = ids[first]
     at = who.at[i]
-    bones, w = bones_for(name, who, at, i)
+    joints, w = bones(at, i)
     w8 = np.round(w * 255).astype(int)
     w8[:, 0] += 255 - w8.sum(1)
-    return dict(at=at, n=who.n[i], uv=uv.reshape(-1, 2)[first], tri=back.reshape(-1, 3), ids=bones, w=w8.clip(0, 255).astype("<u1"), out=out, colour=colour)
+    return dict(at=at, n=who.n[i], uv=uv.reshape(-1, 2)[first], tri=back.reshape(-1, 3), ids=joints, w=w8.clip(0, 255).astype("<u1"), **sheets)

@@ -2,7 +2,7 @@ import { add3, cross3, length3, mix3, mul3, sub3, unit3, v3 } from "../rig/vec3.
 import { BUILDS } from "../skins.js";
 import { colour } from "../poster/solids.js";
 import { POSE_FLOATS, writePose } from "./y2k-bones.js";
-import { HEADS, headOf, whoIs } from "./y2k-looks.js";
+import { headOf, whoIs } from "./y2k-looks.js";
 import { MADE } from "./y2k-model-shader.js";
 import { faceNow } from "./y2k-moods.js";
 
@@ -55,9 +55,10 @@ export function addDressed(models, one, j) {
 
   const { head, locks, dye, beard } = headOf(kit);
   const face = one.expression ?? faceNow(one.mood, whoIs(kit), performance.now() / 1000);
-  wear(head, "face", skin, hair, { puff: face, more: beard, other: dye });
   const under = headwear === "helmet" ? 2 : headwear === "cap" || headwear === "hat" ? 1 : 0;
-  if (locks && (under < 2 || HANGING.has(locks))) wear(locks, "locks", hair, hair, { more: under, other: HEADS[head] });
+  // (His hair's colour and what's on top of it go in one number.)
+  wear(head, "face", skin, hair, { puff: face, more: beard, other: dye + 2 * under });
+  if (locks && (under < 2 || HANGING.has(locks))) wear(locks, "locks", hair, hair, { more: under, other: 1 });
   if (headwear === "helmet") {
     wear("helmet", "shell", cap, trim);
     wear("grille", "steel", STEEL, STEEL);

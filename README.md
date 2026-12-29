@@ -173,7 +173,7 @@ Each computer batter has a hidden weakness (loose outside off, a compulsive hook
 
 ```
 index.html            page shell
-assets/               the typefaces (fonts/) and the models of people and buildings (models/, built by tools/blender/: y2k-people (bodies from real models: rocketbox.py; their kit: kit.py), y2k-heads (heads.py, hair.py, make-heads.py) and y2k-ground)
+assets/               the typefaces (fonts/) and the models of people and buildings (models/, built by tools/blender/: y2k-people (bodies from real models: rocketbox.py; their kit: kit.py), y2k-heads (heads from real models: real_heads.py; longer hair: hair.py; where beards and hair grow: heads.py; make-heads.py) and y2k-ground)
 src/
   main.js             boot, asset loading, game loop, scene switching
   assets.js           every model and typeface the game loads, by id
@@ -681,7 +681,7 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   `scenes/close-cast.js` and `wide-cast.js`, the replays' camera shots in `scenes/replay-cameras.js`. A new kind of part in
   a map needs drawing in `PARTS` (`poster-ground.js`). The typefaces are Orbitron (headings) and Michroma (everything
   else), under the SIL Open Font Licence (`assets/fonts/orbitron-OFL.txt`, `assets/fonts/michroma-OFL.txt`), cut down to
-  their Latin letters. The players' shirts, trousers, arms and hands are made from Microsoft Rocketbox's people, under the
+  their Latin letters. The players' heads, shirts, trousers, arms and hands are made from Microsoft Rocketbox's people, under the
   MIT Licence (`assets/models/ROCKETBOX-LICENSE.txt`; the single-page build carries it too).
 - **What's shown on screen:** `scenes/match-view.js` (the close view) and `match-wide.js`, `match-striker.js`,
   `match-panels.js` and `render/`.

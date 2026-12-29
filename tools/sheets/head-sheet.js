@@ -15,18 +15,26 @@ import { CREASE } from "../../src/sim/geometry.js";
 // Head, hair, his looks, what he's wearing and what his face is doing.
 const [PALE, SAND, TAN, BROWN, DARK] = ["#efc3a0", "#e2ab85", "#c99068", "#8d5a3b", "#5e3a24"];
 const ROWS = [
-  ["headLean", "hairSwept", { skin: SAND, hair: "#5a3d26", beard: "stubble" }, "bare", {}],
-  ["headBroad", "hairAfro", { skin: DARK, hair: "#1c1714", beard: "none" }, "bare", { smile: 0.8 }],
-  ["headRound", "hairReceding", { skin: PALE, hair: "#82603f", beard: "short" }, "bare", {}],
-  ["headLong", "hairLong", { skin: SAND, hair: "#c4a062", beard: "moustache" }, "bare", {}],
-  ["headYoung", "hairTail", { skin: TAN, hair: "#1c1714", beard: "none" }, "bare", { smile: 1, open: 0.5 }],
-  ["headCraggy", "hairCrop", { skin: SAND, hair: "#9a958c", beard: "stubble" }, "bare", { frown: 1 }],
-  ["headLean", "hairParting", { skin: TAN, hair: "#1c1714", beard: "long" }, "bare", {}],
-  ["headBroad", "hairCurls", { skin: BROWN, hair: "#1c1714", beard: "full" }, "bare", { open: 1, frown: -1 }],
-  ["headRound", null, { skin: BROWN, hair: "#1c1714", beard: "moustache", hairStyle: "bald" }, "bare", { shut: 1 }],
-  ["headYoung", null, { skin: DARK, hair: "#1c1714", beard: "short", hairStyle: "buzz" }, "bare", { shut: 0.5 }],
-  ["headCraggy", "hairParting", { skin: PALE, hair: "#b05a2c", beard: "full" }, "cap", {}],
-  ["headLong", "hairLong", { skin: SAND, hair: "#33241a", beard: "stubble" }, "helmet", { open: 0.3, frown: 1 }],
+  ["headCropped", null, { skin: SAND, hair: "#82603f", beard: "none" }, "bare", {}],
+  ["headFair", null, { skin: PALE, hair: "#c4a062", beard: "none" }, "bare", { smile: 0.8 }],
+  ["headSenior", null, { skin: SAND, hair: "#9a958c", beard: "none" }, "bare", { frown: 1 }],
+  ["headSquare", null, { skin: PALE, hair: "#33241a", beard: "none" }, "bare", {}],
+  ["headKeen", null, { skin: SAND, hair: "#b05a2c", beard: "stubble" }, "bare", { smile: 1, open: 0.5 }],
+  ["headYoung", null, { skin: PALE, hair: "#5a3d26", beard: "none" }, "bare", { open: 1, frown: -1 }],
+  ["headQuiff", null, { skin: TAN, hair: "#1c1714", beard: "full" }, "bare", {}],
+  ["headShaved", null, { skin: BROWN, hair: "#1c1714", beard: "none" }, "bare", { shut: 1 }],
+  ["headGoatee", null, { skin: TAN, hair: "#1c1714", beard: "none" }, "bare", {}],
+  ["headStubbly", null, { skin: SAND, hair: "#33241a", beard: "none" }, "bare", { shut: 0.5 }],
+  ["headStrong", null, { skin: DARK, hair: "#1c1714", beard: "none" }, "bare", {}],
+  ["headAfro", null, { skin: DARK, hair: "#1c1714", beard: "none" }, "bare", {}],
+  ["headTrimmed", null, { skin: SAND, hair: "#33241a", beard: "none" }, "bare", {}],
+  ["headDreads", null, { skin: DARK, hair: "#1c1714", beard: "none" }, "bare", {}],
+  ["headSpiky", null, { skin: PALE, hair: "#5a3d26", beard: "stubble" }, "bare", {}],
+  ["headSenior", null, { skin: PALE, hair: "#9a958c", beard: "none" }, "hat", {}],
+  ["headQuiff", "hairLong", { skin: TAN, hair: "#1c1714", beard: "none" }, "bare", {}],
+  ["headYoung", "hairCurls", { skin: SAND, hair: "#5a3d26", beard: "none" }, "bare", {}],
+  ["headFair", null, { skin: PALE, hair: "#c4a062", beard: "full" }, "cap", {}],
+  ["headAfro", null, { skin: DARK, hair: "#1c1714", beard: "none" }, "helmet", { open: 0.3, frown: 1 }],
 ];
 const far = location.search.includes("far");
 const TURNS = far ? [0, 35] : [0, 40, 88];

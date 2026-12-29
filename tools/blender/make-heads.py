@@ -1,9 +1,9 @@
 """Build the Y2K look's heads and hair in Blender: assets/models/y2k-heads.glb.
 
     pip install bpy==5.3.1 scikit-image scipy pillow
-    python tools/blender/make-heads.py [--check DIR]
+    python tools/blender/make-heads.py --people Microsoft-Rocketbox/Assets/Avatars [--check DIR]
 
-Each is sculpted and painted in heads.py and hair.py. They share three sheets: the way out and the shade (normals.webp), the paint
+The heads are real people's (real_heads.py), any longer hair sculpted (hair.py). They share three sheets: the way out and the shade (normals.webp), the paint
 (paint.webp), and what's eye, brow, beard and scalp (masks.webp; for hair, how thick it is). src/render/y2k/y2k-models.js
 reads the result.
 """
@@ -15,20 +15,20 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-import body, glb_file, hair, heads
+import body, glb_file, hair, heads, real_heads
 from meshing import built, lists, packed, picture
 from shapes import V
 from skeleton import BONES
 
 ap = argparse.ArgumentParser()
+ap.add_argument("--people", required=True, help="Microsoft-Rocketbox's Assets/Avatars folder")
 ap.add_argument("--part", help="(one part of a build: its name and the file it goes in)", nargs=2)
 ap.add_argument("--check", help="also save the sheets here, as pictures")
 ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/models/y2k-heads.glb"))
 args = ap.parse_args()
-WIDE, HIGH = 2048, 1024
-FACE_BOX = ((-0.13, 1.50, -0.20), (0.13, 1.86, 0.10))
+WIDE, HIGH = 2048, 2048
 HAIR_BOX = ((-0.15, 1.56, -0.16), (0.15, 1.88, 0.20))
-PARTS = [*(("head", k) for k in heads.FACES), *(("hair", k) for k in hair.STYLES)]
+PARTS = [*(("head", k) for k in real_heads.PEOPLE), *(("hair", k) for k in hair.STYLES)]
 SIDE = {"head": 512, "hair": 256}
 # Triangles for the bigger ones.
 HAIRY = {"afro": 1100, "curls": 1100, "long": 1000, "tail": 1000}
@@ -43,9 +43,7 @@ def seven(parts):
 def make(kind, key):
     name = named(kind, key)
     if kind == "head":
-        F = heads.of(key)
-        paint = seven(lambda p, n: heads.paint(p, n, F))
-        return built(name, heads.solid(key), paint, body.head_weights, FACE_BOX, 0.0022, 2600, SIDE[kind], wrap=lambda p: heads.wrapped(body.face_at(p)))
+        return real_heads.piece(key, args.people, SIDE[kind])
 
     def strands(p, n):
         tone, thick = hair.paint(key)(p, n)
@@ -58,7 +56,7 @@ def main():
     start = time.time()
     kept = tempfile.mkdtemp()
     file = lambda name: os.path.join(kept, name)
-    run = lambda part: subprocess.run([sys.executable, __file__, "--part", "-".join(part), file(named(*part))], check=True, stdout=subprocess.DEVNULL)
+    run = lambda part: subprocess.run([sys.executable, __file__, "--part", "-".join(part), file(named(*part)), "--people", args.people], check=True, stdout=subprocess.DEVNULL)
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         list(pool.map(run, PARTS))
     spots = packed({named(*p): SIDE[p[0]] for p in PARTS}, WIDE, HIGH)

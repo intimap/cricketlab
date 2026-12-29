@@ -35,14 +35,14 @@ test("everyone has a head and hair that's in the files, always the same ones for
   assert.deepEqual(Object.keys(images).sort(), ["masks", "normals", "paint"]);
   const seen = new Set();
   for (let number = 0; number < 200; number++)
-    for (const hairStyle of ["short", "buzz", "swept", "curly", "afro", "long", "bald"]) {
+    for (const hairStyle of ["short", "buzz", "receding", "curly", "afro", "long", "ponytail", "bald"]) {
       const kit = { name: `P${number}`, number, hairStyle, skin: number % 2 ? "#5e3a24" : "#efc3a0", beard: "full" };
       const his = headOf(kit);
       assert.ok(meshes[his.head], his.head);
-      assert.ok(HEADS[his.head] > 0.9, his.head);
+      assert.ok(HEADS.includes(his.head), his.head);
       if (his.locks) assert.ok(meshes[his.locks], his.locks);
       if (hairStyle === "bald" || hairStyle === "buzz") assert.equal(his.locks, null);
-      assert.ok(his.dye >= 0 && his.beard > 0);
+      assert.ok(his.dye >= 0 && his.beard >= 0);
       assert.deepEqual(headOf(kit), his);
       seen.add(his.head).add(his.locks);
     }

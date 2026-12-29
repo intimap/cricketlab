@@ -1,5 +1,5 @@
-The players' bodies in y2k-people.glb (shirt, trousers, arms and hands) are made from Microsoft Rocketbox
-(https://github.com/microsoft/Microsoft-Rocketbox), changed by tools/blender/rocketbox.py. Its licence:
+The players' bodies in y2k-people.glb (shirt, trousers, arms and hands) and heads in y2k-heads.glb are made from Microsoft Rocketbox
+(https://github.com/microsoft/Microsoft-Rocketbox), changed by tools/blender/rocketbox.py and real_heads.py. Its licence:
 
 MIT License
 

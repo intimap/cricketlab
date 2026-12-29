@@ -46,6 +46,10 @@ test("everyone has a head and hair that's in the files, always the same ones for
       assert.deepEqual(headOf(kit), his);
       seen.add(his.head).add(his.locks);
     }
+  // The commentators ask for theirs by name.
+  const callers = [...source("y2k-busts").matchAll(/"((?:head|hair)[A-Z]\w+)"/g)];
+  assert.equal(callers.length, 3);
+  for (const [, name] of callers) assert.ok(meshes[name], name);
   for (const name of Object.keys(meshes)) assert.ok(seen.has(name), `${name} is never worn`);
 });
 

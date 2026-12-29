@@ -22,11 +22,11 @@ import { addDressed } from "./y2k-wardrobe.js";
 const FINE = 288;
 const KEPT = 80;
 
-/** The commentators' heads: old Ashby swept back, sharp Bramley going at the temples, broad Hale under his panama. */
+/** The commentators' heads: old Ashby thin on top, sharp Bramley going at the temples, broad Hale under his panama. */
 const CALLERS = {
-  ashby: { head: "headCraggy", locks: "hairSwept", build: "average", turn: 0.42, mood: { smile: 0.15 } },
-  bramley: { head: "headLong", locks: "hairReceding", build: "slim", turn: -0.4, mood: { frown: 0.15 } },
-  hale: { head: "headRound", locks: "hairCrop", build: "stocky", turn: 0.34, mood: { smile: 0.5 } },
+  ashby: { head: "headSenior", build: "average", turn: 0.42, mood: { smile: 0.15 } },
+  bramley: { head: "headCropped", build: "slim", turn: -0.4, mood: { frown: 0.15 } },
+  hale: { head: "headFair", build: "stocky", turn: 0.34, mood: { smile: 0.5 } },
 };
 /** How far open each shape of the mouth is. */
 const MOUTHS = [0, 0.4, 0.85];
@@ -36,12 +36,12 @@ const createCanvas = (width, height) => Object.assign(document.createElement("ca
 /** A commentator as a bust. */
 export function callerBust(id) {
   const { jacket, shirt, tie, skin, hair, hat, band } = LOOKS[id];
-  const { head, locks, build, turn, mood } = CALLERS[id];
+  const { head, build, turn, mood } = CALLERS[id];
   return {
     id,
     turn,
     mood,
-    kit: { name: id, head, locks, build, skin, hair, hat, shirt: jacket, pants: jacket, cap: band ?? jacket, height: 1.82 },
+    kit: { name: id, head, build, skin, hair, hat, shirt: jacket, pants: jacket, cap: band ?? jacket, height: 1.82 },
     wear: hat ? "hat" : "bare",
     sky: id === "bramley" ? "#c8541c" : id === "hale" ? "#1c9a8c" : "#2c6ae0",
     tailored: { coat: jacket, shirt, tie },

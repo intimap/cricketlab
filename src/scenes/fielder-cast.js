@@ -6,6 +6,7 @@ import { fielderPose } from "../render/tiny-figures.js";
 import { fieldingMove } from "./fielding-moves.js";
 import { turnedTo } from "./huddle.js";
 import { raising } from "./reactions.js";
+import { cutaway } from "./cutaways.js";
 import { easingUp } from "./close-catchers.js";
 import { celebrating, facing, flowing, idling, keeping, moving } from "./figure-life.js";
 
@@ -20,6 +21,8 @@ const STILL = 0.5;
 const RUE = 4.2;
 /** After a dropped catch, how soon the camera finds whoever dropped it (s after the ball's dead). */
 export const RUE_AT = 0.5;
+/** The way the bowler looks when the camera cuts to him between balls: down the pitch, not quite into it (radians). */
+export const BOWLER_WAY = Math.PI - 0.35;
 
 /** { kit, pose, phase, way: { x, z } (the way he faces in the world), ... }; `w` turns the sim's x into the world's; `seen`: where he's drawn, if that's not where he is. */
 export function fielderCast(scene, f, live, w, seen = null) {
@@ -42,6 +45,13 @@ function now(scene, f, live, kit, at, w) {
     return { ...rising(waiting, move), way: move.way };
   }
   if (move) return move;
+  if (f.role === "bowler" && cutaway(scene) === "bowler")
+    return {
+      ...idling(scene, f.idx),
+      pose: "stand",
+      rest: "hips",
+      way: { x: Math.sin(BOWLER_WAY) * w, z: Math.cos(BOWLER_WAY) },
+    };
   const doing = fielderPose(f, live.t, scene.phase);
   const since = live.t - f.stateAt;
   if (doing === "celebrate") {

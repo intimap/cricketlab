@@ -53,6 +53,21 @@ function boxRound(list) {
   return [[0, 1, 2].map((i) => along(i, Math.min, -1)), [0, 1, 2].map((i) => along(i, Math.max, i === 1 ? 2.8 : 1))];
 }
 
+/** A spot with this many others within so far (m) looks like a crowd. */
+const GROUP = { near: 2.6, least: 9 };
+
+/** Where the fans are thickest, one spot to each part of the ground: [{ x, y, z }]. */
+export function groupsOf(fans) {
+  const here = fans.filter((f) => !f.data[6]).map(({ data: [x, y, z] }) => ({ x, y, z }));
+  const best = new Map();
+  for (const f of here) {
+    const near = here.filter((o) => Math.abs(o.x - f.x) < GROUP.near && Math.abs(o.z - f.z) < GROUP.near).length;
+    const part = sliceOf(f.x, f.z, WEDGES);
+    if (near >= GROUP.least && near > (best.get(part)?.near ?? 0)) best.set(part, { ...f, near });
+  }
+  return [...best.values()].map(({ x, y, z }) => ({ x, y, z }));
+}
+
 /** On the graphics card: `meshes` and the names of their `paints` are the ground's model file's. */
 export class Crowd {
   constructor(gl, { meshes, paints }, fans) {

@@ -599,6 +599,7 @@ src/
     match-view.js     drawing for the match scene: the close and wide views (drawPicture, the field alone, for replays too)
     close-cast.js     who and what is in the close view just now, as data to draw from
     hero-camera.js    the close-ups after a ball: the bowler celebrating, the batter going, a raised bat, whoever dropped the catch, the umpire's six or the batter watching it land
+    cutaways.js       now and then between balls: the bowler with the crowd blurred behind him, or the crowd after a four
     crowd-life.js     how excited the crowd is, moment by moment
     picture-setting.js the PICTURE setting: AUTO, SHARP or SMOOTH
     poster-press.js   the printer for this match, and how big a picture it draws (AUTO: engine/pace.js)

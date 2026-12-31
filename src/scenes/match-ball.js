@@ -1,3 +1,4 @@
+import { cutaway } from "./cutaways.js";
 import { raising } from "./reactions.js";
 import { teamWalkDue, startTeamWalk } from "./team-walk-out.js";
 import { activeWicketSide } from "./bowling-side.js";
@@ -330,6 +331,8 @@ export function updateReturn(scene, dt) {
       f.role === "bowler"
         ? { x: bowlingGeometry(scene.spinner, activeWicketSide(scene), armOf(scene.inn.bowler.p.bowl)).startX * 0.8, z: 24 }
         : f.home;
+    // (The camera's on him.)
+    if (f.role === "bowler" && cutaway(scene) === "bowler") continue;
     const dx = home.x - f.pos.x;
     const dz = home.z - f.pos.z;
     const dist = Math.hypot(dx, dz);

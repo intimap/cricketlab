@@ -17,7 +17,7 @@ import { drawPosterBoards } from "./poster-board.js";
 import { drawFlashes } from "./y2k-flashes.js";
 import { drawImpacts } from "./y2k-impacts.js";
 import { closeLens, closePinhole } from "../render/poster/lens.js";
-import { HUD_Y, drawChase, drawMood, drawScoreBar, drawScoreBox, drawMiniMap, drawBanners } from "../render/hud.js";
+import { HUD_Y, drawChase, drawMood, drawScoreBar, drawScoreBox, drawScoreTag, drawMiniMap, drawBanners } from "../render/hud.js";
 import { captionOf, drawCallLine } from "../render/call-line.js";
 import { drawPracticeBar } from "../render/practice-bar.js";
 import { practiceBarOf } from "./practice-session.js";
@@ -95,8 +95,16 @@ export function drawMatch(scene) {
   if (plan.score) {
     ctx.save();
     ctx.translate(reach(), 0);
-    drawScoreBox(scene.inn);
-    drawChase(scene.inn, statusLine(scene), WIDTH - 8, 43);
+    // Up out of the way with the strip, a small tag in its place, while the ball's live.
+    const up = scene.stripUp ?? 1;
+    if (up < 1) drawScoreTag(scene.inn, up);
+    ctx.save();
+    ctx.translate(0, -62 * (1 - up));
+    if (up > 0) {
+      drawScoreBox(scene.inn);
+      drawChase(scene.inn, statusLine(scene), WIDTH - 8, 43);
+    }
+    ctx.restore();
     if (plan.mood) drawMood(scene.inn.mood.name, WIDTH - 8, 55);
     if (scene.match.weather && plan.weather) {
       const left = SCORE_BOX_LEFT - ICON.w - 8;

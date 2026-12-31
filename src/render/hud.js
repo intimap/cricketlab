@@ -8,13 +8,14 @@ import { TEXT, skipHint } from "./text-styles.js";
 import { drawY2kCard } from "./y2k/y2k-card.js";
 import { drawY2kMoment } from "./y2k/y2k-moments.js";
 import { drawY2kSaying } from "./y2k/y2k-callouts.js";
-import { drawY2kRadar, drawY2kScore } from "./y2k/y2k-hud.js";
+import { drawY2kRadar, drawY2kScore, drawY2kTag } from "./y2k/y2k-hud.js";
 
 // Preserve the HUD entry points while the bottom strip owns its layout.
 export { HUD_Y, staminaColor, drawScoreBar, drawChase, drawMood } from "./score-bar.js";
 
 /** Width and height of the score box in the top right of the screen. */
 export const SCORE_BOX = { w: 132, h: 33 };
+const SCORE_TAG = { w: 84, h: 15 };
 
 /** The score, double size, with the overs under it, in a box in the top right corner. */
 export function drawScoreBox(inn) {
@@ -22,6 +23,9 @@ export function drawScoreBox(inn) {
   const y = 4;
   return drawY2kScore(inn, x, y, SCORE_BOX.w, SCORE_BOX.h);
 }
+
+/** What's left of it while the ball's live, coming down as the box goes up (`up`: 1 there, 0 gone). */
+export const drawScoreTag = (inn, up) => drawY2kTag(inn, WIDTH - 4 - SCORE_TAG.w, 4 - 24 * up, SCORE_TAG.w, SCORE_TAG.h);
 
 /** Everyone on that map: { x, y, kind }. */
 function blipsOn(cx, cy, { fielders, runners, ball, keeper }) {

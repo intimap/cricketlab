@@ -4,7 +4,7 @@ import { Match } from "../src/sim/match.js";
 import { Rng } from "../src/sim/rng.js";
 import { TEAMS } from "../src/sim/team-list.js";
 import { dropCost, dropStory, dropWords, noteDrop, putDown } from "../src/sim/drops.js";
-import { inningsCard } from "../src/sim/player-card.js";
+import { arrivalCard, inningsCard } from "../src/sim/player-card.js";
 
 test("only a chance that would have been out counts", () => {
   assert.ok(putDown({ dropped: "SLIP", extra: { type: null } }));
@@ -49,4 +49,30 @@ test("a match keeps every drop with the batter's score at the time", () => {
     }
   }
   assert.ok(seen > 0);
+});
+
+test("a new batter's card says only what's known, and never too much", () => {
+  const score = { runs: 45, wkts: 3 };
+  const partner = { p: { short: "Bat" }, runs: 34 };
+  const bare = arrivalCard({ score, chase: null, first: null, season: null, partner, bowled: null }).rows;
+  assert.deepEqual(bare, [
+    ["BATS", "RIGHT-HANDED"],
+    ["COMES IN AT", "45/3"],
+    ["JOINS", "BAT 34*"],
+  ]);
+  const season = { runs: 90, balls: 60, inns: 3, outs: 2, best: 50 };
+  const first = { runs: 7, balls: 9, out: false };
+  const full = arrivalCard({
+    score,
+    chase: { runs: 9, balls: 6 },
+    first,
+    season,
+    partner,
+    bowled: { balls: 6, wkts: 1, runs: 4 },
+  }).rows;
+  assert.equal(full.length, 5);
+  assert.deepEqual(full[0], ["FIRST INNINGS", "7* (9)"]);
+  // (No average for a batter who's not been out.)
+  const never = arrivalCard({ score, season: { ...season, outs: 0 }, partner }).rows.map(([label]) => label);
+  assert.ok(!never.includes("AVERAGE"));
 });

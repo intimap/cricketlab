@@ -1,6 +1,6 @@
 import { CORNER_FLOATS } from "../poster/scenery.js";
 import { faceArray } from "../poster/poster-buffers.js";
-import { Crowd } from "./y2k-crowd.js";
+import { Crowd, groupsOf } from "./y2k-crowd.js";
 import { texture } from "../../engine/gl.js";
 import { signSheet } from "./y2k-signs.js";
 import { flaresFor } from "./y2k-flares.js";
@@ -13,6 +13,8 @@ export class Extras {
   constructor(gl, q, map) {
     Object.assign(this, { gl, q, map });
     this.signs = signSheet(gl);
+    /** Where the crowd's thickest, for a camera to look at. */
+    this.groups = [];
   }
 
   /** The last picture, as big as the picture is now. */
@@ -28,6 +30,7 @@ export class Extras {
   raise({ fans, slopes }, models) {
     const { gl } = this;
     this.crowd = fans.length && models ? new Crowd(gl, models, fans) : null;
+    this.groups = this.crowd ? groupsOf(fans) : [];
     this.slopes = slopes?.length ? { vao: faceArray(gl, slopes), corners: slopes.length / CORNER_FLOATS } : null;
   }
 

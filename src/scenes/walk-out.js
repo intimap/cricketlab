@@ -1,5 +1,7 @@
 import { keys, mouse } from "../engine/input.js";
 import { battingRating } from "../sim/ratings.js";
+import { arrivalCard } from "../sim/player-card.js";
+import { drawStatCard } from "../render/y2k/y2k-stat-card.js";
 import { walkoutStat } from "../sim/walkout-stats.js";
 import { gateOf } from "../render/venue/venue-map.js";
 import { gateCamera } from "../render/venue/venue-cameras.js";
@@ -27,6 +29,8 @@ export const WALK_TIME = 4.2;
 export const SKIP_AFTER = 0.3;
 /** The close view's walk-in: from this far behind his crease and out to the side (m) to his guard. */
 const CLOSE_FROM = { back: 7, aside: 2.6 };
+/** When the card of his figures comes (s). */
+const CARD_AT = 1.3;
 /** Two batters walking out together, this far apart (m); the one who's out passes a little wider. */
 const SIDE_BY_SIDE = 1.3;
 /** Passing in the gate's gap (3.2 m: render/venue/venue-parts.js), the new man on one side, the out one the other. */
@@ -78,6 +82,10 @@ function seasonOf(scene, p) {
   if (!season) return null;
   return Object.values(season.stats.bat).find((s) => s.name === p.name) ?? { runs: 0, balls: 0, inns: 0, outs: 0, best: 0 };
 }
+
+/** Who's in with him, and his own bowling earlier in the match (or null). */
+const partnerOf = (inn, idx) => inn.bat[idx === inn.striker ? inn.nonStriker : inn.striker];
+const bowledBy = (scene, p) => scene.match.innings.flatMap((i) => i.bowl).find((b) => b.p === p && b.balls) ?? null;
 
 /** A caption's stat, not one already shown this match (unless nothing else fits). */
 export function pickStat(scene, ctx, stats) {
@@ -141,6 +149,10 @@ export function startWalkOut(scene) {
         time: WALK_TIME,
         name: p.name.toUpperCase(),
         stat: pickStat(scene, ctx),
+        card: {
+          name: `NO. ${idx + 1}`,
+          ...arrivalCard({ ...ctx, hand: p.hand, partner: partnerOf(inn, idx), bowled: bowledBy(scene, p) }),
+        },
         tag: TAGS[kase] ?? null,
         bust: playerBust(p.name, playerKit(scene.kitBat, p), "helmet"),
         jog: jogsIn(scene, ctx),
@@ -273,5 +285,8 @@ export function drawWalkOutPicture(scene) {
 /** The caption over it, sliding in again for each shot. */
 export function drawWalkOutOverlay(scene) {
   const shot = walkShot(scene);
-  if (shot) drawWalkOutCaption(shot.name, shot.stat, shot.t, scene.phaseT > SKIP_AFTER, shot.tag, shot.bust);
+  if (!shot) return;
+  drawWalkOutCaption(shot.name, shot.stat, shot.t, scene.phaseT > SKIP_AFTER, shot.tag, shot.bust);
+  // His figures beside him once the camera's come in.
+  if (shot.card) drawStatCard(shot.card, shot.t - CARD_AT);
 }

@@ -33,6 +33,8 @@ const GROUND_HALF = 128;
 /** Extra rows of sky printed above the frame, for the camera to tilt up into. */
 const ABOVE = 120;
 const PEOPLE = 1408;
+/** How far what's behind a close-up is spread (px of 640). */
+const OUT_OF_FOCUS = 9;
 /** The turf's corners: the first face of the scenery (poster-ground.js buildScenery). */
 const TURF = 6;
 /** The whole picture, as far off as can be: for the sky. */
@@ -106,6 +108,7 @@ class Poster {
     this.people.contacts = new Contacts();
     this.programs.contacts = make(shaders.CONTACT_VERTEX, shaders.CONTACT_FRAGMENT);
     this.programs.glow = make(FULLSCREEN, shaders.GLOW_FRAGMENT);
+    this.programs.blur = make(FULLSCREEN, shaders.BLUR_FRAGMENT);
     this.programs.crowd = make(shaders.CROWD_VERTEX, shaders.MOVING_FRAGMENT);
     this.programs.crowdDepth = make(shaders.CROWD_VERTEX, shaders.DEPTH_FRAGMENT);
     this.programs.models = make(shaders.MODEL_VERTEX, shaders.MODEL_FRAGMENT);
@@ -416,7 +419,7 @@ class Poster {
 
   /**
    * Print a view whose camera moves: `view` as for draw, with its `camera` (render/poster/lens.js pinhole), `above` if it's the high wide one, `near` if it's
-   * close enough to buildings to want their round parts finer, and
+   * close enough to buildings to want their round parts finer, `blurred` to put all but the players out of focus, and
    * where the players' shadows are wanted, `shade` { centre, half }. `marks` as for draw. Returns the canvas.
    */
   drawMoving(view) {
@@ -429,18 +432,38 @@ class Poster {
     this.mask(view);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     // Nearest first, so nothing's coloured in only to be covered; but marks on the ground go down before them.
-    if (!view.marks) this.printPeople(view, matrix);
+    // (Or last, over what's out of focus.)
+    const blurred = view.blurred && !this.q.plain;
+    if (!view.marks && !blurred) this.printPeople(view, matrix);
     this.printCrowd(view, matrix);
     this.printScenery(this.programs.moving, view, matrix, view.near ? this.still : this.stillPlain);
     this.printSky(view, 0, 360);
-    if (view.marks) {
-      layMarks(this, view.marks);
-      this.printPeople(view, matrix);
-    }
+    if (blurred) this.blur(view);
+    if (view.marks) layMarks(this, view.marks);
+    if (view.marks || blurred) this.printPeople(view, matrix);
     this.people.contacts?.draw(gl, this.programs.contacts, matrix);
     this.netting?.draw(view, matrix);
     this.targets.settle();
     return this.pull(view);
+  }
+
+  /** Put what's been drawn so far out of focus, keeping how far off it all is. */
+  blur(view) {
+    const { gl, targets } = this;
+    const { blur } = this.programs;
+    targets.settle();
+    gl.disable(gl.DEPTH_TEST);
+    blur.use();
+    targets.glowing.bind();
+    blur.tex("src", 0, targets.frame);
+    blur.f("wide", OUT_OF_FOCUS);
+    this.fullscreen();
+    targets.smooth.bind();
+    this.mask(view);
+    blur.tex("src", 0, targets.glow);
+    blur.f("wide", 0);
+    this.fullscreen();
+    gl.enable(gl.DEPTH_TEST);
   }
 
   /** The picture pulled onto the canvas, with the glow round what's bright. */

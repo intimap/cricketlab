@@ -12,6 +12,7 @@ import { battingStyle, styledCharge, deathOvers, deathBall, lengthAgainstFeet, T
 import { describeBall, readAgainst, exploits, difficulty } from "./plans.js";
 import { TEST_BATTING as TEST } from "./test-match.js";
 import { pickFieldPreset } from "./captain.js";
+import { moodEffect } from "./mood.js";
 import { inPowerplay } from "./powerplay.js";
 import { draggedDown } from "./shot-choice.js";
 
@@ -198,6 +199,7 @@ export function battingAggression(inn, index) {
   if (inn.freeHit) a += 0.5;
   a += chaseAggression(inn) + (inn.tempo > 0 ? LIMITED_OVERS_BASE + inn.tempo * LIMITED_OVERS_PUSH : 0);
   if (inn.test) a -= TEST.caution;
+  a += moodEffect(inn).aggression;
   return clamp(a, 0.05, 0.98);
 }
 
@@ -262,7 +264,8 @@ export function pickShot(d, inn, rng) {
     bounced: d.bounceIndex >= 0 && readFrom.t >= d.samples[d.bounceIndex].t,
     stopZ: -0.2,
   });
-  const misjudge = 0.07 * (1.25 - skills.technique) * (1.3 - 0.3 * state.settled) * (inn.test ? TEST.read : 1);
+  const misjudge =
+    0.07 * (1.25 - skills.technique) * (1.3 - 0.3 * state.settled) * (inn.test ? TEST.read : 1) * moodEffect(inn).read;
   const atBat = crossingAtZ(read.samples, 1.4) ?? readFrom;
   const line = atBat.x + rng.normal(0, misjudge);
   const height = atBat.y + rng.normal(0, misjudge);

@@ -291,6 +291,8 @@ src/
     leaderboard.js    high-score entries from a result, and how they rank
     call.js           the plain call (HPD): what was bowled, the shot, the result; what the commentary is checked against
     commentary.js     simulation commentary records, over summaries and sledges
+    mood.js           the batting side's mood (digging in, counter-attacking, rattled): when it turns, and how the
+                      computer's batters play in it; shown under the score when you're bowling at them
     moments.js        spots situations worth talking about (droughts, pressure, near run-outs...)
     ball-tracking.js  what an LBW review shows: the three checks, the ball's path, how it met the stumps or by how much it missed
     big-ball.js       the big ball: a hat-trick ball, a last ball that can still win it, the winning hit, and what came of it

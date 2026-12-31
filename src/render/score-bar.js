@@ -2,6 +2,7 @@ import { WIDTH, HEIGHT, COLORS, ctx } from "../engine/screen.js";
 import { drawText, textWidth } from "../engine/text.js";
 import { overBallLayout, drawOverBalls } from "./over-balls.js";
 import { TEXT } from "./text-styles.js";
+import { MOODS } from "../sim/mood.js";
 import { drawY2kStrip, drawY2kStriker } from "./y2k/y2k-hud.js";
 
 /** Nothing the play needs goes under this: practice's strip starts here, and a match's a little lower. */
@@ -67,4 +68,11 @@ export function drawScoreBar(inn, commentary, up = 1, sayCall = null) {
 export function drawChase(inn, status, right, y) {
   const words = status ?? (inn.target !== null ? `NEED ${inn.runsNeeded} OFF ${inn.ballsLeft}` : "");
   if (words) drawText(words, right, y, { align: "right", ...TEXT.highlight, ...TEXT.overPlay });
+}
+
+const MOOD_TONE = { digging: TEXT.body, counter: TEXT.bad, rattled: TEXT.good };
+
+/** The mood they're batting in, under that: in the bowler's colours, red for trouble. */
+export function drawMood(name, right, y) {
+  drawText(MOODS[name], right, y, { align: "right", ...MOOD_TONE[name], ...TEXT.overPlay });
 }

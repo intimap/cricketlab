@@ -128,4 +128,16 @@ function detectPhases(mem, ball, state, emit) {
   }
 }
 
-export const PHASE_DETECTORS = [detectChase, detectPhases];
+/** The computer's side changing its mood (sim/mood.js): the player knows his own. */
+function detectMood(mem, ball, state, emit) {
+  const was = mem.mood;
+  mem.mood = state.mood ? `${state.innings}:${state.mood}` : null;
+  if (!state.mood || state.mood === "steady" || mem.mood === was) return;
+  emit(MOMENT.MOOD, `${mem.mood}:${state.legal}`, {
+    case: state.mood,
+    team: state.batName ?? state.batTeam,
+    score: `${state.runs}/${state.wkts}`,
+  });
+}
+
+export const PHASE_DETECTORS = [detectChase, detectPhases, detectMood];

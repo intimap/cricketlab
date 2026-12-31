@@ -5,6 +5,7 @@ import { withinLimit, deepLimit } from "./powerplay.js";
 import { isSpinner } from "./teams.js";
 import { staminaFor } from "./delivery.js";
 import { chartBall } from "./innings-charts.js";
+import { newMood, nextMood } from "./mood.js";
 
 /** Score, batting and bowling cards, field and ball state for one innings. */
 /** How many balls to each batter the pitch map keeps. */
@@ -31,6 +32,8 @@ export class Innings {
   newBallAvailable = false;
   /** 0..1, builds with dots and maidens on the batting side; boundaries release it. */
   pressure = 0;
+  /** The mood they're batting in (sim/mood.js). */
+  mood = newMood();
   /** The next legal ball follows a no-ball: the batter can only be run out. */
   freeHit = false;
   /** Bouncers so far this over (more than two is a no-ball). */
@@ -378,6 +381,7 @@ export class Innings {
       if (this.ball.overs >= 80 && this.ball.number === 1) this.newBallAvailable = true;
     }
 
+    this.mood = nextMood(this, result.wicket);
     result.inningsOver = this.isOver;
     return result;
   }

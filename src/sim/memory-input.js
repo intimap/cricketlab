@@ -47,6 +47,7 @@ export function memoryInput(rec, inn, match, { lostReview = false, light = null 
     legal: inn.legal,
     oversLimit: inn.oversLimit,
     target: inn.target ?? null,
+    mood: match?.human === "bat" ? null : (inn.mood?.name ?? null),
     partnership: { runs: inn.partnership?.runs ?? 0, balls: inn.partnership?.balls ?? 0 },
     test: clock
       ? {

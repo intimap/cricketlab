@@ -11,7 +11,7 @@ import { drawY2kSaying } from "./y2k/y2k-callouts.js";
 import { drawY2kRadar, drawY2kScore } from "./y2k/y2k-hud.js";
 
 // Preserve the HUD entry points while the bottom strip owns its layout.
-export { HUD_Y, staminaColor, drawScoreBar, drawChase } from "./score-bar.js";
+export { HUD_Y, staminaColor, drawScoreBar, drawChase, drawMood } from "./score-bar.js";
 
 /** Width and height of the score box in the top right of the screen. */
 export const SCORE_BOX = { w: 132, h: 33 };

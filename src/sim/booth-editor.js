@@ -49,7 +49,13 @@ const OVER_START_REST = 6;
 
 /** The match memory's moments as the box's options (sim/match-memory.js), their payloads as the facts. */
 const momentOptions = (moments) =>
-  moments.map((m) => ({ topic: m.type, case: m.payload?.ahead, priority: m.priority, facts: m.payload, key: m.key }));
+  moments.map((m) => ({
+    topic: m.type,
+    case: m.payload?.case ?? m.payload?.ahead,
+    priority: m.priority,
+    facts: m.payload,
+    key: m.key,
+  }));
 
 /** The situation and case an option's lines are under (the dot-pressure rungs are one situation). */
 function situationOf(option) {

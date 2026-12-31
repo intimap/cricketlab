@@ -17,7 +17,7 @@ import { drawPosterBoards } from "./poster-board.js";
 import { drawFlashes } from "./y2k-flashes.js";
 import { drawImpacts } from "./y2k-impacts.js";
 import { closeLens, closePinhole } from "../render/poster/lens.js";
-import { HUD_Y, drawChase, drawScoreBar, drawScoreBox, drawMiniMap, drawBanners } from "../render/hud.js";
+import { HUD_Y, drawChase, drawMood, drawScoreBar, drawScoreBox, drawMiniMap, drawBanners } from "../render/hud.js";
 import { captionOf, drawCallLine } from "../render/call-line.js";
 import { drawPracticeBar } from "../render/practice-bar.js";
 import { practiceBarOf } from "./practice-session.js";
@@ -93,6 +93,7 @@ export function drawMatch(scene) {
     ctx.translate(reach(), 0);
     drawScoreBox(scene.inn);
     drawChase(scene.inn, statusLine(scene), WIDTH - 8, 43);
+    if (plan.mood) drawMood(scene.inn.mood.name, WIDTH - 8, 55);
     if (scene.match.weather && plan.weather) {
       const left = SCORE_BOX_LEFT - ICON.w - 8;
       drawWeatherTile(scene.match.weather.id, left, 4);

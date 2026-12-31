@@ -291,6 +291,8 @@ src/
     leaderboard.js    high-score entries from a result, and how they rank
     call.js           the plain call (HPD): what was bowled, the shot, the result; what the commentary is checked against
     commentary.js     simulation commentary records, over summaries and sledges
+    drops.js          chances put down: kept on the batter, what they've cost, and the words for the card and the banner
+    player-card.js    the figures on the stats card beside a close-up of a player
     mood.js           the batting side's mood (digging in, counter-attacking, rattled): when it turns, and how the
                       computer's batters play in it; shown under the score when you're bowling at them
     moments.js        spots situations worth talking about (droughts, pressure, near run-outs...)
@@ -385,6 +387,7 @@ src/
       y2k-teams.js      its team sheet, and the VS between two
       y2k-season.js     its ladder, next match, results and leading players
       y2k-card.js       its scorecard
+      y2k-stat-card.js  the stats card that slides in beside a close-up
       y2k-hud.js        its dashboard in a match: score, strip, radar, pressure
       y2k-callouts.js   what pops up over play: the speed gun, and what's said in the middle
       y2k-motion.js     how its screens move: gliding values, what's just changed, lists coming in a row at a time
@@ -595,7 +598,7 @@ src/
     batter-line.js    the striker opening up, hips and shoulders round and front foot across, to a ball on his legs (the picture only)
     match-view.js     drawing for the match scene: the close and wide views (drawPicture, the field alone, for replays too)
     close-cast.js     who and what is in the close view just now, as data to draw from
-    hero-camera.js    the close-ups after a ball: the bowler celebrating, the batter going, a raised bat, the umpire's six or the batter watching it land
+    hero-camera.js    the close-ups after a ball: the bowler celebrating, the batter going, a raised bat, whoever dropped the catch, the umpire's six or the batter watching it land
     crowd-life.js     how excited the crowd is, moment by moment
     picture-setting.js the PICTURE setting: AUTO, SHARP or SMOOTH
     poster-press.js   the printer for this match, and how big a picture it draws (AUTO: engine/pace.js)

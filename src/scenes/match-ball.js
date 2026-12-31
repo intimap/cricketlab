@@ -21,6 +21,7 @@ import { ballRing } from "./ball-ring.js";
 import { assistOf } from "./assists.js";
 import { noteCaptain } from "./captain-notes.js";
 import { act } from "./player-actions.js";
+import { putDown } from "../sim/drops.js";
 import { readWord } from "../sim/plans.js";
 import { keepMatch } from "./match-store.js";
 import { DWELL, bigBallDone, setBigBall } from "./big-ball.js";
@@ -59,6 +60,8 @@ export function lengthCue(scene) {
 export const GROUND_WEAR_STEPS = 40;
 /** How long the scene lingers after a wicket (then its replay, then the new batter's walk-out: scenes/walk-out.js). */
 const WICKET_PAUSE = 5;
+/** Long enough to find whoever dropped it (scenes/hero-camera.js). */
+const DROP_PAUSE = 3;
 const MAX_SLEDGES = 3;
 /** How fast the fielders jog back to their marks (m/s). */
 const JOG_BACK = 4.2;
@@ -311,7 +314,7 @@ export function afterDuration(scene) {
   if (!rec) return 1;
   // (Time for a batter who's reached fifty, or won it, to raise his bat.)
   if (raising(scene, scene.cur.play?.striker)) return 3.4;
-  return rec.wicket ? WICKET_PAUSE : scene.bigBall ? DWELL : rec.boundary ? 2 : 1;
+  return rec.wicket ? WICKET_PAUSE : scene.bigBall ? DWELL : putDown(rec) ? DROP_PAUSE : rec.boundary ? 2 : 1;
 }
 
 /** Fielders walk back to their marks, then on to the next ball (or over/innings end). */

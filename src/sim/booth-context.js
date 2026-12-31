@@ -1,3 +1,4 @@
+import { putDown } from "./drops.js";
 import { broadcastContext } from "./broadcast-context.js";
 import { MOMENT_PRIORITY } from "./booth-moment-lines.js";
 import { ballReads } from "./ball-reads.js";
@@ -47,7 +48,7 @@ export function boothContext(rec, inn, memory, beforePressure, { narrative, ligh
   if (rec.wicket && inn && !inn.isOver) add("wicket", 80);
   // A weakness showing: worth the box's while, more so once it's plain (sim/scouting.js).
   if (rec.scout) add(rec.scout.kind, rec.scout.kind === "weaknessHint" ? 73 : 93, { how: rec.scout.how });
-  const validDrop = rec.dropped && !rec.freeHit && rec.extra?.type !== "nb";
+  const validDrop = putDown(rec);
   if (validDrop) add("drop", 90);
   if (rec.nearRunout) add("nearRunout", 85);
   if (rec.boundary && beforePressure >= 0.35 && inn?.pressure < beforePressure - 0.12) add("pressureReleased", 88);

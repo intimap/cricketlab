@@ -5,6 +5,7 @@ import { withinLimit, deepLimit } from "./powerplay.js";
 import { isSpinner } from "./teams.js";
 import { staminaFor } from "./delivery.js";
 import { chartBall } from "./innings-charts.js";
+import { noteDrop } from "./drops.js";
 import { newMood, nextMood } from "./mood.js";
 
 /** Score, batting and bowling cards, field and ball state for one innings. */
@@ -279,6 +280,7 @@ export class Innings {
       batter.balls++;
       this.partnership.balls++;
     }
+    noteDrop(batter, rec, before.bat);
     if (rec.boundary && rec.runsBat === rec.boundary) {
       if (rec.boundary === 4) batter.fours++;
       else batter.sixes++;

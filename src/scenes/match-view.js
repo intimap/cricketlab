@@ -38,9 +38,13 @@ import { drawShow, showScene } from "./review-show.js";
 import { replayScene, replayAngle } from "./replay.js";
 import { drawWalkOutPicture, drawWalkOutOverlay } from "./walk-out.js";
 import { inLane } from "./nets-flow.js";
+import { drawStatCard } from "../render/y2k/y2k-stat-card.js";
+import { inningsCard } from "../sim/player-card.js";
 import { hudPlan } from "./hud-plan.js";
 import { drawReplayOverlay } from "../render/replay-overlay.js";
 
+/** The card comes once the camera's on him (s after the ball). */
+const CARD_AT = 1;
 /** The score box's left edge (render/hud.js drawScoreBox: 132 wide, 4 from the right). */
 const SCORE_BOX_LEFT = WIDTH - 4 - 132;
 /** The close view's map of the field, top left under the pressure: clear of both thumbs. */
@@ -116,6 +120,14 @@ export function drawMatch(scene) {
   drawFeedback(scene);
   // (The nets aren't on television: a wicket there is only called, scenes/nets-flow.js.)
   if (!inLane(scene)) drawMatchBroadcast(scene);
+  drawInningsCard(scene);
+}
+
+/** His figures beside a batter who's raising his bat (scenes/hero-camera.js). */
+function drawInningsCard(scene) {
+  if (scene.camera?.shot !== "raising") return;
+  const batter = scene.inn.bat[scene.cur.play.striker];
+  drawStatCard({ name: batter.p.short, ...inningsCard(batter) }, scene.phaseT - CARD_AT);
 }
 
 /** The strip along the foot (practice's never leaves), with one voice on its bottom line. */

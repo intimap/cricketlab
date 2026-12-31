@@ -1,16 +1,18 @@
 import { clamp } from "../math.js";
 import { viewFacing } from "../render/camera.js";
 import { lookFrom } from "../render/poster/lens.js";
+import { putDown } from "../sim/drops.js";
 import { bowlingGeometry, armOf } from "../sim/bowling-side.js";
 import { PITCH_LENGTH } from "../sim/geometry.js";
 import { activeWicketSide } from "./bowling-side.js";
+import { RUE_AT } from "./fielder-cast.js";
 import { heroOf, turnedTo } from "./huddle.js";
 import { raising, strolling, walkingOff } from "./reactions.js";
 
 /**
  * The camera down on the grass once a big ball is over, as television has it: in on whoever got the wicket as the side
  * runs to him, then the batter trudging off; the umpire's arms going up for a six, or the batter wandering out to
- * watch it land; a batter raising his bat. Only with
+ * watch it land; a batter raising his bat; whoever's just put down a catch. Only with
  * the camera on AUTO.
  */
 
@@ -27,6 +29,7 @@ const FRAMED = {
   leaving: { dist: 7.4, high: 1.4, up: 1.62, f: 640, drift: 0.05 },
   raising: { dist: 8.4, high: 1.25, up: 1.82, f: 640, drift: 0.14 },
   strolling: { dist: 7.6, high: 1.2, up: 1.75, f: 640, drift: 0.08 },
+  rueing: { dist: 6.6, high: 1.5, up: 1.6, f: 700, drift: 0.07 },
   umpire: { dist: 9, high: 1.4, up: 1.92, f: 640, drift: 0.06 },
 };
 
@@ -48,6 +51,12 @@ function shotNow(scene) {
   const r = live.runners.find((one) => raising(scene, one.bat));
   if (r)
     return phaseT > CUT.raising ? { name: "raising", at: world(live.runnerPos(r)), way: Math.atan2(-30 * w, 75) + 0.3 } : null;
+  const spilt = putDown(rec) && live.events.findLast((e) => e.type === "drop")?.fielder;
+  const butter = live.fielders.find((f) => f.idx === spilt);
+  if (butter) {
+    const at = world(butter.pos);
+    return phaseT > RUE_AT ? { name: "rueing", at, way: turnedTo(at) + 0.35 } : null;
+  }
   if (rec.boundary !== 6 || phaseT < CUT.umpire) return null;
   // Every other one of his, it's him rather than the umpire.
   const hit = scene.inn.bat[cur.play.striker]?.sixes % 2 === 1 && strolling(scene, w);

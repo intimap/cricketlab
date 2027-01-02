@@ -1,3 +1,4 @@
+import { goUp } from "./appeals.js";
 import { updateStrikePresentation } from "./strike-presentation.js";
 import { canDive } from "../sim/running.js";
 import { act } from "./player-actions.js";
@@ -57,6 +58,7 @@ export function updateFlight(scene, dt) {
     } else if (res.padHit) {
       sfx.pad();
       if ((res.lbw || res.lbwNote) && !inLane(scene)) {
+        goUp(scene);
         sfx.appeal();
         scene.banner("HOWZAT?", COLORS.cream, 0.9, 3, 60);
       }

@@ -9,6 +9,8 @@ const MOODS = {
   proud: { smile: 0.4 },
   batting: { frown: 0.45 },
   bowling: { open: 0.25, frown: 0.8 },
+  shout: { open: 1, frown: -0.6, loud: true },
+  unmoved: { frown: 0.5 },
   appeal: { open: 1, frown: -0.9, loud: true },
   wicket: { open: 0.7, smile: 1, frown: -0.3, loud: true },
   celebrate: { open: 0.6, smile: 1, frown: -0.3, loud: true },

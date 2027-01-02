@@ -1,7 +1,9 @@
 import { clamp } from "../math.js";
 import { eased, strideCount } from "../render/rig/figure-blend.js";
 import { cadenceAt, leaning, strideOf } from "../render/rig/figure-gait.js";
-import { risen, RUN_ON } from "../render/rig/figure-life.js";
+import { RUN_ON } from "../render/rig/figure-life.js";
+import { keeperWaiting, risen } from "../render/rig/figure-keeper.js";
+import { mixSpecs } from "../render/rig/figure-moves.js";
 import { wearing } from "../render/rig/cloth.js";
 import { sampleAtTime } from "../sim/delivery.js";
 import { keeperSpot } from "../sim/field.js";
@@ -117,7 +119,20 @@ function ballAcross(scene, last) {
   return Math.max(-GLOVES_ACROSS, Math.min(GLOVES_ACROSS, across));
 }
 
-/** The keeper: down behind the stumps, coming up with the ball as it arrives and taking his gloves to its line, and up while it's in play. */
+/** He gets down this long before it's bowled, over this long; and is up again from this long after it's dead (s). */
+const DOWN = { from: 1.45, over: 0.65 };
+const UP_AGAIN = { from: 0.2, over: 0.8 };
+const smooth = (k) => k * k * (3 - 2 * k);
+
+/** How far (0..1) the keeper is out of his crouch and standing about between balls. */
+function between({ cur, phase, phaseT }) {
+  if (phase === "flight") return 0;
+  if (phase === "runup") return cur ? 1 - smooth(clamp((cur.tRun - cur.runupDur + DOWN.from) / DOWN.over)) : 0;
+  if (phase === "after") return smooth(clamp((phaseT - UP_AGAIN.from) / UP_AGAIN.over));
+  return 1;
+}
+
+/** The keeper: standing about between balls, then down behind the stumps, coming up with the ball as it arrives and taking his gloves to its line, and up while it's in play. */
 export function keeping(scene, i = 0) {
   const { cur } = scene;
   let up = 0;
@@ -133,5 +148,9 @@ export function keeping(scene, i = 0) {
       across = ballAcross(scene, samples.at(-1));
     }
   }
-  return { pose: "keeper", phase: scene.now + i, tweak: risen(up * (scene.spinner ? TO_SPIN : 1), across) };
+  const rise = risen(up * (scene.spinner ? TO_SPIN : 1), across);
+  const k = between(scene);
+  if (k <= 0) return { pose: "keeper", phase: scene.now + i, tweak: rise };
+  const waiting = (spec) => mixSpecs(rise ? rise(spec) : spec, keeperWaiting(scene.now + i), k);
+  return { pose: "keeper", phase: scene.now + i, tweak: waiting };
 }

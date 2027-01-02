@@ -1,5 +1,6 @@
 import { CREASE } from "../sim/geometry.js";
 import { STRIKER_X } from "./batter-pose.js";
+import { unmoved } from "./appeals.js";
 import { signalled } from "./umpire-signals.js";
 
 /** What the people with nothing to do with the ball make of it: the umpire, and the batter at the other end. */
@@ -21,7 +22,7 @@ export function dejected(scene) {
 }
 
 /** The bowler's end umpire: his signal, or watching with his hands together in front of him. */
-export const umpireNow = (scene) => signalled(scene) ?? { pose: "stand", phase: scene.now, rest: "front" };
+export const umpireNow = (scene) => signalled(scene) ?? unmoved(scene) ?? { pose: "stand", phase: scene.now, rest: "front" };
 
 /** A batter waiting: leaning on his bat between balls, up off it as the bowler comes in. `i`: 0 the striker, 1 his partner. */
 export function waiting(scene, i = 1) {

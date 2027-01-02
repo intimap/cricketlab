@@ -67,7 +67,9 @@ function addPerson(people, one, w, fromBowler, now) {
     const down = one.pose === "dive" ? 35 : 0;
     const away = fromBowler ? 180 : 0;
     const far = fromBowler && one.z > PITCH_LENGTH / 2;
-    const facing = one.heading ? (one.heading > 0 ? 180 - down : down) : (one.facing ?? (far ? 180 : 0)) + away;
+    const turned = one.way && one.role === "bowler" ? (Math.atan2(-one.way.x, -one.way.z) * 180) / Math.PI : null;
+    const facing =
+      turned !== null ? turned : one.heading ? (one.heading > 0 ? 180 - down : down) : (one.facing ?? (far ? 180 : 0)) + away;
     joints = standing(figureJoints(one, facing), x, one.z);
     if (one.struck) joints = outOfStroke(joints, now);
   }

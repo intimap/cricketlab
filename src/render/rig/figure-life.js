@@ -1,14 +1,17 @@
 import { pose, keyframes, mixSpecs, ELBOWS_BACK, ELBOWS_OUT, STAND } from "./figure-moves.js";
 import { cadenceAt, run, PLAIN_STRIDE } from "./figure-gait.js";
 
+// The keeper and the appeals have files of their own; older callers import them from here.
+export { keeper, KEEPER_UP, risen } from "./figure-keeper.js";
+export { appeal } from "./figure-appeals.js";
+
 /**
  * People who aren't running, throwing or diving still move: breathing, shifting their weight, bobbing as they
- * set themselves, going up for an appeal, enjoying a wicket. `t` is seconds (since the start, for an appeal, a
- * decision or a celebration), so none of these is ever a frozen picture.
+ * set themselves, enjoying a wicket. `t` is seconds (since the start, for a decision or a celebration), so none of these is ever a frozen picture.
  */
 
-const wave = (t, period, from = 0) => Math.sin((t / period + from) * Math.PI * 2);
-const smooth = (a, b, x) => {
+export const wave = (t, period, from = 0) => Math.sin((t / period + from) * Math.PI * 2);
+export const smooth = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
@@ -86,32 +89,6 @@ export function ready(t) {
   });
 }
 
-/** Crouched behind the stumps, gloves together low in front, his weight moving from foot to foot. */
-export function keeper(t) {
-  const side = wave(t, 2.7);
-  const dip = 0.5 + 0.5 * wave(t, 1.35);
-  return pose({
-    pelvis: [0.025 * side, 0.52 + 0.012 * dip, 0],
-    pitch: 28,
-    roll: 1.5 * side,
-    look: [0, -12],
-    // Gloves open to the ball, fingers forward and down.
-    fingers: [
-      [0, -0.3, 1, 0.6],
-      [0, -0.3, 1, 0.6],
-    ],
-    feet: [
-      [-0.32, 0, 0.04],
-      [0.32, 0, 0.04],
-    ],
-    hands: [
-      [-0.07 + 0.02 * side, 0.36 + 0.015 * dip, 0.45],
-      [0.07 + 0.02 * side, 0.36 + 0.015 * dip, 0.45],
-    ],
-    elbows: ELBOWS_OUT,
-  });
-}
-
 /** In the slips as it's bowled: down lower than a fielder's ready, his hands off his knees and cupped together in front. */
 export const SLIP = pose({
   pelvis: [0, 0.68, -0.04],
@@ -131,44 +108,6 @@ export const SLIP = pose({
     [0, -0.5, 1, 0.6],
   ],
 });
-
-/** The keeper come up with the ball: legs still bent, gloves at his waist where the ball's coming to. */
-export const KEEPER_UP = pose({
-  pelvis: [0, 0.82, 0.03],
-  pitch: 24,
-  look: [0, -8],
-  fingers: [
-    [0, -0.1, 1, 0.6],
-    [0, -0.1, 1, 0.6],
-  ],
-  feet: [
-    [-0.3, 0, 0.04],
-    [0.3, 0, 0.04],
-  ],
-  hands: [
-    [-0.07, 0.86, 0.46],
-    [0.07, 0.86, 0.46],
-  ],
-  elbows: ELBOWS_OUT,
-});
-
-/**
- * A change to the keeper's crouch: `k` (0..1) of the way up with the ball, his gloves `across` (m, to his right) on its
- * line with his weight going after them, or null when he's right down.
- */
-export function risen(k, across = 0) {
-  if (!(k > 0)) return null;
-  const lean = across * 0.4;
-  return (spec) => {
-    const up = mixSpecs(spec, KEEPER_UP, k);
-    return {
-      ...up,
-      pelvis: [up.pelvis[0] + lean * k, up.pelvis[1], up.pelvis[2]],
-      roll: up.roll + 14 * lean * k,
-      hands: up.hands.map(([r, y, f]) => [r + across * k, y, f]),
-    };
-  };
-}
 
 const ARMS_UP = [
   [-0.42, 2.13, 0.12],
@@ -302,50 +241,6 @@ export function wicket(t, own) {
   });
   const landing = mixSpecs(mixSpecs(leap, roar, smooth(0.8, 1.25, u)), welcome, open);
   return mixSpecs(flying, landing, smooth(-0.24, 0.14, u));
-}
-
-const SHOUT = pose({
-  pelvis: [0, 0.84, 0.05],
-  pitch: 4,
-  curl: -7,
-  look: [0, -10],
-  feet: [
-    [-0.24, 0, 0.12],
-    [0.24, 0, -0.1],
-  ],
-  hands: [
-    [-0.34, 2.0, 0.3],
-    [0.34, 2.02, 0.3],
-  ],
-  elbows: ELBOWS_OUT,
-  fingers: [
-    [0, 1, 0.2, 0.7],
-    [0, 1, 0.2, 0.7],
-  ],
-});
-const PLEAD = pose({
-  ...SHOUT,
-  pelvis: [0, 0.7, 0.02],
-  pitch: 16,
-  curl: 4,
-  hands: [
-    [-0.36, 1.62, 0.5],
-    [0.36, 1.64, 0.5],
-  ],
-});
-/** How long (s) an appeal's kept up before he gives it up and waits. */
-const APPEAL_TIME = 1.6;
-
-/** An appeal, `t` seconds in: arms flung up, sinking at the knees as he pleads, then hands on hips to wait. */
-export function appeal(t) {
-  const wait = standing(t, "hips");
-  const up = smooth(0, 0.3, t);
-  const plead = smooth(0.35, 1.1, t);
-  const shake = up * (1 - smooth(APPEAL_TIME - 0.3, APPEAL_TIME, t)) * wave(t, 0.36);
-  const calling = mixSpecs(SHOUT, PLEAD, plead);
-  calling.pitch += 2.5 * shake;
-  calling.hands = calling.hands.map(([r, y, f]) => [r, y + 0.035 * shake, f + 0.03 * shake]);
-  return mixSpecs(mixSpecs(standing(t), calling, up), wait, smooth(APPEAL_TIME, APPEAL_TIME + 0.6, t));
 }
 
 const FINGER = [

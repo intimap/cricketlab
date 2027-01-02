@@ -452,7 +452,9 @@ src/
       extremities.js    beyond the wrists and ankles: the fingers, and each foot's heel, ball and toes (flat when planted)
       figure-poses.js   fielders', keeper's, umpires' and runners' poses by name, put on the shared skeleton
       figure-moves.js   the standing pose and the moves with a phase (throw, dive, catch) as eased keyframes
-      figure-life.js    standing, crouching, the keeper coming up, appeals and celebrations, moving by the clock
+      figure-life.js    standing, crouching and celebrations, moving by the clock
+      figure-keeper.js  the keeper: his crouch, coming up with the ball, and what he does between balls
+      figure-appeals.js going up for an LBW: the bowler at the umpire, the others' arms up, and what they make of the answer
       figure-gait.js    walk, run and sprint, and each player's own way of running (by build, height and name)
       figure-fielding.js a fielder's moves: taking, diving, getting up, throwing over and under, breaking the stumps
       figure-signals.js umpires' signals, applause, a raised bat, the huddle, a batter who's out
@@ -598,7 +600,7 @@ src/
     batter-line.js    the striker opening up, hips and shoulders round and front foot across, to a ball on his legs (the picture only)
     match-view.js     drawing for the match scene: the close and wide views (drawPicture, the field alone, for replays too)
     close-cast.js     who and what is in the close view just now, as data to draw from
-    hero-camera.js    the close-ups after a ball: the bowler celebrating, the batter going, a raised bat, whoever dropped the catch, the umpire's six or the batter watching it land
+    hero-camera.js    the close-ups after a ball: the bowler celebrating, the batter going, a raised bat, whoever dropped the catch, the umpire answering an LBW shout, his six or the batter watching it land
     cutaways.js       now and then between balls: the bowler with the crowd blurred behind him, or the crowd after a four
     crowd-life.js     how excited the crowd is, moment by moment
     picture-setting.js the PICTURE setting: AUTO, SHARP or SMOOTH
@@ -627,6 +629,7 @@ src/
     reactions.js      who applauds, raises a bat or walks off, and when
     review-show.js    an LBW review as television shows it: replay, ball tracking, the umpire's signal
     review-cameras.js its cameras: the one flight beside the pitch and round behind the stumps, and the one on the umpire
+    appeals.js        an LBW shout: who goes up and when, and when the umpire's answer came
     umpire-signals.js what each umpire's signalling
     huddle.js         the side running in to whoever got the wicket
     stumps-fall.js    stumps and bails knocked over

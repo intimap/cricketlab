@@ -1,4 +1,5 @@
 import { clamp } from "../math.js";
+import { bowlerState } from "./match-positions.js";
 import { viewFacing } from "../render/camera.js";
 import { lookFrom } from "../render/poster/lens.js";
 import { putDown } from "../sim/drops.js";
@@ -13,7 +14,7 @@ import { raising, strolling, walkingOff } from "./reactions.js";
 
 /**
  * The camera down on the grass once a big ball is over, as television has it: in on whoever got the wicket as the side
- * runs to him, then the batter trudging off; the umpire's arms going up for a six, or the batter wandering out to
+ * runs to him, then the batter trudging off; the umpire's answer to an LBW shout, the bowler in front of him; the umpire's arms going up for a six, or the batter wandering out to
  * watch it land; now and then the bowler or the crowd (scenes/cutaways.js); a batter raising his bat; whoever's just put down a catch. Only with
  * the camera on AUTO.
  */
@@ -34,6 +35,7 @@ const FRAMED = {
   strolling: { dist: 7.6, high: 1.2, up: 1.75, f: 640, drift: 0.08 },
   rueing: { dist: 6.6, high: 1.5, up: 1.6, f: 700, drift: 0.07 },
   bowler: { dist: 5.4, high: 1.62, up: 1.5, f: 1000, drift: 0.05 },
+  asking: { dist: 9.4, high: 1.6, up: 1.9, f: 660, drift: 0.03 },
   umpire: { dist: 9, high: 1.4, up: 1.92, f: 640, drift: 0.06 },
 };
 
@@ -41,6 +43,8 @@ const FRAMED = {
 function shotNow(scene) {
   const { cur, phase, phaseT } = scene;
   const rec = cur?.done?.rec;
+  const asked = askingShot(scene);
+  if (asked) return asked;
   const live = cur?.play?.live;
   if (!rec || !live || scene.nets) return null;
   const w = viewFacing();
@@ -75,6 +79,20 @@ function shotNow(scene) {
   const { umpireX } = bowlingGeometry(scene.spinner, activeWicketSide(scene), armOf(scene.inn.bowler?.p.bowl));
   // From his own side of the stumps, so the bowler's not in the way.
   return { name: "umpire", at: { x: umpireX, z: PITCH_LENGTH + 2.4 }, way: Math.PI - 0.55 * Math.sign(umpireX) };
+}
+
+/** The umpire giving his answer, the bowler in front of him: till the next ball if it's no, or the celebrations if it's yes. */
+function askingShot(scene) {
+  const { cur, phase, phaseT } = scene;
+  if (!cur?.appealed || cur.onField === null || cur.onField === undefined || scene.nets) return null;
+  const after = phase === "after" || phase === "return";
+  if (phase !== "decision" && !(after && (!cur.done?.rec.wicket || (phase === "after" && phaseT <= CUT.celebrating))))
+    return null;
+  const { umpireX } = bowlingGeometry(scene.spinner, activeWicketSide(scene), armOf(scene.inn.bowler?.p.bowl));
+  const bowler = bowlerState(scene);
+  // From the bowler's side, a little down the pitch: over his shoulder to the umpire's face.
+  const side = Math.sign(bowler.x - umpireX) || 1;
+  return { name: "asking", at: { x: (umpireX + bowler.x) / 2, z: (PITCH_LENGTH + 2.4 + bowler.z) / 2 }, way: 2.2 * side };
 }
 
 /** The crowd on the side the ball went, from out in front of them, all low in the frame under the banner (null where there's nobody to see close up). */

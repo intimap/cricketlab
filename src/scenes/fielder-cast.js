@@ -6,6 +6,7 @@ import { fielderPose } from "../render/tiny-figures.js";
 import { fieldingMove } from "./fielding-moves.js";
 import { turnedTo } from "./huddle.js";
 import { raising } from "./reactions.js";
+import { shouting } from "./appeals.js";
 import { cutaway } from "./cutaways.js";
 import { easingUp } from "./close-catchers.js";
 import { celebrating, facing, flowing, idling, keeping, moving } from "./figure-life.js";
@@ -64,6 +65,8 @@ function now(scene, f, live, kit, at, w) {
   if (doing === "run" || run.own.speed > 1.2)
     return f.curSpeed > STILL || run.own.speed > STILL ? { ...run, way: heading } : idle(scene, f, live);
   if (doing === "dive" || doing === "down") return { pose: "down", phase: 1 };
+  const shout = shouting(scene, f);
+  if (shout) return { ...shout, way: shout.way };
   const spilt = scene.phase === "after" && scene.phaseT > RUE_AT && live.events.findLast((e) => e.type === "drop")?.fielder;
   if (spilt === f.idx) {
     // The camera's cut to him (scenes/hero-camera.js): he turns its way, and his hands go to his head.

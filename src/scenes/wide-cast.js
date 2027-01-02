@@ -1,3 +1,4 @@
+import { appealNow } from "../render/bowler-motion.js";
 import { clamp } from "../math.js";
 import { figureSpec, mixSpecs } from "../render/rig/figure-poses.js";
 import { bowlingGeometry, armOf } from "../sim/bowling-side.js";
@@ -23,6 +24,9 @@ import { fieldJog } from "./team-walk-out.js";
  * small figures from the same state.
  */
 
+/** The phases everyone's where the ball in play has him, rather than at his mark for the next. */
+const IN_PLAY = new Set(["flight", "appeal", "decision", "after", "return"]);
+
 /**
  * [{ x, z (the world, m), way: { x, z } (the way he faces), kit, pose, phase, side, umpire, keeper, bat }],
  * with { role: "striker" } alone while he's batting and `rig` for the bowler before the ball's hit.
@@ -33,7 +37,7 @@ export function wideCast(scene) {
   const world = (p) => ({ x: p.x * w, z: p.z });
   const live = cur?.play?.live;
   // (Bowling, what will happen is worked out as the ball's bowled: nobody moves to it till it does.)
-  const inPlay = live && cur.contactDone && (scene.phase === "flight" || scene.phase === "after" || scene.phase === "return");
+  const inPlay = live && cur.contactDone && IN_PLAY.has(scene.phase);
   const geometry = bowlingGeometry(scene.spinner, activeWicketSide(scene), armOf(inn.bowler?.p.bowl));
   const white = { ...scene.kitBowl, cap: "#f4f4f0", hair: "#6a5a4a" };
   const watched = world(live ? live.ball.pos : { x: STRIKER_X, z: CREASE });
@@ -46,7 +50,7 @@ export function wideCast(scene) {
   if (inPlay) {
     for (const f of live.fielders) {
       const at = f.role === "bowler" ? bowlerAfter(scene, f, w) : null;
-      add(at ?? world(f.pos), at?.rig ? at : fielderCast(scene, f, live, w, at));
+      add(at ?? world(f.pos), at?.rig || at?.appealing ? at : fielderCast(scene, f, live, w, at));
     }
     for (const [i, r] of live.runners.entries()) batting(scene, i, r, live, geometry.nonStrikerX * w, world, add, w);
     return cast;
@@ -67,6 +71,10 @@ export function wideCast(scene) {
     phase: bowler.phase,
     rig: bowler.rig,
     from: bowler.from,
+    side: bowler.side,
+    tweak: bowler.tweak,
+    rest: bowler.rest,
+    ...(bowler.way && { way: bowler.way }),
   });
   inn.placements.forEach((spot, i) =>
     place(world(walkInSpot(spot.pos, walkInShare(scene))), i + 2, { kit: plain(scene.kitBowl), ...ringman(scene, spot, i, w) }),
@@ -88,6 +96,9 @@ const FOLLOW = { through: 0.55, back: 1.1 };
  */
 function bowlerAfter(scene, f, w) {
   const { cur } = scene;
+  // Up for an LBW he's as the close view has him, unless it's his ball to field.
+  if (appealNow(scene) && f.curSpeed < 2)
+    return { ...bowlerState(scene), kit: playerKit(scene.kitBowl, f.player), idx: f.idx, appealing: true };
   const since = cur.t - cur.play.res.start.t;
   if (since > FOLLOW.through + FOLLOW.back || cur.done?.rec.wicket) return null;
   const acting = bowlerState(scene);

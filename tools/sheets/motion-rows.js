@@ -1,5 +1,6 @@
 import { sampleBatterMotion, sampleGameBatterMotion } from "../../src/render/batter/batter-motion-all.js";
 import { mixSpecs } from "../../src/render/rig/figure-poses.js";
+import { given, refused } from "../../src/render/rig/figure-appeals.js";
 import { SLIP, risen } from "../../src/render/rig/figure-life.js";
 import { BATTER_POSES } from "../../src/render/batter/batter-rig.js";
 import { triggerAt } from "../../src/scenes/batter-trigger.js";
@@ -32,6 +33,12 @@ export const MOTION_ROWS = [
   seconds("celebrate", 0, 0.66, { turn: 20, rest: 1, name: "punch" }),
   seconds("wicket", 0, 2.4, { turn: 45 }),
   seconds("appeal", 0, 2.4, { turn: 45 }),
+  ...["arms", "finger", "leap", "gloves"].map((way, rest) => seconds("shout", 0, 1.8, { turn: 20, rest, name: `shout ${way}` })),
+  { name: "refused", turn: 20, at: (k) => ({ pose: "appeal", phase: 1.5 + 3.4 * k, tweak: refused(3.4 * k, 30, 3) }) },
+  { name: "given", turn: 20, at: (k) => ({ pose: "appeal", phase: 1.5 + 3 * k, tweak: given(3 * k) }) },
+  seconds("unmoved", 0, 2.4, { turn: 20, umpire: true }),
+  seconds("catch", 0, 1, { turn: 30, rest: 1.84, name: "high catch" }),
+  seconds("keeperWaiting", 2.9, 10.6, { turn: 20, keeper: true }),
   seconds("outFinger", 0, 1, { turn: 20, umpire: true }),
   ...["four", "six", "wide", "noBall", "bye", "legBye"].map((name) => seconds(name, 0, 2.4, { turn: 20, umpire: true })),
   seconds("keeper", 0, 3, { turn: 40, keeper: true }),

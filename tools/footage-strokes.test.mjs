@@ -104,7 +104,7 @@ test("a bowler's action is his own for good, and never changes the beats the pla
   assert.equal(actionOf(null), undefined);
   const names = [..."ABCDEFGHIJKLMNOPQRST"].map((c) => `${c} Bowler`);
   const all = names.map((n) => actionOf(player(n, 0.8)));
-  assert.ok(all.includes("sling") && all.includes("fast"));
+  assert.ok(["sling", "whip", "fast"].every((id) => all.includes(id)));
   assert.deepEqual(
     all,
     names.map((n) => actionOf(player(n, 0.8))),

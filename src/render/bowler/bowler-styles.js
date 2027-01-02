@@ -163,7 +163,7 @@ const SLING = variant(FAST, {
 });
 
 /**
- * The tall left-armer's whip (from slowed-down footage): his ball hand goes up past his ear as he leaps and his front arm
+ * The whip, a tall left-armer's (from slowed-down footage), and mirrored for some right-armers: his ball hand goes up past his ear as he leaps and his front arm
  * climbs after it, his front knee comes up high with the foot tucked under it, and he leans out over his bowling arm.
  * That arm hangs back low till the front foot's down, then whips over as his head falls away to the other side.
  */
@@ -206,8 +206,8 @@ export const styleOf = (id) => BOWLER_STYLES[id] ?? MEDIUM;
 
 /** This quick (sim/teams.js pace, 0..1: about 143 km/h) and he bowls with the express action. */
 const EXPRESS_PACE = 0.89;
-/** One in this many of the rest of the fast bowlers slings it. */
-const SLINGERS = 4;
+/** The rest of the right-arm fast bowlers share these out by name; every left-arm one has the whip. */
+const SHARED = ["sling", "whip", "fast", "whip"];
 
 /** The action a bowler has for good, from his skills and name (a player from sim/teams.js). */
 export function actionOf(player) {
@@ -216,5 +216,5 @@ export function actionOf(player) {
   if (arm === "left") return "whip";
   if (pace >= EXPRESS_PACE) return "express";
   const sum = [...(player.name ?? "")].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7);
-  return sum % SLINGERS === 0 ? "sling" : "fast";
+  return SHARED[sum % SHARED.length];
 }

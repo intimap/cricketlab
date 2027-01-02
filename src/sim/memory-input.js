@@ -1,3 +1,4 @@
+import { putDown } from "./drops.js";
 import { formatOf } from "./lines.js";
 import { leadOf } from "./test-match.js";
 
@@ -13,7 +14,7 @@ import { leadOf } from "./test-match.js";
 export function memoryInput(rec, inn, match, { lostReview = false, light = null } = {}) {
   const name = (i) => inn.bat[i]?.p.name ?? String(i);
   const batter = name(rec.striker);
-  const validDrop = rec.dropped && !rec.freeHit && rec.extra?.type !== "nb";
+  const validDrop = putDown(rec);
   // A throw at the stumps that missed is the run-out chance let go (a close call made good is not).
   const letoff = validDrop ? "drop" : rec.nearRunout?.shy ? "missedRunOut" : lostReview ? "wastedReview" : null;
   const ball = {
@@ -47,6 +48,7 @@ export function memoryInput(rec, inn, match, { lostReview = false, light = null 
     legal: inn.legal,
     oversLimit: inn.oversLimit,
     target: inn.target ?? null,
+    mood: match?.human === "bat" ? null : (inn.mood?.name ?? null),
     partnership: { runs: inn.partnership?.runs ?? 0, balls: inn.partnership?.balls ?? 0 },
     test: clock
       ? {

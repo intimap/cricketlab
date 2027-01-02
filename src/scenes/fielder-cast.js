@@ -4,7 +4,10 @@ import { joining } from "../render/rig/figure-signals.js";
 import { playerKit } from "../render/sprites.js";
 import { fielderPose } from "../render/tiny-figures.js";
 import { fieldingMove } from "./fielding-moves.js";
+import { turnedTo } from "./huddle.js";
 import { raising } from "./reactions.js";
+import { shouting } from "./appeals.js";
+import { cutaway } from "./cutaways.js";
 import { easingUp } from "./close-catchers.js";
 import { celebrating, facing, flowing, idling, keeping, moving } from "./figure-life.js";
 
@@ -17,6 +20,10 @@ import { celebrating, facing, flowing, idling, keeping, moving } from "./figure-
 const STILL = 0.5;
 /** How long he rues one he's put down, or that's beaten him to the rope (s). */
 const RUE = 4.2;
+/** After a dropped catch, how soon the camera finds whoever dropped it (s after the ball's dead). */
+export const RUE_AT = 0.5;
+/** The way the bowler looks when the camera cuts to him between balls: down the pitch, not quite into it (radians). */
+export const BOWLER_WAY = Math.PI - 0.35;
 
 /** { kit, pose, phase, way: { x, z } (the way he faces in the world), ... }; `w` turns the sim's x into the world's; `seen`: where he's drawn, if that's not where he is. */
 export function fielderCast(scene, f, live, w, seen = null) {
@@ -39,6 +46,13 @@ function now(scene, f, live, kit, at, w) {
     return { ...rising(waiting, move), way: move.way };
   }
   if (move) return move;
+  if (f.role === "bowler" && cutaway(scene) === "bowler")
+    return {
+      ...idling(scene, f.idx),
+      pose: "stand",
+      rest: "hips",
+      way: { x: Math.sin(BOWLER_WAY) * w, z: Math.cos(BOWLER_WAY) },
+    };
   const doing = fielderPose(f, live.t, scene.phase);
   const since = live.t - f.stateAt;
   if (doing === "celebrate") {
@@ -51,6 +65,14 @@ function now(scene, f, live, kit, at, w) {
   if (doing === "run" || run.own.speed > 1.2)
     return f.curSpeed > STILL || run.own.speed > STILL ? { ...run, way: heading } : idle(scene, f, live);
   if (doing === "dive" || doing === "down") return { pose: "down", phase: 1 };
+  const shout = shouting(scene, f);
+  if (shout) return { ...shout, way: shout.way };
+  const spilt = scene.phase === "after" && scene.phaseT > RUE_AT && live.events.findLast((e) => e.type === "drop")?.fielder;
+  if (spilt === f.idx) {
+    // The camera's cut to him (scenes/hero-camera.js): he turns its way, and his hands go to his head.
+    const to = turnedTo({ x: f.pos.x * w, z: f.pos.z });
+    return { pose: "rueful", phase: scene.phaseT - RUE_AT + 0.35, way: { x: Math.sin(to) * w, z: Math.cos(to) } };
+  }
   const rueing = missed(live, f);
   if (rueing !== null) return { pose: "rueful", phase: rueing };
   if (scene.phase === "after" && (scene.cur.done?.rec.wicket || raising(scene, scene.cur.play.striker)))

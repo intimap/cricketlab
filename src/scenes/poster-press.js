@@ -8,6 +8,7 @@ import { createPoster } from "../render/poster/poster.js";
 import { y2kInksFor } from "../render/y2k/y2k-inks.js";
 import { KEPT_AS, pictureSetting } from "./picture-setting.js";
 import { raining } from "./match-light.js";
+import { MID_PITCH } from "../sim/geometry.js";
 import { bowlingEnd } from "./venue-view.js";
 
 /**
@@ -118,6 +119,15 @@ export function viewOf(scene, fromBowler) {
   const wet = raining(scene) ? scene.now : 0;
   const crowd = crowdLife(scene);
   return { ...lastView, crowd, wet, smear: scene.replaying ? 0.4 : 0 };
+}
+
+/** Somebody in the thick of the crowd towards `ball` (the world), or null if this ground's crowd isn't made to be seen close up. */
+export function fansNear(scene, ball) {
+  const turned = bowlingEnd(scene) === 1 ? -1 : 1;
+  const world = ({ x, y, z }) => ({ x: x * turned, y, z: MID_PITCH + (z - MID_PITCH) * turned });
+  const groups = pressFor(scene.ground.venue)?.extras.groups.map(world) ?? [];
+  const off = (g) => Math.hypot(g.x - ball.x, g.z - ball.z);
+  return groups.sort((a, b) => off(a) - off(b))[0] ?? null;
 }
 
 // --- AUTO: how big a picture can this machine print smoothly? (engine/pace.js) ---

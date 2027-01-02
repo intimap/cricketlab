@@ -260,6 +260,7 @@ export const SITUATIONS = {
   chaseRrrThreshold: { rest: 6, facts: ["team", "need", "left", "rrr", "threshold"] },
   chaseCheckpoint: { rest: 0, facts: ["team", "need", "left", "rrr", "over", "runs", "par", "diff"], cases: ["ahead", "behind"] },
   chaseBoundaryPerOver: { rest: 6, facts: ["team", "need", "left", "rrr", "overs"] },
+  mood: { rest: 6, facts: ["team", "score"], cases: ["digging", "counter", "rattled"] },
   phaseNewBall: { rest: 0, facts: ["overs"] },
   phaseReverse: { rest: 6, facts: ["overs"] },
   phaseTurn: { rest: 6 },

@@ -1,36 +1,17 @@
-"""The players' heads: each a face of his own (FACES), sculpted as a solid and painted. Their hair's in hair.py.
+"""Where things go on a face: skin, beards and hairlines, on an even one (EVEN). real_heads.py asks it where a beard and hair
+grow, hair.py how a cut's edge runs.
 
 Worked in the head's own space (body.face_at): a unit from its middle to its crown, x to the side, y up, z out of the
-face. All the faces are made up.
+face.
 """
 import numpy as np
-from body import UNIT, face_at, sided
-from shapes import V, ball, blend, carve, egg, gauss, length, ramp, rod, within
+from body import sided
+from shapes import V, ball, gauss, length, ramp
 
-# How each face differs from an even one: sizes are times, places are units added.
 EVEN = dict(
     wide=1.0, jaw=0.41, chin=1.0, chin_y=-0.82, chin_z=0.57, cheek=1.0, hollow=0.5, brow=1.0, nose=1.0, bridge=0.0,
     wings=1.0, tip=0.0, lips=1.0, mouth=1.0, eyes=1.0, hood=0.0, tilt=0.0, full=0.0, ears=1.0, age=0.2, thick=1.0, iris=(0.30, 0.17, 0.08),
 )
-FACES = {
-    # Lean and long: high cheekbones, a strong straight nose, deep eyes.
-    "lean": dict(wide=0.96, jaw=0.345, chin=0.85, chin_y=-0.84, chin_z=0.565, cheek=0.95, hollow=0.45, brow=1.0, nose=1.02, bridge=0.012, tip=-0.02, wings=0.95, lips=1.0, hood=0.2, age=0.3, iris=(0.20, 0.27, 0.30)),
-    # Round: soft cheeks, a small nose, wide-set and good-humoured.
-    "round": dict(wide=1.05, jaw=0.385, chin=0.95, chin_y=-0.79, chin_z=0.560, cheek=1.05, hollow=0.0, full=1.0, brow=0.9, nose=0.92, bridge=-0.010, wings=1.10, lips=1.05, mouth=0.98, eyes=0.98, tilt=0.03, ears=1.0, age=0.15, thick=1.12, iris=(0.20, 0.28, 0.20)),
-    # Long: a big high-bridged nose, a deep chin, heavy lids.
-    "long": dict(wide=0.95, jaw=0.340, chin=1.05, chin_y=-0.885, chin_z=0.575, cheek=0.9, hollow=0.40, brow=1.15, nose=1.09, bridge=0.030, tip=-0.010, wings=1.05, lips=0.92, mouth=1.02, hood=0.45, tilt=-0.05, ears=1.12, age=0.40, thick=0.95),
-    # Young: a narrow chin, open eyes, a neat straight nose.
-    "young": dict(wide=0.98, jaw=0.335, chin=0.80, chin_y=-0.795, chin_z=0.555, cheek=1.0, hollow=0.15, brow=0.72, nose=0.93, bridge=0.0, wings=1.0, lips=1.14, mouth=0.95, eyes=1.08, tilt=0.06, ears=1.02, age=0.0, thick=0.92),
-    # Craggy: he's played a long time, mostly in the sun.
-    "craggy": dict(wide=1.02, jaw=0.392, chin=1.12, chin_y=-0.84, chin_z=0.580, cheek=1.05, hollow=0.60, brow=1.25, nose=1.10, bridge=0.018, tip=-0.01, wings=1.18, lips=0.80, mouth=1.06, hood=0.75, tilt=-0.06, ears=1.15, age=1.0, thick=1.05, iris=(0.22, 0.30, 0.34)),
-    # Broad and square: a wide jaw, a short broad nose, full lips and cheeks.
-    "broad": dict(wide=1.05, jaw=0.400, chin=1.05, chin_y=-0.81, chin_z=0.555, cheek=0.95, hollow=0.05, brow=0.9, nose=0.94, bridge=-0.012, wings=1.22, lips=1.22, mouth=1.06, ears=0.95, age=0.1, thick=1.10),
-}
-
-
-def of(name):
-    return {**EVEN, **FACES[name]}
-
 
 EYE = V(0.248, 0.040, 0.560)
 BALL = 0.122
@@ -51,95 +32,6 @@ def lids(q, F):
 def lip_curve(x):
     """How far the lips drop from the middle out: a dip, then up again to the corners."""
     return 0.55 * np.minimum(x, 0.09) ** 2 - 0.35 * np.maximum(0, x - 0.09) ** 1.5
-
-
-def sculpt(p, F):
-    q = sided(p)
-    w = F["wide"]
-    # The skull: full at the back, the forehead flatter, the temples pinched.
-    d = egg(p, (0, 0.25, -0.12), (0.665 * w, 0.73, 0.80))
-    d = blend(d, egg(p, (0, 0.33, 0.27), (0.50 * w, 0.44, 0.42)), 0.16)
-    d = blend(d, egg(p, (0, -0.26, 0.18), (0.445 * w, 0.60, 0.50)), 0.20)
-    # The middle of the face, that the nose and lips stand on.
-    d = blend(d, egg(p, (0, -0.20, 0.36), (0.36 * w, 0.34, 0.33)), 0.20)
-    d = carve(d, egg(q, (0.80 * w, 0.20, 0.44), (0.16, 0.22, 0.22)), 0.16)
-    # Cheekbones back to the ears, and the hollow under them.
-    d = blend(d, rod(q, (0.37 * w, -0.09, 0.48), (0.62 * w, -0.01, 0.02), 0.095 * F["cheek"], 0.06), 0.15)
-    # The jaw: down from the ear, round its corner, along to the chin.
-    j, cy, cz = F["jaw"] * w, F["chin_y"], F["chin_z"]
-    d = blend(d, rod(q, (0.57 * w, -0.12, -0.04), (j, -0.53, 0.06), 0.07, 0.09), 0.20)
-    d = blend(d, rod(q, (j, -0.53, 0.06), (0.10 * F["chin"], cy + 0.05, cz - 0.10), 0.09, 0.11), 0.26)
-    d = blend(d, egg(p, (0, cy, cz), (0.150 * F["chin"], 0.115, 0.12)), 0.20)
-    d = carve(d, egg(q, (0.56 * w, -0.34, 0.50), (0.08, 0.15, 0.16)), 0.06 + 0.12 * F["hollow"])
-    if F["full"]:
-        d = blend(d, egg(q, (0.34 * w, -0.36, 0.34), (0.15, 0.20, 0.20)), 0.16)
-    # Brow over the sockets.
-    d = blend(d, rod(q, (0.07, 0.225, 0.69), (0.42 * w, 0.245, 0.50), 0.070 * F["brow"], 0.055 * F["brow"]), 0.10)
-    d = carve(d, egg(q, (0.27, 0.055, 0.80), (0.165, 0.100, 0.165)), 0.13)
-    # The nose: bridge, tip and wings.
-    n = F["nose"]
-    d = blend(d, rod(p, (0, 0.17, 0.665), (0, 0.02, 0.765 + F["bridge"]), 0.050, 0.052), 0.08)
-    d = blend(d, rod(p, (0, 0.02, 0.765 + F["bridge"]), (0, -0.145 * n, 0.865 * (0.7 + 0.3 * n) + F["tip"]), 0.050, 0.066), 0.09)
-    d = blend(d, ball(q, (0.088 * F["wings"], -0.185 * n, 0.755), 0.054 * (0.6 + 0.4 * F["wings"])), 0.085)
-    d = carve(d, egg(q, (0.044 * F["wings"], -0.255 * n, 0.80), (0.030, 0.022, 0.045)), 0.025)
-    # Lips on the curve of the teeth.
-    m, f = F["mouth"], F["lips"]
-    bow = p.copy()
-    bow[..., 1] += lip_curve(np.abs(p[..., 0]))
-    d = blend(d, egg(p, (0, -0.44, 0.48), (0.29 * m, 0.21, 0.22)), 0.12)
-    d = blend(d, egg(bow, (0, -0.396, 0.674), (0.170 * m, 0.040 * f, 0.060)), 0.035)
-    d = blend(d, egg(bow, (0, -0.489, 0.666), (0.142 * m, 0.052 * f, 0.066)), 0.035)
-    d = carve(d, egg(bow, (0, -0.440, 0.735), (0.165 * m, 0.010, 0.08)), 0.020)
-    d = carve(d, rod(p, (0, -0.27, 0.76), (0, -0.36, 0.765), 0.010, 0.013), 0.045)
-    d = carve(d, egg(p, (0, -0.590, 0.70), (0.13, 0.024, 0.045)), 0.09)
-    # The fold from the nose past the mouth, deeper with age.
-    d = carve(d, rod(q, (0.155 * F["wings"], -0.20, 0.755), (0.262 * m, -0.42, 0.695), 0.004, 0.004), 0.030 + 0.045 * F["age"])
-    # Ears: standing off the head behind, a rim round a bowl, the fold inside it, the little flap in front and a lobe.
-    e = F["ears"]
-    at = V(0.690 * w, 0.0, -0.09)
-    r = (q - at) @ V(*[[1, 0, 0.30], [0, 1, 0], [-0.30, 0, 1]])
-    ear = egg(r, (0, 0, 0), (0.042, 0.195 * e, 0.125 * e))
-    ear = carve(ear, egg(r, (0.052, 0.020, 0.012), (0.044, 0.140 * e, 0.080 * e)), 0.018)
-    ear = blend(ear, rod(r, (0.014, 0.075 * e, -0.030), (0.016, -0.065 * e, -0.020), 0.010, 0.012), 0.02)
-    ear = blend(ear, ball(r, (0.012, -0.015, 0.085 * e), 0.022), 0.02)
-    ear = blend(ear, ball(r, (-0.002, -0.170 * e, 0.030), 0.040), 0.05)
-    d = blend(d, rod(q, (0.57 * w, 0.09, -0.06), (0.57 * w, -0.09, -0.04), 0.06, 0.06), 0.05)
-    d = blend(d, ear, 0.030)
-    # Eyes, their lids over them.
-    size = BALL * F["eyes"] ** 0.5
-    top, low = lids(q, F)
-    line = eye_line(q, F)
-    front = q[..., 2] > 0.4
-    upper = np.maximum(ball(q, EYE, size + 0.017), np.where(front, top - line, 1))
-    lower = np.maximum(ball(q, EYE, size + 0.002), np.where(front, line - low, 1))
-    d = blend(d, upper, 0.030)
-    d = blend(d, lower, 0.034)
-    d = np.minimum(d, ball(q, EYE, size))
-    # The neck and its muscles.
-    t = F["thick"]
-    neck = rod(p, (0, -0.40, -0.16), (0, -1.75, -0.24), 0.355 * t, 0.43 * t)
-    neck = blend(neck, rod(q, (0.46, -0.35, -0.14), (0.10, -1.45, 0.17), 0.09, 0.09), 0.13)
-    d = blend(d, neck, 0.12)
-    return blend(d, ball(p, (0, -1.04, 0.20), 0.05), 0.16)
-
-
-def wrapped(p):
-    """Triangles of the head (their corners) laid out flat: round it from a seam at the back, with more room for the face."""
-    a = np.arctan2(p[..., 0], p[..., 2] + 0.12) / np.pi
-    # One across the seam goes all on one side of it.
-    a = np.where((np.ptp(a, axis=1) > 1)[:, None] & (a < 0), a + 2, a)
-    u = np.sign(a) * np.abs(a) ** 0.72
-    # Up and down by height, but by angle over the crown, where it's flat.
-    out = np.sqrt(p[..., 0] ** 2 + (p[..., 2] + 0.12) ** 2)
-    # (Leaning forward, so what's under the nose and chin comes below their tips however they droop.)
-    lean = 0.42 * np.maximum(0, p[..., 2] - 0.1)
-    v = lean + np.where(p[..., 1] < 0.3, p[..., 1], 0.3 + 0.72 * np.arctan2(p[..., 1] - 0.3, out))
-    return np.stack([0.5 + u * 0.40, (1.60 - np.maximum(v, -1.6)) / 3.25], -1)
-
-
-def solid(name):
-    F = of(name)
-    return lambda p, fine=True: sculpt(face_at(p), F) * UNIT * 0.85
 
 
 # ---------------------------------------------------------------- paint

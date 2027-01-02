@@ -28,6 +28,8 @@ export function hudPlan(scene) {
     field: between,
     weather: between || phase === "chooseBowler",
     pressure: (between && (swung || told)) || (phase === "after" && swung),
+    // Bowling at a side whose mood has turned (sim/mood.js).
+    mood: between && scene.human === "bowl" && !scene.nets && scene.inn.mood.name !== "steady",
     face: FACE.has(phase) || (phase === "after" && !!scene.cur?.done?.rec.wicket),
     score: !scene.nets && phase !== "pause" && phase !== "inningsEnd" && phase !== "fieldEdit" && phase !== "simSummary",
   };

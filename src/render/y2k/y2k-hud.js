@@ -114,6 +114,19 @@ export function drawY2kScore(inn, x, y, w, h) {
   drawText(`OV ${inn.oversText}${more}`, middle, y + 23, { align: "center", ...TEXT.highlight });
 }
 
+/** The same while the ball's live: only the side and the score, small. */
+export function drawY2kTag(inn, x, y, w, h) {
+  ctx.save();
+  glass(x, y, w, h, 4, 0);
+  leaning(x, y, 32, h, 4, 4);
+  enamel(y, h, inn.batTeam.colour);
+  ctx.fillStyle = ORANGE;
+  ctx.fillRect(x + 1, y + h, w - 1, 1.2);
+  ctx.restore();
+  drawText(inn.batTeam.abbr, x + 17, y + 4, { align: "center", ...TEXT.value, ...TEXT.overPlay });
+  drawText(`${inn.runs}/${inn.wkts}`, x + 32 + (w - 32) / 2, y + 4, { align: "center", ...TEXT.value, ...TEXT.overPlay });
+}
+
 /** Behind the strip along the foot of the picture (render/score-bar.js, practice-bar.js). */
 export function drawY2kStrip(top) {
   const h = HEIGHT - top;

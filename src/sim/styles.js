@@ -1,4 +1,5 @@
 import { clamp } from "../math.js";
+import { moodEffect } from "./mood.js";
 import { inPowerplay } from "./powerplay.js";
 
 /**
@@ -20,9 +21,10 @@ const WORK_MIDDLE = 0.55;
 /** The computer batter's style for the format: scales and chances for pickShot (sim/ai.js). */
 export function battingStyle(inn) {
   const tempo = inn.tempo ?? 0;
+  const mood = moodEffect(inn);
   return {
     /** Times the usual odds of leaving a ball alone. */
-    leave: inn.test ? 2 : tempo > 0 ? 0.5 - 0.1 * tempo : 1,
+    leave: (inn.test ? 2 : tempo > 0 ? 0.5 - 0.1 * tempo : 1) * mood.leave,
     /** Chance (times his aggression) a drive is lofted instead. */
     loft: 0.28 * tempo,
     /** Times the odds he goes over the top of a spinner: with men back on the rope, he picks his moments. */
@@ -32,7 +34,7 @@ export function battingStyle(inn) {
     /** Chance (times his aggression and nimbleness) he charges, on top of the usual. */
     charge: 0.25 * tempo,
     /** Chance (less the more he's attacking) he works a straight one into a gap for a single. */
-    work: tempo > 0 ? (inPowerplay(inn) || deathOvers(inn) ? WORK_HITTING : WORK_MIDDLE + 0.25 * (1 - tempo)) : 0,
+    work: tempo > 0 ? (inPowerplay(inn) || deathOvers(inn) ? WORK_HITTING : WORK_MIDDLE + 0.25 * (1 - tempo)) * mood.work : 0,
     /** Times his usual swing. */
     power: tempo > 0 ? 1.15 + 0.5 * tempo : 1,
   };

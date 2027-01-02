@@ -86,7 +86,7 @@ test("a trigger moves smoothly, and the player's bat waits for his step", () => 
 
 test("a quick's back leg kicks up behind him; a spinner stays up and settles to field", () => {
   const foot = (id) => bowlerSkeleton(bowlerAction(id, 0.12, 1.8)).ankleR.y;
-  for (const id of ["fast", "express", "sling"]) assert.ok(foot(id) > 0.75, `${id} ${foot(id)}`);
+  for (const id of ["fast", "express", "sling", "whip"]) assert.ok(foot(id) > 0.75, `${id} ${foot(id)}`);
   assert.ok(foot("offspin") < 0.5);
   const pelvis = (id) => bowlerAction(id, 2, 1.8).pelvis.y;
   assert.ok(pelvis("legspin") < 0.85 && pelvis("fast") > 0.95);

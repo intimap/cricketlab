@@ -3,6 +3,8 @@ import { trunk, leg, arm, skeletonOf, plantedPelvis, shoulderFor, RAD } from "./
 import * as life from "./figure-life.js";
 import { walk, run, sprint, PLAIN_STRIDE } from "./figure-gait.js";
 import * as field from "./figure-fielding.js";
+import * as appeals from "./figure-appeals.js";
+import { keeperWaiting } from "./figure-keeper.js";
 import * as signals from "./figure-signals.js";
 import { pose, ELBOWS_OUT, mixSpecs } from "./figure-moves.js";
 
@@ -28,6 +30,7 @@ const POSES = {
   keeper: (t) => life.keeper(t),
   // Come up from his crouch with the ball.
   keeperUp: (t) => mixSpecs(life.keeper(t), life.KEEPER_UP, 1),
+  keeperWaiting,
   ready: (t) => life.ready(t),
   bound: () =>
     pose({
@@ -59,7 +62,10 @@ const POSES = {
   celebrate: (t, own, rest) => life.celebrate(t, rest),
   // The bowler's own celebration.
   wicket: (t, own) => life.wicket(t, own),
-  appeal: (t) => life.appeal(t),
+  // The bowler's appeal, the others' (`rest`: which way each goes up), and an umpire having none of it.
+  appeal: (t) => appeals.appeal(t),
+  shout: (t, own, rest) => appeals.shout(t, rest),
+  unmoved: appeals.unmoved,
   outFinger: (t) => life.outFinger(t),
   // A batter flat out for his crease: low, legs trailing, the bat stretched out ahead along the turf.
   dive: () =>

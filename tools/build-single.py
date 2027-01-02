@@ -71,5 +71,8 @@ with tempfile.TemporaryDirectory() as tmp:
     js = open(bundle).read().replace("</script", "<\\/script")
     html = re.sub(r"<title>.*?</title>", lambda _: f"<title>{args.title}</title>", html, count=1)
     html = html.replace('<script type="module" src="src/main.js"></script>', f"<script>{js}</script>")
+    # The notice that has to go wherever the players' bodies do.
+    notice = open(os.path.join(root, "assets/models/ROCKETBOX-LICENSE.txt")).read()
+    html += f"\n<!--\n{notice}-->\n"
     open(args.out, "w").write(html)
 print(f"wrote {args.out}")

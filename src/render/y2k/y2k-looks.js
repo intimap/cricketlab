@@ -1,37 +1,32 @@
 import { colour } from "../poster/solids.js";
 
-/** Which of the heads, haircuts and beards (tools/blender/heads.py, hair.py) each player has. */
+/** Which of the heads, haircuts and beards (tools/blender/real_heads.py, hair.py) each player has. */
 
-/** The heads there are, and how wide each is, for the hair: `wide` there. */
-export const HEADS = { headLean: 0.96, headBroad: 1.05, headRound: 1.05, headLong: 0.95, headYoung: 0.98, headCraggy: 1.02 };
-const HEAD_LIST = Object.keys(HEADS);
-/** Cuts for each style; where there are several, a man's name says which. Null: shaved close, so it's only painted on. */
-const CUTS = {
-  short: ["hairCrop", "hairParting", "hairSwept", "hairCrop", "hairParting", "hairReceding", "hairCrop", "hairSwept"].concat([
-    "hairCrop",
-    "hairParting",
-    "hairLong",
-    null,
-    "hairSwept",
-    "hairTail",
-    "hairCrop",
-    "hairParting",
-    "hairCrop",
-  ]),
-  // Very dark skin mostly goes with tighter curls.
-  tight: ["hairCurls", null, "hairAfro", null, "hairCurls", "hairCurls", null],
-  buzz: [null],
-  bald: [null],
-  curly: ["hairCurls"],
-  afro: ["hairAfro"],
-  swept: ["hairSwept"],
-  receding: ["hairReceding"],
-  long: ["hairLong"],
-  mullet: ["hairLong"],
-  ponytail: ["hairTail"],
+/**
+ * The heads there are, from photographs of real people, by who they suit. The bearded ones only go to men with beards.
+ */
+const PALE = ["headCropped", "headFair", "headSquare", "headKeen", "headYoung", "headSpiky", "headQuiff", "headSenior"];
+const TANNED = ["headQuiff", "headShaved", "headKeen", "headSquare", "headYoung", "headSpiky"];
+const BROWN = ["headShaved", "headStrong", "headDreads", "headQuiff"];
+const BEARDED = {
+  pale: ["headStubbly", "headTrimmed"],
+  tanned: ["headGoatee", "headStubbly", "headTrimmed"],
+  brown: ["headAfro", "headGoatee"],
 };
-/** Darker than this counts as very dark. */
-const DARK = 0.3;
+export const HEADS = [...new Set([...PALE, ...TANNED, ...BROWN, ...Object.values(BEARDED).flat()])];
+/** Skin darker than these counts as tanned, and as brown. */
+const TAN = 0.62;
+const DARK = 0.42;
+/** Which part of a man's number deals him his head: the one that shares them out best in the sides there are. */
+const DEAL = 11;
+/** Hair worn over what's on the head itself, for the styles that need more of it. */
+const LOCKS = { curly: "hairCurls", long: "hairLong", mullet: "hairLong", ponytail: "hairTail" };
+/** Heads that suit a style. */
+const STYLED = {
+  bald: ["headCropped", "headShaved", "headStrong"],
+  buzz: ["headCropped", "headShaved", "headStrong"],
+  receding: ["headSenior"],
+};
 /** Beards as the shader (y2k-face-shader.js) numbers them. A full one's long or short by his name. */
 const BEARDS = { none: 0, stubble: 1, moustache: 2, short: 3, full: 4, long: 5 };
 
@@ -46,22 +41,29 @@ export function numberFor(name) {
 export const whoIs = (kit) => (kit.name ? numberFor(`${kit.name}${kit.number ?? 0}`) : 0);
 
 /**
- * { head, locks, dye, beard }: his head, always the same one for his name; his hair (null: none to model); how much of its
- * colour shows on his scalp; and his beard's number. A kit can ask for its own `head` and `locks`.
+ * { head, locks, dye, beard }: his head, always the same one for his name; any more hair on it (null: none); how much of its
+ * colour shows; and his beard's number. A kit can ask for its own `head` and `locks`.
  */
 export function headOf(kit) {
   const who = whoIs(kit);
   const [r, g, b] = colour(kit.skin ?? "#d8a27a");
+  const light = r * 0.3 + g * 0.59 + b * 0.11;
+  const tone = light < DARK ? "brown" : light < TAN ? "tanned" : "pale";
   const style = kit.hairStyle ?? "short";
-  const cuts = CUTS[style === "short" && r * 0.3 + g * 0.59 + b * 0.11 < DARK ? "tight" : style] ?? CUTS.short;
-  const locks = "locks" in kit ? kit.locks : cuts[(who >>> 5) % cuts.length];
-  // Gone back at the temples, there's hardly any left to show.
-  const dye = style === "bald" ? 0 : locks === "hairReceding" ? 0.25 : locks ? 1 : 0.8;
   const beard = BEARDS[kit.beard ?? "none"] ?? BEARDS.full;
+  const plain = { pale: PALE, tanned: TANNED, brown: BROWN }[tone];
+  let heads = plain;
+  if (style === "afro") heads = ["headAfro"];
+  else if (STYLED[style]) heads = STYLED[style].filter((h) => plain.includes(h) || style === "receding");
+  else if (beard && (who >>> 7) % 5 < 2) heads = BEARDED[tone];
+  const head = kit.head ?? heads[(who >>> DEAL) % heads.length];
+  // One with a beard in his photograph doesn't need another as short.
+  const his = [...BEARDED.pale, ...BEARDED.tanned, ...BEARDED.brown].includes(head);
+  const grown = beard === BEARDS.full && (who >>> 9) % 5 < 3 ? BEARDS.short : beard;
   return {
-    head: kit.head ?? HEAD_LIST[who % HEAD_LIST.length],
-    locks,
-    dye,
-    beard: beard === BEARDS.full && (who >>> 9) % 5 < 3 ? BEARDS.short : beard,
+    head,
+    locks: "locks" in kit ? kit.locks : (LOCKS[style] ?? null),
+    dye: style === "bald" ? 0 : 1,
+    beard: his && grown < BEARDS.full ? 0 : grown,
   };
 }

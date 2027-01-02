@@ -17,7 +17,7 @@ import { drawPosterBoards } from "./poster-board.js";
 import { drawFlashes } from "./y2k-flashes.js";
 import { drawImpacts } from "./y2k-impacts.js";
 import { closeLens, closePinhole } from "../render/poster/lens.js";
-import { HUD_Y, drawChase, drawScoreBar, drawScoreBox, drawMiniMap, drawBanners } from "../render/hud.js";
+import { HUD_Y, drawChase, drawMood, drawScoreBar, drawScoreBox, drawScoreTag, drawMiniMap, drawBanners } from "../render/hud.js";
 import { captionOf, drawCallLine } from "../render/call-line.js";
 import { drawPracticeBar } from "../render/practice-bar.js";
 import { practiceBarOf } from "./practice-session.js";
@@ -38,9 +38,13 @@ import { drawShow, showScene } from "./review-show.js";
 import { replayScene, replayAngle } from "./replay.js";
 import { drawWalkOutPicture, drawWalkOutOverlay } from "./walk-out.js";
 import { inLane } from "./nets-flow.js";
+import { drawStatCard } from "../render/y2k/y2k-stat-card.js";
+import { inningsCard } from "../sim/player-card.js";
 import { hudPlan } from "./hud-plan.js";
 import { drawReplayOverlay } from "../render/replay-overlay.js";
 
+/** The card comes once the camera's on him (s after the ball). */
+const CARD_AT = 1;
 /** The score box's left edge (render/hud.js drawScoreBox: 132 wide, 4 from the right). */
 const SCORE_BOX_LEFT = WIDTH - 4 - 132;
 /** The close view's map of the field, top left under the pressure: clear of both thumbs. */
@@ -91,8 +95,17 @@ export function drawMatch(scene) {
   if (plan.score) {
     ctx.save();
     ctx.translate(reach(), 0);
-    drawScoreBox(scene.inn);
-    drawChase(scene.inn, statusLine(scene), WIDTH - 8, 43);
+    // Up out of the way with the strip, a small tag in its place, while the ball's live.
+    const up = scene.stripUp ?? 1;
+    if (up < 1) drawScoreTag(scene.inn, up);
+    ctx.save();
+    ctx.translate(0, -62 * (1 - up));
+    if (up > 0) {
+      drawScoreBox(scene.inn);
+      drawChase(scene.inn, statusLine(scene), WIDTH - 8, 43);
+    }
+    ctx.restore();
+    if (plan.mood) drawMood(scene.inn.mood.name, WIDTH - 8, 55);
     if (scene.match.weather && plan.weather) {
       const left = SCORE_BOX_LEFT - ICON.w - 8;
       drawWeatherTile(scene.match.weather.id, left, 4);
@@ -115,6 +128,14 @@ export function drawMatch(scene) {
   drawFeedback(scene);
   // (The nets aren't on television: a wicket there is only called, scenes/nets-flow.js.)
   if (!inLane(scene)) drawMatchBroadcast(scene);
+  drawInningsCard(scene);
+}
+
+/** His figures beside a batter who's raising his bat (scenes/hero-camera.js). */
+function drawInningsCard(scene) {
+  if (scene.camera?.shot !== "raising") return;
+  const batter = scene.inn.bat[scene.cur.play.striker];
+  drawStatCard({ name: batter.p.short, ...inningsCard(batter) }, scene.phaseT - CARD_AT);
 }
 
 /** The strip along the foot (practice's never leaves), with one voice on its bottom line. */

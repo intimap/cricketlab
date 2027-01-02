@@ -71,8 +71,29 @@ const HIGH = pose({
   elbows: ELBOWS_OUT,
   fingers: both([0, 1, -0.1, 0.6]),
 });
+/** One dropping on him at head height: hands cupped over his brow, fingers up and elbows wide, watching it in under them. */
+const CUPPED = pose({
+  pelvis: [0, 0.93, -0.02],
+  pitch: -2,
+  curl: -6,
+  look: [0, -20],
+  feet: [
+    [-0.23, 0, 0.12],
+    [0.23, 0, -0.12],
+  ],
+  hands: [
+    [-0.075, 1.84, 0.27],
+    [0.075, 1.84, 0.27],
+  ],
+  elbows: [
+    [-0.7, -0.05, 0.1],
+    [0.7, -0.05, 0.1],
+  ],
+  fingers: both([0, 1, -0.25, 0.8]),
+});
 const LOW_AT = 0.2;
 const CHEST_AT = 1.3;
+const BROW_AT = 1.84;
 const HIGH_AT = 2.2;
 
 /** Hands to a ball `height` m up as it reaches him. */
@@ -84,7 +105,8 @@ export function taking(height = CHEST_AT) {
     // His body's part of the way down; his hands are just where it is.
     return { ...spec, hands: spec.hands.map(([r, , fwd]) => [r, Math.max(0.1, h), fwd]) };
   }
-  return mixSpecs(CHEST, HIGH, (h - CHEST_AT) / (HIGH_AT - CHEST_AT));
+  if (h <= BROW_AT) return mixSpecs(CHEST, CUPPED, (h - CHEST_AT) / (BROW_AT - CHEST_AT));
+  return mixSpecs(CUPPED, HIGH, (h - BROW_AT) / (HIGH_AT - BROW_AT));
 }
 
 /** Got it: into his body, coming upright with the ball in his right hand, already looking up. */
@@ -114,7 +136,9 @@ export function gathering(k, height = CHEST_AT) {
   const give = Math.sin(Math.min(1, p / 0.45) * Math.PI) * 0.08;
   const t = Math.min(1, Math.max(0, (p - 0.12) / 0.88));
   const spec = mixSpecs(from, SECURE, t * t * (3 - 2 * t));
-  return { ...spec, hands: spec.hands.map(([r, up, fwd]) => [r, up, fwd - give]) };
+  // One taken above his eyes comes down past his face, not through it.
+  const past = height > CHEST_AT + 0.2 ? 0.12 * Math.sin(Math.PI * t) : 0;
+  return { ...spec, hands: spec.hands.map(([r, up, fwd]) => [r, up, fwd - give + past]) };
 }
 /** The old name for one at chest height. */
 export const catching = (k) => gathering(k);

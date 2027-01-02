@@ -1,4 +1,5 @@
 import { playBroadcast } from "./match-audio.js";
+import { answer } from "./appeals.js";
 import { act } from "./player-actions.js";
 import * as beats from "./booth-beats.js";
 import { ON_FIELD_TIME } from "../render/match-broadcast.js";
@@ -32,6 +33,7 @@ export function appeal(scene) {
 export function decideLbw(scene) {
   const cur = scene.cur;
   if (!cur.appealed) {
+    answer(scene, false);
     scene.completeBall();
     return;
   }
@@ -39,6 +41,7 @@ export function decideLbw(scene) {
   const out = scene.match.umpireLbw(cur.play);
   if (scene.human === "bowl" && !res.lbw && res.lbwNote !== "umpire's call, not out") scene.inn.irritation += 1;
   cur.onField = out;
+  answer(scene, out);
   // Nothing left over the decision: a HOWZAT? from the pad hit goes as the umpire gives it.
   scene.banners = scene.banners.filter((b) => b.text !== "HOWZAT?");
   beats.onDecision(scene, out);
@@ -117,6 +120,7 @@ export function endReview(scene) {
   cur.lostReview = lost && cur.reviewBy === "bowl";
   beats.onVerdict(scene, { onField: cur.onField, out, verdict: t.verdict });
   cur.onField = out;
+  answer(scene, out);
   scene.endDecision();
 }
 

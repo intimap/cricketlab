@@ -861,6 +861,72 @@
           }
         ]
       }
+    },
+    {
+      "situation": "mood",
+      "case": "digging",
+      "kind": "match",
+      "lines": {
+        "ashby": [
+          "{team} ARE DIGGING IN. BRING A BOOK.",
+          "THE SHUTTERS ARE COMING DOWN AT {score}.",
+          "NOTHING EXPANSIVE FROM HERE, I SUSPECT."
+        ],
+        "bramley": [
+          "THEY'RE GOING NOWHERE! PURE STUBBORNNESS OUT THERE!",
+          "{team} HAVE DUG A TRENCH AND THEY'RE SITTING IN IT!",
+          "YOU'LL NEED A CROWBAR TO SHIFT THESE TWO!"
+        ],
+        "hale": [
+          "THEY'VE STOPPED CHASING THE GAME. MAKE THEM PLAY.",
+          "SURVIVAL MODE. GET A CATCHER IN AND STAY PATIENT.",
+          "THEY'RE BATTING TIME NOW. NO FREE RUNS."
+        ]
+      }
+    },
+    {
+      "situation": "mood",
+      "case": "counter",
+      "kind": "match",
+      "lines": {
+        "ashby": [
+          "{team} HAVE DECIDED TO HIT THEIR WAY OUT OF THIS.",
+          "A COUNTER-ATTACK. ONE DOES ADMIRE THE NERVE.",
+          "{score}, AND THE BOWLERS ARE BEING ASKED QUESTIONS."
+        ],
+        "bramley": [
+          "HERE COMES THE COUNTER-ATTACK!",
+          "{team} ARE SWINGING BACK! STRAP IN!",
+          "THEY'VE HAD ENOUGH OF DEFENDING! GAME ON!"
+        ],
+        "hale": [
+          "THEY'RE COMING AT YOU. THAT'S A CHANCE AS WELL AS A RISK.",
+          "THIS IS WHEN A MAN BACK ON THE ROPE EARNS HIS LUNCH.",
+          "THEY'VE CHANGED THE TEMPO. CHANGE THE LENGTH."
+        ]
+      }
+    },
+    {
+      "situation": "mood",
+      "case": "rattled",
+      "kind": "match",
+      "lines": {
+        "ashby": [
+          "TWO GONE QUICKLY. THERE IS SOME ANXIETY ABOUT.",
+          "{team} LOOK RATTLED, AND I CAN'T BLAME THEM.",
+          "THE DRESSING ROOM HAS GONE VERY QUIET AT {score}."
+        ],
+        "bramley": [
+          "THEY'RE WOBBLING! ONE MORE AND THIS COULD GO!",
+          "{team} ARE ALL OVER THE PLACE! KEEP AT THEM!",
+          "PANIC STATIONS! PADS ON EVERYWHERE!"
+        ],
+        "hale": [
+          "THEY'RE RATTLED. ATTACK THE NEW MAN.",
+          "KEEP IT ON THE STUMPS. NERVES WILL DO THE REST.",
+          "DON'T LET THEM SETTLE NOW. SQUEEZE."
+        ]
+      }
     }
   ]
 }

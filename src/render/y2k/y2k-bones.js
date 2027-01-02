@@ -59,7 +59,9 @@ function swung(set, a, b) {
   const k = 1 / (1 + c);
   return set.map((d) => add3(add3(mul3(d, c), cross3(w, d)), mul3(w, dot3(w, d) * k)));
 }
-const BIG_HEAD = 1.08;
+const BIG_HEAD = 1.04;
+/** How far a real head sits down on its shoulders below where the skeleton has it (m). */
+const SUNK = 0.03;
 const WORLD = [v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)];
 const mirrored = (p) => v3(-p.x, p.y, p.z);
 
@@ -104,7 +106,8 @@ export function writePose(out, at, j, size, stout, grip = null) {
     }
   };
 
-  const [pelvis, chest, neck, head] = ["pelvis", "chest", "neck", "head"].map(joint);
+  const [pelvis, chest, neck] = ["pelvis", "chest", "neck"].map(joint);
+  const head = sub3(joint("head"), mul3(unit3(own(j.headUp)), SUNK * size));
   const thick = size * stout;
   const hips = axes(cross3(sub3(joint("hipR"), joint("hipL")), own(j.hipFacing ?? j.facing)), sub3(joint("hipR"), joint("hipL")));
   const across = own(j.across);
@@ -130,7 +133,7 @@ export function writePose(out, at, j, size, stout, grip = null) {
     REST.neck,
     neck,
     nape,
-    size,
+    size * BIG_HEAD,
     length3(sub3(head, neck)) / length3(sub3(REST.head, REST.neck)),
     axes(sub3(REST.head, REST.neck), WORLD[0]),
   );

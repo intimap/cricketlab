@@ -211,6 +211,22 @@ void main() {
   colour = vec4(glow / 12.0, 1.0);
 }`;
 
+/** What's far off, out of focus: spread `wide` px (of 640), or laid down as it is with none. */
+export const BLUR_FRAGMENT = `
+in vec2 uv; out vec4 colour; uniform sampler2D src; uniform float wide;
+void main() {
+  if (wide <= 0.0) { colour = vec4(texture(src, uv).rgb, 1.0); return; }
+  vec3 c = vec3(0.0); float all = 0.0;
+  for (int i = 0; i < 40; i++) {
+    float a = float(i) * 2.39996, r = sqrt((float(i) + 0.5) / 40.0) * wide;
+    vec3 t = texture(src, uv + vec2(cos(a), sin(a) * 16.0 / 9.0) * r / 640.0).rgb;
+    // What's bright spreads into discs.
+    float w = 1.0 + 3.0 * smoothstep(0.6, 1.0, max(t.r, max(t.g, t.b)));
+    c += t * w; all += w;
+  }
+  colour = vec4(c / all, 1.0);
+}`;
+
 /** The finished picture: a glow bled from what's bright, a little more contrast and colour. Rain in fine streaks. */
 export const PULL_VERTEX = FLARE_VERTEX;
 export const PULL_FRAGMENT = `

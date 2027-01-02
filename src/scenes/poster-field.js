@@ -42,6 +42,8 @@ export function drawPosterField(scene) {
     way: scene.lightWay ?? 1,
     camera,
     above: !scene.camera,
+    blurred: !!scene.camera?.blurred,
+    near: scene.camera?.shot === "fans",
     ...(scene.tracked?.clean && { near: true }),
     marks: scene.underfoot ? drawUnderfoot(0, () => scene.underfoot(camera)) : null,
     shade: shadeFor(camera, !!scene.camera),

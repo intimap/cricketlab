@@ -127,6 +127,10 @@ function bowlerOf(scene) {
     phase: bowler.phase,
     rig: bowler.rig,
     from: bowler.from,
+    way: bowler.way,
+    side: bowler.side,
+    tweak: bowler.tweak,
+    rest: bowler.rest,
     motion: bowler,
   };
 }

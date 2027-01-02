@@ -1,3 +1,4 @@
+import { dropStory } from "../../sim/drops.js";
 import { pitchLook } from "../../sim/pitch-traits.js";
 import { COLORS, ctx } from "../../engine/screen.js";
 import { drawText, wrapText } from "../../engine/text.js";
@@ -47,9 +48,25 @@ function drawBatting(inn, x, top, t) {
   drawText(`EXTRAS ${e.b + e.lb + e.w + e.nb} (B ${e.b}, LB ${e.lb}, W ${e.w}, NB ${e.nb})`, x + 12, row + 4, {
     ...TEXT.secondary,
   });
+  const said = letOffs(batted).slice(0, 2);
+  said.forEach((line, n) => drawText(line, x + 12, row + 17 + n * 10, { ...TEXT.highlight }));
   if (!inn.fow.length) return;
   const fow = wrapText("FOW: " + inn.fow.map((f) => `${f.score}-${f.wkt} (${f.name})`).join(", "), 62);
-  fow.slice(0, 3).forEach((line, n) => drawText(line, x + 12, row + 17 + n * 10, { ...TEXT.secondary }));
+  fow
+    .slice(0, 3 - said.length)
+    .forEach((line, n) => drawText(line, x + 12, row + 17 + (n + said.length) * 10, { ...TEXT.secondary }));
+}
+
+/** Who was dropped, on what, and what it cost: as many to a line as fit whole. */
+function letOffs(batted) {
+  const lines = [];
+  for (const b of batted.filter((one) => one.drops?.length)) {
+    const words = `${b.p.short.toUpperCase()} ${dropStory(b)}`;
+    const together = `${lines.at(-1)}   ${words}`;
+    if (lines.length && together.length <= 62) lines[lines.length - 1] = together;
+    else lines.push(words);
+  }
+  return lines;
 }
 
 function drawBowling(inn, x, y, w, t) {

@@ -20,6 +20,9 @@ export function signalled(scene) {
   if (phase === "decision") return cur.onField ? { pose: "outFinger", phase: phaseT } : null;
   const rec = cur.done?.rec;
   const res = cur.play?.res;
+  // Given LBW, his finger's up from when he gave it (scenes/appeals.js).
+  if (rec?.wicket?.how === "lbw" && phase === "after" && cur.fingerAt !== undefined)
+    return { pose: "outFinger", phase: scene.now - cur.fingerAt };
   if (rec?.wicket)
     return phase === "after" && phaseT > FINGER && fingered(rec.wicket.how)
       ? { pose: "outFinger", phase: phaseT - FINGER }

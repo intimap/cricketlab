@@ -173,7 +173,7 @@ Each computer batter has a hidden weakness (loose outside off, a compulsive hook
 
 ```
 index.html            page shell
-assets/               the typefaces (fonts/) and the models of people and buildings (models/, built by tools/blender/: y2k-people, y2k-heads (heads.py, hair.py, make-heads.py) and y2k-ground)
+assets/               the typefaces (fonts/) and the models of people and buildings (models/, built by tools/blender/: y2k-people (bodies from real models: rocketbox.py; their kit: kit.py), y2k-heads (heads from real models: real_heads.py; longer hair: hair.py; where beards and hair grow: heads.py; make-heads.py) and y2k-ground)
 src/
   main.js             boot, asset loading, game loop, scene switching
   assets.js           every model and typeface the game loads, by id
@@ -291,6 +291,10 @@ src/
     leaderboard.js    high-score entries from a result, and how they rank
     call.js           the plain call (HPD): what was bowled, the shot, the result; what the commentary is checked against
     commentary.js     simulation commentary records, over summaries and sledges
+    drops.js          chances put down: kept on the batter, what they've cost, and the words for the card and the banner
+    player-card.js    the figures on the stats card beside a close-up of a player
+    mood.js           the batting side's mood (digging in, counter-attacking, rattled): when it turns, and how the
+                      computer's batters play in it; shown under the score when you're bowling at them
     moments.js        spots situations worth talking about (droughts, pressure, near run-outs...)
     ball-tracking.js  what an LBW review shows: the three checks, the ball's path, how it met the stumps or by how much it missed
     big-ball.js       the big ball: a hat-trick ball, a last ball that can still win it, the winning hit, and what came of it
@@ -383,6 +387,7 @@ src/
       y2k-teams.js      its team sheet, and the VS between two
       y2k-season.js     its ladder, next match, results and leading players
       y2k-card.js       its scorecard
+      y2k-stat-card.js  the stats card that slides in beside a close-up
       y2k-hud.js        its dashboard in a match: score, strip, radar, pressure
       y2k-callouts.js   what pops up over play: the speed gun, and what's said in the middle
       y2k-motion.js     how its screens move: gliding values, what's just changed, lists coming in a row at a time
@@ -447,7 +452,9 @@ src/
       extremities.js    beyond the wrists and ankles: the fingers, and each foot's heel, ball and toes (flat when planted)
       figure-poses.js   fielders', keeper's, umpires' and runners' poses by name, put on the shared skeleton
       figure-moves.js   the standing pose and the moves with a phase (throw, dive, catch) as eased keyframes
-      figure-life.js    standing, crouching, the keeper coming up, appeals and celebrations, moving by the clock
+      figure-life.js    standing, crouching and celebrations, moving by the clock
+      figure-keeper.js  the keeper: his crouch, coming up with the ball, and what he does between balls
+      figure-appeals.js going up for an LBW: the bowler at the umpire, the others' arms up, and what they make of the answer
       figure-gait.js    walk, run and sprint, and each player's own way of running (by build, height and name)
       figure-fielding.js a fielder's moves: taking, diving, getting up, throwing over and under, breaking the stumps
       figure-signals.js umpires' signals, applause, a raised bat, the huddle, a batter who's out
@@ -457,7 +464,7 @@ src/
                         light, golds shading orange-brown; OVERRIDES for hand-picked ramps; setRampLight (contrast, warmth)
     bowler/           the bowler
       bowler-styles.js  the actions as data: timing, distances, angles from take-off to follow-through; the fast
-                        bowlers' express and slinging ones, and which of them a bowler has for good (actionOf)
+                        bowlers' express and slinging ones, the whip (left-arm quicks, and some right), and which of them a bowler has for good (actionOf)
       bowler-action.js  his pose through a ball: the run-up's gait, the keyed delivery, standing
       bowler-skeleton.js  his joints on the shared skeleton (render/rig/): his own height and build, the bowling arm straight
     batter/           the striker
@@ -593,7 +600,8 @@ src/
     batter-line.js    the striker opening up, hips and shoulders round and front foot across, to a ball on his legs (the picture only)
     match-view.js     drawing for the match scene: the close and wide views (drawPicture, the field alone, for replays too)
     close-cast.js     who and what is in the close view just now, as data to draw from
-    hero-camera.js    the close-ups after a ball: the bowler celebrating, the batter going, a raised bat, the umpire's six or the batter watching it land
+    hero-camera.js    the close-ups after a ball: the bowler celebrating, the batter going, a raised bat, whoever dropped the catch, the umpire answering an LBW shout, his six or the batter watching it land
+    cutaways.js       now and then between balls: the bowler with the crowd blurred behind him, or the crowd after a four
     crowd-life.js     how excited the crowd is, moment by moment
     picture-setting.js the PICTURE setting: AUTO, SHARP or SMOOTH
     poster-press.js   the printer for this match, and how big a picture it draws (AUTO: engine/pace.js)
@@ -621,6 +629,7 @@ src/
     reactions.js      who applauds, raises a bat or walks off, and when
     review-show.js    an LBW review as television shows it: replay, ball tracking, the umpire's signal
     review-cameras.js its cameras: the one flight beside the pitch and round behind the stumps, and the one on the umpire
+    appeals.js        an LBW shout: who goes up and when, and when the umpire's answer came
     umpire-signals.js what each umpire's signalling
     huddle.js         the side running in to whoever got the wicket
     stumps-fall.js    stumps and bails knocked over
@@ -681,7 +690,8 @@ in degrees from the striker's stumps: 0 is straight back past the bowler and pos
   `scenes/close-cast.js` and `wide-cast.js`, the replays' camera shots in `scenes/replay-cameras.js`. A new kind of part in
   a map needs drawing in `PARTS` (`poster-ground.js`). The typefaces are Orbitron (headings) and Michroma (everything
   else), under the SIL Open Font Licence (`assets/fonts/orbitron-OFL.txt`, `assets/fonts/michroma-OFL.txt`), cut down to
-  their Latin letters.
+  their Latin letters. The players' heads, shirts, trousers, arms and hands are made from Microsoft Rocketbox's people, under the
+  MIT Licence (`assets/models/ROCKETBOX-LICENSE.txt`; the single-page build carries it too).
 - **What's shown on screen:** `scenes/match-view.js` (the close view) and `match-wide.js`, `match-striker.js`,
   `match-panels.js` and `render/`.
 - **Bug reports (test builds):** F1 in the play-test artifact saves `bugReports/<id>` (note, marked box, build stamp,

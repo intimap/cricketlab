@@ -68,7 +68,7 @@ test("a seamer follows through bent right over, his front arm flung up behind hi
     const j = bowling(id, 0.3);
     return (j.neck.y - j.pelvis.y) / Math.hypot(j.neck.x - j.pelvis.x, j.neck.y - j.pelvis.y, j.neck.z - j.pelvis.z);
   };
-  for (const id of ["fast", "express", "sling", "swing", "medium"]) {
+  for (const id of ["fast", "express", "sling", "whip", "swing", "medium"]) {
     assert.ok(low(id) < 0.72, `${id}: bent over ${low(id).toFixed(2)}`);
     const j = bowling(id, 0.32);
     assert.ok(j.handL.y > j.shoulderL.y + 0.3, `${id}: arm up`);
@@ -83,10 +83,24 @@ test("an express bowler leaps higher and further, a slinger leans back with his 
   assert.ok(bowling("sling", -0.13).handR.y < bowling("fast", -0.13).handR.y);
 });
 
+test("a left-arm quick tucks his front foot up, leans over his bowling arm, then whips it over past his head", () => {
+  const landed = bowling("whip", -0.3);
+  assert.ok(landed.ankleL.y > bowling("fast", -0.27).ankleL.y + 0.25, "foot up");
+  assert.ok(landed.neck.x > landed.pelvis.x + 0.08, "leaning out over the bowling arm");
+  assert.ok(bowling("whip", -0.12).handR.y < bowling("fast", -0.12).handR.y - 0.2, "the arm hangs back");
+  const letGo = bowling("whip", 0);
+  assert.ok(letGo.neck.x < letGo.pelvis.x - 0.08 && letGo.handR.y > letGo.neck.y + 0.4, "head away, arm high");
+  // His hand still lets go where the ball starts.
+  const gap = letGo.handR.x - bowling("fast", 0).handR.x;
+  assert.ok(Math.abs(gap) < 0.08, `hand ${gap.toFixed(2)} m across`);
+});
+
 test("a bowler's action is his own for good, and never changes the beats the player taps", () => {
   const player = (name, pace, style = "fast") => ({ name, bowl: { style, pace } });
   assert.equal(actionOf(player("A Quick", 0.95)), "express");
   assert.equal(actionOf(player("A Quick", 0.95, "swing")), "swing");
+  assert.equal(actionOf({ name: "A Quick", bowl: { style: "fast", pace: 0.95, arm: "left" } }), "whip");
+  assert.equal(actionOf({ name: "A Spinner", bowl: { style: "offspin", arm: "left" } }), "offspin");
   assert.equal(actionOf(null), undefined);
   const names = [..."ABCDEFGHIJKLMNOPQRST"].map((c) => `${c} Bowler`);
   const all = names.map((n) => actionOf(player(n, 0.8)));
@@ -95,7 +109,7 @@ test("a bowler's action is his own for good, and never changes the beats the pla
     all,
     names.map((n) => actionOf(player(n, 0.8))),
   );
-  for (const id of ["express", "sling"]) assert.deepEqual(rhythmBeats(id, 1.8), rhythmBeats("fast", 1.8));
+  for (const id of ["express", "sling", "whip"]) assert.deepEqual(rhythmBeats(id, 1.8), rhythmBeats("fast", 1.8));
 });
 
 test("bowled by a yorker, he's down in a heap; by anything else, his head goes down", () => {

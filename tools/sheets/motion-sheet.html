@@ -20,7 +20,7 @@
       // shows in pixels, but near enough to judge weight, feet and hands. ?rows=run,throw picks rows, ?turn=0 faces
       // them to the camera (90 side on), ?look=poster for the poster's own bodies. ?strokes=pull,sweep, ?triggers=high,high-pull
       // and ?bowling=fast show a batter's strokes, his trigger (and into a stroke) and a bowler's actions instead, ?turn= degrees round from the far end of the pitch
-      // (90 from the off side, -90 from leg), ?left=1 the other hand, ?zoom=2 prints it all bigger, ?team=IND picks the kit
+      // (90 from the off side, -90 from leg), ?times= ten moments of an action (s from release), ?left=1 the other hand, ?zoom=2 prints it all bigger, ?team=IND picks the kit
       // and ?whites=1 the Test one.
       import { createPoster } from "../../src/render/poster/poster.js";
       import { GROUNDS } from "../../src/render/grounds.js";
@@ -42,7 +42,8 @@
       if (look === "y2k") await loadModels();
       const only = params.get("rows")?.split(",");
       const named = (key, make) => params.get(key)?.split(",").map(make) ?? [];
-      const played = [...named("strokes", strokeRow), ...named("triggers", triggerRow), ...named("bowling", bowlingRow)];
+      const times = params.get("times")?.split(",").map(Number);
+      const played = [...named("strokes", strokeRow), ...named("triggers", triggerRow), ...named("bowling", (name) => bowlingRow(name, times))];
       const rows = played.length ? played : MOTION_ROWS.filter((r) => !only || only.includes(r.name));
       const turn = params.has("turn") ? Number(params.get("turn")) : null;
       // Ten frames a strip, printed five at a time so each is a couple of hundred pixels tall.

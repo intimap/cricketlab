@@ -15,7 +15,7 @@
  *   handRight/handUp/handFwd: the front hand from its shoulder (m)
  * `trail` is how far behind the front foot the back one still is as it kicks up after release (m; under 0, already past).
  * `sets`: he settles into a fielder's crouch when he's done, as a spinner does; a quick straightens up and looks.
- * `kick` is how high (m) the front foot swings at back-foot contact, `heel` the back foot's as it comes through.
+ * `kick` is how high (m) the front foot swings at back-foot contact and `tuck` how far short of its landing it is, `heel` the back foot's as it comes through.
  */
 
 /** A seamer's front hand: up by his chin, reaching high at the batter, pulled down hard, and flung up behind his back. */
@@ -46,6 +46,8 @@ const FAST = {
   roll: { takeoff: 0, peak: 0, bfc: 6, ffc: 10, release: 12, f1: 8, f2: 0, f3: 0, f4: 0 },
   ...SEAM_HAND,
   kick: 0.22,
+  tuck: 0.55,
+  jut: 0,
   heel: 0.82,
   trail: 0.42,
   arm: { takeoff: 300, peak: 330, bfc: 385, ffc: 455, release: 538, f1: 630, f2: 690, f3: 720, f4: 720 },
@@ -127,7 +129,7 @@ const LEGSPIN = variant(OFFSPIN, {
 });
 
 /**
- * Two more ways to bowl fast. Their run-ups and timing are the fast bowler's exactly, so the beats the player taps
+ * Three more ways to bowl fast. Their run-ups and timing are the fast bowler's exactly, so the beats the player taps
  * (sim/rhythm.js) and the ball are the same whoever's bowling: only the action between them is their own.
  */
 
@@ -160,10 +162,39 @@ const SLING = variant(FAST, {
   kick: 0.55,
 });
 
+/**
+ * The tall left-armer's whip (from slowed-down footage): his ball hand goes up past his ear as he leaps and his front arm
+ * climbs after it, his front knee comes up high with the foot tucked under it, and he leans out over his bowling arm.
+ * That arm hangs back low till the front foot's down, then whips over as his head falls away to the other side.
+ */
+const WHIP = variant(FAST, {
+  bound: 2.1,
+  stride: 1.35,
+  times: { peak: -0.43, bfc: -0.31, ffc: -0.12 },
+  height: { peak: 1.24, bfc: 0.95, ffc: 0.88, release: 1.0, f1: 0.88 },
+  hips: { peak: 35, bfc: 48, ffc: 40, release: 0 },
+  shoulders: { peak: 30, bfc: 58, ffc: 62, release: 10 },
+  pitch: { peak: 2, bfc: 2, ffc: 1, release: 20, f1: 70, f2: 74 },
+  roll: { peak: -5, bfc: -20, ffc: -15, release: 22, f1: 14 },
+  arm: { takeoff: 250, peak: 215, bfc: 345, ffc: 402, release: 522, f1: 636 },
+  reach: { peak: 0.5, bfc: 0.8 },
+  handRight: { peak: 0.08, bfc: 0.06, ffc: 0.02 },
+  handUp: { peak: 0.12, bfc: 0.52, ffc: 0.44, release: -0.3, f2: 0.56 },
+  handFwd: { peak: 0.24, bfc: 0.2, ffc: 0.3 },
+  heel: 0.86,
+  follow: 3.3,
+  /** His front foot up under its knee at back-foot contact: how high (m), and how far short of where it lands. */
+  kick: 0.52,
+  tuck: 0.95,
+  /** His hips pushed out towards his front arm as he leans (m). */
+  jut: 0.1,
+});
+
 export const BOWLER_STYLES = {
   fast: FAST,
   express: EXPRESS,
   sling: SLING,
+  whip: WHIP,
   swing: SWING,
   medium: MEDIUM,
   offspin: OFFSPIN,
@@ -180,8 +211,9 @@ const SLINGERS = 4;
 
 /** The action a bowler has for good, from his skills and name (a player from sim/teams.js). */
 export function actionOf(player) {
-  const { style, pace = 0 } = player?.bowl ?? {};
+  const { style, pace = 0, arm } = player?.bowl ?? {};
   if (style !== "fast") return style;
+  if (arm === "left") return "whip";
   if (pace >= EXPRESS_PACE) return "express";
   const sum = [...(player.name ?? "")].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7);
   return sum % SLINGERS === 0 ? "sling" : "fast";

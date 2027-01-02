@@ -462,7 +462,7 @@ src/
                         light, golds shading orange-brown; OVERRIDES for hand-picked ramps; setRampLight (contrast, warmth)
     bowler/           the bowler
       bowler-styles.js  the actions as data: timing, distances, angles from take-off to follow-through; the fast
-                        bowlers' express and slinging ones, and which of them a bowler has for good (actionOf)
+                        bowlers' express and slinging ones, the left-arm quicks' whip, and which of them a bowler has for good (actionOf)
       bowler-action.js  his pose through a ball: the run-up's gait, the keyed delivery, standing
       bowler-skeleton.js  his joints on the shared skeleton (render/rig/): his own height and build, the bowling arm straight
     batter/           the striker

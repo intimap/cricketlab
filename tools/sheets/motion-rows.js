@@ -72,4 +72,5 @@ export function triggerRow(name) {
   };
   return { name, stroke: at };
 }
-export const bowlingRow = (name) => ({ name, bowls: (i) => bowlerAction(name, ACTION_TIMES[i], 1.85) });
+/** `times`: ten other moments, to match a clip's frames. */
+export const bowlingRow = (name, times = ACTION_TIMES) => ({ name, bowls: (i) => bowlerAction(name, times[i], 1.85) });
